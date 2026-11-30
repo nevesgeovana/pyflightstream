@@ -245,9 +245,9 @@ jobs:
         shell: bash
         run: |
           python -c "import sys, pyflightstream; assert 'gmsh' not in sys.modules"
-          python -c "import sys; from pyflightstream.workspace.cli import main; sys.exit(main(['geometry', 'schema']))" > /dev/null
+          python -c "import sys; from pyflightstream.run.geom_cli import main; sys.exit(main(['schema']))" > /dev/null
           set +e
-          python -c "import sys; from pyflightstream.workspace.cli import main; sys.exit(main(['geometry', 'generate', 'tests/tier1_offline/fixtures/p0570_geometry_config.toml', '--out', '$RUNNER_TEMP/demo.igs']))" 2> "$RUNNER_TEMP/kernel.err"
+          python -c "import sys; from pyflightstream.run.geom_cli import main; sys.exit(main(['run', 'tests/tier1_offline/fixtures/p0570_geometry_config.toml', '--out', '$RUNNER_TEMP/demo']))" > /dev/null 2> "$RUNNER_TEMP/kernel.err"
           code=$?
           set -e
           if grep -q Traceback "$RUNNER_TEMP/kernel.err"; then cat "$RUNNER_TEMP/kernel.err"; exit 1; fi

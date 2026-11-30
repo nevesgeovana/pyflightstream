@@ -295,7 +295,7 @@ def test_p0451_probesets_reused_lattice_has_one_window_set(tmp_path):
     assert not _imports(script)
 
 
-def test_p0451_probesets_two_large_points_plan_under_two_seconds(tmp_path):
+def test_p0451_probesets_two_large_points_plan_under_five_seconds(tmp_path):
     import sys
 
     from pyflightstream.cases import Campaign, SweepAxis
@@ -323,7 +323,12 @@ def test_p0451_probesets_two_large_points_plan_under_two_seconds(tmp_path):
     elapsed = time.perf_counter() - start
     print(f"PROBESETS two-point plan: {elapsed:.6f} seconds")
     assert len(plan.ready) == 2, plan.summary()
-    assert elapsed < 2.0, f"two-point plan took {elapsed:.6f}s"
+    # The ceiling refuses the flattened declaration search PFS-2167 removed, not runner noise.
+    # Measured on the development PC: 2.39 s before PFS-2167, 0.155 s after it, 0.17 s at
+    # 0.58.2. Hosted CI runners under pytest -n auto measured the fixed code at 2.06 s
+    # (2026-11-30) and 2.42 s (2026-11-23), about ten times the PC, so the old search would
+    # take about 24 s there. 5 s sits between the two on CI.
+    assert elapsed < 5.0, f"two-point plan took {elapsed:.6f}s"
     scripts = [_build(case.model_copy(update={"point": {"ALPHA": alpha}})) for alpha in (0, 1)]
     for script in scripts:
         shapes = script.farfield_layout[-1]["shapes"]
