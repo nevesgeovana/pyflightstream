@@ -326,8 +326,9 @@ def test_p0451_probesets_two_large_points_plan_under_five_seconds(tmp_path):
     # The ceiling refuses the flattened declaration search PFS-2167 removed, not runner noise.
     # Measured on the development PC: 2.39 s before PFS-2167, 0.155 s after it, 0.17 s at
     # 0.58.2. Hosted CI runners under pytest -n auto measured the fixed code at 2.06 s
-    # (2026-11-30) and 2.42 s (2026-11-23), about ten times the PC, so the old search would
-    # take about 24 s there. 5 s sits between the two on CI.
+    # (run 46475721888, 2026-11-30) and 2.42 s (run 45219606698, 2026-11-23), 12 to 14 times
+    # the PC; scaled the same way, the old search would take an estimated 29 to 34 s there
+    # (not measured). 5 s sits between the two on CI.
     assert elapsed < 5.0, f"two-point plan took {elapsed:.6f}s"
     scripts = [_build(case.model_copy(update={"point": {"ALPHA": alpha}})) for alpha in (0, 1)]
     for script in scripts:
