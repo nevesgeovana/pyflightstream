@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 from scipy.interpolate import BSpline, PchipInterpolator
@@ -911,7 +912,8 @@ def bspline_sections(sections, warnings=None) -> list[BSplineSection]:
     common = full_knot_vector([])
     for i, vector in enumerate(vectors):
         common = vector if i == 0 else union_knots(common, vector)
-    out, fit_iter = [], iter(fits)
+    out = []
+    fit_iter: Iterator[Any] = iter(fits)
     for prep in preps:
         if prep.exact is not None:
             poles = _refined(prep.exact.poles, np.asarray(prep.exact.knots), common)

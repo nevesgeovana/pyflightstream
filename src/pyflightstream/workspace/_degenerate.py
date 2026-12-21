@@ -601,8 +601,8 @@ def _section(local: Points, faces: Faces, station: float, tolerance: float) -> l
         return None
     sections = []
     for loop in loops:
-        i = numpy.asarray([edge[0] for edge in loop])
-        j = numpy.asarray([edge[1] for edge in loop])
+        i = numpy.asarray([edge[0] for edge in loop], dtype=numpy.intp)
+        j = numpy.asarray([edge[1] for edge in loop], dtype=numpy.intp)
         t = d[i] / (d[i] - d[j])  # a crossed edge has one end on each side, so never 0 / 0
         points = local[i, :2] + t[:, None] * (local[j, :2] - local[i, :2])
         keep = numpy.linalg.norm(points - numpy.roll(points, 1, axis=0), axis=1) > tolerance
