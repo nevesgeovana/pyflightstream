@@ -670,3 +670,27 @@ def test_p0520_the_commands_26127_refuses_are_recorded_by_name():
         assert record.report.startswith("reports/compat/CMP-26127_"), name
     for name in ("SOLVER_SET_AOA", "ACOUSTIC_SOURCES"):
         assert str(commands[name].status_in(v127).status) == "verified", name
+
+
+def test_p0590_command_evidence_starts_over_on_27060():
+    """FR-3837: retain the previous scope and grammar except for two new signatures."""
+    from pyflightstream.commands import CommandRegistry
+
+    registry = CommandRegistry.load()
+    before = registry.for_version(resolve("26.127"))
+    after = registry.for_version(resolve("27.060"))
+    changed = {"CREATE_AXIAL_VORTEX_SEPARATION", "CREATE_STRATFORD_BULK_SEPARATION"}
+    for name, entry in registry.commands.items():
+        old, new = entry.versions.get("26.127"), entry.versions.get("27.060")
+        if old is not None:
+            assert new is not None, name
+        if new is None:
+            continue
+        assert new.report is None and new.probe_ref is None, name
+        expected = "removed" if name == "SET_OUTFLOW_TRAILING_EDGES" else "documented"
+        assert str(new.status) == expected, name
+        assert new.note and new.note.startswith(("FSM-27.060 p.", "Carried from 26.127")), name
+        if old is not None and str(old.status) not in {"broken", "removed"} and name not in changed:
+            assert after[name].args == before[name].args, name
+            assert after[name].layout == before[name].layout, name
+    assert sum("26.127" in entry.versions for entry in registry.commands.values()) == 382

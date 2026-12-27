@@ -66,10 +66,10 @@ def require_marking_build(script: Script) -> None:
             warn(message, NotApplicableWarning, stacklevel=3)
             raise ScriptOrderError(message)
         return
-    if build not in {"26.124", "26.125", "26.126", "26.127"}:
+    if build not in {"26.124", "26.125", "26.126", "26.127", "27.060"}:
         raise ScriptOrderError(
             "the FSI marking order is supported on 26.100 (by vertex file), 26.124, 26.125, "
-            "26.126 and 26.127 (measured on 26.124 and 26.125, carried to 26.126 and 26.127); "
+            "26.126, 26.127 and 27.060 (measured on 26.124 and 26.125, carried thereafter); "
             f"this script targets {build}"
         )
 

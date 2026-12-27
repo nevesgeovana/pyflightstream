@@ -39,6 +39,7 @@ IMPORT:
         - name: clear
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.317 adds two file types, NX_NAS_DAT and NAS, to the eleven FSM-26.124 p.311 listed; the rest of the grammar is unchanged", "args": [{"name": "units"}, {"name": "file_type", "values": ["STL", "TRI", "P3D", "INP", "STRUCTURED_QUAD", "UNSTRUCTURED_QUAD", "LAWGS", "VTK", "AC", "FAC", "OBJ", "NX_NAS_DAT", "NAS"]}, {"name": "file"}, {"name": "clear"}]}
     "26.127": {"status": "documented", "note": "FSM-26.127 p.317, unchanged from FSM-26.125 p.317", "args": [{"name": "units"}, {"name": "file_type", "values": ["STL", "TRI", "P3D", "INP", "STRUCTURED_QUAD", "UNSTRUCTURED_QUAD", "LAWGS", "VTK", "AC", "FAC", "OBJ", "NX_NAS_DAT", "NAS"]}, {"name": "file"}, {"name": "clear"}]}
+    "27.060": {status: documented, note: "FSM-27.060 p.319, unchanged from FSM-26.127 p.317", args: [{name: units}, {name: file_type, values: [STL, TRI, P3D, INP, STRUCTURED_QUAD, UNSTRUCTURED_QUAD, LAWGS, VTK, AC, FAC, OBJ, NX_NAS_DAT, NAS]}, {name: file}, {name: clear}]}
   notes: >
     Imports a surface mesh into the simulation as a KEY VALUE block:
     length units of the mesh file, one of eleven mesh formats, and the
@@ -74,6 +75,7 @@ CCS_IMPORT:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.317, unchanged from FSM-26.124 p.311"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.317, unchanged from FSM-26.124 p.311"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.317, unchanged from FSM-26.125 p.317"}
+    "27.060": {status: documented, note: "FSM-27.060 p.319, unchanged from FSM-26.127 p.317"}
   notes: >
     Imports a Component Cross-Section (CCS) geometry file. The toggles
     control hole-filling at component ends, whether the simulation
@@ -108,6 +110,7 @@ EXPORT_SURFACE_MESH:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-11-05_export-surface.yaml", note: "FSM-26.125 p.317, unchanged from FSM-26.124 p.311"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-11-05_export-surface.yaml", note: "Judged on 26.126 by CMP-26126_2026-11-05_export-surface; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). FSM-26.125 p.317, unchanged from FSM-26.124 p.311"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-11-05_export-surface.yaml", note: "FSM-26.127 p.317, unchanged from FSM-26.125 p.317"}
+    "27.060": {status: documented, note: "FSM-27.060 p.319, unchanged from FSM-26.127 p.317"}
   notes: >
     Exports one geometry surface (first surface is index 1) or all
     surfaces (-1) to STL, TRI, or OBJ; the destination path follows on
@@ -144,6 +147,7 @@ DELETE_SURFACES:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.322, unchanged from FSM-26.124 p.316"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign-fsm.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign-fsm; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.322, unchanged from FSM-26.124 p.316"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign-fsm.yaml", note: "FSM-26.127 p.322, unchanged from FSM-26.125 p.322"}
+    "27.060": {status: documented, note: "FSM-27.060 p.324, unchanged from FSM-26.127 p.322"}
   notes: >
     Deletes a mesh surface by 1-based index. The parameter table states
     no all-form; the sample passing -1 for every surface is on the

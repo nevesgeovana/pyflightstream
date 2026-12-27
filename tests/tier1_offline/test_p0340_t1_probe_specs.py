@@ -37,7 +37,7 @@ GOLDENS = Path(__file__).resolve().parent / "goldens" / "workflows"
 #: (26.125, registered by 0.37.0, 26.126, carried from it, and 26.127, carried from 26.126,
 #: hold the two the 26.124 database holds).
 CENSUS = {
-    "ROTATE_SURFACE": ("26.122", "26.123", "26.124", "26.125", "26.126", "26.127"),
+    "ROTATE_SURFACE": ("26.122", "26.123", "26.124", "26.125", "26.126", "26.127", "27.060"),
     "SURFACE_ROTATE": ("25.000", "25.100", "26.000", "26.100", "26.101", "26.120", "26.121"),
     "SET_NEW_UNSTEADY_SOLVER_ACTION": (
         "26.122",
@@ -46,6 +46,7 @@ CENSUS = {
         "26.125",
         "26.126",
         "26.127",
+        "27.060",
     ),
 }
 ON_26124 = ("ROTATE_SURFACE", "SET_NEW_UNSTEADY_SOLVER_ACTION")

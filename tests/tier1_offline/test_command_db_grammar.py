@@ -548,6 +548,20 @@ PER_VERSION_OPTIONAL.update(
 )
 
 
+# FSM-27.060 retains the 26.127 overrides. The two changed separation
+# commands used the base grammar through 26.127.
+for _command, _rows in PER_VERSION_GRAMMAR.items():
+    if "26.127" in _rows:
+        _rows["27.060"] = _rows["26.127"]
+PER_VERSION_OPTIONAL.update(
+    {
+        (_command, "27.060"): _optional
+        for (_command, _version), _optional in list(PER_VERSION_OPTIONAL.items())
+        if _version == "26.127"
+    }
+)
+
+
 def _layout_delta(command: str, version: str, arg: str, field: str) -> bool:
     """Say whether a delta table names this field of this argument (the 26.125 forms)."""
     delta = PER_VERSION_GRAMMAR.get(command, {}).get(version, {})
@@ -779,7 +793,8 @@ def test_every_field_an_override_leaves_unstated_is_filled_from_the_base():
     # P0420: the ten manual layout readings add two inherited fields.
     # FR-3402: the 26.125 overrides carried to 26.126 word for word, 141 more.
     # FR-3406: the same overrides carried again to 26.127, 141 more.
-    assert checked == 462, (
+    # FR-3837 carries the 141 fields of 26.127.
+    assert checked == 603, (
         f"{checked} inherited fields were checked and the shipped database has 33, "
         "distributed cites 12, unit 12, separator 7 and joins_previous 2. A change "
         "here is an override that stopped inheriting or started, both of which are "
@@ -898,7 +913,8 @@ def test_an_override_differs_from_its_base_only_where_a_delta_table_says_so():
     # 2682 since FR-3402: the 26.125 overrides carried to 26.126 word for word add
     # the 733 comparisons they make on 26.125. 3415 since FR-3406: carried again to
     # 26.127, the same 733.
-    assert compared == 3415, (
+    # FR-3837 carries the 733 comparisons of 26.127.
+    assert compared == 4148, (
         f"{compared} field comparisons ran and the shipped database supports 976. "
         "A rise is an override gaining an argument the base also carries, a fall is "
         "one losing it or the walk losing a chapter file"
