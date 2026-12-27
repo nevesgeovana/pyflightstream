@@ -30,7 +30,9 @@ from pyflightstream.cases.workflows import (
     RESTART_FROM_VARIABLE,
     RESTART_ITERATIONS_VARIABLE,
     RESTART_VARIABLE,
+    WALLTIME_CLOCK_PROGRAM,
     WALLTIME_CLOCK_STATE,
+    WALLTIME_STOP_SCRIPT,
     WORKFLOW_KEY,
     build_script,
     continuation_of,
@@ -991,28 +993,42 @@ def test_p0430_f1341_cold_start_on_a_continuation_is_explained_as_a_reopened_sta
     assert "starts from no solution" not in message, message
 
 
-def _p0590_stop(step):
-    """Have the local stub leave only the action exports and the fired clock."""
+def _p0590_stop(step, *, fire=True, omit_saved=False):
+    """Run the staged clock's final callback and stamp the stop script's exports."""
     return _Fr96ConvergedContinuationCountingStub(
-        _FR96_CONVERGED_CONTINUATION__WRITES_EVERY_EXPORT
-        + f"""
+        f"""
 import json
+import pathlib
+import runpy
+import sys
+
 clock = pathlib.Path({WALLTIME_CLOCK_STATE!r})
 if clock.is_file():
     state = json.loads(clock.read_text())
-    state.update(fired=True, steps={step}, stopped_at=dict(step={step}, elapsed_s=12.5))
+    assert state["steps"] == 0 and not state["fired"]
+    state.update(started_at=0, steps={step - 1})
     clock.write_text(json.dumps(state))
+    if {fire}:
+        runpy.run_path({WALLTIME_CLOCK_PROGRAM!r})
+        sys.argv[1] = {WALLTIME_STOP_SCRIPT!r}
+"""
+        + _FR96_CONVERGED_CONTINUATION__WRITES_EVERY_EXPORT
+        + f"""
+if clock.is_file():
     for i, line in enumerate(lines):
         if line.split(' ')[0] in verbs:
             path = pathlib.Path(lines[i + 1])
-            path.rename(path.with_name(path.stem + '_iteration={step}' + path.suffix))
+            stamp = {step} + int({omit_saved} and path.suffix == '.fsm')
+            path.rename(path.with_name(f'{{path.stem}}_iteration={{stamp}}{{path.suffix}}'))
 """
     )
 
 
-def _run_to_p0590_stop(workspace, matrix, step):
+def _run_to_p0590_stop(workspace, matrix, step, **options):
     try:
-        (record,) = _fr96_converged_continuation___run(workspace, matrix, _p0590_stop(step))
+        (record,) = _fr96_converged_continuation___run(
+            workspace, matrix, _p0590_stop(step, **options)
+        )
     except CampaignErrors as exc:
         (record,) = exc.records
     return record
@@ -1025,7 +1041,8 @@ def test_p0590_stop_local_exports_fr3910(tmp_path):
         workspace, _fr96_converged_continuation___rotor_row(tmp_path, sweep="0.0"), 160
     )
     assert record.status is RunStatus.WALLTIME_REACHED, record.error
-    assert record.stopped_at == {"step": 160, "elapsed_s": 12.5}
+    assert record.stopped_at["step"] == 160
+    assert record.stopped_at["elapsed_s"] > 0
     assert any(name.endswith(".fsm") for name in record.outputs)
     assert any(name.endswith("_log.txt") for name in record.outputs)
     for name in record.outputs:
@@ -1049,3 +1066,84 @@ def test_p0590_stop_local_restart_fr3910(tmp_path):
     (entry,) = _fr96_converged_continuation___plan(workspace, matrix).points
     assert entry.status is PlanStatus.READY, entry.error
     assert entry.continuation
+
+
+@pytest.mark.requirement("FR-3910")
+def test_p0590_stop_local_second_clock_fr3910(tmp_path):
+    workspace = _fr96_converged_continuation___workspace(tmp_path)
+    first = _run_to_p0590_stop(
+        workspace, _fr96_converged_continuation___rotor_row(tmp_path, sweep="0.0"), 160
+    )
+    matrix = _fr96_converged_continuation___rotor_row(
+        tmp_path, sweep="0.0", extra=" / RESTART: {ADDITIONAL_ITERS=40}"
+    )
+    second = _run_to_p0590_stop(workspace, matrix, 7)
+    assert second.status is RunStatus.WALLTIME_REACHED, second.error
+    assert second.continues == first.run_id
+    assert second.stopped_at["step"] == 7
+    saved = next(name for name in second.outputs if name.endswith(".fsm"))
+    path = workspace.sim_dir(second.sim_id) / saved
+    assert path.with_name(f"{path.stem}_iteration=7.fsm").read_bytes() == path.read_bytes()
+    assert second.outputs_sha256[saved] == sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.mark.requirement("FR-3910")
+@pytest.mark.parametrize("fire", [False, True])
+def test_p0590_stop_local_only_the_firing_step_fr3910(tmp_path, fire):
+    workspace = _fr96_converged_continuation___workspace(tmp_path)
+    matrix = _fr96_converged_continuation___rotor_row(tmp_path, sweep="0.0")
+    record = _run_to_p0590_stop(workspace, matrix, 160, fire=fire, omit_saved=True)
+    assert record.status is RunStatus.FAILED_INCOMPLETE_OUTPUT, record.error
+    assert not any(name.endswith(".fsm") for name in record.outputs)
+    assert bool(record.stopped_at) == fire
+    assert any(name.endswith("_log.txt") for name in record.outputs) == fire
+
+
+@pytest.mark.requirement("FR-3910")
+def test_p0590_stop_local_coupled_restart_fr3910(tmp_path, monkeypatch):
+    """Exercise the offline coupled probe with matching state at step three."""
+    import sys
+
+    from pyflightstream.cases import Campaign
+    from pyflightstream.run import resolve_continuation, run_campaign
+    from tests.tier1_offline.test_matrix_run import converged
+    from tests.tier1_offline.test_p0410_fx6_continuation import probe, stopped_rotor
+
+    case, _, saved = stopped_rotor(tmp_path)
+    case = case.model_copy(
+        update={
+            "variables": {**case.variables, "WALLTIME": "1h"},
+            "outputs": [*case.outputs, "rotor.fsm", "rotor_log.txt"],
+        }
+    )
+    workspace = CampaignWorkspace(tmp_path / "coupled")
+    campaign = Campaign(name="coupled", fs_version="26.124", fs_exe=sys.executable, sims=[case])
+    stub = _p0590_stop(3)
+    stub.code += f"""
+if clock.is_file():
+    import shutil
+    folder = pathlib.Path({str(saved.parent)!r})
+    shutil.copyfile(folder / 'state.json', 'state.json')
+    shutil.copyfile(folder / {saved.name!r}, 'rotor_iteration=3.fsm')
+"""
+    (record,) = run_campaign(
+        campaign,
+        stub,
+        workspace,
+        assess=converged,
+        recipes={"unsteady_rotor": workflow_registry()["unsteady_rotor"]},
+    )
+    assert record.status is RunStatus.WALLTIME_REACHED, record.error
+    assert record.fsi_step == 3
+    assert record.fsi_state_sha256
+    probe(monkeypatch)
+    restart = case.model_copy(
+        update={"variables": {**case.variables, RESTART_VARIABLE: "{ADDITIONAL_ITERS=40}"}}
+    )
+    plan = resolve_continuation(
+        workspace, restart, case.point, run_id=record.run_id, fs_version="26.124", expand=False
+    )
+    assert plan is not None and plan["continues"] == record.run_id
+    assert plan["structure"]["action"] == "keep"
+    assert plan["structure"]["solver_step"] == 3
+    assert Path(plan["saved"]).name == "rotor.fsm"
