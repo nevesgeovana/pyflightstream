@@ -40,9 +40,32 @@ def test_p0440_auto_sections_probe_renders_with_control(tmp_path, build):
     assert PROBE_SPECS[command].save_state
 
 
-def _cut_state(count):
-    # Synthetic CAD Create serialization: count, then header and four arrays per curve.
-    curve = "0,3,0,2.0\n0,0.5,1,\n0,1,0,\n0,0,0,\n0,0,1,\n"
+_STATIONS = (-4.0, -2.994, -1.996, -0.998, 0.0, 0.998, 1.996, 2.994, 4.0)
+_SECTION = [(1, 0), (0.3, 0.06), (0, 0), (0.3, -0.06), (1, 0)]
+_CENTRE = [
+    [(left, side * lower), (right, side * upper)]
+    for left, right, lower, upper in (
+        (0.004, 0.016, 0.011, 0.021),
+        (0.035, 0.232, 0.03, 0.059),
+        (0.345, 0.864, 0.059, 0.018),
+    )
+    for side in (-1, 1)
+] + [[(0.938, -0.009), (1, 0), (0.938, 0.009)]]
+
+
+def _cut_state(count, *, stations=_STATIONS, centre=_CENTRE):
+    curves = []
+    for y in stations[:count]:
+        for points in centre if count == 15 and y == 0 else [_SECTION]:
+            rows = [
+                range(len(points)),
+                [x for x, _ in points],
+                [y] * len(points),
+                [z for _, z in points],
+            ]
+            curves.append(f"0,{len(points)},0,2.0\n")
+            curves.extend(",".join(map(str, row)) + ",\n" for row in rows)
+    curve = "".join(curves)
     tail = "200\n0.1\n"
     if count:
         tail += ",".join(str(i + 1) for i in range(count)) + ",\n"
@@ -50,13 +73,14 @@ def _cut_state(count):
     tail += "F\n"
     if count:
         tail += ",".join(["0"] * count) + ",\n"
-    return "$CADCREATE_START$\n" + str(count) + "\n" + curve * count + tail + "0\n$CADCREATE_END$\n"
+    return "$CADCREATE_START$\n" + str(count) + "\n" + curve + tail + "0\n$CADCREATE_END$\n"
 
 
 @pytest.mark.parametrize(
     ("before", "after", "control", "expected"),
     [
         (0, 9, 0, True),
+        (0, 15, 0, True),
         (0, 0, 0, False),
         (0, 8, 0, False),
         (1, 9, 0, None),
@@ -73,12 +97,15 @@ def test_p0440_auto_sections_judges_saved_curves(tmp_path, before, after, contro
             (tmp_path / f"{name}.fsm").write_text(_cut_state(count), encoding="utf-8")
     spec = PROBE_SPECS[command]
     assert spec.assert_effect(artifacts_in(tmp_path)) is expected
-    assert "curves" in spec.observe(artifacts_in(tmp_path))
+    reading = spec.observe(artifacts_in(tmp_path))
+    assert "curves" in reading
+    if expected:
+        assert f"{after} curves at 9 stations" in reading
 
 
 @pytest.mark.parametrize(
     "text",
-    ["", "$CADCREATE_START$\n9\n$CADCREATE_END$\n", _cut_state(9).replace("0,0,1,", "0,nan,1,", 1)],
+    ["", "$CADCREATE_START$\n9\n$CADCREATE_END$\n", _cut_state(9).replace("0.06", "nan", 1)],
 )
 def test_p0440_auto_sections_cannot_judge_unreadable_saved_state(tmp_path, text):
     command = "CAD_CREATE_AUTO_CROSS_SECTIONS"
@@ -87,6 +114,31 @@ def test_p0440_auto_sections_cannot_judge_unreadable_saved_state(tmp_path, text)
         (tmp_path / f"{name}.fsm").write_text(_cut_state(0), encoding="utf-8")
     (tmp_path / "state_after.fsm").write_text(text, encoding="utf-8")
     assert PROBE_SPECS[command].assert_effect(artifacts_in(tmp_path)) is None
+
+
+@pytest.mark.requirement("FR-49")
+@pytest.mark.parametrize(
+    "state",
+    [
+        _cut_state(9, stations=(0,) * 9),
+        _cut_state(9, stations=(*_STATIONS[:-1], 4.1)),
+        _cut_state(9).replace("-4.0,", "-3.8,", 1),
+        _cut_state(9).replace("0.06", "0.9", 1),
+        _cut_state(9).replace("1,0.3,0,", "1,1.2,0,", 1),
+        _cut_state(15, stations=(-4.0,) * 8 + (0,)),
+        _cut_state(15).replace("0.0,0.0,", "0.0,0.01,", 1),
+        _cut_state(15, centre=_CENTRE[:1] * 7),
+        _cut_state(15, centre=[_SECTION] * 7),
+        _cut_state(15, centre=[*_CENTRE[:-1], _CENTRE[0]]),
+    ],
+)
+def test_p0590_integ_cut_rejects_unexplained_curves(tmp_path, state):
+    """A matching curve count alone cannot demonstrate nine wing sections."""
+    for name in ("state_before", "control"):
+        (tmp_path / f"{name}.fsm").write_text(_cut_state(0))
+    (tmp_path / "state_after.fsm").write_text(state)
+    spec = PROBE_SPECS["CAD_CREATE_AUTO_CROSS_SECTIONS"]
+    assert spec.assert_effect(artifacts_in(tmp_path)) is False
 
 
 def obj(name, changed=False, formatted=False):

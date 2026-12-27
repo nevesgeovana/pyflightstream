@@ -119,11 +119,6 @@ _EXPERIMENTS: tuple[tuple[str, str, Any], ...] = (
 )
 
 _MEANINGS: dict[str, str] = {
-    "ports": (
-        "Selects geometric port identities and their inlet or outlet role. The mesh "
-        "sidecar maps identities to surfaces; MATRIX supplies velocity and optional "
-        "profile filenames. An empty selection creates no ports and clears none."
-    ),
     "apply_trailing_edges": (
         "No line of the script carries its value. Mark trailing edges once with "
         "pyfs-mesh mark-boundaries; matrix runs preserve the saved geometry."
@@ -878,9 +873,9 @@ def render_guidelines(fs_version: str) -> str:
     routes.update({command: key for key, command in SOLVER_SETTING_COMMANDS.items()})
     routes.update(
         {
-            "CREATE_NEW_INLET": "setup [[ports]] + geometry [ports] + MATRIX velocity",
-            "CREATE_NEW_OUTLET": "setup [[ports]] + geometry [ports] + MATRIX velocity",
-            "SET_INLET_CUSTOM_PROFILE": "setup profile_variable + MATRIX profile filename",
+            "CREATE_NEW_INLET": "geometry [ports] + MATRIX velocity",
+            "CREATE_NEW_OUTLET": "geometry [ports] + MATRIX velocity",
+            "SET_INLET_CUSTOM_PROFILE": "[ports] profile_variable + MATRIX profile filename",
         }
     )
     view = registry.for_version(version)

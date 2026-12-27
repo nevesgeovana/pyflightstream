@@ -191,53 +191,46 @@ def _park_the_inlet_profile(
 
 
 def _setup_ports(case: SimCase, script: Script) -> None:
-    """Apply resolved port conditions during setup, preserving measured creation/staging order."""
-    if not case.solver.ports:
+    """Replace marked ports in reverse index order, then create in declaration order."""
+    ports = case.solver.ports
+    if not ports:
         return
-    if case.geometry is None or PurePath(case.geometry).suffix.lower() == SIMULATION_SUFFIX:
-        raise CampaignConfigError(
-            "saved or unknown geometry port indices are not proven empty; setup ports require "
-            "a fresh imported mesh until the saved port inventory is established"
-        )
     if case.solver.delete_inlets or case.solver.delete_outlets:
-        raise CampaignConfigError("new setup ports cannot share a run with explicit port deletions")
-    seen: set[str] = set()
-    for port in case.solver.ports:
-        if port.kind is None:
-            raise CampaignConfigError("setup ports require an explicit inlet or outlet kind")
-        if port.boundary in seen:
-            raise CampaignConfigError("a boundary is assigned more than once to setup ports")
-        if port.boundary is not None:
-            seen.add(port.boundary)
-    # Native 26.124 uses one created-port sequence for both families.
-    # An outlet on mesh boundary 2 is port 1 alone, or port 2 after an inlet.
-    # RPT-081 preserves the negative controls and target-only remesh evidence.
-    port_index = 0
-    for port in case.solver.ports:
-        if port.boundary is None or port.velocity is None:
-            raise CampaignConfigError("setup ports must bind geometry identities and MATRIX values")
-        indices = _sidecar_surfaces(case, script, "setup", "[[ports]]", (port.boundary,))
-        if not indices:
-            continue
-        port_index += 1
-        _emit_port(case, script, port, port_index, indices[0])
+        raise CampaignConfigError("Declared ports cannot share a run with explicit port deletions.")
+    labels = script.entities.labels("boundaries")
+    for port in ports:
+        if port.boundary not in labels or port.velocity is None:
+            raise CampaignConfigError(
+                f"[ports.{port.port}] needs boundary {port.boundary!r} and MATRIX "
+                f"{port.velocity_variable}. Check the saved inventory and row."
+            )
+    if case.geometry and PurePath(case.geometry).suffix.lower() == SIMULATION_SUFFIX:
+        for index in range(len(ports), 0, -1):
+            kind = ports[index - 1].kind
+            script.emit("DELETE_INLET" if kind == "inlet" else "DELETE_OUTLET", index)
+    for index, port in enumerate(ports, 1):
+        assert port.boundary is not None
+        _emit_port(case, script, port, index, labels[port.boundary])
 
 
 def _emit_port(
-    case: SimCase, script: Script, port: PortBoundary, index: int, boundary: int
+    case: SimCase | None, script: Script, port: PortBoundary, index: int, boundary: int
 ) -> None:
     """Create one selected port, then remesh and attach its staged profile in native order."""
     name = "inlets" if port.kind == "inlet" else "outlets"
     command = "CREATE_NEW_INLET" if port.kind == "inlet" else "CREATE_NEW_OUTLET"
     profile = (
         _park_the_inlet_profile(case, script, port, index, name)
-        if port.profile is not None
+        if case is not None and port.profile is not None
         else None
     )
     script.emit(command, boundary, port.velocity)
-    if port.remesh is not None:
+    # The mesh saved by mark-boundaries survives port replacement.
+    saved = case and case.geometry and PurePath(case.geometry).suffix.lower() == SIMULATION_SUFFIX
+    if port.remesh is not None and not saved:
         mesh = port.remesh
-        unit_scale = _from_metres(case, script, f"{name} remesh radius")
+        # The marking pass sets metres immediately after import.
+        unit_scale = 1.0 if case is None else _from_metres(case, script, f"{name} remesh radius")
         script.emit(
             "REMESH_INLET" if name == "inlets" else "REMESH_OUTLET",
             index,

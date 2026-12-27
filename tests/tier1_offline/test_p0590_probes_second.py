@@ -548,3 +548,67 @@ def test_p0590_vsp_dependency(tmp_path, command, monkeypatch):
         assert "BOOLEAN_UNITE_MESH 2\n1 2" not in script
     else:
         assert "vsp.exe" in script
+
+
+FOURTH_COMMAND = "DETECT_LEADING_EDGE_WAKES_BY_SURFACE"
+
+
+def _fourth_mesh(trailing, leading):
+    return "\n".join(
+        [
+            "$MESH_START$",
+            "2",
+            "0",
+            "1",
+            "1,T,T,T",
+            "Wing",
+            "0,0,0",
+            "2",
+            "1,2,",
+            "3,3,",
+            "1,3,",
+            "2,4,",
+            "3,1,",
+            "T,T,",
+            f"{int(trailing)},{2 if leading else 0},",
+            "0,0,",
+            "0,0,",
+            "T,T,",
+            "0",
+            "4",
+            "1,1,0.2,0.4,",
+            "0,0.1,0.115470053838,0.230940107676,",
+            "0,0,0,0,",
+            "$MESH_END$",
+            "",
+        ]
+    )
+
+
+@pytest.mark.parametrize(
+    "count,marked,expected",
+    [(12, True, True), (0, True, False), (12, False, False), (0, False, False)],
+)
+def test_p0590_leading_requires_log_and_saved_edge(tmp_path, count, marked, expected):
+    spec = PROBE_SPECS[FOURTH_COMMAND]
+    (tmp_path / "state_before.fsm").write_text(_fourth_mesh(True, False))
+    (tmp_path / "state_after.fsm").write_text(_fourth_mesh(True, marked))
+    a = artifacts_in(tmp_path)
+    a = replace(
+        a,
+        log_after=(
+            f"{a.begin_marker}\n{count} vortex shedding edges marked "
+            f"on surface Wing\n{a.end_marker}\n"
+        ),
+    )
+    assert spec.assert_effect(a) is expected
+
+
+def test_p0590_leading_control_and_geometry(tmp_path):
+    spec = PROBE_SPECS[FOURTH_COMMAND]
+    script = generate_probe_script(spec, "27.060", tmp_path).render()
+    assert script.index("DETECT_TRAILING_EDGES_BY_SURFACE") < script.index(FOURTH_COMMAND + " 1")
+    assert (tmp_path / "wing.stl").exists()
+    (tmp_path / "state_before.fsm").write_text(_fourth_mesh(False, False))
+    (tmp_path / "state_after.fsm").write_text(_fourth_mesh(False, True))
+    assert spec.assert_effect(artifacts_in(tmp_path)) is None
