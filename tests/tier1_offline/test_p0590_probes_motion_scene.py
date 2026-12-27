@@ -23,6 +23,15 @@ SCENES = (
     "VIEW_RESIZE",
 )
 
+SCENE_SETTINGS = (
+    "SET_SCENE_COLORMAP_CUSTOM_MODE",
+    "SET_SCENE_COLORMAP_CUSTOM_RANGE",
+    "SET_SCENE_COLORMAP_POSITION",
+    "SET_SCENE_COLORMAP_SHADING",
+    "SET_SCENE_COLORMAP_SIZE",
+    "SET_SCENE_COLORMAP_TYPE",
+)
+
 
 @pytest.mark.requirement("FR-49")
 def test_p0590_scene_group_is_registered():
@@ -54,3 +63,16 @@ def test_p0590_scene_image_is_written(tmp_path: Path):
     assert spec.assert_effect(artifacts_in(tmp_path)) is False
     (tmp_path / "scene.bmp").write_bytes(b"BMimage")
     assert spec.assert_effect(artifacts_in(tmp_path)) is True
+
+
+@pytest.mark.requirement("FR-49")
+@pytest.mark.parametrize("command", SCENE_SETTINGS)
+def test_p0590_scene_settings_render_without_claiming_a_visual_effect(command: str, tmp_path: Path):
+    assert command in PROBE_SPECS
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
+    end = lines.index(f"PRINT PYFS_PROBE_END_{command}")
+    assert sum(line.split()[:1] == [command] for line in lines[begin + 1 : end]) == 1
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts_in(tmp_path)) is None

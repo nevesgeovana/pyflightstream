@@ -39,3 +39,18 @@ _spec(
     effect_note="the image file exists and has content; its visual contents are not judged",
     timeout_s=30.0,
 )
+
+for _command, _args in (
+    ("SET_SCENE_COLORMAP_CUSTOM_MODE", ("PRIMARY", "ENABLE")),
+    ("SET_SCENE_COLORMAP_CUSTOM_RANGE", ("PRIMARY", "ABOVE_AND_BELOW", 2.75, -1.25)),
+    ("SET_SCENE_COLORMAP_POSITION", ("PRIMARY", 123, 87)),
+    ("SET_SCENE_COLORMAP_SHADING", ("PRIMARY", "ENABLE", "DISABLE")),
+    ("SET_SCENE_COLORMAP_SIZE", ("PRIMARY", 271, 23)),
+    ("SET_SCENE_COLORMAP_TYPE", ("PRIMARY", "GRAYSCALE")),
+):
+    _spec(
+        command=_command,
+        build_target=_emit(_command, *_args),
+        assert_effect=_unobservable,
+        effect_note="the hidden colour bar cannot be inspected; continuation does not verify it",
+    )
