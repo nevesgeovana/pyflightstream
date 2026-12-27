@@ -57,10 +57,31 @@ def test_p0420_g52_profile_receipt_preparation_preserves_product_hold(tmp_path):
     # P0450-G52: the committed receipt closes the unmeasured 26.125 path.
     with pytest.raises(CommandArgumentError, match="CMP-26125_2026-10-16_bl-profile"):
         generate_probe_script(spec, "26.125", tmp_path, fsm=tmp_path / "solved.fsm")
+    with pytest.raises(CommandArgumentError, match="RPT-027"):
+        generate_probe_script(PROBE_SPECS["EXPORT_BL_VELOCITY_PROFILE"], "26.122", tmp_path)
     assert spec.timeout_s == 120.0
-    assert "EXPORT_BL_VELOCITY_PROFILE" not in PROBE_SPECS
+    assert "EXPORT_BL_VELOCITY_PROFILE" in PROBE_SPECS
     with pytest.raises(ValueError, match="unattended"):
         ProductsSpec(boundary_layer_velocity_profile=True)
+
+
+@pytest.mark.requirement("FR-49")
+def test_p0590_integ_profile_hold_records_unprobed_and_continues(tmp_path):
+    """An offline campaign accounts for the modal export and still runs PRINT."""
+    from pyflightstream.qa import ProbeOutcome, probe_version
+    from tests.tier1_offline.test_qa_probes import FakeFlightStream
+
+    export = "EXPORT_BL_VELOCITY_PROFILE"
+    delete = "DELETE_BL_VELOCITY_PROFILE"
+    run = probe_version(
+        "26.125", workroot=tmp_path, executor=FakeFlightStream(), commands=[export, delete, "PRINT"]
+    )
+    results = {result.command: result for result in run.results}
+    for command in (export, delete):
+        assert results[command].outcome is ProbeOutcome.UNPROBED
+        assert "CMP-26125_2026-10-16_bl-profile" in results[command].detail
+        assert results[command].script_sha256 is None
+    assert results["PRINT"].outcome is ProbeOutcome.VERIFIED
 
 
 def test_p0420_g52_profile_effect_requires_nonempty_output(tmp_path):
@@ -419,7 +440,7 @@ def test_the_force_plot_takes_the_split_26125_names_and_the_two_it_ran():
 
 @pytest.mark.requirement("FR-423")
 def test_every_probe_specification_builds_its_script_on_26125(tmp_path):
-    """P0370-S10-PROBE-SCRIPTS (FR-423): the campaign's scripts all build, offline."""
+    """P0370-S10-PROBE-SCRIPTS (FR-423): build or record the measured modal hold."""
     from pyflightstream.qa.probes import generate_probe_script
 
     fsm = tmp_path / "x.fsm"
@@ -431,11 +452,13 @@ def test_every_probe_specification_builds_its_script_on_26125(tmp_path):
             continue
         workdir = tmp_path / name
         workdir.mkdir()
+        if name in {"EXPORT_BL_VELOCITY_PROFILE", "DELETE_BL_VELOCITY_PROFILE"}:
+            with pytest.raises(CommandArgumentError, match="CMP-26125_2026-10-16_bl-profile"):
+                generate_probe_script(spec, "26.125", workdir, fsm=fsm)
+            continue
         text = generate_probe_script(spec, "26.125", workdir, fsm=fsm).render()
         # The wake-termination detection is accepted by 26.125 (PFS-2131.001).
         assert "AUTO_DETECT" not in text.replace("AUTO_DETECT_WAKE_TERMINATION_NODES", ""), name
         built += 1
-    # RPT-166 leaves three removed names outside this build's view. The
-    # SET_VORTICITY_LIFT_MODEL name probe adds one documented spelling without
-    # claiming a measured effect or restoring any removed command.
-    assert built == 237  # P0460 adds six specs; PFS-2187.04 adds the surface-export spec.
+    # PFS-2279: 378 catalog entries on 26.125, including the two held profile scripts.
+    assert built == 376
