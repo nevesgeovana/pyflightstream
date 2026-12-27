@@ -7,9 +7,94 @@ beam code) instead of the package's beam. The row names it as any FSI input,
 hashed, the point named by its row, and every call of your program archived and
 checked.
 
-## How a call runs
+## External modal program for a steady wing
 
-The new command accepts `--out` for the coupling run directory, for example
+**Availability.** Planning refuses this route on every build until a licensed
+run verifies the complete exchange. The two candidates are 26.127 and 27.060.
+Both need a separate measurement. You must hold a licence for your own
+external modal program. Install it outside the workspace, which you may share.
+
+Use one straight fixed wing in steady flow, one family, one section distribution, an OBJ mesh
+in metres and the full span without symmetry. Specify the fluid density
+in kg per cubic metre. Rotor and unsteady rows are refused. Check the program's validity
+for your structure, supports, units, interpolation and deflection range.
+Swept wings have no validation here.
+
+### Example for a wing
+
+Register the version you installed. Set the real path on each machine in
+the local file and keep that file private.
+
+```toml
+# inputs/structural_programs.toml
+modal = {path = "C:/tools/modal/program.exe", interface = "modal", version = "1.2"}
+```
+
+```toml
+# inputs/structural_programs.local.toml
+modal = "C:/tools/modal/program.exe"
+```
+
+For a steady row with `FSI: f020` and one section distribution on `Wing`,
+put the structural files next to the following input under `inputs/fsi/`.
+The external modal program reads the settings. File names there must match
+the names staged from `inputs`.
+
+```toml
+# inputs/fsi/f020.toml
+mode = "external"
+
+[external]
+program = "modal"
+inputs = ["wing.pch", "wing_nodes.csv"]
+timeout_s = 120
+
+[external.settings.structural]
+punch = "wing.pch"
+coords = "wing_nodes.csv"
+units = "mm-N-t-s"
+
+[external.settings.modes]
+policy = "frequency_cutoff"
+cutoff_hz = 120.0
+
+[coupling]
+families = ["Wing"]
+max_iterations = 30
+```
+
+The package supplies `aero`, `output`, `runtime.load_file` and
+`runtime.iteration_source`. Omit those entries from your settings.
+The launcher and each input are checked against their planned digests.
+Preparation runs once per point. Check `modal_prep.txt` if it fails or
+the manifest reports a different version. The solver starts only after
+preparation passes.
+
+With Direct RIGID the exchange follows OBJ vertex order. For example, at
+1.2 kg per cubic metre, 10 m/s and 2 square metres, a vertical force coefficient of 0.05 gives
+6 N. Each call uses the reference speed and area in `FSInodes.txt` and the
+density of the row. The package compares coordinates on the first call and
+counts vertices on every call. The original coordinates accompany the
+forces. It reads three finite translations in metres per vertex from a
+fresh `FSIDisp.txt`.
+
+The point's `fsi-provenance.json` records the preparation identity and input
+digests. Each `fsi_archive/call_NNNN/` holds the loads and call record.
+A missing or failed call makes the point `FAILED_EXECUTION` and the record
+names the first failure.
+
+### Result of a call
+
+The package checks the load and answer files at every step. To diagnose an
+error, open the first failed call's `call.json`. Compare the returned code
+with the captured program output and the three force components in
+`fsi_nodal_loads.txt`.
+
+## External program with a structural node file
+
+### How a call runs
+
+The command accepts `--out` for the coupling run directory, for example
 `pyfs-fsi external --out point`; it does not accept `--dir`.
 
 The solver's aeroelastic coupling calls the package's step `pyfs-fsi external`
@@ -29,7 +114,7 @@ in the point folder at every coupling iteration, and that step:
 A call that fails a check writes `pyfs_fsi_error.log` and returns a nonzero
 code. How the solver responds to that code has not been measured.
 
-## The file exchange
+### The file exchange
 
 It is the exchange the package's own beam uses:
 
@@ -39,7 +124,7 @@ It is the exchange the package's own beam uses:
 | `FSIDisp.txt` | your program, at each call | one `dx,dy,dz` row per structural node, in metres, comma separated, in the node file's order |
 | the node file | you, once | one `x,y,z` row per node, in metres, in the reference frame |
 
-## The input
+### The input
 
 ```toml
 # inputs/fsi/f010.toml
@@ -67,7 +152,7 @@ an unsteady row couples once per time step inside the march.
 The point folder receives `fsi-provenance.json`: the digests of the program, the
 node file and every declared input, and the route taken.
 
-## What is refused
+### What is refused
 
 - A program, node file or declared input that is not a file under
   `inputs/fsi/`; a node file with no node.
