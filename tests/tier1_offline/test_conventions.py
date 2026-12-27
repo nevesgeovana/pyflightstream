@@ -220,6 +220,9 @@ _DIMENSIONLESS_OR_DEBT = {
 #: "mm" once, so its millimetre fields keep the contract's names; the rest are normalized
 #: curve parameters in [0, 1]. Keyed by the model's dotted name so the exemption stays local.
 _MODEL_DIMENSIONLESS_OR_DEBT: dict[str, dict[str, str]] = {
+    "pyflightstream.script.solver_setup.StratfordBulkSeparation": {
+        "pressure_coefficient": "dimensionless separated pressure coefficient (FSM-27.060 p.356)",
+    },
     "pyflightstream.geometry.component.Station": {
         "coordinate": "station coordinate along the station axis, mm by the record's units field",
     },

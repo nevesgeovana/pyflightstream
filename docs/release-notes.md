@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.59.0
+
+FlightStream 27.060 has its own command reference and build checks. See
+[Upgrading](upgrading.md) for the two changes to separation models and
+[Which build do I have](builds.md) for the printed identifiers.
+
 ## 0.42.0 - 2026-10-16
 
 This release reorganises the documentation site around Workspace CLI, Python API,

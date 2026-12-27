@@ -1,5 +1,17 @@
 # Upgrading
 
+## 0.59.0
+
+Select FlightStream 27.060 with `--fs-version 27.060` or set `FS_BUILD` to
+`27.060` in your matrix. The banner prints `2706` and build `20261216-093b8967`.
+The program filename still contains 2612. Check the banner when choosing
+the executable. This release has manual evidence only.
+
+On 27.060, specify `vortex_breakdown` as a boolean in each `axial_vortex_separation`
+assignment. Each `stratford_bulk_separation` assignment accepts `pressure_coefficient`
+with a default of 0.0. Both values precede the boundary list in the script. Leave
+both keys out on 26.127 and earlier (FSM-27.060 p.356, FSM-26.127 p.354).
+
 ## 0.58.2
 
 An `unsteady` row with no turning rotor can state the optional `J_CLOCK` key

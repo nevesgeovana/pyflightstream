@@ -343,6 +343,9 @@ CREATE_AXIAL_VORTEX_SEPARATION:
     "26.127": {status: documented, note: "FSM-26.127 p.354, unchanged from FSM-26.125 p.354"}
     "27.060": {status: documented, note: "FSM-27.060 p.356, adds a vortex breakdown switch before the boundary list.", args: [{name: name}, {name: num_boundaries}, {name: frame}, {name: body_axis}, {name: diameter}, {name: sharp_nose_vortices}, {name: vortex_breakdown, type: enum, values: [ENABLE, DISABLE]}, {name: boundary_indices}]}
   notes: >
+    On 27.060 the breakdown switch follows the sharp-nose switch
+    (FSM-27.060 p.356). Earlier signatures end with the sharp-nose switch
+    before any boundary list (FSM-26.127 p.354).
     Assigns the axial vortex separation model to a slender body. FRAME
     is the 1-based index of the coordinate system acting as the body
     axes, 1 being the reference frame, and BODY_AXIS names the body
@@ -409,7 +412,8 @@ CREATE_STRATFORD_BULK_SEPARATION:
     "26.127": {status: documented, note: "FSM-26.127 p.354, unchanged from FSM-26.125 p.354"}
     "27.060": {status: documented, note: "FSM-27.060 p.356, adds the separated pressure coefficient before the boundary list.", args: [{name: name}, {name: num_boundaries}, {name: pressure_coefficient, type: float}, {name: boundary_indices}], default: 0.0, default_ref: "FSM-27.060 p.356"}
   notes: >
-    The Stratford bulk separation model, which takes no diameter. As
+    FSM-27.060 p.356 adds the separated pressure coefficient (default 0.0).
+    The Stratford bulk separation model takes no diameter. As
     with the cylindrical command above, RPT-015 accepted it on 26.120
     where no manual documents it. The index-line form was run on 26.121
     only; 26.120 saw the -1 form alone.

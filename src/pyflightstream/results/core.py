@@ -806,6 +806,13 @@ EXPORT_CONVERSIONS: dict[str, ExportConversion] = {
     "EXPORT_SOLVER_ANALYSIS_PLOAD_BDF": ExportConversion(
         EXPORT_EXCLUDED, None, "nastran", "a Nastran bulk-data deck, read by the solver it feeds"
     ),
+    "FREE_SURFACE_WAVE_PROFILE_EXPORT": ExportConversion(
+        EXPORT_OWED,
+        None,
+        None,
+        "FSM-27.060 p.340 defines the section and offset. Reading the file needs an "
+        "observed wave profile from a licensed run.",
+    ),
     "FREE_SURFACE_EXPORT_TYPE": ExportConversion(
         EXPORT_EXCLUDED,
         None,

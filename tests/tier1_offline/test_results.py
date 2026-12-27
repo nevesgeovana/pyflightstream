@@ -1906,8 +1906,8 @@ def test_the_csv_refuses_a_row_that_is_not_four_numbers():
         parse_solver_analysis_csv(text, field="   ")
 
 
-def test_the_owed_tranche_is_the_boundary_layer_profile_and_the_plot_save():
-    """Two formats owed, and each note says what the debt is.
+def test_the_owed_exports_name_their_evidence_gaps():
+    """The wave profile joins the five formats still awaiting readers.
 
     The boundary-layer profile's note says why the SOLVER is the reason.
     That distinction is the whole content of the entry: every other owed
@@ -1933,6 +1933,7 @@ def test_the_owed_tranche_is_the_boundary_layer_profile_and_the_plot_save():
         "EXPORT_ALL_SURFACE_STREAMLINES",
         "EXPORT_6DOF_TRAJECTORY",
         "STABILITY_TOOLBOX_EXPORT",
+        "FREE_SURFACE_WAVE_PROFILE_EXPORT",
     }
     plot = owed["SAVE_PLOT_TO_FILE"].note
     assert "RPT-067" in plot and "never read as a coefficient source" in plot, plot
@@ -1947,12 +1948,9 @@ def test_every_default_set_export_now_has_a_parser_and_a_conversion():
     """The acceptance of PFS-2014.02, read off the classification itself.
 
     Default set means: not excluded, and not one of the entries that
-    export nothing. Every member of it but five names a parser, that parser
-    resolves to a callable, and the five that do not are the format the
-    solver will not write unattended, the solver's own plot save, whose
-    file is a display of the solve (G04 of 0.27.0, RPT-067), and the three
-    exports that entered the export phase in 0.40.0 (surface streamlines,
-    the 6-DOF trajectory and the stability toolbox coefficients).
+    export nothing. Every parsed entry names a callable. Six still need
+    readers for the boundary-layer profile, plot data, surface streamlines,
+    trajectory, stability coefficients and wave profile (FSM-27.060 p.340).
     """
     import importlib
 
@@ -1968,16 +1966,16 @@ def test_every_default_set_export_now_has_a_parser_and_a_conversion():
         for command, entry in EXPORT_CONVERSIONS.items()
         if entry.verdict not in (EXPORT_EXCLUDED, EXPORT_NOT_AN_EXPORT)
     }
-    assert len(default_set) == 15, (
-        f"the default set resolved {len(default_set)} command(s); twenty-five exports "
-        "less seven excluded and three that export nothing is fifteen"
+    assert len(default_set) == 16, (
+        f"the default set resolved {len(default_set)} command(s); twenty-six exports "
+        "less seven excluded and three that export nothing is sixteen"
     )
     parsed = {
         command: entry.parser
         for command, entry in default_set.items()
         if entry.verdict == EXPORT_PARSED
     }
-    assert len(parsed) == 10, f"ten of the fifteen are parsed today, not {len(parsed)}"
+    assert len(parsed) == 10, f"ten of the sixteen are parsed today, not {len(parsed)}"
     for command, dotted in parsed.items():
         assert dotted is not None
         module_name, _, attribute = dotted.rpartition(".")
@@ -2252,7 +2250,7 @@ def test_the_export_census_wording_matches_the_conversion_table():
     from pyflightstream.results.core import EXPORT_CONVERSIONS
 
     counts = Counter(entry.verdict for entry in EXPORT_CONVERSIONS.values())
-    words = {10: "ten", 25: "twenty-five", 5: "five"}
+    words = {10: "ten", 26: "twenty-six", 6: "six"}
     doc = " ".join(results.__doc__.split())
     assert f"{words[counts['parsed']].capitalize()} of the {words[len(EXPORT_CONVERSIONS)]}" in doc
     assert f"{words[counts['owed']]} are owed" in doc

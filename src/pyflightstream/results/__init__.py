@@ -44,8 +44,8 @@ asked what it meant.
 the database as parsed, excluded, not-an-export or owed (PFS-2014.02),
 and the tier 1 suite compares its keys against the live census, so a new
 export command fails until somebody says which of the four it is. Ten of
-the twenty-five are parsed here; five are owed, and each entry says why the
-solver rather than this package is what stands in the way.
+the twenty-six are parsed here and six are owed. Their entries describe the
+evidence each reader needs.
 
 THE COLUMN LAYOUTS OF THE FIVE NEWEST FORMATS ARE PINNED
 (:data:`FORCE_DISTRIBUTION_COLUMNS` and its four siblings) rather than

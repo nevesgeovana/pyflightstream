@@ -1141,8 +1141,8 @@ def markdown_build_table() -> str:
     keyed on the alias would offer a 26.12 owner a name their solver
     never prints, they would match one of the rows that does print
     "26.1", and they would leave with the identifier of a different
-    solver. The build number is what separates them, and it has been
-    unique across every install registered here.
+    solver. Even the build number can repeat: the two executables
+    registered as 26.126 and 26.127 share their banner (RPT-032).
 
     Returns
     -------
@@ -1162,8 +1162,8 @@ def markdown_build_table() -> str:
         "# Which build do I have",
         "",
         "Every FlightStream install prints its release name and its build "
-        "number when it starts. That PAIR is what identifies a build. "
-        f"Neither half does it alone: {_sharing_a_printed_name(versions)} "
+        "number when it starts. Use both to find candidate builds. "
+        f"{_sharing_a_printed_name(versions)} "
         "registered builds print the same release name as at least one "
         "other, and the name the vendor sells a build under is not always "
         "the name the binary prints.",
@@ -1207,11 +1207,11 @@ def markdown_build_table() -> str:
         lines.extend(
             [
                 f"A printed name marked (shared) is printed by more than one "
-                f"registered build: {names}. Match on the build number, "
-                "which is unique. Passing a shared release name to this "
-                "package is refused rather than resolved to one of the "
-                "builds, and the refusal lists the candidates by build "
-                "number.",
+                f"registered build: {names}. Match the entire build number, "
+                "including the suffix on 27.060. Builds 26.126 and 26.127 "
+                "share both values. Check the installed package against RPT-032 "
+                "and pass its canonical identifier. A shared release name "
+                "alone raises an error listing the candidates.",
                 "",
             ]
         )
