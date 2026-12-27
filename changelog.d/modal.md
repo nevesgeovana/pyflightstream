@@ -1,4 +1,5 @@
 - A steady fixed wing can declare an external modal program and exchange
   forces and translations per OBJ vertex. Preparation checks the registered
-  version. Missing or failed calls fail the point. Both candidate builds
+  version. The load reader accepts reference speed and area with or without
+  a colon in `FSInodes.txt`. Missing or failed calls fail the point. Both candidate builds
   require licensed verification before use.
