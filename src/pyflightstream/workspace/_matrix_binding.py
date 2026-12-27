@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import warnings
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -17,6 +18,8 @@ from pyflightstream._errors import InputArtifactError, PyflightstreamWarning
 from pyflightstream._retired_names import removed_setup_forms
 from pyflightstream.cases import Campaign, InputKey, SimCase, SolverSettings
 from pyflightstream.cases.matrix import MatrixRow
+from pyflightstream.cases.mesh import PortBoundary
+from pyflightstream.cases.settings import PORTS_MOVED
 from pyflightstream.workspace import CampaignWorkspace
 from pyflightstream.workspace._row_setup import resolve_stabilization, row_setup
 from pyflightstream.workspace.flight_condition import (
@@ -349,23 +352,6 @@ def _condition_defaults(setup: SetupArtifact, set_code: str) -> dict[str, float]
     return canonical_condition_defaults(defaults, condition_defaults_origin(set_code))
 
 
-def _validate_setup_ports(settings: dict, set_code: str) -> None:
-    ports = settings.get("ports", ())
-    if not isinstance(ports, (list, tuple)):
-        raise InputArtifactError(f"setup {set_code!r}: write ports as [[ports]] array tables")
-    for entry in ports:
-        if not isinstance(entry, dict) or not entry.get("port") or not entry.get("kind"):
-            raise InputArtifactError(
-                f"setup {set_code!r}: [[ports]] requires port and kind; map the identity "
-                "to its surface in boundaries.toml and put condition values in MATRIX."
-            )
-        if any(key in entry for key in ("boundary", "velocity", "profile", "profile_sha256")):
-            raise InputArtifactError(
-                f"setup {set_code!r}: [[ports]] selects velocity_variable/profile_variable; "
-                "surface identity belongs to boundaries.toml and condition values to MATRIX."
-            )
-
-
 def _recorded_names(settings: dict, set_code: str) -> set[str]:
     declared = settings.pop(_PRESET_RECORDED_ONLY_KEY, None)
     if declared is None:
@@ -521,7 +507,8 @@ def _solver_from_setup(setup: SetupArtifact, set_code: str) -> SolverSettings:
     setting can produce converged results for a condition nobody selected.
     """
     settings = dict(setup.settings)
-    _validate_setup_ports(settings, set_code)
+    if "ports" in settings:
+        raise InputArtifactError(f"setup {set_code!r}: {PORTS_MOVED}")
     declared_names = _recorded_names(settings, set_code)
     # Consume the stabilization pair before checking settings so emitted values
     # are not reported as recorded-only. Consume the flight-condition table too:
@@ -589,13 +576,44 @@ def _port_profile(
 
 
 def _bind_setup_ports(case: SimCase, inputs_dir: Path) -> SimCase:
-    """Bind setup port selections to geometry identities and this row's MATRIX values."""
-    if not case.solver.ports:
+    """Bind geometry ports after the row has supplied all of its variables."""
+    from pyflightstream.workspace.sidecars import ports_for_row
+
+    if not case.geometry:
         return case
-    raise InputArtifactError(
-        f"case {case.sim_id}: setup ports require a fresh mesh import, which the matrix no "
-        "longer performs. Prepare the ports in the saved simulation before planning."
-    )
+    ports = case.solver.ports or ports_for_row(Path(case.geometry), case.boundaries_file)
+    if not ports:
+        return case
+    if case.solver.delete_inlets or case.solver.delete_outlets:
+        raise InputArtifactError(
+            f"case {case.sim_id}: the geometry declares ports. Remove delete_inlets and "
+            "delete_outlets from this setup to preserve the port indices."
+        )
+    bound = []
+    for port in ports:
+        key = port.velocity_variable
+        assert key is not None
+        value = case.variables.get(key)
+        try:
+            if value is None or isinstance(value, bool):
+                raise ValueError
+            velocity = float(value)
+            if not math.isfinite(velocity):
+                raise ValueError
+        except (ValueError, TypeError) as error:
+            raise InputArtifactError(
+                f"case {case.sim_id}: add {key} to MATRIX with a finite velocity for "
+                f"[ports.{port.port}], boundary {port.boundary!r}."
+            ) from error
+        profile = (
+            _port_profile(case.variables, port.profile_variable, inputs_dir)
+            if port.profile_variable
+            else {}
+        )
+        bound.append(
+            PortBoundary.model_validate({**port.model_dump(), "velocity": velocity, **profile})
+        )
+    return case.model_copy(update={"solver": case.solver._with_ports(tuple(bound))})
 
 
 @dataclass
@@ -623,7 +641,7 @@ class _Binding:
 
 
 def _finish_bound_case(case: SimCase, inputs: Path) -> SimCase:
-    """Bind raw FSI marking and setup ports after the row inputs are resolved."""
+    """Bind raw FSI marking and geometry ports after the row inputs are resolved."""
     if (
         (case.fsi is not None or case.fsi_external is not None)
         and case.geometry

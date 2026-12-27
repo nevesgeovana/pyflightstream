@@ -47,7 +47,9 @@ def _port_script():
 
 def test_outlet_profile_is_refused_because_no_official_command_exists():
     with pytest.raises(ValueError, match="outlet profile has no documented native command"):
-        SolverSettings(ports=[{"port": "exit", "kind": "outlet", "profile_variable": "P"}])
+        from pyflightstream.cases.mesh import PortBoundary
+
+        PortBoundary(port="exit", kind="outlet", profile_variable="P")
 
 
 def test_proximity_and_remove_initialization_are_emitted_before_initialize():

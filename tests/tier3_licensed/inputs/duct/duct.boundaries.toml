@@ -4,6 +4,12 @@ boundaries = ["Inlet", "Outlet", "Wall"]
 units = "METER"
 [trailing_edges]
 none = true
-[ports]
-feed = "Inlet"
-exit = "Outlet"
+[ports.feed]
+boundary = "Inlet"
+kind = "inlet"
+velocity_variable = "FEED_VELOCITY"
+
+[ports.exit]
+boundary = "Outlet"
+kind = "outlet"
+velocity_variable = "EXIT_VELOCITY"

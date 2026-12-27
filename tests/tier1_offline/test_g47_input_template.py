@@ -517,10 +517,6 @@ def _shown(artifact: str, heading: str, data: list[dict], matrices: list[str]) -
         "`[probes.grids.u]`": [g.get("u", {}) for g in grids],
         "`[probes.grids.v]`": [g.get("v", {}) for g in grids],
         "`[probes.grids.refinement]`": [g.get("refinement", {}) for g in grids],
-        "`[[ports]]`": [e for f in data for e in f.get("ports", [])],
-        "`[ports.remesh]`": [
-            e.get("remesh", {}) for f in data for e in f.get("ports", []) if isinstance(e, dict)
-        ],
         "`[[actuator_operations]]`": [e for f in data for e in f.get("actuator_operations", [])],
         "`[[unsteady_solver_actions]]`": [
             e for f in data for e in f.get("unsteady_solver_actions", [])
@@ -703,7 +699,6 @@ def test_g47_the_setup_example_states_the_far_field_layers():
 #: it. Each is a misspelled key, or a line out of the file's form, that the
 #: reader of that kind must refuse.
 BREAKS: dict[str, tuple[str, str]] = {
-    "inputs/setups/s020.toml": ('kind = "inlet"', 'kind = "invalid"'),
     "inputs/fsi/f001.toml": ('mode = "calculated"', 'mode = "unsupported"'),
     "inputs/matrices/excel_campaign.fs": ("| FLIGHT_CONDITION ", "| FLIGHT_CONDITIONS "),
     "campaign.fs": ("| FLIGHT_CONDITION ", "| FLIGHT_CONDITIONS "),
@@ -715,7 +710,7 @@ BREAKS: dict[str, tuple[str, str]] = {
     f"inputs/{REFERENCE_POINTS_FILE}": ("\nx_m =", "\nx_mm ="),
     "inputs/geometries/aircraft/aircraft.boundaries.toml": ("\nboundaries =", "\nboundary ="),
     "inputs/geometries/wing_raw/wing_raw.obj.boundaries.toml": ("\ntolerance =", "\ntolerence ="),
-    "inputs/geometries/duct/duct.fsm.boundaries.toml": ("boundaries =", "boundary ="),
+    "inputs/geometries/duct/duct.obj.boundaries.toml": ('kind = "inlet"', 'kind = "invalid"'),
     "inputs/geometries/wing_cad/wing_cad.boundaries.toml": (
         "\nnum_curvature =",
         "\nnum_curvatre =",
