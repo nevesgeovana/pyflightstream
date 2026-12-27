@@ -67,6 +67,14 @@ def test_p0590_geometry_catalog_completeness():
         "CAD_CREATE_CURVE_DELETE_SELECTED",
         "CAD_CREATE_CURVE_DELETE_UNSELECTED",
         "CAD_CREATE_CONNECT_CURVES",
+        "CAD_BODY_ROTATE",
+        "CAD_CREATE_CROSS_SECTION",
+        "IMPORT_CAD",
+        "CONVERT_CAD_TO_MESH",
+        "CAD_CREATE_PROJECT_CURVE",
+        "CAD_CREATE_PROJECT_MULTI_CURVE",
+        "CAD_CREATE_SELF_MEDIAN_FROM_CURVES",
+        "CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS",
     }
     assert commands <= PROBE_SPECS.keys()
 
@@ -106,6 +114,75 @@ def test_p0590_created_curve_gains_coordinate(tmp_path, command):
 @pytest.mark.parametrize(
     "command",
     [
+        "CAD_CREATE_PROJECT_CURVE",
+        "CAD_CREATE_PROJECT_MULTI_CURVE",
+        "CAD_CREATE_SELF_MEDIAN_FROM_CURVES",
+        "CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS",
+    ],
+)
+def test_p0590_curves_gained(tmp_path, command):
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_BEGIN_{command}" in line)
+    end = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_END_{command}" in line)
+    assert (
+        sum(line == command or line.startswith(command + " ") for line in lines[begin + 1 : end])
+        == 1
+    )
+    artifacts = ProbeArtifacts(
+        workdir=tmp_path,
+        log_before="",
+        log_after="",
+        begin_marker="B",
+        end_marker="E",
+        execution=ExecutionResult(
+            return_code=0, wall_time_s=0.0, timed_out=False, log_text=None, stdout="", stderr=""
+        ),
+    )
+    before = "CrossSection; 0; 0; 0.75; 1; 0; 0.75\n"
+    (tmp_path / "reference.ccs").write_text(before, encoding="utf-8")
+    target = tmp_path / "curve.ccs"
+    target.write_text(before, encoding="utf-8")
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts) is False
+    target.write_text(before + "CrossSection; 1; 0; 0\n", encoding="utf-8")
+    assert spec.assert_effect(artifacts) is True
+
+
+@pytest.mark.parametrize("command", ["IMPORT_CAD", "CONVERT_CAD_TO_MESH"])
+def test_p0590_cad_import_or_conversion_adds_boundary(tmp_path, command):
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_BEGIN_{command}" in line)
+    end = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_END_{command}" in line)
+    assert (
+        sum(line == command or line.startswith(command + " ") for line in lines[begin + 1 : end])
+        == 1
+    )
+    artifacts = ProbeArtifacts(
+        workdir=tmp_path,
+        log_before="",
+        log_after="",
+        begin_marker="B",
+        end_marker="E",
+        execution=ExecutionResult(
+            return_code=0, wall_time_s=0.0, timed_out=False, log_text=None, stdout="", stderr=""
+        ),
+    )
+    one = "$MESH_START$\nheader\nheader\n1\n1,T,T,T\nControl\ncolour\n"
+    two = "$MESH_START$\nheader\nheader\n2\n1,T,T,T\nControl\ncolour\n2,T,T,T\nCAD\ncolour\n"
+    (tmp_path / "reference.fsm").write_text(one, encoding="utf-8")
+    target = tmp_path / "converted.fsm"
+    target.write_text(one, encoding="utf-8")
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts) is False
+    target.write_text(two, encoding="utf-8")
+    assert spec.assert_effect(artifacts) is True
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
         "CAD_CREATE_CURVE_DELETE_ALL",
         "CAD_CREATE_CURVE_DELETE_SELECTED",
         "CAD_CREATE_CURVE_DELETE_UNSELECTED",
@@ -138,4 +215,39 @@ def test_p0590_curve_count_changes(tmp_path, command):
     assert spec.assert_effect is not None
     assert spec.assert_effect(artifacts) is False
     after.write_text("CrossSection; 1; 0; 0\n", encoding="utf-8")
+    assert spec.assert_effect(artifacts) is True
+
+
+@pytest.mark.parametrize("command", ["CAD_BODY_ROTATE", "CAD_CREATE_CROSS_SECTION"])
+def test_p0590_geometry_export_has_distinctive_coordinate(tmp_path, command):
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_BEGIN_{command}" in line)
+    end = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_END_{command}" in line)
+    assert (
+        sum(line == command or line.startswith(command + " ") for line in lines[begin + 1 : end])
+        == 1
+    )
+    artifacts = ProbeArtifacts(
+        workdir=tmp_path,
+        log_before="",
+        log_after="",
+        begin_marker="B",
+        end_marker="E",
+        execution=ExecutionResult(
+            return_code=0, wall_time_s=0.0, timed_out=False, log_text=None, stdout="", stderr=""
+        ),
+    )
+    assert spec.assert_effect is not None
+    if command == "CAD_BODY_ROTATE":
+        output = tmp_path / "rotated.obj"
+        output.write_text("v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n", encoding="utf-8")
+        assert spec.assert_effect(artifacts) is False
+        output.write_text("v 0 0 0\nv -1 0 0\nv 0 1 0\nf 1 2 3\n", encoding="utf-8")
+    else:
+        (tmp_path / "reference.ccs").write_text("CrossSection; 2; 0; 0\n", encoding="utf-8")
+        output = tmp_path / "curve.ccs"
+        output.write_text("CrossSection; 2; 0; 0\n", encoding="utf-8")
+        assert spec.assert_effect(artifacts) is False
+        output.write_text("CrossSection; 2; 0; 0\nCrossSection; 0.37; 0; 0\n", encoding="utf-8")
     assert spec.assert_effect(artifacts) is True

@@ -5,14 +5,20 @@ Pipeline role: registers self-contained geometry evidence instruments.
 
 from pathlib import Path
 
-from pyflightstream.qa._spec_0400_gapbase import _ccs_sections
+from pyflightstream.qa._spec_0400_gapbase import _ccs_sections, _names, _obj
 from pyflightstream.qa._spec_0400_gapkit import (
     _ROOT_3D,
     _SECTION_TXT,
     _TIP_3D,
     _cad_session_ccs,
+    _export,
     _export_ccs,
+    _iges_import,
+    _import_box,
+    _import_wing,
+    _save,
     _wing_file,
+    iges_two_sheets_text,
 )
 from pyflightstream.qa._spec_kit import _emit, _named_frame, _seq, _spec
 from pyflightstream.qa.probes import ProbeArtifacts, fsm_changed, fsm_gained
@@ -159,5 +165,160 @@ _spec(
     epilogue=_export_curves,
     assert_effect=_one_curve_after,
     effect_note="two connected curves become one exported curve",
+    timeout_s=30.0,
+)
+
+
+def _rotated_sheet(artifacts: ProbeArtifacts) -> bool | None:
+    mesh = _obj(artifacts.workdir / "rotated.obj")
+    if mesh is None or not mesh[0] or not mesh[1]:
+        return None
+    return min(point[0] for point in mesh[0]) < -0.9
+
+
+_spec(
+    command="CAD_BODY_ROTATE",
+    prelude=_iges_import,
+    build_target=_emit("CAD_BODY_ROTATE", 1, "Z", 90.0),
+    epilogue=_seq(_emit("CONVERT_CAD_TO_MESH", 1), _export(1, "rotated.obj")),
+    assert_effect=_rotated_sheet,
+    effect_note="the converted sheet extends to x = -1 after a 90 degree rotation",
+    timeout_s=30.0,
+)
+
+
+def _section_coordinate_gained(artifacts: ProbeArtifacts) -> bool | None:
+    before = _ccs_sections(artifacts.workdir / "reference.ccs")
+    after = _ccs_sections(artifacts.workdir / "curve.ccs")
+    if not before or not after or not all(before) or not all(after):
+        return None
+    old = {point for section in before for point in section}
+    new = {point for section in after for point in section}
+    return any(abs(point[0] - 0.37) < 1e-6 for point in new - old)
+
+
+_spec(
+    command="CAD_CREATE_CROSS_SECTION",
+    prelude=_seq(
+        _import_box(hole=False, degenerate=False),
+        _emit("CAD_CREATE_INITIALIZE"),
+        _emit("CAD_CREATE_CURVE_LINE", 2.0, 0.0, 0.0, 3.0, 0.0, 0.0),
+        _emit("CAD_CREATE_CURVE_SELECT", -1),
+        _export_ccs("reference.ccs"),
+    ),
+    build_target=_emit("CAD_CREATE_CROSS_SECTION", 1, "YZ", 0.37, 1, 0),
+    epilogue=_export_curves,
+    assert_effect=_section_coordinate_gained,
+    effect_note="the cut adds exported points at x = 0.37",
+    timeout_s=30.0,
+)
+
+
+def _cad_target(script: Script, workdir: Path) -> None:
+    path = workdir / "two_sheets.igs"
+    path.write_text(iges_two_sheets_text(), encoding="utf-8")
+    script.emit("IMPORT_CAD", "MEDIUM", "TRUE", 20, path)
+
+
+def _add_control_wing(script: Script, workdir: Path) -> None:
+    script.emit("IMPORT", "METER", "STL", _wing_file(workdir, name="PYFS_CONTROL"), clear=False)
+
+
+def _boundary_added(artifacts: ProbeArtifacts) -> bool | None:
+    before = _names(artifacts.workdir / "reference.fsm")
+    after = _names(artifacts.workdir / "converted.fsm")
+    if before is None or after is None:
+        return None
+    return len(after) > len(before)
+
+
+_spec(
+    command="IMPORT_CAD",
+    prelude=_seq(_import_wing("PYFS_CONTROL"), _save("reference.fsm")),
+    build_target=_cad_target,
+    epilogue=_seq(_emit("CONVERT_CAD_TO_MESH", -1), _save("converted.fsm")),
+    assert_effect=_boundary_added,
+    effect_note="converting the imported CAD adds a boundary to the control wing",
+    timeout_s=30.0,
+)
+
+_spec(
+    command="CONVERT_CAD_TO_MESH",
+    prelude=_seq(_iges_import, _add_control_wing, _save("reference.fsm")),
+    build_target=_emit("CONVERT_CAD_TO_MESH", -1),
+    epilogue=_save("converted.fsm"),
+    assert_effect=_boundary_added,
+    effect_note="the converted CAD adds a boundary to the control wing",
+    timeout_s=30.0,
+)
+
+
+def _projected_point(artifacts: ProbeArtifacts) -> bool | None:
+    before = _ccs_sections(artifacts.workdir / "reference.ccs")
+    after = _ccs_sections(artifacts.workdir / "curve.ccs")
+    if not before or not after or not all(before) or not all(after):
+        return None
+    old = {point for section in before for point in section}
+    new = {point for section in after for point in section}
+    return any(
+        abs(point[0] - 1.0) < 1e-6 and abs(point[1]) < 1e-6 and abs(point[2]) < 1e-6
+        for point in new - old
+    )
+
+
+_projection_input = _seq(
+    _emit("NEW_SIMULATION"),
+    _emit("CAD_CREATE_INITIALIZE"),
+    _emit("CAD_CREATE_CURVE_LINE", 0.0, 0.0, 0.75, 1.0, 0.0, 0.75),
+    _emit("CAD_CREATE_CURVE_LINE", 0.0, 0.0, 0.75, 0.0, 0.0, 0.0),
+    _emit("CAD_CREATE_CURVE_SELECT", -1),
+    _export_ccs("reference.ccs"),
+)
+for _command, _project_args in (
+    ("CAD_CREATE_PROJECT_CURVE", (1, 1, "XY", 0.0, 0.0, -1.0, "RETAIN")),
+    ("CAD_CREATE_PROJECT_MULTI_CURVE", (1, 2, 1, "XY", "RETAIN")),
+):
+    _spec(
+        command=_command,
+        prelude=_projection_input,
+        build_target=_emit(_command, *_project_args),
+        epilogue=_export_curves,
+        assert_effect=_projected_point,
+        effect_note="the exported curves gain the projected point at (1, 0, 0)",
+        timeout_s=30.0,
+    )
+
+
+def _curve_count_increased(artifacts: ProbeArtifacts) -> bool | None:
+    before = _ccs_sections(artifacts.workdir / "reference.ccs")
+    after = _ccs_sections(artifacts.workdir / "curve.ccs")
+    if not before or not after or not all(before) or not all(after):
+        return None
+    return len(after) > len(before)
+
+
+_spec(
+    command="CAD_CREATE_SELF_MEDIAN_FROM_CURVES",
+    prelude=_seq(_cad_session_ccs(_SECTION_TXT), _export_ccs("reference.ccs")),
+    build_target=_emit("CAD_CREATE_SELF_MEDIAN_FROM_CURVES"),
+    epilogue=_export_curves,
+    assert_effect=_curve_count_increased,
+    effect_note="the exported curve count increases after the median is created",
+    timeout_s=30.0,
+)
+
+_spec(
+    command="CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS",
+    prelude=_seq(
+        _import_box(hole=False, degenerate=False),
+        _emit("CAD_CREATE_INITIALIZE"),
+        _emit("CAD_CREATE_CURVE_LINE", 2.0, 0.0, 0.0, 3.0, 0.0, 0.0),
+        _emit("CAD_CREATE_CURVE_SELECT", -1),
+        _export_ccs("reference.ccs"),
+    ),
+    build_target=_emit("CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS", 1, 3, 1),
+    epilogue=_export_curves,
+    assert_effect=_curve_count_increased,
+    effect_note="the exported curve count increases after the annular cuts",
     timeout_s=30.0,
 )
