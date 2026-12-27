@@ -114,10 +114,12 @@ from pyflightstream.run._sweep import (
 from pyflightstream.versions import resolve
 from pyflightstream.workspace import (
     MANIFEST_SCHEMA,
+    SIM_DATAPOINTS_DIR,
     CampaignWorkspace,
     RunRecord,
     RunStatus,
     WorkspaceError,
+    datapoint_dir_name,
     post_stages,
     stage_mesh_frame,
 )
@@ -1163,6 +1165,40 @@ def _resolve_campaign_continuation(state: _CampaignState) -> bool:
     return True
 
 
+def _modal_verdict(folder: Path, record: RunRecord) -> RunRecord:
+    """Give the first failed exchange priority over apparent solver completion."""
+    from pyflightstream.fsi._modal_interface import call_failure
+    from pyflightstream.fsi.external import EXTERNAL_CALLS_LOG
+
+    reason = call_failure(folder)
+    updates: dict[str, object] = {}
+    log = folder / EXTERNAL_CALLS_LOG
+    if log.is_file():
+        updates["outputs_sha256"] = {**record.outputs_sha256, EXTERNAL_CALLS_LOG: file_sha256(log)}
+    if reason:
+        updates.update(
+            status=RunStatus.FAILED_EXECUTION,
+            error=f"{reason}. {record.error}" if record.error else reason,
+        )
+    return record.model_copy(update=updates) if updates else record
+
+
+def _record_modal_calls(state: _CampaignState, record: RunRecord) -> RunRecord:
+    structure = state.case.fsi_external
+    if structure is None or structure.modal is None or record.status == RunStatus.SUBMITTED:
+        return record
+    if record.status == RunStatus.FAILED_SCRIPT:
+        if "modal program preparation" in (record.error or ""):
+            return record.model_copy(update={"status": RunStatus.FAILED_EXECUTION})
+        return record
+    folder = (
+        state.sim_dir
+        / SIM_DATAPOINTS_DIR
+        / datapoint_dir_name(PointName(point_name(state.case, state.point)))
+    )
+    return _modal_verdict(folder, record)
+
+
 def _execute_campaign_point(state: _CampaignState) -> None:
     """Execute campaign point."""
     # FR-78: the point is named as it STARTS, not when it ends. A
@@ -1234,6 +1270,7 @@ def _execute_campaign_point(state: _CampaignState) -> None:
             for name in (STATE_FILE, LOG_FILE):
                 (folder / name).unlink(missing_ok=True)
         _restore_archived_outputs(state.archived)
+    record = _record_modal_calls(state, record)
     # And as it ENDS, with the status, so the two lines bracket the
     # wait and a reader can see which point a warning between them
     # belonged to.
