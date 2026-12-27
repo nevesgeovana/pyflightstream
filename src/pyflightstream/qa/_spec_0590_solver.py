@@ -238,3 +238,70 @@ for _command, _args in (
         assert_effect=fsm_gained(_args[0], strict=False),
         effect_note="a changed saved-state line gains the separation model name",
     )
+
+
+# Solver settings use explicit controls or a created object before deletion.
+_spec(
+    command="CREATE_STRATFORD_BULK_SEPARATION",
+    prelude=_geometry,
+    build_target=_emit("CREATE_STRATFORD_BULK_SEPARATION", "PYFS_STRATFORD_SEP", 1, [2]),
+    save_state=True,
+    assert_effect=fsm_gained("PYFS_STRATFORD_SEP", strict=False),
+    effect_note="a changed saved-state line gains the separation model name",
+)
+_spec(
+    command="DELETE_SEPARATION",
+    prelude=_seq(
+        _geometry,
+        _emit("CREATE_AXIAL_VORTEX_SEPARATION", "PYFS_DELETE_SEP", 1, 1, "X", 0.5, "ENABLE", [2]),
+    ),
+    preconditions=("CREATE_AXIAL_VORTEX_SEPARATION",),
+    build_target=_emit("DELETE_SEPARATION", 1),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after deleting the separation model",
+)
+for _set, _delete in (
+    ("SET_THIN_BOUNDARIES", "DELETE_THIN_BOUNDARIES"),
+    ("SET_VISCOUS_EXCLUDED_BOUNDARIES", "DELETE_VISCOUS_EXCLUDED_BOUNDARIES"),
+):
+    _spec(
+        command=_delete,
+        prelude=_seq(_geometry, _emit(_set, 1, [2])),
+        preconditions=(_set,),
+        build_target=_emit(_delete),
+        save_state=True,
+        assert_effect=fsm_changed(strict=False),
+        effect_note="the saved simulation changes after clearing the boundary list",
+    )
+_spec(
+    command="SET_THIN_BOUNDARIES",
+    prelude=_seq(_geometry, _emit("SET_THIN_BOUNDARIES", 1, [1])),
+    preconditions=("SET_THIN_BOUNDARIES",),
+    build_target=_emit("SET_THIN_BOUNDARIES", 1, [2]),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after choosing another thin boundary",
+)
+_spec(
+    command="DISABLE_SOLVER_REF_VELOCITY",
+    prelude=_emit("SOLVER_SET_REF_VELOCITY", 17.25),
+    preconditions=("SOLVER_SET_REF_VELOCITY",),
+    build_target=_emit("DISABLE_SOLVER_REF_VELOCITY"),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after disabling the set reference velocity",
+)
+for _command, _before, _after in (
+    ("SET_SURFACE_ROUGHNESS", 0.0, 173.25),
+    ("SOLVER_STABILIZATION", 0.0, 0.73),
+):
+    _spec(
+        command=_command,
+        prelude=_emit(_command, _before),
+        preconditions=(_command,),
+        build_target=_emit(_command, _after),
+        save_state=True,
+        assert_effect=fsm_gained(str(_after), strict=False),
+        effect_note="a changed saved-state line gains the distinctive setting value",
+    )

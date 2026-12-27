@@ -161,3 +161,34 @@ def test_p0590_separation_builds_and_detects_effect(command, version, tmp_path):
     changed = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: SEPARATION[command])
     assert spec.assert_effect(same) is False
     assert spec.assert_effect(changed) is True
+
+
+SOLVER_SETTINGS = {
+    "CREATE_STRATFORD_BULK_SEPARATION": "PYFS_STRATFORD_SEP",
+    "DELETE_SEPARATION": "new",
+    "DELETE_THIN_BOUNDARIES": "new",
+    "DELETE_VISCOUS_EXCLUDED_BOUNDARIES": "new",
+    "DISABLE_SOLVER_REF_VELOCITY": "new",
+    "SET_SURFACE_ROUGHNESS": "173.25",
+    "SET_THIN_BOUNDARIES": "new",
+    "SOLVER_STABILIZATION": "0.73",
+}
+
+
+def test_p0590_solver_settings_catalog_is_complete():
+    assert SOLVER_SETTINGS.keys() <= PROBE_SPECS.keys()
+
+
+@pytest.mark.parametrize("command", sorted(SOLVER_SETTINGS))
+def test_p0590_solver_settings_builds_and_detects_effect(command, tmp_path):
+    spec = PROBE_SPECS[command]
+    text = generate_probe_script(spec, "26.127", tmp_path, fsm=tmp_path / "input.fsm").render()
+    target = text.split("PYFS_PROBE_BEGIN", 1)[1].split("PYFS_PROBE_END", 1)[0]
+    assert sum(line.split()[0] == command for line in target.splitlines() if line.split()) == 1
+    assert spec.assert_effect is not None
+    same = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: "old")
+    changed = SimpleNamespace(
+        saved_before=lambda: "old", saved_after=lambda: SOLVER_SETTINGS[command]
+    )
+    assert spec.assert_effect(same) is False
+    assert spec.assert_effect(changed) is True
