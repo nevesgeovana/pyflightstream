@@ -4923,9 +4923,48 @@ def test_p0590_separation(command, old, extra, head):
         ("CREATE_AIRFOIL_SEPARATION", ("Wing", -1, "HIGH_SWEEP"), "Wing -1 HIGH_SWEEP"),
     ],
 )
-def test_p0590_edition_signatures(command, args, expected):
-    """FSM-27.060 pp.301-303, 340, 348-349, 355, 365-366 and 382."""
-    script = Script("27.06")
+@pytest.mark.parametrize("build", ["26.127", "27.060"])
+def test_p0590_edition_signatures(build, command, args, expected):
+    """FSM-26.127 pp.299-301, 338, 346-347, 353, 363-364, 380 and FSM-27.060 two pages later."""
+    script = Script(build)
+    script.allow_broken(command, reason="Inspect the documented form offline")
     script.declare_existing(frames=1, motions=1)
     script.emit(command, *args)
     assert script.render().strip() == f"{command} {expected}"
+
+
+@pytest.mark.parametrize(
+    ("command", "args", "expected"),
+    [
+        (
+            "CAD_CREATE_AUTO_CROSS_SECTIONS",
+            (1, "X", 6, 2, 1, 1.0, "NONE", "MESH"),
+            "1 X 6 2 1 1.0 NONE MESH",
+        ),
+        ("NEW_OFF_BODY_STREAMTUBE", (1, 1, 0.5, 0.0, 0.0, 0.1, 3, 6), "1 1 0.5 0.0 0.0 0.1 3 6"),
+        ("EXPORT_BL_VELOCITY_PROFILE", (1, 0.1, 0.0, 0.3, "wall.txt"), "1 0.1 0.0 0.3\nwall.txt"),
+    ],
+)
+def test_p0590_forms26127_selectors_and_profile(command, args, expected):
+    """FSM-26.127 pp.300-301, 380 and 383. The profile path stays on its own line."""
+    script = Script("26.127")
+    script.allow_broken(command, reason="Inspect the documented form offline")
+    script.emit(command, *args)
+    assert script.render().strip() == f"{command} {expected}"
+
+
+@pytest.mark.parametrize(
+    ("command", "args"),
+    [
+        ("CAD_CREATE_CROSS_SECTION", (1, "XY", 0.0, 1, 0, "BODY")),
+        ("CAD_CREATE_AUTO_CROSS_SECTIONS", (1, "X", 6, 2, 1, 1.0, "NONE", "BODY")),
+        ("SET_SCENE_COLORMAP_TYPE", ("SECONDARY", "TURBO")),
+        ("NEW_OFF_BODY_STREAMLINE", (1, 0.0, 0.0, 0.0, "ENABLE")),
+        ("NEW_STREAMLINE_DISTRIBUTION", (1, 0.0, 0.1, 0.2, 1.0, 0.1, 0.2, 1)),
+    ],
+)
+def test_p0590_forms26127_refuses_invalid_choices(command, args):
+    script = Script("26.127")
+    script.allow_broken(command, reason="Check argument validation offline")
+    with pytest.raises(CommandArgumentError):
+        script.emit(command, *args)
