@@ -1588,7 +1588,27 @@ def _refuse_direct_morphing_off_its_route(
 
 
 def alignment_plan(folder: Path, cfg: FsiConfig, step: int) -> dict[str, Any]:
-    """Choose how to reach the saved solver step without writing files."""
+    """Choose how to reach the saved solver step without writing files.
+
+    Parameters
+    ----------
+    folder : Path
+        Point folder of the earlier run.
+    cfg : FsiConfig
+        Effective rotor configuration of the continuation.
+    step : int
+        Absolute solver step from the run record.
+
+    Returns
+    -------
+    dict
+        Both steps, state digest, action, clock and any gaps in the history.
+
+    Raises
+    ------
+    FsiInputError
+        The structural configuration or convergence log is incompatible.
+    """
     path = folder / STATE_FILE
     state = load_state(path)
     identity = config_sha256(cfg)
@@ -1670,7 +1690,22 @@ def _move_counters_to_solver(
 
 
 def resume_structure(archive: Path, work: Path, plan: dict[str, Any]) -> None:
-    """Stage structural history before launch, replaying at most one real export."""
+    """Stage structural history before launch, replaying at most one real export.
+
+    Parameters
+    ----------
+    archive : Path
+        Archived point folder with the original history and solver exports.
+    work : Path
+        New point folder with the regenerated inputs.
+    plan : dict
+        Solver step and structural action returned by alignment_plan.
+
+    Raises
+    ------
+    FsiInputError
+        The archive changed after planning or the callback refused its inputs.
+    """
     cfg = load_config(work / CONFIG_FILE)
     step = plan["solver_step"]
     verified = alignment_plan(archive, cfg, step)

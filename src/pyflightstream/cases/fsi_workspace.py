@@ -90,7 +90,6 @@ __all__ = [
     "aeroelastic_rbf_type",
     "aeroelastic_surface_ids",
     "blade_mesh_frame",
-    "check_saved_coupling",
     "direct_morphing_refusal",
     "emit_aeroelastic_rbf_type",
     "emit_steady_aeroelastic_analysis",
@@ -101,6 +100,7 @@ __all__ = [
     "quasi_steady_fsi_config",
     "refuse_lines_after_steady_analysis",
     "reopen_coupling",
+    "saved_callback_command",
     "steady_aeroelastic_finished",
     "structural_node_layout",
     "validate_workspace_fsi",
@@ -1085,8 +1085,27 @@ def _check_continuation_route(build: str, route: str, *, licensed_probe: bool = 
         )
 
 
-def check_saved_coupling(case: SimCase, saved: str) -> str:
-    """Check the inherited mapping and return its stored command."""
+def saved_callback_command(case: SimCase, saved: str) -> str:
+    """Check the inherited mapping before opening a saved rotor simulation.
+
+    Parameters
+    ----------
+    case : SimCase
+        Rotor row with its structural configuration.
+    saved : str
+        Path of the simulation collected at the end of the previous march.
+
+    Returns
+    -------
+    str
+        Structural command stored by the stopped solver.
+
+    Raises
+    ------
+    CampaignConfigError
+        The coupling is inactive, the mapping or units differ, or the step
+        counter names an absent interpreter.
+    """
     from pyflightstream._fsm import saved_coupling, saved_length_unit, saved_solver_actions
 
     from ._unsteady_actions import UNSTEADY_COUNTER_ACTION
@@ -1121,10 +1140,22 @@ def check_saved_coupling(case: SimCase, saved: str) -> str:
 
 
 def reopen_coupling(case: SimCase, script: Script, saved: str, interpreter: str) -> None:
-    """Inherit the saved mapping and change only a stale callback command."""
+    """Inherit the saved mapping and change only a stale callback command.
+
+    Parameters
+    ----------
+    case : SimCase
+        Rotor row with its structural configuration.
+    script : Script
+        Script that just reopened the simulation with solver state enabled.
+    saved : str
+        Path of the simulation just opened.
+    interpreter : str
+        Executable path for the structural program on this machine.
+    """
     assert case.fsi is not None
     _check_continuation_route(script.version.canonical, case.fsi.morphing)
-    original = check_saved_coupling(case, saved)
+    original = saved_callback_command(case, saved)
     command = f'"{interpreter}" "{CALLBACK_FILE}"'
     if original != command:
         script.emit("SET_AEROELASTIC_STRUCTURAL_EXECUTION_COMMAND", command)

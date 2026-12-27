@@ -273,7 +273,7 @@ def _structural_restart(
         FAMILY_FILE,
         NODES_FILE,
         _check_continuation_route,
-        check_saved_coupling,
+        saved_callback_command,
     )
     from pyflightstream.cases.workflows import build_script, effective_fsi_config, select_workflow
 
@@ -304,7 +304,7 @@ def _structural_restart(
             f"state.json changed after run {previous.run_id} ended. Restore the original file."
         )
     try:
-        check_saved_coupling(case, str(saved))
+        saved_callback_command(case, str(saved))
         cfg = effective_fsi_config(case, version=script.version)
         assert cfg is not None
         alignment = alignment_plan(folder, cfg, step)
