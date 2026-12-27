@@ -414,7 +414,7 @@ SET_OUTFLOW_TRAILING_EDGES:
       note: "FSM-26.125 p.337 prints SET_OUTLET_TRAILING_EDGES in this place, as FSM-26.123 and FSM-26.124 did; not run on 26.125"
     "26.126": {"status": "removed", "successor": "SET_OUTLET_TRAILING_EDGES", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.337 prints SET_OUTLET_TRAILING_EDGES in this place, as FSM-26.123 and FSM-26.124 did; not run on 26.125"}
     "26.127": {"status": "removed", "note": "Carried from 26.126: neither FSM-26.125 nor FSM-26.127 prints it; no run on 26.127 yet. The 26.126 note: Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.337 prints SET_OUTLET_TRAILING_EDGES in this place, as FSM-26.123 and FSM-26.124 did; not run on 26.125", "successor": "SET_OUTLET_TRAILING_EDGES"}
-    "27.060": {status: removed, note: "Carried from 26.127: FSM-27.060 p.339 retains SET_OUTLET_TRAILING_EDGES in this position. No measurement on 27.060."}
+    "27.060": {status: removed, successor: SET_OUTLET_TRAILING_EDGES, note: "Carried from 26.127: FSM-27.060 p.339 retains SET_OUTLET_TRAILING_EDGES in this position. No measurement on 27.060."}
 
 SET_OUTLET_TRAILING_EDGES:
   layout: inline
