@@ -142,7 +142,9 @@ def test_p0440_rv2_sections_keep_sparse_surface_ids(tmp_path, additional):
         assert shadow.resolve_boundary("Blade2") == 4
     else:
         script = _built(case.model_copy(update={"pproc": pproc}))
-    assert "SURFACES 2\n1 4" in script.render()
+    lines = script.render().splitlines()
+    starts = [i for i, line in enumerate(lines) if line == "NEW_SURFACE_SECTION_DISTRIBUTION"]
+    assert [lines[i + 6 : i + 8] for i in starts] == [["SURFACES 1", "1"], ["SURFACES 1", "4"]]
     if additional:
         script.entities._delete_boundary(4)
         assert shadow.entities.boundary_indices() == (1, 4)

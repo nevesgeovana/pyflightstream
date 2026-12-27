@@ -682,7 +682,7 @@ class SectionDistribution(_LocatedSpec):
 
 
 class SectionsSpec(_SuggestsKeys):
-    """The ``[sections]`` table: NEW_SURFACE_SECTION_DISTRIBUTION per entry and plane.
+    """The ``[sections]`` table: NEW_SURFACE_SECTION_DISTRIBUTION per selected family and plane.
 
     Attributes
     ----------
@@ -694,7 +694,7 @@ class SectionsSpec(_SuggestsKeys):
         The command's INCLUDE_SYMMETRY argument, one value for the whole
         artifact, because symmetry is a property of the case.
     distributions : list of SectionDistribution
-        The distributions, one command per entry and plane.
+        The distributions, one command per selected family and plane.
     split : {'point', 'family', 'both'}
         The files the post writes of the sections and Cp tables: one per point
         (``<point>_sections.csv``, ``<point>_cp.csv``), one per point and family

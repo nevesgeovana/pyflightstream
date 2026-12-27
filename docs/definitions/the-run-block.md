@@ -75,12 +75,16 @@ are written without it.
 ### `J_CLOCK` and `RPM_CLOCK`, the clock rotor
 
 On an unsteady row with no turning rotor, the optional `J_CLOCK` input supplies
-a notional reference clock: `n = V / (J_CLOCK * D)` in rev/s and
-`DELTA_TIME = (DELTA_THETA / 360) * J_CLOCK * D / V`.
+a reference speed in rpm. Both `J_CLOCK` and `ADVANCE_RATIO` round
+`60 * V / (J * D)` to four decimal places before computing
+`DELTA_TIME = DELTA_THETA / (6 * RPM_CLOCK)`. This changes the reference
+speed by at most 0.00005 rpm and gives the same step for equal inputs.
 D is always the row reference's top-level `rotor_diameter_m`, never a rotor
 block's `diameter_m` and never selected by `CLOCK_MOTION`; a reference without
 `rotor_diameter_m` is refused by name.
-`REVOLUTIONS` counts these reference revolutions. `RPM_CLOCK` reports `60 * n`
+If a rotor block gives a different diameter, the plan warns with the rotor
+name and both diameters. The time step still uses `rotor_diameter_m`.
+`REVOLUTIONS` counts these reference revolutions. `RPM_CLOCK` reports the rounded speed
 and the output `J_CLOCK` is the ratio that speed implies against the point's
 free stream and this same reference diameter. The notional clock turns no mesh
 or rotor frame. Its recorded speed and diameter also define revolution windows.

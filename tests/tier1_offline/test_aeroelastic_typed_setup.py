@@ -82,6 +82,47 @@ def coupled_case(tmp_path):
     return _named_fsi_case(case)
 
 
+@pytest.mark.requirement("FR-3792")
+def test_p0590_fsi_import_checks_the_converted_mesh_and_records_its_frame(tmp_path):
+    import hashlib
+    from pathlib import Path
+
+    from pyflightstream._errors import InputArtifactError
+    from pyflightstream.run._points import staging_provenance
+    from pyflightstream.workspace import CampaignWorkspace
+    from pyflightstream.workspace.sidecars import stage_mesh_frame
+
+    case = coupled_case(tmp_path)
+    source = Path(case.geometry)
+    sidecar = source.with_suffix(".obj.boundaries.toml")
+    sidecar.write_text(
+        'mesh_frame = ["forward", "left", "up"]\n'
+        + sidecar.read_text().replace(
+            'detect = "auto"', 'file = "blade.te.txt"\nwake_termination_nodes = "end.txt"'
+        )
+    )
+    source.with_name("blade.te.txt").write_text("METER\n0,.05,.2\n")
+    source.with_name("end.txt").write_text("METER\n0,.1,.2\n")
+    workspace = CampaignWorkspace(tmp_path / "campaign")
+    workspace.stage_inputs(case.sim_id, [source])
+    staged = stage_mesh_frame(workspace.sim_dir(case.sim_id), source)
+    assert staged and "v -0 -.1 .2" in Path(staged).read_text()
+    row = case.model_copy(update={"geometry": staged, "outputs": [*case.outputs, "blade_log.txt"]})
+    _, preview = _lines(row.model_copy(update={"geometry": str(source)}))
+    assert "mesh_frame/blade.obj" in preview.pending_input_files
+    _, script = _lines(row)
+    assert staged in script.render()
+    assert "SELECT_MESH_NODE 2" in script.render()
+    assert any("-0.05" in str(body) for body in script.pending_input_files.values())
+    record = staging_provenance(workspace, case.sim_id, staged)["mesh_frame"]
+    assert record["declared"] == ["forward", "left", "up"]
+    assert record["converted_sha256"] == hashlib.sha256(Path(staged).read_bytes()).hexdigest()
+    assert record["source_sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
+    Path(staged).write_bytes(source.read_bytes())
+    with pytest.raises(InputArtifactError, match="staged FSI mesh differs"):
+        _lines(row)
+
+
 def test_selected_fsi_wires_existing_driver_and_stages_single_source(tmp_path):
     case = coupled_case(tmp_path)
     lines, script = _lines(case)

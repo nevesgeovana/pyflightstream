@@ -211,7 +211,7 @@ def test_p0540_a_sidecar_table_the_wheel_does_not_carry_is_warned_and_skipped(tm
     sector = build_sector(tmp_path)
     sidecar = sector.obj.with_name(f"{sector.obj.name}.boundaries.toml")
     text = sidecar.read_text(encoding="utf-8").rstrip() + "\n"
-    text += '\n[ports]\nfeed = "S"\n'
+    text += '\n[ports.feed]\nboundary = "S"\nkind = "inlet"\n'
     text += '\n[[import.operations]]\nop = "rename"\nsurface = "S"\nto = "Spin"\n'
     sidecar.write_text(text, encoding="utf-8")
     with pytest.warns(NotApplicableWarning, match=r"import\.operations.*ports"):

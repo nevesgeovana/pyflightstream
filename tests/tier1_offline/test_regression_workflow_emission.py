@@ -1770,6 +1770,26 @@ def _gaps_rt_sixdof___replace(old: str, new: str) -> str:
     return _GAPS_RT_SIXDOF__FREE_TO_PITCH.replace(old, new)
 
 
+@pytest.mark.parametrize("build", ["26.126", "26.127", "27.060"])
+@pytest.mark.requirement("FR-1085")
+def test_p0590_integ_body_force_frames(tmp_path, monkeypatch, build):
+    from pyflightstream.cases.workflows import _sixdof
+
+    # Exercise the emitter in isolation, including the rows awaiting campaign evidence.
+    monkeypatch.setattr(_sixdof, "refuse_unprobed_commands", lambda *args, **kwargs: None)
+    resolved = _gaps_rt_sixdof___resolved(tmp_path)
+    case = _gaps_rt_sixdof___case_for("unsteady").model_copy(update={"sixdof": resolved.spec})
+    script = Script(build)
+    script.declare_existing(frames=2, boundaries={"W": 1, "B": 2})
+    command = "CREATE_NEW_6DOF_EXTERNAL_FORCE"
+    script.allow_broken(command, reason="Offline force grammar check")
+    _sixdof._sixdof_motion(case, script, {"MRP": 3}, trajectory_file="track.txt")
+    lines = script.render().splitlines()
+    assert "SET_MOTION_COORDINATE_SYSTEM 1 3" in lines
+    suffix = "" if build == "26.126" else " 3 3"
+    assert f"{command} 1 0.25 0.0 0.0 0.0 0.01 0.0 0.0 -40.0{suffix}" in lines
+
+
 class TestGapsRtSixdof:
     """P0400-SIXDOF (FR-461): the SIXDOF row key frees a body to move under its loads.
 
@@ -2029,6 +2049,32 @@ def _gaps_rt_streamlines___tail(script: Script) -> str:
     lines = script.render().splitlines()
     first = next(i for i, line in enumerate(lines) if "STREAMLINE" in line or "STREAMTUBE" in line)
     return "\n".join(lines[first:]) + "\n"
+
+
+@pytest.mark.parametrize("build", ["26.126", "26.127", "27.060"])
+@pytest.mark.requirement("FR-1077")
+def test_p0590_integ_seed_forms(build):
+    from pyflightstream.cases.workflows._streamlines import _emit_line, _emit_tube
+
+    case = _gaps_rt_streamlines__steady_case()
+    seeds = _gaps_rt_streamlines___spec().streamlines
+    script = Script(build)
+    script.declare_existing(frames=1)
+    script.allow_broken("NEW_STREAMLINE_DISTRIBUTION", reason="Offline seed grammar check")
+    _emit_line(case, script, {}, seeds.lines[0], script)
+    _emit_tube(case, script, {"MRP": 2}, seeds.tubes[0], script)
+    tube = "NEW_OFF_BODY_STREAMTUBE 2 X -0.3 0.0 0.0 0.9 4 12\n"
+    if build == "26.126":
+        golden = (_GAPS_RT_STREAMLINES__GOLDENS / "p0400_streamlines_steady.txt").read_text()
+        start = golden.index("NEW_STREAMLINE_DISTRIBUTION")
+        assert script.render() == golden[start : golden.index("GENERATE_ALL_OFF_BODY_STREAMLINES")]
+    else:
+        expected = "NEW_STREAMLINE_DISTRIBUTION 1 -0.5 1.9 -0.1 -0.5 1.9 0.1 20\n"
+        assert script.render() == expected + tube
+        single = seeds.lines[0].model_copy(update={"count": 1})
+        with pytest.raises(CampaignConfigError, match="count to 2 or more"):
+            _emit_line(case, script, {}, single, script)
+        assert script.render() == expected + tube
 
 
 class TestGapsRtStreamlines:

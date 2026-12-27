@@ -23,6 +23,10 @@ is also the frame of the exported loads.
   that copy. The geometry library's file is never rewritten. The face order, the
   group names and the group order are those of the source, because the order of
   the faces moves the solver's results.
+- **Boundary points share the OBJ frame.** In FSI and `mark-boundaries`,
+  the trailing-edge, rim and wake-termination files follow the OBJ through
+  the same signed permutation before any import operations. Changing the
+  frame preserves the order of the vertices and the explicit node numbers.
 - **A saved simulation is not converted.** It is the solver's own file and is
   not rewritten offline: a `.fsm` that declares a frame other than the expected
   one is refused, naming the declaration. A mesh format other than OBJ declared

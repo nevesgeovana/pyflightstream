@@ -188,6 +188,13 @@
     "settings"
    ]
   },
+  "reports": {
+   "holds": "versioned JSON measurement reports",
+   "kinds": [
+    "superfile",
+    "sections"
+   ]
+  },
   "provenance": {
    "holds": "what produced the post",
    "kinds": [
@@ -1282,7 +1289,49 @@
  "polars": {
   "7001": {
    "description": "ROTOR_UNSTEADY",
-   "run_type": "steady"
+   "run_type": "steady",
+   "families": [
+    {
+     "FAMILY_ID": 1,
+     "FAMILY": "W",
+     "ROTOR_ID": null
+    },
+    {
+     "FAMILY_ID": 2,
+     "FAMILY": "B",
+     "ROTOR_ID": null
+    }
+   ],
+   "groups": [
+    {
+     "GROUP_ID": 0,
+     "GROUP": "TOTAL",
+     "origin": "default",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 1,
+     "GROUP": "AIRFRAME",
+     "origin": "default",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 101,
+     "GROUP": "g01",
+     "origin": "declared",
+     "members": [
+      1,
+      2
+     ]
+    }
+   ],
+   "rotors": []
   }
  }
 }

@@ -1,0 +1,5205 @@
+schema: pyflightstream-compat-report/1
+fs_version: '27.060'
+date: '2026-12-27'
+package_version: 0.58.2
+fs_exe: Flightstream_2612.exe
+fs_exe_sha256: withheld; build 20261216-093b8967
+executor: LocalExecutor, -hidden -script (as run; mechanism FSM-26.120 pp.279-280; argument spelling RPT-023)
+solver_identity:
+- 'Simcenter Flightstream version 2706, build #20261216-093b8967'
+summary:
+  verified: 26
+  broken: 13
+  removed: 0
+  unprobed: 350
+commands:
+  ACOUSTIC_SOURCES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_ACOUSTIC_OBSERVER:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ACOUSTIC_OBSERVERS_IMPORT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_ACOUSTIC_OBSERVER:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_ALL_ACOUSTIC_OBSERVERS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_ACOUSTIC_OBSERVER_TIME:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  COMPUTE_ACOUSTIC_SIGNALS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_ACOUSTIC_SIGNALS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_ACOUSTIC_SECTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_ACTUATOR:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_ACTUATOR_NAME:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_ACTUATOR_AXIS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_ACTUATOR_RADIUS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_PROP_ACTUATOR_RPM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_PROP_ACTUATOR_PROFILE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_PROP_ACTUATOR_THRUST:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_PROP_ACTUATOR_SWIRL:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ENABLE_ACTUATOR:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_ACTUATOR:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_ACTUATOR_WAKE_TYPE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SOLVER_CONVERGENCE_ITERATIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_MINIMUM_CP:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  REYNOLDS_AVERAGED_DRAG_FORCES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_MESH_INDUCED_WAKE_VELOCITY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_FARFIELD_LAYERS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_UNSTEADY_PRESSURE_AND_KUTTA:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_WAKE_TERMINATION_TIME_STEPS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_WAKE_ON_WAKE_INDUCTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ADDITIONAL_WAKE_RELAXATION_ITERATION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  AEROELASTIC_RBF_TYPE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  LAMINAR_SEPARATION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  KUTTA_JOUKOWSKI_LIFT_FORCES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  PRINT_ROTOR_INDUCED_VELOCITIES:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      the six-step rotor run logs numeric induced velocities'
+    expected: the six-step rotor run logs numeric induced velocities
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 4.36
+    return_code: 0
+    script_sha256: e84840202e2a05ccad94d5e9ebda0420b915ebc2a7a67bdd225517ca49b4052e
+  SET_ADAPTIVE_FIELD_GRID_REFINEMENT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ROTOR_INDUCED_VELOCITY_BLENDING:
+    outcome: unprobed
+    detail: 'the command ran without a script abort or logged error, but its effect is not observable
+      with the current instruments; asserted effect: matched rotor runs print different induced velocities
+      at 0.25 and 0.73'
+    expected: matched rotor runs print different induced velocities at 0.25 and 0.73
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: null
+      log_errors: []
+    wall_time_s: 10.71
+    return_code: 0
+    script_sha256: 1f6161f9fece87d6bf12ce6a4f74486e3132dc058d50b0bf8c43b791cc4a37cd
+  SET_WAKE_NUMERICAL_RELAXATION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_JET_WAKE_DECAY_NORMALIZED_LENGTH:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_WAKE_DECAY_CONSTANT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXECUTE_AEROELASTIC_ANALYSIS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ASSIGN_AEROELASTIC_SURFACES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ASSIGN_AEROELASTIC_COORDINATE_SYSTEMS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  IMPORT_AEROELASTIC_STRUCTURAL_NODES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_AEROELASTIC_STRUCTURAL_NODES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_AEROELASTIC_WORKING_DIRECTORY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_AEROELASTIC_POST_PROCESSING_SCRIPT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_AEROELASTIC_STRUCTURAL_EXECUTION_COMMAND:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_AEROELASTIC_ITERATIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_AEROELASTIC_COUPLING_IN_UNSTEADY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_AEROELASTIC_CONVERGENCE_THRESHOLD:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_DIRECT_AEROELASTIC_MESH_MORPHING:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_BASE_REGION:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: saved marking state against an unchanged control; 26.124 primary initialized, with
+      an independent no-initialization measurement; other supported builds without INITIALIZE_SOLVER.
+      The instrument read: {"primary": {"effect": true, "states": [{"bases": [], "edges": [], "groups":
+      [], "names": ["Body", "Rim"], "termination": 0}, {"bases": [["Rim", -0.2]], "edges": [], "groups":
+      [], "names": ["Body", "Rim"], "termination": 0}, {"bases": [], "edges": [], "groups": [], "names":
+      ["Body", "Rim"], "termination": 0}]}, "primary_initialized": "False"}'
+    expected: saved marking state against an unchanged control; 26.124 primary initialized, with an independent
+      no-initialization measurement; other supported builds without INITIALIZE_SOLVER
+    observation: '{"primary": {"effect": true, "states": [{"bases": [], "edges": [], "groups": [], "names":
+      ["Body", "Rim"], "termination": 0}, {"bases": [["Rim", -0.2]], "edges": [], "groups": [], "names":
+      ["Body", "Rim"], "termination": 0}, {"bases": [], "edges": [], "groups": [], "names": ["Body", "Rim"],
+      "termination": 0}]}, "primary_initialized": "False"}'
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 1.85
+    return_code: 0
+    script_sha256: f240d38badd7f419820b64b1c799964c73235b09efbc685dc91ab68f7a75d603
+  SET_BASE_REGION_CP:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: saved marking state against an unchanged control; 26.124 primary initialized, with
+      an independent no-initialization measurement; other supported builds without INITIALIZE_SOLVER.
+      The instrument read: {"primary": {"effect": true, "states": [{"bases": [["Rim", 0.0]], "edges":
+      [], "groups": [], "names": ["Body", "Rim"], "termination": 0}, {"bases": [["Rim", -0.35]], "edges":
+      [], "groups": [], "names": ["Body", "Rim"], "termination": 0}, {"bases": [["Rim", 0.0]], "edges":
+      [], "groups": [], "names": ["Body", "Rim"], "termination": 0}]}, "primary_initialized": "False"}'
+    expected: saved marking state against an unchanged control; 26.124 primary initialized, with an independent
+      no-initialization measurement; other supported builds without INITIALIZE_SOLVER
+    observation: '{"primary": {"effect": true, "states": [{"bases": [["Rim", 0.0]], "edges": [], "groups":
+      [], "names": ["Body", "Rim"], "termination": 0}, {"bases": [["Rim", -0.35]], "edges": [], "groups":
+      [], "names": ["Body", "Rim"], "termination": 0}, {"bases": [["Rim", 0.0]], "edges": [], "groups":
+      [], "names": ["Body", "Rim"], "termination": 0}]}, "primary_initialized": "False"}'
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 1.86
+    return_code: 0
+    script_sha256: 48003b94ec158cc1819be7cc9557b6f53577a95b270c5d01c0a3ec8e46c0abb4
+  SET_BASE_REGION_BENDING_ANGLE:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: the saved simulation gains the distinctive bending angle on a changed line'
+    expected: the saved simulation gains the distinctive bending angle on a changed line
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 1.93
+    return_code: 0
+    script_sha256: c1c8723e36962c432ec36f5e74fef0fa8e1f7770d81827a0bb6a9db869a442fd
+  DETECT_BASE_REGIONS_BY_SURFACE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_BASE_REGION_TRAILING_EDGES:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: saved marking state against an unchanged control; 26.124 primary initialized, with
+      an independent no-initialization measurement; other supported builds without INITIALIZE_SOLVER.
+      The instrument read: {"primary": {"effect": true, "states": [{"bases": [["Rim", 0.0]], "edges":
+      [], "groups": [], "names": ["Body", "Rim"], "termination": 0}, {"bases": [["Rim", 0.0]], "edges":
+      [[[2.0, -1.0, 0.0], 1], [[2.0, 0.0, -1.0], 1], [[2.0, 0.0, 1.0], 1], [[2.0, 1.0, 0.0], 1]], "groups":
+      ["Rim"], "names": ["Body", "Rim"], "termination": 0}, {"bases": [["Rim", 0.0]], "edges": [], "groups":
+      [], "names": ["Body", "Rim"], "termination": 0}]}, "primary_initialized": "False"}'
+    expected: saved marking state against an unchanged control; 26.124 primary initialized, with an independent
+      no-initialization measurement; other supported builds without INITIALIZE_SOLVER
+    observation: '{"primary": {"effect": true, "states": [{"bases": [["Rim", 0.0]], "edges": [], "groups":
+      [], "names": ["Body", "Rim"], "termination": 0}, {"bases": [["Rim", 0.0]], "edges": [[[2.0, -1.0,
+      0.0], 1], [[2.0, 0.0, -1.0], 1], [[2.0, 0.0, 1.0], 1], [[2.0, 1.0, 0.0], 1]], "groups": ["Rim"],
+      "names": ["Body", "Rim"], "termination": 0}, {"bases": [["Rim", 0.0]], "edges": [], "groups": [],
+      "names": ["Body", "Rim"], "termination": 0}]}, "primary_initialized": "False"}'
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 3.1
+    return_code: 0
+    script_sha256: 72722a4aae0679cc84c2be1977c8fa391b12e84f629606335e4a0186d75b18e0
+  DELETE_BASE_REGION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SELECT_BASE_REGION_FACES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  REMESH_BASE_REGION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_OUTLET_TRAILING_EDGES:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: the target reports marking four outlet edges on the named rim'
+    expected: the target reports marking four outlet edges on the named rim
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 4.21
+    return_code: 0
+    script_sha256: fad949dff18bc2df5550c60489d0e41abd401dace9542ed630210aa34b421962
+  SET_TRAILING_EDGE_TYPE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DISABLE_WAKE_NODES_ON_TRAILING_EDGE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  AUTO_DETECT_WAKE_TERMINATION_NODES:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: saved marking state against an unchanged control; 26.124 primary initialized, with
+      an independent no-initialization measurement; other supported builds without INITIALIZE_SOLVER.
+      The instrument read: {"primary": {"effect": true, "states": [{"bases": [], "edges": [[[2.0, 2.0,
+      0.0], 1]], "groups": ["Wing"], "names": ["Wing", "Body"], "termination": 0}, {"bases": [], "edges":
+      [[[2.0, 2.0, 0.0], 1]], "groups": ["Wing"], "names": ["Wing", "Body"], "termination": 1}, {"bases":
+      [], "edges": [[[2.0, 2.0, 0.0], 1]], "groups": ["Wing"], "names": ["Wing", "Body"], "termination":
+      0}]}, "primary_initialized": "False"}'
+    expected: saved marking state against an unchanged control; 26.124 primary initialized, with an independent
+      no-initialization measurement; other supported builds without INITIALIZE_SOLVER
+    observation: '{"primary": {"effect": true, "states": [{"bases": [], "edges": [[[2.0, 2.0, 0.0], 1]],
+      "groups": ["Wing"], "names": ["Wing", "Body"], "termination": 0}, {"bases": [], "edges": [[[2.0,
+      2.0, 0.0], 1]], "groups": ["Wing"], "names": ["Wing", "Body"], "termination": 1}, {"bases": [],
+      "edges": [[[2.0, 2.0, 0.0], 1]], "groups": ["Wing"], "names": ["Wing", "Body"], "termination": 0}]},
+      "primary_initialized": "False"}'
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 1.23
+    return_code: 0
+    script_sha256: ec3c398f8d646df576397345aa7115fccce0d6ec58a4b87727541fa20927b60c
+  SET_FREESTREAM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  FLUID_PROPERTIES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  AIR_ALTITUDE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DETECT_TRAILING_EDGES_BY_SURFACE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DETECT_WAKE_TERMINATION_NODES_BY_SURFACE:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: the saved termination count rises from zero to one with a complete node record'
+    expected: the saved termination count rises from zero to one with a complete node record
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 4.6
+    return_code: 0
+    script_sha256: fecfeed5b53d037f62076d5748ef203c8967cba032f859385aa93e1768bd7a88
+  MARK_WAKE_TERMINATION_NODES:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: saved marking state against an unchanged control; 26.124 primary initialized, with
+      an independent no-initialization measurement; other supported builds without INITIALIZE_SOLVER.
+      The instrument read: {"primary": {"effect": true, "states": [{"bases": [], "edges": [], "groups":
+      [], "names": ["Body", "Rim"], "termination": 0}, {"bases": [], "edges": [], "groups": [], "names":
+      ["Body", "Rim"], "termination": 1}, {"bases": [], "edges": [], "groups": [], "names": ["Body", "Rim"],
+      "termination": 0}]}, "primary_initialized": "False"}'
+    expected: saved marking state against an unchanged control; 26.124 primary initialized, with an independent
+      no-initialization measurement; other supported builds without INITIALIZE_SOLVER
+    observation: '{"primary": {"effect": true, "states": [{"bases": [], "edges": [], "groups": [], "names":
+      ["Body", "Rim"], "termination": 0}, {"bases": [], "edges": [], "groups": [], "names": ["Body", "Rim"],
+      "termination": 1}, {"bases": [], "edges": [], "groups": [], "names": ["Body", "Rim"], "termination":
+      0}]}, "primary_initialized": "False"}'
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 2.05
+    return_code: 0
+    script_sha256: 9f25ec96eeba4eca91e454805347e49cf94ff6354a03aff94e6d74ad8242bc28
+  DETECT_LEADING_EDGES_WAKES_BY_SURFACE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  IMPORT_WAKE_EDGES_FROM_FILE:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: saved marking state against an unchanged control; 26.124 primary initialized, with
+      an independent no-initialization measurement; other supported builds without INITIALIZE_SOLVER.
+      The instrument read: {"primary": {"effect": true, "states": [{"bases": [], "edges": [[[2.0, 0.0,
+      -1.0], 1]], "groups": ["Rim"], "names": ["Body", "Rim"], "termination": 0}, {"bases": [], "edges":
+      [[[2.0, 0.0, -1.0], 1], [[2.0, 0.0, 1.0], 2]], "groups": ["Rim", "Rim"], "names": ["Body", "Rim"],
+      "termination": 0}, {"bases": [], "edges": [[[2.0, 0.0, -1.0], 1]], "groups": ["Rim"], "names": ["Body",
+      "Rim"], "termination": 0}]}, "primary_initialized": "False"}'
+    expected: saved marking state against an unchanged control; 26.124 primary initialized, with an independent
+      no-initialization measurement; other supported builds without INITIALIZE_SOLVER
+    observation: '{"primary": {"effect": true, "states": [{"bases": [], "edges": [[[2.0, 0.0, -1.0], 1]],
+      "groups": ["Rim"], "names": ["Body", "Rim"], "termination": 0}, {"bases": [], "edges": [[[2.0, 0.0,
+      -1.0], 1], [[2.0, 0.0, 1.0], 2]], "groups": ["Rim", "Rim"], "names": ["Body", "Rim"], "termination":
+      0}, {"bases": [], "edges": [[[2.0, 0.0, -1.0], 1]], "groups": ["Rim"], "names": ["Body", "Rim"],
+      "termination": 0}]}, "primary_initialized": "False"}'
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 4.26
+    return_code: 0
+    script_sha256: 0a038a4c1296fdd509b9a46d37c760513bb3bdc196b7741b8c0d435f7636c89f
+  SET_FLUID:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      the fluid record changes from air to pure liquid water'
+    expected: the fluid record changes from air to pure liquid water
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 1.23
+    return_code: 0
+    script_sha256: 1175773094da4859282f17f0e5c8ab7e2a01d6da77a2809cf3c9f150ef53ff1d
+  DETECT_LEADING_EDGE_WAKES_BY_SURFACE:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      the diamond wing gains a leading-edge mark at (0,2,0) m'
+    expected: the diamond wing gains a leading-edge mark at (0,2,0) m
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 5.93
+    return_code: 0
+    script_sha256: 8ae1015abe9e53ecdff5c049f1040a51fa2ae179acdd79352dd983146977f084
+  CAD_BODY_DELETE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_BODY_MIRROR:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_BODY_ROTATE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_BODY_SCALE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_BODY_TRANSLATE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_BODY_SELECT_BY_THRESHOLD:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  IMPORT_CAD:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CONVERT_CAD_TO_MESH:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_INITIALIZE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_CAD_CREATE_MERGE_TOLERANCE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_CAD_CREATE_SPLINE_SEGMENTS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_CAD_CREATE_SPLINE_LOFT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_CAD_CURVATURE_REFINEMENT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_BOX:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_SPHERE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CYLINDER:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_SHEET:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CURVE_POINT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CURVE_LINE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CURVE_ARC:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CURVE_SELECT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CURVE_UNSELECT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CURVE_REVERSE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CURVE_DELETE_ALL:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CURVE_DELETE_SELECTED:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CURVE_DELETE_UNSELECTED:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_ROTATE_CURVES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_TRANSLATE_CURVES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_SCALE_CURVES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_PROJECT_CURVE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_PROJECT_MULTI_CURVE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_REORDER_CURVES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CONNECT_CURVES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_SELF_MEDIAN_FROM_CURVES:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: one closed foil becomes one open median within 5 mm of the chord'
+    expected: one closed foil becomes one open median within 5 mm of the chord
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 1.51
+    return_code: 0
+    script_sha256: 717b0e8ac105decae7ee1f3b1c8aef9cc1a932ad5029a8b8db2976e1d9a925a7
+  CAD_CREATE_CURVE_EXPORT_CCS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_IMPORT_CURVE_TXT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_IMPORT_CURVE_CCS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_IMPORT_CURVE_P3D:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_CROSS_SECTION:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: the cut adds exported points at x = 0.37'
+    expected: the cut adds exported points at x = 0.37
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 3.87
+    return_code: 0
+    script_sha256: 33a3293d17bbd760aadb7c81a4c8b2a49400b1599a57702abc1bdc601f009807
+  CAD_CREATE_AUTO_CROSS_SECTIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      three annular sections join the reference line on the spindle'
+    expected: three annular sections join the reference line on the spindle
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 5.02
+    return_code: 0
+    script_sha256: f58d1aeba1c5a23f1e5997a5b8041e136b499c6374faa3ffa3ea10394f7b9bc4
+  CAD_CREATE_WING_MESH_FROM_CCS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_FUSELAGE_MESH_FROM_CCS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_REVOLVE_MESH_FROM_CCS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CAD_CREATE_MIRROR_CURVES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_CCS_TE_BLEND_LENGTH:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DEFAULT_CCS_FUSELAGE_MESH_SETTINGS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_FUSELAGE_MESH_SUBDIVISIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_FUSELAGE_MESH_GROWTH_SCHEME:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_FUSELAGE_MESH_GROWTH_RATE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_FUSELAGE_MESH_PERIODICITY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_CCS_FUSELAGE_REFINEMENT_ZONE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_CCS_FUSELAGE_REFINEMENT_ZONES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_CCS_FUSELAGE_RELAXED_TE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_CCS_FUSELAGE_RELAXED_TE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_FUSELAGE_CCS_FILE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ASSIGN_SELECTED_CURVES_TO_CCS_FUSELAGE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DEFAULT_CCS_REVOLVE_MESH_SETTINGS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_REVOLVE_MESH_SUBDIVISIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_REVOLVE_MESH_GROWTH_SCHEME:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_REVOLVE_MESH_GROWTH_RATE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_REVOLVE_MESH_PERIODICITY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_CCS_REVOLVE_REFINEMENT_ZONE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_CCS_REVOLVE_REFINEMENT_ZONES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_CCS_REVOLVE_RELAXED_TE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_CCS_REVOLVE_RELAXED_TE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_REVOLVE_CCS_FILE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ASSIGN_SELECTED_CURVES_TO_CCS_REVOLVE_BODY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_CCS_WING_CONTROL_SURFACE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DEFAULT_CCS_WING_MESH_SETTINGS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_WING_MESH_SUBDIVISIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_WING_MESH_GROWTH_SCHEME:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_WING_MESH_GROWTH_RATE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_WING_MESH_PERIODICITY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_CCS_WING_REFINEMENT_ZONE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_CCS_WING_REFINEMENT_ZONES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_CCS_WING_MORPHING_SURFACE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_CCS_WING_FLAP_COVE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_CCS_WING_CONTROL_SURFACE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_WING_CCS_FILE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ASSIGN_SELECTED_CURVES_TO_CCS_WING:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_COORDINATE_SYSTEM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EDIT_COORDINATE_SYSTEM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_COORDINATE_SYSTEM_ORIGIN:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_COORDINATE_SYSTEM_AXIS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ROTATE_COORDINATE_SYSTEM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_COORDINATE_SYSTEM_NAME:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NORMALIZE_COORDINATE_SYSTEM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  TRANSLATE_COORDINATE_SYSTEM:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: the user frame origin moves from (1,0,0) to (1.5511,0.1,0.2) m'
+    expected: the user frame origin moves from (1,0,0) to (1.5511,0.1,0.2) m
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 3.97
+    return_code: 0
+    script_sha256: 8a29c85b5fba493e8e51a409c5270249d1b2d933f1ab52b4d712dca32d4b122c
+  DUPLICATE_COORDINATE_SYSTEM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  MIRROR_COORDINATE_SYSTEM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_COORDINATE_SYSTEM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  OPEN:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SAVEAS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_SIMULATION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CLOSE_FLIGHTSTREAM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_LOG:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  OUTPUT_SETTINGS_AND_STATUS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CLEAR_LOG:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: a fresh log export retains the end and resumption markers and loses the start'
+    expected: a fresh log export retains the end and resumption markers and loses the start
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 4.29
+    return_code: 0
+    script_sha256: c485c92590b306a2ccf8e64dfa5a9df3b5e11e20d1814822c6072f1479020d89
+  OUTPUT_SURFACE_INDICES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_FREE_SURFACE_TFI_MESH:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  FREE_SURFACE_EXPORT_TYPE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_FREE_SURFACE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  FREE_SURFACE_WAVE_PROFILE_EXPORT:
+    outcome: unprobed
+    detail: the exported logs lack a printed BEGIN or END sentinel; the target may have consumed an instrument
+      line as an argument. Inspect the probe grammar before promoting its observed effect
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: 8.46
+    return_code: 0
+    script_sha256: 34fa45115ee79b97bbc31680ac26795f6a8a1a2b36f5247711dcba2d993049e8
+  CREATE_NEW_INLET:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_INLET_CUSTOM_PROFILE:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: the rim inlet gains the four imported positions and speeds'
+    expected: the rim inlet gains the four imported positions and speeds
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 1.78
+    return_code: 0
+    script_sha256: 459fd0481c1084c8f32fac865de7fef4ae8ec826bce962ae3da086dcd0ad37b8
+  REMESH_INLET:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_INLET:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_OUTLET:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  REMESH_OUTLET:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_OUTLET:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  IMPORT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CCS_IMPORT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_SURFACE_MESH:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_SURFACES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  TRANSLATE_SURFACE_IN_FRAME:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  TRANSLATE_SURFACE_BY_FRAME:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: surface 1 follows the local frame translation of 0.1 m in X'
+    expected: surface 1 follows the local frame translation of 0.1 m in X
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 1.54
+    return_code: 0
+    script_sha256: 2f27fdbb46c7d426f70466483c10f152c38222c9d7a6750c28245d138b145bbc
+  SURFACE_SCALE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SURFACE_MIRROR:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SURFACE_LINEAR_COPY_PASTE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SURFACE_CIRCULAR_COPY_PASTE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SURFACE_SELECT_BY_ID:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SURFACE_SELECT_BY_THRESHOLD:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_SURFACE_FROM_SELECTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SURFACE_CUT_BY_PLANE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SURFACE_COMBINE:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: saved marking state against an unchanged control; 26.124 primary initialized, with
+      an independent no-initialization measurement; other supported builds without INITIALIZE_SOLVER.
+      The instrument read: {"M3_without_INITIALIZE_SOLVER": {"combined_added": [[2.0, 1.0, 1.25]], "combined_removed":
+      [[2.0, 1.0, 1.0]], "record_survives": true, "reference_added": [[2.0, 1.0, 1.25]], "reference_removed":
+      [[2.0, 1.0, 1.0]], "same_vertex": true, "termination_counts": [1, 1]}, "primary": {"effect": true,
+      "states": [{"bases": [], "edges": [], "groups": [], "names": ["Body", "Rim"], "termination": 0},
+      {"bases": [], "edges": [], "groups": [], "names": ["Body"], "termination": 0}, {"bases": [], "edges":
+      [], "groups": [], "names": ["Body", "Rim"], "termination": 0}]}, "primary_initialized": "False"}'
+    expected: saved marking state against an unchanged control; 26.124 primary initialized, with an independent
+      no-initialization measurement; other supported builds without INITIALIZE_SOLVER
+    observation: '{"M3_without_INITIALIZE_SOLVER": {"combined_added": [[2.0, 1.0, 1.25]], "combined_removed":
+      [[2.0, 1.0, 1.0]], "record_survives": true, "reference_added": [[2.0, 1.0, 1.25]], "reference_removed":
+      [[2.0, 1.0, 1.0]], "same_vertex": true, "termination_counts": [1, 1]}, "primary": {"effect": true,
+      "states": [{"bases": [], "edges": [], "groups": [], "names": ["Body", "Rim"], "termination": 0},
+      {"bases": [], "edges": [], "groups": [], "names": ["Body"], "termination": 0}, {"bases": [], "edges":
+      [], "groups": [], "names": ["Body", "Rim"], "termination": 0}]}, "primary_initialized": "False"}'
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 3.75
+    return_code: 0
+    script_sha256: 0da7b9c048c549e0ee690d4a38657d18263140c803566df1b70fc08d916069ab
+  SURFACE_AUTO_HOLE_FILL:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SURFACE_INVERT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SURFACE_RENAME:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: saved marking state against an unchanged control; 26.124 primary initialized, with
+      an independent no-initialization measurement; other supported builds without INITIALIZE_SOLVER.
+      The instrument read: {"primary": {"effect": true, "states": [{"bases": [], "edges": [], "groups":
+      [], "names": ["Body", "Rim"], "termination": 0}, {"bases": [], "edges": [], "groups": [], "names":
+      ["Body", "RenamedRim"], "termination": 0}, {"bases": [], "edges": [], "groups": [], "names": ["Body",
+      "Rim"], "termination": 0}]}, "primary_initialized": "False"}'
+    expected: saved marking state against an unchanged control; 26.124 primary initialized, with an independent
+      no-initialization measurement; other supported builds without INITIALIZE_SOLVER
+    observation: '{"primary": {"effect": true, "states": [{"bases": [], "edges": [], "groups": [], "names":
+      ["Body", "Rim"], "termination": 0}, {"bases": [], "edges": [], "groups": [], "names": ["Body", "RenamedRim"],
+      "termination": 0}, {"bases": [], "edges": [], "groups": [], "names": ["Body", "Rim"], "termination":
+      0}]}, "primary_initialized": "False"}'
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 1.94
+    return_code: 0
+    script_sha256: 4ce4b74657ef3ce7ca5622f7a4f9e4f76e431fe322b5647f2612c7e68807d49c
+  DELETE_SELECTED_FACES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_DEGENERATE_FACES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SELECT_MESH_NODE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  TRANSFORM_SELECTED_NODES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ROTATE_SURFACE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  BOOLEAN_UNITE_PATH:
+    outcome: unprobed
+    detail: 'the command ran without a script abort or logged error, but its effect is not observable
+      with the current instruments; asserted effect: the executable setting has no separate readback and
+      a union also needs OpenVSP'
+    expected: the executable setting has no separate readback and a union also needs OpenVSP
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: null
+      log_errors: []
+    wall_time_s: 6.72
+    return_code: 0
+    script_sha256: 9a034ef0e4dbead4913de342a61a2501a4fcb13eae707e0268d09c0cf2025693
+  BOOLEAN_UNITE_MESH:
+    outcome: broken
+    detail: 'script processing aborted at the command: the log exported before it exists, the one after
+      it never appeared (END sentinel missing); the solver said: ERROR | Syntax | BOOLEAN_UNITE_MESH |
+      Command syntax is invalid | Refer to user documentation for correct syntax.; ERROR | Scripting |
+      N/A | Error in script ''<probe folder>\probe_script.txt'' at line 27: '''' | Review command syntax
+      and arguments.'
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: false
+      effect: null
+      log_errors:
+      - ERROR | Syntax | BOOLEAN_UNITE_MESH | Command syntax is invalid | Refer to user documentation
+        for correct syntax.
+      - 'ERROR | Scripting | N/A | Error in script ''<probe folder>\probe_script.txt'' at line 27: ''''
+        | Review command syntax and arguments.'
+    wall_time_s: 4.03
+    return_code: 0
+    script_sha256: ce0810e30d258f0db13a09362679f9957b3c55b4ddd61143fe0c6087e55564b5
+  WRAPPER_SET_INPUT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  WRAPPER_SET_GLOBAL_SIZE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  WRAPPER_SET_VERTEX_PROJECTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  WRAPPER_SET_ANISOTROPY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  WRAPPER_CREATE_LOCAL_CONTROL:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  WRAPPER_EDIT_LOCAL_CONTROL:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  WRAPPER_DELETE_ALL_LOCAL_CONTROLS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  WRAPPER_NEW_VOLUME_CONTROL:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  WRAPPER_DELETE_ALL_VOLUME_CONTROLS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  WRAPPER_EXECUTE:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: surface 2 after transfer has a different face count from input surface 1'
+    expected: surface 2 after transfer has a different face count from input surface 1
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 1.53
+    return_code: 0
+    script_sha256: b4a40a24d57ed9cba951e5fcc9e8c27955c52dbad8557ac0f631ecb27adf270c
+  WRAPPER_TRANSFER:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_MOTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_BOUNDARIES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_MOVING_FRAMES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_COORDINATE_SYSTEM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_START_TIME:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_ROTOR_AXIS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_ROTOR_RPM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_SLIPSTREAM_WAKE_STABILIZATION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_FSI_EXECUTABLE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_FSI_STRUCTURAL_NODES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_MOTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_MASS_PROPERTIES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_GRAVITY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_CUSTOM_TABLE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_6DOF_INITIAL_VELOCITY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_6DOF_INITIAL_ANGULAR_VELOCITY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MOTION_6DOF_ACTIVE_VARIABLES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_6DOF_EXTERNAL_FORCE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_6DOF_CUSTOM_FORCE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_6DOF_SPRING_FORCE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_6DOF_EXTERNAL_FORCE:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      motion 1 loses just its single external load of 500 N along Z'
+    expected: motion 1 loses just its single external load of 500 N along Z
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 1.31
+    return_code: 0
+    script_sha256: aba03029834af0599c882e76ecfbb6ec58bdbde66d2cf0d5a712934359e490d8
+  SET_6DOF_MOTION_SYMMETRY_LOADS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_6DOF_TRAJECTORY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_PLOT_TYPE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SAVE_PLOT_TO_FILE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_PROBE_POINT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_PROBE_LINE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  UPDATE_PROBE_POINTS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  PROBE_POINTS_IMPORT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_PROBE_POINTS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_PROBE_POINTS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_AOA:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_SIDESLIP:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_VELOCITY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_MACH_NUMBER:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_ITERATIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_CONVERGENCE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_FORCED_ITERATIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_REF_VELOCITY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_REF_MACH_NUMBER:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_REF_AREA:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_SET_REF_LENGTH:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_MAX_PARALLEL_THREADS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_COLORMAP_TYPE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_COLORMAP_SIZE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_COLORMAP_POSITION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_COLORMAP_SHADING:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_COLORMAP_CUSTOM_MODE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_COLORMAP_CUSTOM_RANGE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  VIEW_RESIZE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CHANGE_SCENE_TO_CAD:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CHANGE_SCENE_TO_GEOMETRY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CHANGE_SCENE_TO_SOLVER:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CHANGE_SCENE_TO_PLOTS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SAVE_SCENE_AS_IMAGE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_DEFAULTVIEW:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_XY_POSITIVE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_XY_NEGATIVE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_XZ_POSITIVE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_XZ_NEGATIVE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_YZ_POSITIVE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_YZ_NEGATIVE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  STOP:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  PRINT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  RUN_SCRIPT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ADD_USER_NOTE:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      the saved note block gains or loses the unique trial text'
+    expected: the saved note block gains or loses the unique trial text
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 7.02
+    return_code: 0
+    script_sha256: f557e2efd4f1c570fafcd15613a720f452fb313d04c089263e5f7d748d0dafc5
+  IMPORT_USER_NOTE:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      the saved note block gains or loses the unique trial text'
+    expected: the saved note block gains or loses the unique trial text
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 2.45
+    return_code: 0
+    script_sha256: e6d3b0fc33fe312fa5d743669621274d3bccb3d3f50a55147251fb24a04410d1
+  USER_NOTES_APPEND_TO_OUTPUT:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      the loads export includes the unique note text'
+    expected: the loads export includes the unique note text
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 4.37
+    return_code: 0
+    script_sha256: 55a3133d272b434a29d44e7f2e286c33bd43384b6a90e96c6cb7d1373d3d3d5a
+  DELETE_USER_NOTE:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      the saved note block gains or loses the unique trial text'
+    expected: the saved note block gains or loses the unique trial text
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 3.3
+    return_code: 0
+    script_sha256: 2a3e5121104c08d99d7e0605cca1479d1abd12a70d0d69104226f40f8928dca2
+  SET_SIMULATION_LENGTH_UNITS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SIGNIFICANT_DIGITS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_TRAILING_EDGE_SWEEP_ANGLE:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: the saved state gains the requested setting 63.75'
+    expected: the saved state gains the requested setting 63.75
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 2.78
+    return_code: 0
+    script_sha256: c643093190240b1392d603522361f1d8be484794a010bd6f824b6ca86663fa20
+  SET_VERTEX_MERGE_TOLERANCE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_GEOMETRIC_EDGE_BLUNTNESS_ANGLE:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: the initial 51.25 was not stored (60 saved), then 137.625 saves as 137.62'
+    expected: the initial 51.25 was not stored (60 saved), then 137.625 saves as 137.62
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 6.02
+    return_code: 0
+    script_sha256: a443adfb4e775053bbaba583e860ea198294d593064e2748415324231e92203e
+  SET_VORTICITY_DRAG_BOUNDARIES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_VORTICITY_DRAG_BOUNDARIES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SOLVER_ANALYSIS_LOADS_FRAME:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_ANALYSIS_MOMENTS_MODEL:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_ANALYSIS_SYMMETRY_LOADS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_LOADS_AND_MOMENTS_UNITS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SOLVER_ANALYSIS_BOUNDARIES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_INVISCID_LOADS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_VORTICITY_LIFT_MODEL:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SCENE_CONTOUR:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_SOLVER_ANALYSIS_SPREADSHEET:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_SOLVER_ANALYSIS_TECPLOT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_SOLVER_ANALYSIS_VTK:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_VTK_EXPORT_VARIABLES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_SOLVER_ANALYSIS_CSV:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_SOLVER_ANALYSIS_PLOAD_BDF:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_SOLVER_ANALYSIS_FORCE_DISTRIBUTIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_BL_VELOCITY_PROFILE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_BL_VELOCITY_PROFILE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  INITIALIZE_SOLVER:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_PROXIMAL_BOUNDARIES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  REMOVE_INITIALIZATION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  START_SOLVER:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CLEAR_SOLUTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SOLVER_STEADY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SOLVER_UNSTEADY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_BOUNDARY_LAYER_TYPE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_SOLVER_VISCOUS_COUPLING:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_VISCOUS_EXCLUDED_BOUNDARIES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_VISCOUS_EXCLUDED_BOUNDARIES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_AIRFOIL_SEPARATION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_AXIAL_VORTEX_SEPARATION:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: a changed saved-state line gains the separation model name'
+    expected: a changed saved-state line gains the separation model name
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 1.14
+    return_code: 0
+    script_sha256: ad411702916e8a8ac99abffc33460426d16a0f8937281cda377794a2f5cf4e72
+  CREATE_CYLINDRICAL_BULK_SEPARATION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_STRATFORD_BULK_SEPARATION:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: a changed saved-state line gains the separation model name'
+    expected: a changed saved-state line gains the separation model name
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 2.06
+    return_code: 0
+    script_sha256: 8ad3318fe58a24cb220bce58334224733d9293433df63f38129489e2bec8492c
+  DELETE_SEPARATION:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: the saved simulation changes after deleting the separation model'
+    expected: the saved simulation changes after deleting the separation model
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 4.64
+    return_code: 0
+    script_sha256: d37ad1d70f62df3ed25bd9e7bfc270fefa7ea64a45e5848f914b008c089b0f31
+  SET_SURFACE_ROUGHNESS:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: the saved value matches after converting roughness from nm to m'
+    expected: the saved value matches after converting roughness from nm to m
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 4.45
+    return_code: 0
+    script_sha256: 02c4299d8084693345d4598c8660581cb423127bd20f1c324190031a1d62f1cb
+  SET_THIN_BOUNDARIES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_THIN_BOUNDARIES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SOLVER_STABILIZATION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DISABLE_SOLVER_REF_VELOCITY:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  STABILITY_TOOLBOX_SETTINGS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  STABILITY_TOOLBOX_NEW_COEFFICIENT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  STABILITY_TOOLBOX_DELETE_ALL:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  COMPUTE_STABILITY_COEFFICIENTS:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      the exported derivative of lift coefficient with incidence is finite and nonzero'
+    expected: the exported derivative of lift coefficient with incidence is finite and nonzero
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 5.04
+    return_code: 0
+    script_sha256: 38cbfdf7b8c9628f415303c837c8b911f072baeef54e008ac73906aa3e6515bb
+  STABILITY_TOOLBOX_EXPORT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  STABILITY_TOOLBOX_ANGLE_INCREMENT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_OFF_BODY_STREAMLINE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_STREAMLINE_DISTRIBUTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  GENERATE_ALL_OFF_BODY_STREAMLINES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_ALL_OFF_BODY_STREAMLINES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_OFF_BODY_STREAMTUBE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_OFF_BODY_STREAMLINE_LENGTH:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_ALL_OFF_BODY_STREAMLINES_UPSTREAM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SET_ALL_OFF_BODY_STREAMLINES_DOWNSTREAM:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_ALL_OFF_BODY_STREAMLINES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  GENERATE_ALL_SURFACE_STREAMLINES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_ALL_SURFACE_STREAMLINES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_ALL_SURFACE_STREAMLINES:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_SURFACE_SECTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_SURFACE_SECTION_DISTRIBUTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  COMPUTE_SURFACE_SECTIONAL_LOADS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_SURFACE_SECTIONAL_LOADS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  UPDATE_ALL_SURFACE_SECTIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_ALL_SURFACE_SECTIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_SURFACE_SECTIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_SURFACE_SECTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_ALL_SURFACE_SECTIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SWEEPER_SET_AOA_SWEEP:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SWEEPER_SET_BETA_SWEEP:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SWEEPER_SET_VELOCITY_SWEEP:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SWEEPER_SET_MACH_SWEEP:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: the velocity pair changes from ratio 0.11/0.22 to 0.37/0.63'
+    expected: the velocity pair changes from ratio 0.11/0.22 to 0.37/0.63
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 2.11
+    return_code: 0
+    script_sha256: 11e4a404bf23b2f622ee541190cf018f91a39d1c006728586a1ed4d48ca97133
+  SWEEPER_POST_RUN_SCRIPT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SWEEPER_CLEAR_SOLUTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SWEEPER_START:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  SWEEPER_EXPORT_SPREADSHEET:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  RESET_SOLVER_SWEEPER:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_TRANSITION_TRIP:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      the target reports deleting trial trip 1 when its file import is available'
+    expected: the target reports deleting trial trip 1 when its file import is available
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 3.59
+    return_code: 0
+    script_sha256: f7f1e3b70deb2d877326bc577de2045ad92d4ab644bf5b0f04d7b3f38e5232b3
+  IMPORT_TRIP_EDGES_FROM_FILE:
+    outcome: broken
+    detail: 'the command ran (script processing continued past it) but its effect was not observed; expected:
+      the target region reports one matched transition trip'
+    expected: the target region reports one matched transition trip
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: false
+      log_errors: []
+    wall_time_s: 2.56
+    return_code: 0
+    script_sha256: 9b31e425194a207e60767fda8479e261f4419d4ef3d87cf489fa130441e37c74
+  UNSTEADY_SOLVER_NEW_FORCE_PLOT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  UNSTEADY_SOLVER_NEW_FLUID_PLOT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  UNSTEADY_SOLVER_DELETE_ALL_PLOTS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  UNSTEADY_SOLVER_EXPORT_PLOTS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  NEW_UNSTEADY_SOLVER_SURFACE_PROBE:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  UNSTEADY_SOLVER_ANIMATION:
+    outcome: verified
+    detail: 'script processing continued past the command, no error between the sentinels, and the effect
+      was observed: a four-step unsteady solve writes a VTK dataset to the animation folder'
+    expected: a four-step unsteady solve writes a VTK dataset to the animation folder
+    observation: null
+    signals:
+      sentinel_before: true
+      sentinel_after: true
+      effect: true
+      log_errors: []
+    wall_time_s: 8.8
+    return_code: 0
+    script_sha256: 8e9fb56e009bc571741d3031f4e5ed7c43ef4faff87072476cbab65c1b392435
+  SET_NEW_UNSTEADY_SOLVER_ACTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  ENABLE_SOLVER_TIME_AVERAGING:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DISABLE_SOLVER_TIME_AVERAGING:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_RECTANGLE_VOLUME_SECTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  CREATE_NEW_CIRCLE_VOLUME_SECTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  UPDATE_ALL_VOLUME_SECTIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_VOLUME_SECTION_VTK:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_VOLUME_SECTION_TECPLOT:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_VOLUME_SECTION:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  DELETE_ALL_VOLUME_SECTIONS:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  VOLUME_SECTION_WIREFRAME:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null
+  EXPORT_VOLUME_SECTION_2D_VTK:
+    outcome: unprobed
+    detail: not probed in this run
+    expected: null
+    observation: null
+    signals:
+      sentinel_before: false
+      sentinel_after: false
+      effect: null
+      log_errors: []
+    wall_time_s: null
+    return_code: null
+    script_sha256: null

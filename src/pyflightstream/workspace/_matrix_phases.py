@@ -96,7 +96,6 @@ from pyflightstream.workspace.sidecars import (
     boundaries_for_matrix,
     inventory_sidecar,
     load_toml,
-    read_marking_record,
     read_mesh_import,
     read_thin_boundaries,
     refuse_a_frame_that_cannot_be_converted,
@@ -596,7 +595,8 @@ def _inventory_of(geometry: Path, pol: str) -> tuple[tuple[str, ...] | None, str
         if sidecar.is_file():
             data = load_toml(sidecar, "boundaries")
             declarations = sorted(
-                set(data) & {"import", "trailing_edges", "wake_termination", "base_regions"}
+                set(data)
+                & {"import", "trailing_edges", "wake_termination", "base_regions", "ports"}
             )
             if declarations:
                 raise InputArtifactError(
@@ -1453,7 +1453,6 @@ def _bind_geometry(
         if fsi is not None and geometry_path.suffix.lower() != ".fsm":
             update["geometry"] = str(geometry_path)
             return
-        read_marking_record(geometry_path)
         update["geometry"] = str(geometry_path)
         update["inventory"], update["inventory_source"] = _inventory_of(geometry_path, row.pol)
         sidecar = boundaries_for_matrix(geometry_path)
@@ -1625,7 +1624,7 @@ def _bind_states(binding: _Binding, row: MatrixRow, update: dict[str, object]) -
 
 
 def _bind_rows(binding: _Binding) -> None:
-    """Apply the row phases in order and bind setup ports after all row values."""
+    """Apply the row phases in order and bind geometry ports after all row values."""
     for case, row in zip(binding.campaign.sims, binding.rows, strict=True):
         update = _row_update(binding, case, row)
         _bind_geometry(binding, case, row, update)

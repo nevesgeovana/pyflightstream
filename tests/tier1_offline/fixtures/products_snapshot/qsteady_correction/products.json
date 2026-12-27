@@ -725,6 +725,13 @@
     "settings"
    ]
   },
+  "reports": {
+   "holds": "versioned JSON measurement reports",
+   "kinds": [
+    "superfile",
+    "sections"
+   ]
+  },
   "provenance": {
    "holds": "what produced the post",
    "kinds": [
@@ -2597,11 +2604,118 @@
  "polars": {
   "6001": {
    "description": "CRUISE_wing_body_alpha_sweep",
-   "run_type": "qsteady_rotor"
+   "run_type": "qsteady_rotor",
+   "families": [
+    {
+     "FAMILY_ID": 1,
+     "FAMILY": "W",
+     "ROTOR_ID": 0
+    },
+    {
+     "FAMILY_ID": 2,
+     "FAMILY": "B",
+     "ROTOR_ID": 0
+    }
+   ],
+   "groups": [
+    {
+     "GROUP_ID": 0,
+     "GROUP": "TOTAL",
+     "origin": "default",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 10,
+     "GROUP": "PROP",
+     "origin": "rotor",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 101,
+     "GROUP": "g01",
+     "origin": "declared",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 102,
+     "GROUP": "g02",
+     "origin": "declared",
+     "members": [
+      1
+     ]
+    }
+   ],
+   "rotors": [
+    {
+     "id": 0,
+     "alias": "PROP",
+     "pitch_deg": 0.0,
+     "toe_deg": 0.0
+    }
+   ]
   },
   "6002": {
    "description": "ROTOR_sector_periodic_J_sweep",
-   "run_type": "unsteady_rotor"
+   "run_type": "unsteady_rotor",
+   "families": [
+    {
+     "FAMILY_ID": 1,
+     "FAMILY": "W",
+     "ROTOR_ID": null
+    },
+    {
+     "FAMILY_ID": 2,
+     "FAMILY": "B",
+     "ROTOR_ID": null
+    }
+   ],
+   "groups": [
+    {
+     "GROUP_ID": 0,
+     "GROUP": "TOTAL",
+     "origin": "default",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 1,
+     "GROUP": "AIRFRAME",
+     "origin": "default",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 101,
+     "GROUP": "g01",
+     "origin": "declared",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 102,
+     "GROUP": "g02",
+     "origin": "declared",
+     "members": [
+      1
+     ]
+    }
+   ],
+   "rotors": []
   }
  }
 }

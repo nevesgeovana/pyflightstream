@@ -797,19 +797,6 @@ def _disc(_: Path) -> SimCase:
     return _with_disc(steady_case(ACTUATOR="PROP", ACTUATOR_RPM="2400", ACTUATOR_THRUST="120"))
 
 
-def _ported(tmp: Path, port: str, kind: str, speed: str) -> SimCase:
-    """Port creation remains available on the fresh FSI import."""
-    from tests.tier1_offline.test_fsig_fixed_wing import steady_wing_case
-
-    return steady_wing_case(tmp).model_copy(
-        update={
-            "solver": SolverSettings(
-                ports=[{"port": port, "kind": kind, "boundary": "Wing", "velocity": float(speed)}]
-            )
-        }
-    )
-
-
 _TOGGLES = (
     "forced_iterations",
     "viscous_coupling",
@@ -1028,11 +1015,6 @@ SETTING_VARIATIONS: dict[str, Variation] = {
         "actuator_operations",
         [{"op": "rename", "actuator": "PROP", "name": "Front"}],
         [{"op": "rename", "actuator": "PROP", "name": "Rear"}],
-    ),
-    # The case field stands for the setup's port once the reader has bound it.
-    "ports": Variation(
-        lambda tmp: _ported(tmp, "feed", "inlet", "-10"),
-        lambda tmp: _ported(tmp, "exit", "outlet", "10"),
     ),
 }
 

@@ -48,13 +48,37 @@ def _flap(tmp_path: Path, text: str = TABLE, **variables):
     ), table
 
 
-def _script(case) -> str:
+def _script(case) -> tuple[Script, str]:
     from pyflightstream.cases.workflows import workflow_registry
 
     script = Script("26.127")
     script.entities.declare_boundaries({"Wing": 1, "Flap": 2})
     workflow_registry()["unsteady"](case, script)
     return script, script.render()
+
+
+@pytest.mark.requirement("FR-3844")
+def test_p0590_table_motion_names_its_frame(tmp_path):
+    from pyflightstream.cases import ReferenceData
+    from pyflightstream.cases.matrix import _parse_motions
+
+    case, _ = _flap(tmp_path)
+
+    case = case.model_copy(
+        update={"reference": ReferenceData(area=1, length=1, moment_point_m=(1, 0, 0))}
+    )
+    cell = "{ALIAS: FLAP / TABLE: flap.txt / TABLE_TYPE: POSITION-TIME / FRAME: mrp}"
+    records = _parse_motions({"MOTIONS": cell}, "9001")
+    case.custom_motions[0].update(records[0])
+    _, text = _script(case)
+    assert "SET_MOTION_COORDINATE_SYSTEM 1 2" in text.splitlines()
+
+
+def test_p0590_unknown_table_frame_names_the_missing_frame(tmp_path):
+    case, _ = _flap(tmp_path)
+    case.custom_motions[0]["FRAME"] = "Missing"
+    with pytest.raises(CampaignConfigError, match="Missing"):
+        _script(case)
 
 
 def test_p0580_cm_a_table_motion_emits_its_three_commands_in_order(tmp_path):

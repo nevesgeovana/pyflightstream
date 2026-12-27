@@ -968,23 +968,9 @@ _AD06_RESIDUALS = {
 }
 
 #: MODULES THAT ARE NOT REACHABLE FROM THEIR OWN PACKAGE ROOT, which the
-#: reachability arm below otherwise refuses outright. The first entry is
-#: the arm working rather than failing: `post/settings_table.py` is a public
-#: module with its own tests, and `post/__init__.py` names it in prose only,
-#: so `import pyflightstream.post` does not bring it in. Fixing it is one
-#: line in a file this session did not own; the fix is in the handover, and
-#: the entry goes stale and fails the moment it lands.
-_UNREACHABLE_FROM_ITS_PACKAGE_ROOT: dict[str, str] = {
-    # 0.37.0: settings_table and inflow_tools left this list when the settings
-    # codebook product (item S7) and the installed-frame copies (item S8) made the
-    # post stage import them.
-    # 0.41.0: qsteady_noise left this list when the post stage gained its report route.
-    "pyflightstream.post._cn_slope": (
-        "0.58.0: [products] rotor_cn_slope is a named skip, because its reader read the "
-        "retired rotor table; the module and its own tests stay for PFS-2241 (0.59.0), "
-        "which computes the slope from the rotor group RCOEF files and closes this row"
-    ),
-}
+#: reachability arm below otherwise refuses outright. Each exception needs a
+#: reason and the companion test rejects it once the module becomes reachable.
+_UNREACHABLE_FROM_ITS_PACKAGE_ROOT: dict[str, str] = {}
 
 
 def _package_src() -> Path:

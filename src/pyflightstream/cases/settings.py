@@ -25,6 +25,7 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
+    PrivateAttr,
     SerializerFunctionWrapHandler,
     field_validator,
     model_serializer,
@@ -237,6 +238,14 @@ def _an_end_plane(value: object) -> object:
             "(FR-324)."
         )
     return number
+
+
+PORTS_MOVED = (
+    "Move [[ports]] to the OBJ boundaries file, for example:\n"
+    '[ports.feed]\nboundary = "Inlet"\nkind = "inlet"\n'
+    'velocity_variable = "FEED_VELOCITY"\n'
+    "State FEED_VELOCITY in MATRIX and run pyfs-mesh mark-boundaries again."
+)
 
 
 class SolverSettings(BaseModel):
@@ -452,6 +461,8 @@ class SolverSettings(BaseModel):
     def _refuse_removed_keys(cls, data: object) -> object:
         """Refuse by name a setup key whose condition moved to another home (PFS-2176)."""
         if isinstance(data, Mapping):
+            if "ports" in data:
+                raise InputValueError(PORTS_MOVED)
             removed = removed_setup_forms(str(key) for key in data)
             if removed:
                 raise InputValueError(" ".join(entry.message() for entry in removed))
@@ -519,8 +530,19 @@ class SolverSettings(BaseModel):
     leading_edge_wake_boundaries: list[int | str] | None = Field(default=None, min_length=1)
     #: Refused: selects no node. Use the geometry sidecar's [wake_termination] file route.
     mark_wake_termination_nodes: Literal[True] | None = None
-    #: Ports selected by setup; surface identity is bound from the geometry and values from MATRIX.
-    ports: tuple[PortBoundary, ...] = ()
+    _ports: tuple[PortBoundary, ...] = PrivateAttr(default=())
+
+    @property
+    def ports(self) -> tuple[PortBoundary, ...]:
+        """Return conditions bound from the geometry and the current matrix row."""
+        return self._ports
+
+    def _with_ports(self, ports: tuple[PortBoundary, ...]) -> SolverSettings:
+        """Return a row-local copy so two cases sharing one preset keep their own velocities."""
+        solver = self.model_copy()
+        solver._ports = ports
+        return solver
+
     #: Compatibility field; marking declarations are applied before ordinary saved-mesh runs.
     apply_trailing_edges: bool | None = None
     #: Compatibility field; stored wake nodes are prepared before ordinary saved-mesh runs.
@@ -564,6 +586,8 @@ class SolverSettings(BaseModel):
     def _omit_unset_runtime(self, handler: SerializerFunctionWrapHandler) -> dict:
         """Preserve the resolved setup shape when no runtime block was supplied."""
         data = handler(self)
+        if self.ports:
+            data["ports"] = [p.model_dump(mode="json") for p in self.ports]
         if self.runtime is None:
             data.pop("runtime", None)
         return data

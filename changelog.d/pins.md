@@ -1,0 +1,1 @@
+- Offline checks cover both the separate cuts for each family and recovery of a combined distribution from a 0.26.0 script whose digest matches the run record.

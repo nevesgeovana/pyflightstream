@@ -53,59 +53,136 @@ def _auto_sections_prelude(script: Script, workdir: Path) -> None:
     script.emit("SAVEAS", workdir / "control.fsm")
 
 
-def _saved_curve_rows(lines: list[str], count: int) -> bool:
-    """Check the sized curve payload before trusting its count."""
-    if count < 0 or len(lines) != 1 + 5 * count + (10 if count else 4):
-        return False
-    for start in range(1, 1 + 5 * count, 5):
-        header = lines[start].split(",")
-        if len(header) != 4 or int(header[1]) < 2:
-            return False
-        size = int(header[1])
-        for line in lines[start + 1 : start + 5]:
-            values = [float(value) for value in line.rstrip(",").split(",")]
-            if len(values) != size or not all(math.isfinite(value) for value in values):
-                return False
-    return True
+@dataclass(frozen=True)
+class _SectionCurve:
+    """Coordinates in metres of one saved CAD Create curve."""
+
+    x: list[float]
+    y: list[float]
+    z: list[float]
+
+    def station(self) -> float:
+        """Return the spanwise station, or NaN for a nonplanar or outlying curve."""
+        y = math.fsum(self.y) / len(self.y)
+        if any(abs(value - y) > 1e-5 for value in self.y):
+            return math.nan
+        if min(self.x) < -1e-5 or max(self.x) > 1.00001 or max(map(abs, self.z)) > 0.06001:
+            return math.nan
+        return y
+
+    def spans_section(self) -> bool:
+        """Check that the cut reaches both edges and both skins of the unit-chord QA wing."""
+        return (
+            min(self.x) <= 1e-4
+            and max(self.x) >= 0.9999
+            and min(self.z) < -0.05
+            and max(self.z) > 0.05
+        )
 
 
-def _saved_curve_count(path: Path) -> int | None:
+def _saved_curves(path: Path) -> list[_SectionCurve] | None:
     """Read the bounded CAD Create layout measured in the FR-1621-CUT L5 receipts.
 
-    Both 26.124 and 26.125 saves of 2026-10-22 store a curve count followed by
-    five lines per curve: four-field header (point count second), parameter
-    array, X, Y, Z arrays. Their zero-curve controls have four settings rows;
-    populated blocks have ten. Other layouts are unobservable, never guessed.
+    Each curve has a four-field header, a parameter array and three coordinate
+    arrays. Empty controls have four settings rows and populated blocks have ten.
     """
     try:
         text = path.read_text(encoding="utf-8")
         begin, end = "$CADCREATE_START$", "$CADCREATE_END$"
         if text.count(begin) != 1 or text.count(end) != 1:
             return None
-        lines = text.split(begin)[1].split(end)[0].strip().splitlines()
+        payload, marker, _ = text.split(begin)[1].partition(end)
+        if not marker:
+            return None
+        lines = payload.strip().splitlines()
         count = int(lines[0])
-        return count if _saved_curve_rows(lines, count) else None
+        if count < 0 or len(lines) != 1 + 5 * count + (10 if count else 4):
+            return None
+        curves = []
+        for start in range(1, 1 + 5 * count, 5):
+            header = lines[start].split(",")
+            if len(header) != 4 or int(header[1]) < 2:
+                return None
+            size = int(header[1])
+            arrays = []
+            for line in lines[start + 1 : start + 5]:
+                values = [float(value) for value in line.rstrip(",").split(",")]
+                if len(values) != size or not all(math.isfinite(value) for value in values):
+                    return None
+                arrays.append(values)
+            _, x, y, z = arrays
+            curves.append(_SectionCurve(x, y, z))
+        return curves
     except (OSError, UnicodeError, ValueError, IndexError):
         return None
 
 
-def _auto_sections_counts(artifacts: ProbeArtifacts) -> tuple[int | None, ...]:
-    return tuple(
-        _saved_curve_count(artifacts.workdir / f"{name}.fsm")
-        for name in ("state_before", "state_after", "control")
+def _split_centre(curves: list[_SectionCurve]) -> bool:
+    """Match three pairs of skin fragments and the piece around the trailing edge.
+
+    On the QA wing the fragments end at chordwise panel vertices. Classify
+    their extents and side independently of storage order and tracing direction.
+    """
+    bands = ((0.004, 0.016), (0.035, 0.232), (0.345, 0.864))
+    expected = [(left, right, side) for left, right in bands for side in (-1, 1)]
+    expected.append((0.938, 1.0, 0))
+    actual = []
+    for curve in curves:
+        side = 1 if min(curve.z) > 0 else -1 if max(curve.z) < 0 else 0
+        if side == 0 and not min(curve.z) < 0 < max(curve.z):
+            return False
+        actual.append((min(curve.x), max(curve.x), side))
+    return all(
+        abs(lo - left) < 0.001 and abs(hi - right) < 0.001 and sign == side
+        for (lo, hi, sign), (left, right, side) in zip(sorted(actual), expected, strict=True)
     )
 
 
+def _section_stations(curves: list[_SectionCurve]) -> dict[float, list[_SectionCurve]]:
+    """Group planar cuts of the QA wing to 10 micrometres along Y."""
+    stations: dict[float, list[_SectionCurve]] = {}
+    for curve in curves:
+        y = curve.station()
+        if not math.isfinite(y):
+            return {}
+        key = next((other for other in stations if abs(y - other) <= 1e-5), y)
+        stations.setdefault(key, []).append(curve)
+    return stations
+
+
 def _auto_sections_effect(artifacts: ProbeArtifacts) -> bool | None:
-    before, after, control = _auto_sections_counts(artifacts)
-    if before != 0 or control != 0 or after is None:
+    for name in ("state_before", "control"):
+        if _saved_curves(artifacts.workdir / f"{name}.fsm") != []:
+            return None
+    curves = _saved_curves(artifacts.workdir / "state_after.fsm")
+    if curves is None:
         return None
-    return after == 9
+    stations = _section_stations(curves)
+    expected = (-4.0, -2.994, -1.996, -0.998, 0.0, 0.998, 1.996, 2.994, 4.0)
+    if len(stations) != len(expected):
+        return False
+    for y, target in zip(sorted(stations), expected, strict=True):
+        if abs(y - target) > 1e-4:
+            return False
+        parts = stations[y]
+        if target == 0 and len(parts) == 7:
+            if not _split_centre(parts):
+                return False
+        elif len(parts) != 1 or not parts[0].spans_section():
+            return False
+    return True
 
 
 def _auto_sections_observe(artifacts: ProbeArtifacts) -> str:
-    before, after, control = _auto_sections_counts(artifacts)
-    return f"CAD Create curves: before={before}, after={after}, control={control}; expected 0,9,0"
+    readings = []
+    for name in ("state_before", "state_after", "control"):
+        curves = _saved_curves(artifacts.workdir / f"{name}.fsm")
+        if curves is None:
+            readings.append(f"{name} unreadable")
+        else:
+            stations = _section_stations(curves)
+            readings.append(f"{name} {len(curves)} curves at {len(stations)} stations")
+    return "CAD Create: " + ", ".join(readings)
 
 
 @dataclass(frozen=True)
@@ -488,9 +565,9 @@ _spec(
     assert_effect=_auto_sections_effect,
     observe=_auto_sections_observe,
     effect_note=(
-        "the QA wing gains nine CAD Create cross-section curves after uniform cuts along Y; "
-        "the saved state before the cutter and the unchanged control contain no curves; "
-        "this counts curves only, not their geometric accuracy"
+        "the QA wing gains nine Y stations, each a whole section except that the centre "
+        "may split into three pairs of skin segments and one trailing-edge curve. "
+        "The initial and control saves contain no curves."
     ),
 )
 _spec(

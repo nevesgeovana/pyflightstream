@@ -199,9 +199,9 @@ deflected surface (from the second coupling cycle on), so each call writes its
 increment over the total it wrote before. The route is not verified, and the
 plan warns.
 
-#### Solver-frame compensation (26.127)
+#### Solver-frame compensation (26.127 and 27.060)
 
-On 26.127 the two Direct routes of a coupled `unsteady_rotor` blade do not
+On 26.127 and 27.060 the two Direct routes of a coupled `unsteady_rotor` blade do not
 apply the written rows in the blade's rotating frame. With the blade at
 azimuth `psi` about +X at a call (call N runs at the start of time step N),
 the solver was measured to place a listed vertex at:
@@ -244,10 +244,26 @@ The structural state, the convergence log and the twist check keep `u`.
 run's build applies it (`effective`, with the reason where it is skipped).
 
 The compensation applies to an `unsteady_rotor` row on a Direct route on
-26.127, with the rotor turning about +X. Requested on another build, on the RBF
+26.127 or 27.060, with the rotor turning about +X. Requested on another build, on the RBF
 route (the structural-node import), on another workflow or on a rotor turning
 about -X, which were not measured, the plan warns, naming the setting and the
 reason, and the run writes the field uncompensated. Nothing is refused.
+
+On 27.060, 12-step runs of a blade alone with the beam at azimuths from 20 to
+60 degrees found the same frame maps as on 26.127: the in-plane written field
+turns by minus the azimuth on RIGID and minus twice the azimuth on DEFLECTED.
+With compensation, both
+Direct routes left the blade at its prescribed azimuth and their largest
+displacements agreed within 0.002 mm. At step 12, thrust on RIGID was 0.8%
+below the rigid twin with compensation and 10.5% above without it. On DEFLECTED
+it was 0.8% below with compensation and 0.9% below without it. The measurements
+come from `aero_measure.py` and `aero_compensated.py`.
+
+With the same beam on one sixth of the rotor, including spinner and nacelle,
+RIGID without compensation diverged at step 4 and ended at step 5. With
+compensation all 12 steps ran, with thrust 0.03% to 1.11% below the rigid twin.
+A full revolution, the opposite rotation and the RBF route were not measured
+on 27.060.
 
 The RBF route (the default, through the structural nodes) of an
 `unsteady_rotor` row on 26.127 is emitted with one warning: the solver places

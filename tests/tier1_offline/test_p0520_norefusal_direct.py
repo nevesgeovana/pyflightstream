@@ -689,3 +689,21 @@ def test_p0530_the_start_governs_the_deformation_and_compensated_rigid_writes_th
     start = page[page.index("## Structural start") :]
     assert "every\ncoupling call writes a zero field" not in start
     assert "governs\nwhen the deformation starts" in start and "rigid turn from call 1" in start
+
+
+@pytest.mark.requirement("FR-3415")
+@pytest.mark.parametrize("morphing", ["direct", "direct_deflected"])
+def test_p0590_comp27060_direct_compensation_survives_plan_and_stage(tmp_path, morphing):
+    config, provenance, warnings = _staged(tmp_path, "27.060", morphing)
+    assert warnings == []
+    assert config["solver_frame_compensation"] is True
+    assert provenance["frame_compensation"]["effective"] is True
+
+
+@pytest.mark.requirement("FR-3415")
+def test_p0590_comp27060_unmeasured_build_warns_and_stages_off(tmp_path):
+    config, provenance, warnings = _staged(tmp_path, "26.125", "direct")
+    assert len(warnings) == 1
+    assert all(build in warnings[0] for build in ("26.127", "27.060", "26.125"))
+    assert "solver_frame_compensation" not in config
+    assert provenance["frame_compensation"]["effective"] is False

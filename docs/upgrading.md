@@ -2,6 +2,12 @@
 
 ## 0.59.0
 
+Move each setup `[[ports]]` to `[ports.<name>]` in the OBJ boundaries file, replace `port` with the table name, set `boundary` to its surface, keep the row variable names and remesh there, then rerun `pyfs-mesh mark-boundaries` before planning.
+
+The opt-in solver-frame compensation now applies to Direct routes on 27.060
+as well as 26.127. It remains off by default; existing configurations that
+leave it off retain their serialized bytes and hash (FR-3415).
+
 Each sections distribution covers one rotor, so both the table and its `_strips` companion retain the rotor alias.
 
 Read equations over one rotor's plots in that rotor's RCOEF file. Equations over several rotors stay in TOTAL ACOEF.
@@ -19,12 +25,32 @@ Read quasi-steady rotor loads from the FAM and group files. The post warns about
 Select FlightStream 27.060 with `--fs-version 27.060` or set `FS_BUILD` to
 `27.060` in your matrix. The banner prints `2706` and build `20261216-093b8967`.
 The program filename still contains 2612. Check the banner when choosing
-the executable. This release has manual evidence only.
+the executable. Command support has manual evidence.
 
 On 27.060, specify `vortex_breakdown` as a boolean in each `axial_vortex_separation`
 assignment. Each `stratford_bulk_separation` assignment accepts `pressure_coefficient`
 with a default of 0.0. Both values precede the boundary list in the script. Leave
 both keys out on 26.127 and earlier (FSM-27.060 p.356, FSM-26.127 p.354).
+
+A periodic sector can omit `PERIODIC_COPIES` when the full rotor blade count divided by the meshed blade count gives a whole number of copies greater than one.
+
+A `J_CLOCK` row warns when a rotor block gives a different diameter. The clock still uses `rotor_diameter_m` from `REFERENCE`.
+
+`J_CLOCK` now rounds the derived speed to four decimal places, like `ADVANCE_RATIO`. The speed changes by at most 0.00005 rpm, which can change the time step.
+
+A table in `MOTIONS` accepts `FRAME` to select a coordinate system. Omit it to keep the previous script. The solver's default frame has not been measured.
+
+Scripts change when a `[[sections.distributions]]` entry selects several
+families on the opened mesh in the same frame. Each family gets its own
+cuts and `FAMILY` label. Regenerate those scripts and their section exports.
+Rows with no section cuts or one family per resolved distribution and frame
+keep the same script bytes.
+
+FSI and `pyfs-mesh mark-boundaries` now accept an OBJ with a right-handed
+`mesh_frame` in `boundaries.toml`. Supply trailing-edge and wake-termination
+points in the OBJ frame. If you previously converted those files yourself,
+use their original coordinates alongside the declared mesh. Keep reference
+points and axes in the expected frame.
 
 ## 0.58.2
 
@@ -269,8 +295,8 @@ A mesh is expected in x aft, y right, z up. A mesh built in another axis-aligned
 right-handed frame adds `mesh_frame = ["forward", "left", "up"]` (what its +x, +y and +z
 point to) to its `boundaries.toml`, and is converted before the solver reads it. A mesh
 that states nothing is read as before. A left-handed declaration, a saved simulation
-declared in another frame, and an OBJ declared in another frame on the FSI route or in
-`pyfs-mesh mark-boundaries` (which do not convert yet) are refused.
+declared in another frame and, before 0.59.0, an OBJ in another frame on the FSI
+route or in `pyfs-mesh mark-boundaries` are refused.
 
 ## The averaging window spans whole blade passages (0.58)
 

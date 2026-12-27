@@ -43,6 +43,7 @@ from ._vocabulary import (
     MOTIONS_DIR,
     MOTIONS_VARIABLE,
     ROTATION_ALIAS_KEY,
+    Frames,
 )
 
 __all__ = [
@@ -76,18 +77,20 @@ def custom_motion_record_refusal(record: Mapping[str, str]) -> str | None:
     The record states ``ALIAS``, ``TABLE`` (a bare file name of
     ``inputs/motions/``) and ``TABLE_TYPE`` (``POSITION-TIME`` or
     ``VELOCITY-TIME``, the solver's own tokens, with no default: the two read
-    the same columns as different quantities), and nothing else.
+    the same columns as different quantities), and optionally ``FRAME`` naming a coordinate system.
     """
     written = written_record(record)
     unknown = sorted(
         key
         for key in record
-        if key not in (*MOTION_TABLE_RECORD_KEYS, MOTION_TABLE_PATH_KEY, MOTION_TABLE_SHA256_KEY)
+        if key
+        not in (*MOTION_TABLE_RECORD_KEYS, "FRAME", MOTION_TABLE_PATH_KEY, MOTION_TABLE_SHA256_KEY)
     )
     if unknown:
         return (
             f"{MOTIONS_VARIABLE} record {written} states {', '.join(unknown)}, which a table "
-            f"motion does not read; it states {', '.join(MOTION_TABLE_RECORD_KEYS)}."
+            f"motion does not read; it states {', '.join(MOTION_TABLE_RECORD_KEYS)} "
+            "and optionally FRAME."
         )
     missing = [key for key in MOTION_TABLE_RECORD_KEYS if not str(record.get(key) or "").strip()]
     if missing:
@@ -98,6 +101,8 @@ def custom_motion_record_refusal(record: Mapping[str, str]) -> str | None:
             f"({MOTION_TABLE_TYPE_KEY}: {' or '.join(MOTION_TABLE_TYPES)}), which has no "
             "default: the two kinds read the same columns as different quantities."
         )
+    if "FRAME" in record and not record["FRAME"].strip():
+        return f"{MOTIONS_VARIABLE} record {written} needs a frame name after FRAME."
     kind = str(record[MOTION_TABLE_TYPE_KEY]).strip()
     if kind not in MOTION_TABLE_TYPES:
         return (
@@ -202,12 +207,15 @@ def refuse_a_table_motion_without_its_clock(case: SimCase) -> None:
         )
 
 
-def emit_custom_motions(case: SimCase, script: Script, stepping: TimeStepping) -> None:
+def emit_custom_motions(
+    case: SimCase, script: Script, stepping: TimeStepping, frames: Frames
+) -> None:
     """Emit each table motion of the row, every table checked before the first line.
 
     Per record, in the setup phase before the solver is initialised:
     ``CREATE_NEW_MOTION CUSTOM``, ``SET_MOTION_CUSTOM_TABLE <TYPE> <motion id>``
-    with the point's copy of the table on its own line, and
+    with the point's copy of the table on its own line, the optional
+    ``SET_MOTION_COORDINATE_SYSTEM`` for the stated frame, then
     ``SET_MOTION_BOUNDARIES`` with the boundaries of the record's alias.
 
     Raises
@@ -221,7 +229,7 @@ def emit_custom_motions(case: SimCase, script: Script, stepping: TimeStepping) -
         return
     end_s = stepping.time_iterations * stepping.delta_time_s
     labels = script.entities.labels("boundaries")
-    planned: list[tuple[dict[str, str], bytes, list[int]]] = []
+    planned: list[tuple[dict[str, str], bytes, list[int], int | None]] = []
     for record in case.custom_motions:
         refusal = custom_motion_record_refusal(record)
         if refusal is not None:
@@ -237,8 +245,21 @@ def emit_custom_motions(case: SimCase, script: Script, stepping: TimeStepping) -
                 f"{end_s:g} s ({stepping.time_iterations} steps of {stepping.delta_time_s:g} "
                 "s); the table covers the whole run, so extend it or shorten the run."
             )
-        planned.append((record, payload, _the_boundaries_it_moves(case, record, labels)))
-    for record, payload, boundaries in planned:
+        frame: int | None = None
+        if "FRAME" in record:
+            name = record["FRAME"].strip()
+            index = next(
+                (value for key, value in frames.items() if key.casefold() == name.casefold()), None
+            )
+            if not isinstance(index, int):
+                raise CampaignConfigError(
+                    f"case {case.sim_id!r}: {written_record(record)} needs one coordinate "
+                    f"system named {name!r}. State FRAME: MRP with a reference moment point "
+                    "or name a frame created in setup."
+                )
+            frame = index
+        planned.append((record, payload, _the_boundaries_it_moves(case, record, labels), frame))
+    for record, payload, boundaries, frame in planned:
         if not boundaries:
             continue
         name = f"{PurePath(record[MOTION_TABLE_KEY].strip()).stem}{MOTION_TABLE_COPY_SUFFIX}"
@@ -247,6 +268,8 @@ def emit_custom_motions(case: SimCase, script: Script, stepping: TimeStepping) -
         script.emit("CREATE_NEW_MOTION", "CUSTOM")
         motion = script.num_motions
         script.emit("SET_MOTION_CUSTOM_TABLE", record[MOTION_TABLE_TYPE_KEY].strip(), motion, copy)
+        if frame is not None:
+            script.emit("SET_MOTION_COORDINATE_SYSTEM", motion, frame)
         script.emit("SET_MOTION_BOUNDARIES", motion, len(boundaries), boundaries)
 
 

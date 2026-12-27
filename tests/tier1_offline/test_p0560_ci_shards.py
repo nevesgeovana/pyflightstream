@@ -79,14 +79,14 @@ def test_p0560_ci_workflow_shape_by_event():
     assert not any("lean_caps" in s.get("run", "") for s in jobs["test"]["steps"])
 
 
-def test_p0560_ci_workflow_shards():
+def test_p0590_ci_workflow_shards():
     jobs = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())["jobs"]
     for name, count in (
         ("test", 3),
         ("test-all-extras", 3),
         ("test-floors", 3),
-        ("test-lean", 2),
-        ("test-ceilings", 2),
+        ("test-lean", 3),
+        ("test-ceilings", 3),
     ):
         job = jobs[name]
         assert job.get("strategy", {}).get("matrix", {}).get("shard") == list(range(1, count + 1))

@@ -1304,9 +1304,10 @@ three name three different axes. An absent key is `["aft", "right", "up"]`, with
 - A saved simulation (`.fsm`) that declares another frame is refused, naming the
   declaration: the solver's own file is not rewritten offline. So is a mesh format other
   than OBJ.
-- `pyfs-mesh mark-boundaries` and the FSI route do not convert a mesh to the
-  expected frame yet: an OBJ that declares another frame is refused there at plan, naming
-  the declared and the expected frame.
+- For `pyfs-mesh mark-boundaries` and FSI, state trailing-edge midpoints, rim
+  coordinates and explicit wake-termination points in the declared frame.
+  The same matrix maps each file to the expected axes before edge matching
+  and import operations. Vertex order and node numbers stay the same.
 - The run record carries `mesh_frame` (`declared`, `matrix`, `source_sha256`,
   `converted_sha256`).
 - Reference points (the moment point, rotor hubs and axes, probe lines) are always stated
