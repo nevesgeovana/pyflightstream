@@ -30,9 +30,10 @@ from pyflightstream.qa._spec_0400_gapkit import (
 from pyflightstream.qa._spec_0460_marking import _FIRST, _geometry, _invoke, _section
 from pyflightstream.qa._spec_0590_geometry import _mesh_x_transform
 from pyflightstream.qa._spec_0590_motion_scene import _COEFFICIENT
+from pyflightstream.qa._spec_26125 import _FREE_SURFACE
 from pyflightstream.qa._spec_kit import _emit, _emit_full, _named_frame, _seq, _spec, _unobservable
 from pyflightstream.qa.geometry import write_stl
-from pyflightstream.qa.probes import ProbeArtifacts, _read_log
+from pyflightstream.qa.probes import ProbeArtifacts, Requires, _read_log
 from pyflightstream.script import Script
 from pyflightstream.script.helpers import render_wake_edge_node_file
 
@@ -167,16 +168,16 @@ _spec(
 
 
 def _wave_profile(artifacts: ProbeArtifacts) -> bool | None:
-    """Recognize the measured empty cut as an export on dry geometry."""
+    """Read a numeric wave row; a file with no edge shows no wave."""
     profile = _read_log(artifacts.workdir / "wave.txt") or ""
     count = re.search(r"(?m)^\s*Number of edges:\s*(\d+)\s*$", profile)
     header = re.search(r"(?m)^\s*L, X, Y, Z, wave_elevation\s*$", profile)
     if not count or not header or count.end() > header.start():
         return None
     if int(count[1]) == 0:
-        return True
+        return None
     for line in profile[header.end() :].splitlines():
-        cells = line.split(",")
+        cells = line.rstrip().rstrip(",").split(",")
         if len(cells) == 5:
             try:
                 return True if all(math.isfinite(float(v)) for v in cells) else None
@@ -187,12 +188,15 @@ def _wave_profile(artifacts: ProbeArtifacts) -> bool | None:
 
 _spec(
     command="FREE_SURFACE_WAVE_PROFILE_EXPORT",
-    prelude=_geometry,
+    requires=Requires.SIM,
+    prelude=_seq(_FREE_SURFACE, _flow(steady=True), _start()),
+    preconditions=("CREATE_FREE_SURFACE_TFI_MESH",),
     build_target=lambda script, workdir: script.emit(
         "FREE_SURFACE_WAVE_PROFILE_EXPORT", "XZ", 0.125, workdir / "wave.txt"
     ),
     assert_effect=_wave_profile,
-    effect_note="the requested wave file contains an edge count and wave elevation columns",
+    effect_note="the wave file of a simulation with a free surface counts at least one edge "
+    "and holds numeric wave elevation rows",
 )
 
 

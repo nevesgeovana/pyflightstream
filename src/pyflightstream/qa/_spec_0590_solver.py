@@ -5,7 +5,7 @@ Pipeline role: register self-contained settings probes in the shared catalog.
 
 import math
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from pyflightstream.qa._spec_0400_gapkit import (
@@ -368,7 +368,9 @@ for _command, _before, _after in (
         assert_effect=_saved_field("SOLVER", _roughness, (0.0,), (173.25,))
         if _command == "SET_SURFACE_ROUGHNESS"
         else fsm_gained(str(_after), strict=False),
-        effect_note="the saved value matches after converting roughness from nm to m",
+        effect_note="the saved value matches after converting roughness from nm to m"
+        if _command == "SET_SURFACE_ROUGHNESS"
+        else "a changed line of the saved state gains the distinctive setting value",
     )
 
 
@@ -565,36 +567,73 @@ def _total_loads(path: Path) -> tuple[float, ...] | None:
     return None
 
 
-def _rotor_blended(artifacts: ProbeArtifacts) -> bool | None:
+def _blend_readings(artifacts: ProbeArtifacts) -> tuple[float, float, float, float] | None:
+    """Return the speed and load changes of a repeated control and of the trial."""
     control = _read_control(artifacts)
     trial = (artifacts.log_final() or "").split(artifacts.end_marker)[-1]
     if trial.startswith(control):
         trial = trial[len(control) :]
+    path = artifacts.workdir / "repeat.txt"
+    repeat = path.read_text(errors="replace") if path.is_file() else ""
     try:
-        old, new = _induced(control), _induced(trial)
+        again, new = _induced(repeat), _induced(trial)
+        # The control's log goes on from the log of the first equal solve.
+        old = _induced(control)[len(again) :]
     except ValueError:
         return None
     before = _total_loads(artifacts.workdir / "control_loads.txt")
+    same = _total_loads(artifacts.workdir / "repeat_loads.txt")
     after = _total_loads(artifacts.workdir / "loads.txt")
-    if not before or not after or not any(before) or not any(after):
+    if not before or not same or not after or not any(before) or not any(after):
         return None
-    if not old or len(old) != len(new) or not all(map(math.isfinite, old + new)):
+    if not old or not len(old) == len(again) == len(new):
         return None
-    # The measured rotor printed zero even at nonzero lift. Equal loads at
-    # export precision give no positive evidence of sensitivity to blending.
-    return True if old != new or before != after else None
+    if not all(map(math.isfinite, old + again + new)):
+        return None
+
+    def largest(one: Sequence[float], two: Sequence[float]) -> float:
+        return max(abs(a - b) for a, b in zip(one, two, strict=True))
+
+    return largest(old, again), largest(old, new), largest(before, same), largest(before, after)
 
 
-def _rotor_control(toggle: str) -> Callable[[Script, Path], None]:
-    """Solve a fresh reference with the same wake and motion before the trial."""
+def _rotor_blended(artifacts: ProbeArtifacts) -> bool | None:
+    """Require a change larger than two equal solves show between themselves."""
+    readings = _blend_readings(artifacts)
+    if readings is None:
+        return None
+    speed_noise, speed, load_noise, load = readings
+    return True if speed > speed_noise or load > load_noise else None
+
+
+def _blend_observed(artifacts: ProbeArtifacts) -> str:
+    """State both changes, so the report shows the margin of the verdict."""
+    readings = _blend_readings(artifacts)
+    if readings is None:
+        return "no comparable control, repeated control and trial"
+    speed_noise, speed, load_noise, load = readings
+    return (
+        f"largest induced speed change {speed:g} m/s against {speed_noise:g} between equal "
+        f"solves; largest total coefficient change {load:g} against {load_noise:g}"
+    )
+
+
+def _rotor_control(toggle: str, *, repeat: bool = False) -> Callable[[Script, Path], None]:
+    """Solve a fresh reference before the trial, twice where its repeatability is judged."""
     prepare = _seq(_ROTOR, _emit(_PRINT, toggle), _emit(_BLEND, 0.25))
 
     def control(script: Script, workdir: Path) -> None:
-        def solve(inner: Script) -> None:
-            _seq(prepare, _start())(inner, workdir)
-            inner.emit("EXPORT_SOLVER_ANALYSIS_SPREADSHEET", workdir / "control_loads.txt")
+        def solve(loads: str) -> Callable[[Script], None]:
+            def run(inner: Script) -> None:
+                _seq(prepare, _start())(inner, workdir)
+                inner.emit("EXPORT_SOLVER_ANALYSIS_SPREADSHEET", workdir / loads)
 
-        _invoke(script, workdir, "control_rotor", solve)
+            return run
+
+        if repeat:
+            _invoke(script, workdir, "repeat_rotor", solve("repeat_loads.txt"))
+            script.emit("EXPORT_LOG", workdir / "repeat.txt")
+        _invoke(script, workdir, "control_rotor", solve("control_loads.txt"))
         script.emit("EXPORT_LOG", workdir / "control.txt")
         prepare(script, workdir)
 
@@ -612,7 +651,7 @@ _spec(
 )
 _spec(
     command=_BLEND,
-    prelude=_rotor_control("ENABLE"),
+    prelude=_rotor_control("ENABLE", repeat=True),
     build_target=_emit(_BLEND, 0.73),
     epilogue=_seq(
         _start(),
@@ -621,7 +660,9 @@ _spec(
         ),
     ),
     assert_effect=_rotor_blended,
+    observe=_blend_observed,
     preconditions=(_PRINT,),
-    effect_note="matched stabilized wakes differ in induced speeds or loads at 0.25 and 0.73",
-    timeout_s=240.0,
+    effect_note="induced speeds or loads at 0.25 and 0.73 differ by more than two equal "
+    "solves at 0.25 differ",
+    timeout_s=300.0,
 )

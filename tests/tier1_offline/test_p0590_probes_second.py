@@ -200,9 +200,21 @@ def test_p0590_rotor_wake(tmp_path):
     assert "loads.txt" in script
     assert "SET_MOTION_ROTOR_AXIS 1 X" in script
     assert "SET_MOTION_ROTOR_AXIS 1 X" in (tmp_path / "control_rotor.txt").read_text()
-    for name, load in [("control_loads.txt", ".25"), ("loads.txt", ".29")]:
-        (tmp_path / name).write_text(f"     Total,0,0,0,{load},0,0,0,0,0\n")
+    assert "SET_MOTION_ROTOR_AXIS 1 X" in (tmp_path / "repeat_rotor.txt").read_text()
+
+    def loads(name, value):
+        (tmp_path / name).write_text(f"     Total,0,0,0,{value},0,0,0,0,0\n")
+
+    (tmp_path / "repeat.txt").write_text(row)
+    (tmp_path / "control.txt").write_text(row * 2)
+    (tmp_path / "log_final.txt").write_text(row * 3)
+    loads("control_loads.txt", ".2500")
+    loads("loads.txt", ".2900")
+    assert judge(tmp_path, cmd) is None  # no repeated control
+    loads("repeat_loads.txt", ".2501")
     assert judge(tmp_path, cmd) is True
+    loads("loads.txt", ".2499")
+    assert judge(tmp_path, cmd) is None  # as large as the noise
 
 
 def test_p0590_outlet_marks(tmp_path):
@@ -525,10 +537,18 @@ def test_p0590_wave_file(tmp_path, version):
     command = "FREE_SURFACE_WAVE_PROFILE_EXPORT"
     profile = tmp_path / "wave.txt"
     profile.write_text(" Number of edges: 0\n L, X, Y, Z, wave_elevation\n")
-    assert judge(tmp_path, command) is True
-    profile.write_text(" Number of edges: 0\n")
     assert judge(tmp_path, command) is None
-    script = generate_probe_script(PROBE_SPECS[command], version, tmp_path).render()
+    profile.write_text(
+        " Number of edges: 1\n L, X, Y, Z, wave_elevation\n"
+        "  0.0000E+00,-0.9000E+01, 0.1250E+00, 0.2000E+02, 0.1725E-02,\n"
+    )
+    assert judge(tmp_path, command) is True
+    profile.write_text(" Number of edges: 1\n")
+    assert judge(tmp_path, command) is None
+    script = generate_probe_script(
+        PROBE_SPECS[command], version, tmp_path, fsm=tmp_path / "case.fsm"
+    ).render()
+    assert "START_SOLVER" in script
     assert f"{command} XZ 0.125\n{profile}\n" in script
 
 
