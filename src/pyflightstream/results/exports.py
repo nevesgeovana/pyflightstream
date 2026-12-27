@@ -1361,7 +1361,7 @@ def parse_solver_analysis_csv(text: str, *, field: str | None = None) -> SolverA
     -0.141
     """
     what = "solver analysis csv"
-    text = text.replace("\x00", "")
+    text = _without_user_notes(text.replace("\x00", ""))
     if field is None:
         declared = SOLVER_ANALYSIS_CSV_FIELD_UNSTATED
     else:

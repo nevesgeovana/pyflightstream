@@ -38,6 +38,7 @@ from pyflightstream.results.core import (
     AnchorNotFoundError,
     IncompleteOutputError,
     MalformedOutputError,
+    _without_user_notes,
     delimited_table,
     labeled_value,
     parse_count,
@@ -390,6 +391,7 @@ def parse_sectional_loads(text: str) -> SectionalLoadsReport:
         ``Number of Surface Sections:`` or ``Force Units:`` more than once
         (two exports concatenated).
     """
+    text = _without_user_notes(text)
     _refuse_concatenated_exports(text)
     freestream = _si_labeled_number(text, "Freestream velocity (m/s)")
     reference_area = _si_labeled_number(text, "Reference area (m^2)")

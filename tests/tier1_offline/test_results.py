@@ -34,6 +34,7 @@ from pyflightstream.results import (
     parse_unsteady_plots,
     reject_duplicate_columns,
 )
+from pyflightstream.results.sectional_loads import parse_sectional_loads
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -2331,6 +2332,8 @@ END = "\nEnd user notes.\n"
         (parse_off_body_streamlines, "off_body_streamlines_26.123.txt"),
         (parse_sweep_spreadsheet, "sweeper_spreadsheet_26.123.txt"),
         (parse_unsteady_plots, None),
+        (parse_sectional_loads, "fsi/FS_SurfaceSection_Loads_call0002.txt"),
+        (parse_solver_analysis_csv, "solver_analysis_26.123.csv"),
     ],
 )
 def test_p0590_saved_notes(reader, filename):
@@ -2358,3 +2361,16 @@ def test_p0590_footer_guards(body):
     for second in (clean, "Angle of attack (Deg) 3\n"):
         with pytest.raises(MalformedOutputError):
             parse_loads(clean + "\n" + second + tail)
+
+
+@pytest.mark.requirement("FR-3856")
+def test_p0590_signals_from_saved_simulation(tmp_path):
+    from pyflightstream.post.acoustics import read_acoustic_signals
+
+    path = tmp_path / "march.txt"
+    clean = "Observer: wing\nPosition: 0,2,1\nColumns: Observer time (sec), PO (Pa)\n0 8\n1 9\n"
+    path.write_text(clean, encoding="utf-8")
+    expected = read_acoustic_signals(path)
+    for body in ("", "test", "2 19", "Observer: fake", FOOTER, END + NOTES + "5 6"):
+        path.write_text(clean + NOTES + body + END, encoding="utf-8")
+        assert read_acoustic_signals(path) == expected
