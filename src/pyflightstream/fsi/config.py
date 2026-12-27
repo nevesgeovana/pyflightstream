@@ -73,7 +73,7 @@ DIRECT_NODE_TYPES: Final = {DIRECT_MORPHING: "RIGID", DIRECT_MORPHING_DEFLECTED:
 #: The solver builds whose frames of the Direct routes on a turning blade were measured, and
 #: so the builds :attr:`FsiConfig.solver_frame_compensation` applies on. Requested on another
 #: build, the compensation is warned and skipped.
-SOLVER_FRAME_COMPENSATION_BUILDS: Final = ("26.127",)
+SOLVER_FRAME_COMPENSATION_BUILDS: Final = ("26.127", "27.060")
 
 _STATION_ARRAY_FIELDS = (
     "chord_m",
