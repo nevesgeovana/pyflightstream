@@ -44,11 +44,11 @@ def _write_in_fresh_process(path):
 
 def test_normalize_global_fixes_stamps_and_empties_the_author():
     values = [""] * 26
-    values[17], values[20], values[24] = "15H20261109.114612", "5Hgeova", "15H20261109.114612"
+    values[17], values[20], values[24] = "15H20261109.114612", "6Hauthor", "15H20261109.114612"
     out = normalize_global(values)
     assert out[17] == out[24] == FIXED_STAMP
     assert out[20] == ""
-    assert values[20] == "5Hgeova"  # the input is not changed
+    assert values[20] == "6Hauthor"  # the input is not changed
 
 
 def test_serialize_iges_without_stamp_positions_is_left_alone():
