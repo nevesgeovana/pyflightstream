@@ -1069,6 +1069,19 @@ def _equations(
             )
             continue
         details = {key: resolved[key] for key in outputs}
+        kept = {cells[table.columns.index("POINT_ID")] for cells in table.rows}
+        lost = [
+            point
+            for point, value in by_point.items()
+            if point not in kept and any(value.get(name) is not None for name in names)
+        ]
+        if lost:
+            points = ", ".join(str(point) for point in lost)
+            ctx.skipped[f"{where}#equations:{group}"] = (
+                f"{', '.join(names)}: {table.name} has no row for POINT_ID {points}, so these "
+                "values are not written"
+            )
+            warn(ctx.skipped[f"{where}#equations:{group}"], PyflightstreamWarning, stacklevel=2)
         _append_equations(files, table, names, by_point)
         ctx.written_names[f"{POLARS_DIR}/{table.name}#equations"] = {"resolved_columns": details}
 

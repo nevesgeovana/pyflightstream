@@ -53,9 +53,12 @@ def fill_missing_blocks(
     records: Sequence[RunRecord], series: set[str], matrix_row: MatrixRow | None
 ) -> None:
     """Use the record for a series-only point where loads are unavailable."""
-    for index, record in enumerate(records, start=1):
+    # The points with loads hold the first numbers; a series-only point takes the next one.
+    taken = sum(collected_block(record.run_id) is not None for record in records)
+    for record in records:
         if record.run_id in series and collected_block(record.run_id) is None:
-            _record_only_block(record, index, matrix_row)
+            taken += 1
+            _record_only_block(record, taken, matrix_row)
 
 
 def _record_only_block(record: RunRecord, index: int, matrix_row: MatrixRow | None) -> None:
@@ -63,6 +66,7 @@ def _record_only_block(record: RunRecord, index: int, matrix_row: MatrixRow | No
     conditions: dict[str, object] = dict(record.flight_condition or {})
     if record.mach is not None:
         conditions["MACH"] = record.mach
+    conditions["FLUID"] = getattr(record, "fluid", None) or "AIR"
     row = run_block_row(
         pol=str(record.sim_id),
         point_id=index,

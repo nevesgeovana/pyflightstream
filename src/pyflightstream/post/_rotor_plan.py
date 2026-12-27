@@ -54,10 +54,10 @@ def plot_owners(
         )
         groups.extend(FAMILY_PLOT_GROUP.format(family=member) for member in rotor.members)
         groups.append(rotor.alias)
+        # A group is found by its whole name: NO_PUSHER is not a plot of PUSHER.
+        exact = {*groups, *(f"{rotor.alias}_{frame}" for frame in ("SMRP", "RMRP", "MRP"))}
         for column in columns:
-            if any(column.endswith(f"_{group}") for group in groups) or any(
-                column.endswith(f"_{rotor.alias}_{frame}") for frame in ("SMRP", "RMRP", "MRP")
-            ):
+            if column.partition("_")[2] in exact:
                 owners.setdefault(column, set()).add(rotor.alias)
     return owners
 

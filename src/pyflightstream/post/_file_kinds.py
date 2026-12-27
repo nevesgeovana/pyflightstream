@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import re
 from collections.abc import Iterator, Mapping
+from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -152,7 +153,8 @@ def state_written_columns(out: Path, document: dict[str, Any]) -> None:
         base = _kind_of(path, entry)
         layout = (base, tuple(header))
         if layout not in layouts:
-            layouts[layout] = _describe(document, path, base, header, known)
+            rotors = tuple(entry.get("rotors") or ())
+            layouts[layout] = _describe(document, path, base, header, known, rotors)
         name = layouts[layout]
         if entry.get("kind") in (None, name):
             entry["kind"] = name
@@ -167,6 +169,7 @@ def _describe(
     base: str,
     header: list[str],
     known: Mapping[str, ColumnSpec],
+    rotors: tuple[str, ...] = (),
 ) -> str:
     """Resolve a table layout without assuming that two polars share their reference."""
     kinds = document["kinds"]
@@ -182,6 +185,15 @@ def _describe(
     for column in block:
         complete_column(column)
     own = header[n:]
+    if path.stem.endswith("_merge"):
+        # A merged column keeps the definition of the rotor column it repeats.
+        merged = {}
+        for name in own:
+            for alias in rotors:
+                source = known.get(name.removesuffix(f"_{alias}"))
+                if name not in known and name.endswith(f"_{alias}") and source is not None:
+                    merged[name] = replace(source, name=name)
+        known = {**known, **merged}
     definitions = [
         _column_entry(
             product_column(name, path.parent.name, known, installed="_installed" in path.stem)

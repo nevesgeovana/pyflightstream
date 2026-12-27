@@ -191,7 +191,9 @@ def test_p0550_the_post_writes_the_merged_polar_when_asked(tmp_path):
         )
     write_campaign_products(workspace, matrix_stem="products", overwrite=True)
     manifest = json.loads((folder.parent / "products.json").read_text(encoding="utf-8"))
-    for path in folder.glob("P*-*-ACOEF.csv"):
+    paths = list(folder.glob("P*-*-ACOEF.csv"))
+    assert paths
+    for path in paths:
         name = f"polars/{path.stem}_merge.csv"
         assert name in manifest["products"]
         assert "TILT" in _read(folder.parent / name)[0]

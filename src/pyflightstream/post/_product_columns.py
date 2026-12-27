@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 from pyflightstream.post._family_columns import ColumnSpec
@@ -35,7 +36,6 @@ _UNITS = {
         "SPAN_PCT_K_GT_0_05 SPAN_PCT_K_GT_0_1 THRUST_PCT_K_GT_0_1 TORQUE_PCT_K_GT_0_1 "
         "GCI_FINE DRIFT_PCT"
     ),
-    "1/deg": "CN_SLOPE_PER_DEG",
     "m/s": "VX VY VZ VTOT VELOCITY",
     "-": (
         "FLUID ROTOR ROTOR_ID ROTOR_NAME FAMILY FAMILY_ID GROUP GROUP_ID POINT_ID RUN_ID "
@@ -116,13 +116,20 @@ def _spec(
     return ColumnSpec(name, unit, frame, quantity, _PAGE, sign)
 
 
+def _owner_frame(owner: str) -> str:
+    """Return the frame of a plotted name: MRP_<group>, <rotor>_SMRP or <rotor>_RMRP."""
+    if owner.endswith(("_SMRP", "_RMRP")):
+        return owner
+    return "MRP" if owner == "MRP" or owner.startswith("MRP_") else "as recorded"
+
+
 def _load(name: str) -> ColumnSpec | None:
     """Resolve a history load, preserving case-sensitive force and moment names."""
     match = re.fullmatch(r"(CM|M|F|C)([XYZxyz])_(.+)", name)
     if match:
         token, axis, owner = match.groups()
         unit, quantity = _VECTORS[token]
-        frame = owner.split("_", 1)[0]
+        frame = _owner_frame(owner)
         direction = axis.lower()
         sign = f"right-hand about {direction}" if token.endswith("M") else _SIGNS[direction]
         return _spec(name, unit, frame, quantity, sign)
@@ -141,7 +148,9 @@ def _load(name: str) -> ColumnSpec | None:
 def _temporal_column(name: str) -> ColumnSpec | None:
     """Expand quantity and group in a time history or in a stamped step series."""
     if frame_load := re.fullmatch(r"(CL|CD0|CDI|CD|CY|Cl|Cm|Cn)_(.+?)_(.+)", name):
-        label, frame, owner = frame_load.groups()
+        label, first, rest = frame_load.groups()
+        frame = _owner_frame(f"{first}_{rest}")
+        owner = rest if frame == "MRP" else first if rest in {"SMRP", "RMRP"} else f"{first}_{rest}"
         sense = {
             "CL": "positive up",
             "CY": "positive right",
@@ -386,6 +395,14 @@ def product_column(
     """Describe a column by its writer's vocabulary, including the expanded load names."""
     if name == "FLUID":
         return _spec(name, "-", None, "fluid preset from the run record", _KEY)
+    if name == "CN_SLOPE_PER_DEG":
+        return _spec(name, "1/deg", "rotor", "secant slope of CFZ against ALPHA", "positive up")
+    if far := re.fullmatch(r"(.+?)_FF_([A-Z]+)_(.+)", name):
+        near = known.get(far[1])
+        quantity = f"{far[1]} of {far[3]} from the far field, method {far[2]}"
+        if near is None:
+            return _spec(name, "-", "as recorded", quantity, _sense(far[1], None))
+        return replace(near, name=name, quantity=quantity)
     # Writer-specific meanings take precedence over the common column catalogue.
     writer = (
         _clock_and_speed_spec(name)
