@@ -1083,12 +1083,12 @@ def plots_table_series(path: str | Path) -> tuple[tuple[str, ...], TimestepSerie
     # Identifier columns stand between POL and the export's own, which opens on its clock; none
     # of them is a plotted quantity, and one may be text.
     # The step decides where it stands: a label may be named as a time column.
-    times = [header.index(name) for name in _TIME_COLUMNS if name in header]
-    # A table opening with the run block has its data after it (FR-3778).
+    start = after_run_block(header)
+    times = [header.index(name, start) for name in _TIME_COLUMNS if name in header[start:]]
     first = (
-        header.index(_PLOTS_STEP_COLUMN)
-        if _PLOTS_STEP_COLUMN in header
-        else max(times, default=after_run_block(header))
+        header.index(_PLOTS_STEP_COLUMN, start)
+        if _PLOTS_STEP_COLUMN in header[start:]
+        else max(times, default=start)
     )
     columns = tuple(name for name in header[first:] if name != POLAR_ID_COLUMN)
     if not rows:

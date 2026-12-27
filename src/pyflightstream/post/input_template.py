@@ -1053,7 +1053,7 @@ _TEMPLATE_SECTIONS: tuple[TemplateSection, ...] = (
                 },
                 "`[[probes]]`": {"optional planar grids; see planar-workspace-probes": ("grids",)},
                 "`[products]`": {
-                    "optional selected force axes; labelled columns remain": ("polar_axes",)
+                    "retired key, refused at plan; ACOEF states every frame": ("polar_axes",)
                 },
                 "`[[probes.grids]]`": {
                     "optional planar grid; see planar-workspace-probes": (

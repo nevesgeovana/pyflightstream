@@ -335,3 +335,22 @@ expression = "DOUBLE + FZ_MRP_W"
     assert sources == {"DOUBLE": {"FZ_MRP_B": "FZ_MRP_B"}, "HALF": {"DOUBLE": "DOUBLE_PUSHER"}}
     assert "DOUBLE_PUSHER" not in total and "SUM_TOTAL" not in own
     assert "DOUBLE_PUSHER" not in _rows(folder / "P6002-LIFT-RCOEF.csv")[0]
+
+
+def test_p0590_rotor_page_lists_the_family_and_group_headers(tmp_path):
+    """A reader can locate each rotor column by its printed spelling."""
+    import re
+
+    import pyflightstream
+
+    page = Path(pyflightstream.__file__).parents[2] / "docs/definitions/rotor-coefficients.md"
+    text = page.read_text(encoding="utf-8")
+    polars, _, _ = _posted(tmp_path)
+    for name, identity in (("FAM-RCOEF-P6002.csv", "FAMILY"), ("P6002-PUSHER-RCOEF.csv", "GROUP")):
+        header = list(read_csv_table(polars / name)[0])
+        stated = (
+            re.findall(r"`([^\n`]+)`", text.split(f"**{identity} header**")[1].split("\n\n")[0])
+            if f"**{identity} header**" in text
+            else []
+        )
+        assert stated == header[header.index(identity) :], name

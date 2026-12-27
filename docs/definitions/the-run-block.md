@@ -126,3 +126,28 @@ A Tecplot file carries the block as one `DATASETAUXDATA <COLUMN>="<value>"`
 record per column, in the order above, before the first zone. A legacy VTK
 file carries it as one `FIELD FieldData` block on the dataset, one array per
 column.
+
+### Tables and records
+
+| Product | Where to read the run block |
+|---|---|
+| Family and group DIM, ACOEF and RCOEF, trim, interpolation, merged and corrected polars | The first columns of each row, including the fixed-width legacy form |
+| Rotor slope and grid refinement | The slope row carries the measured shaft ratio and the values common to its samples. Each refinement row carries the finest level's condition. |
+| Quasi-steady positions and averages | The condition of the point whose loads the row uses |
+| Section loads, Cp, boundary layer, force distributions and surface values | The first columns, including family splits and installed copies |
+| Plots, probe tables and histories, stamped loads, sections and probes series | The point block before the history or export columns |
+| Per-revolution, phase-locked and other reductions | The point block with the row's window where it has one, as above |
+| Harmonics and disc maps | The condition of the section samples |
+| Trefftz, balance and rotor sections | The block of the contributing point on each row |
+| Settings | The run keys precede `RUN_ID` and the coded settings |
+| Structural deflection and placement check | The point block before the blade and station or step |
+| Acoustics and loading noise | The observer's point before the signal, spectrum, level or harmonic data |
+| Probe fields, averaged surfaces and off-body streamlines | The Tecplot dataset or VTK field data, as above |
+
+A native solver export and the coupled convergence history are recorded inputs
+or logs. Their bytes stay with the evidence. The position file for the probes
+and the inflow harmonics used by the plan are run inputs. A six-column
+`.inflow.dat` or `.inflow_installed.dat` is a solver input without a header.
+The optional custom ACOEF `.dat` has a fixed title and group record for its
+external reader. Use the companion ACOEF table for its condition. The recorded
+per-Mach polar was retired in 0.58.0.

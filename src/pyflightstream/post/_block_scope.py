@@ -30,6 +30,7 @@ __all__ = [
     "add_run_block_to_vtk",
     "run_block_text",
     "tecplot_run_block",
+    "tecplot_text_with_block",
     "vtk_run_block_lines",
     "BLOCK_FOLDERS",
     "RUN_BLOCK_LAST",
@@ -46,12 +47,25 @@ __all__ = [
     "scope_rotor_ids",
     "with_rotor_alias",
     "with_run_block",
+    "with_field_block",
+    "vtk_text_with_block",
 ]
 
 #: The folders of the tree whose per-point tables open with the run block. The
 #: names are those of :mod:`pyflightstream.post._stage`, spelled here so this
 #: module sits below the table funnel.
-BLOCK_FOLDERS: frozenset[str] = frozenset({"time_history", "reductions", "probes", "sections"})
+BLOCK_FOLDERS: frozenset[str] = frozenset(
+    {
+        "time_history",
+        "reductions",
+        "probes",
+        "sections",
+        "structure",
+        "noise",
+        "tables",
+        "streamlines",
+    }
+)
 
 #: The last column of the run block, whatever the matrix and the rotors state.
 RUN_BLOCK_LAST: str = RUN_BLOCK_SPEC[-1].name
@@ -312,11 +326,9 @@ def with_run_block(
     if scope is None or target.parent.name not in BLOCK_FOLDERS:
         return columns, rows
     block = scope.of(target.name)
-    if block is None:
+    if block is None or tuple(columns[: len(block)]) == tuple(block):
         return columns, rows
     if target.parent.name == "reductions" and {"FIRST_STEP", "LAST_STEP", "STEPS"} <= set(columns):
-        if tuple(columns[: len(block)]) == tuple(block):
-            return columns, rows
         return _with_reduction_blocks(columns, rows, block, scope)
     return apply_row_blocks(columns, rows, [block] * len(rows), scope.rotor_ids, head=block)
 
@@ -556,6 +568,39 @@ def vtk_run_block_lines(block: Mapping[str, object]) -> list[str]:
     return lines
 
 
+def with_field_block(target: Path, text: str) -> str:
+    """Put a posted field's condition in its dataset, before writing the output pair."""
+    scope = _SCOPE.get()
+    if (
+        scope is None
+        or target.parent.name != "fields"
+        or target.name.endswith((".inflow.dat", ".inflow_installed.dat"))
+    ):
+        return text
+    block = scope.of(target.name)
+    if block is None:
+        return text
+    if target.suffix == ".vtk":
+        return vtk_text_with_block(text, block)
+    if target.suffix == ".dat":
+        return tecplot_text_with_block(text, block)
+    return text
+
+
+def tecplot_text_with_block(text: str, block: Mapping[str, object]) -> str:
+    """Place the ordered dataset annotations before the first zone."""
+    lines = text.splitlines()
+    zone = next(i for i, line in enumerate(lines) if line.startswith("ZONE "))
+    records = tecplot_run_block(block)
+    kept = [
+        line
+        for line in lines[:zone]
+        if not (line.startswith("DATASETAUXDATA ") and line.split("=", 1)[0].split()[1] in records)
+    ]
+    aux = [f'DATASETAUXDATA {key}="{value}"' for key, value in records.items()]
+    return "\n".join([*kept, *aux, *lines[zone:]]) + "\n"
+
+
 def add_run_block_to_vtk(path: str | Path, block: Mapping[str, object]) -> Path:
     """Put the run block in a legacy ASCII VTK file as dataset field data.
 
@@ -578,11 +623,16 @@ def add_run_block_to_vtk(path: str | Path, block: Mapping[str, object]) -> Path:
         ``path``.
     """
     target = Path(path)
-    lines = target.read_text(encoding="utf-8").splitlines()
+    _textio.write_text(target, vtk_text_with_block(target.read_text(encoding="utf-8"), block))
+    return target
+
+
+def vtk_text_with_block(text: str, block: Mapping[str, object]) -> str:
+    """Insert the dataset arrays between the geometry and its attributes."""
+    lines = text.splitlines()
     at = next(
         (i for i, line in enumerate(lines) if line.startswith(("POINT_DATA", "CELL_DATA"))),
         len(lines),
     )
     lines[at:at] = vtk_run_block_lines(block)
-    _textio.write_text(target, "\n".join(lines) + "\n")
-    return target
+    return "\n".join(lines) + "\n"

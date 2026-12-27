@@ -25,9 +25,16 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
+import pyflightstream._textio as _textio
 from pyflightstream._errors import PyflightstreamError
 from pyflightstream._tokens import NOT_APPLICABLE, POLAR_ID_COLUMN
-from pyflightstream.post._block_scope import after_run_block, apply_row_blocks, collected_block
+from pyflightstream.post._block_scope import (
+    add_run_block_to_vtk,
+    after_run_block,
+    apply_row_blocks,
+    collected_block,
+    tecplot_text_with_block,
+)
 from pyflightstream.post._tables import (
     CONTEXT_COLUMNS,
     SECTION_COLUMNS,
@@ -551,7 +558,7 @@ def _listed_files(
 def open_series_with_run_block(series: Mapping[Path, str]) -> None:
     """Open each series table with the run block of its run, once the simulation has one.
 
-    The series are written before the simulation's other products, so a refused
+    The series and point averages are written before the simulation's other products, so a refused
     polar costs them nothing (PFS-2031.18.01), and so before the run block of
     their point exists. Once the simulation's post has built it, each series
     table is rewritten opened with it (FR-3778); a table whose run has no block,
@@ -566,11 +573,18 @@ def open_series_with_run_block(series: Mapping[Path, str]) -> None:
         block = collected_block(run_id)
         if block is None or not path.is_file():
             continue
+        if path.suffix == ".vtk":
+            add_run_block_to_vtk(path, block)
+            continue
+        if path.suffix == ".dat":
+            text = path.read_text(encoding="utf-8")
+            _textio.write_text(path, tecplot_text_with_block(text, block))
+            continue
         columns, rows = read_csv_table(path)
         if after_run_block(columns):
             continue
         cells = [tuple(row.get(name, "") for name in columns) for row in rows]
-        header, table = apply_row_blocks(columns, cells, [block] * len(cells))
+        header, table = apply_row_blocks(columns, cells, [block] * len(cells), head=block)
         write_csv_table(path, header, table, overwrite=True)
 
 

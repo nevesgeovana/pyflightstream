@@ -564,7 +564,8 @@ def test_p0500_polar_at_is_reachable_and_names_its_provenance(tmp_path):
     entry = manifest["products"][stem + "_at_alpha.csv"]
     assert (entry["kind"], entry["axis"], entry["values"]) == ("interpolated", "ALPHA", [-1, 9])
     columns, rows = read_csv_table(out / (stem + "_at_alpha.csv"))
-    assert columns[:2] == ("POL", "ALPHA")
+    assert columns[:3] == ("POL", "POINT_ID", "POINT")
+    assert columns.index("ALPHA") == columns.index("RUN_TYPE") + 1
     assert [float(row["ALPHA"]) for row in rows] == [-1, 9]
     assert rows[1]["CLB"] == "NA"
     assert float(rows[0]["ALPHA"]) == -1

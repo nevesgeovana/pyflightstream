@@ -46,6 +46,7 @@ from pydantic import BaseModel, ConfigDict
 import pyflightstream._textio as _textio
 from pyflightstream._deprecations import removed_names_hook as _removed_names_hook
 from pyflightstream._errors import InputValueError, ProductError, ProductExistsError
+from pyflightstream.post._block_scope import with_field_block
 from pyflightstream.post._tables import _refuse_a_token
 from pyflightstream.script.solver_setup import FLAG_SPECS, FlagRecord, SolverSetup
 
@@ -305,7 +306,7 @@ def write_output_pair(
     destination.parent.mkdir(parents=True, exist_ok=True)
     record.parent.mkdir(parents=True, exist_ok=True)
     earlier = destination.read_bytes() if destination.exists() else None
-    _textio.write_text(destination, text)
+    _textio.write_text(destination, with_field_block(destination, text))
     try:
         _textio.write_text(record, payload)
     except BaseException:

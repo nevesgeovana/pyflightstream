@@ -1565,13 +1565,13 @@ def _f3_0203_coupled_workspace(tmp_path, *, history: bytes | None = None):
 
 def test_f3_0203_f133_the_station_table_leads_with_pol_and_the_condition(tmp_path):
     """F-133 (X-F-1630): the station CSV opens with POL and the condition block like every table."""
-    from pyflightstream._tokens import CONTEXT_COLUMNS
+    from pyflightstream.post._run_block import run_block_columns
 
     workspace, _skipped, _kinds = _f3_0203_coupled_workspace(tmp_path)
     (table,) = workspace.root.glob("post/**/structure/*_deflection.csv")
     with table.open(encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
-    assert list(rows[0])[: 1 + len(CONTEXT_COLUMNS)] == ["POL", *CONTEXT_COLUMNS]
+    assert list(rows[0])[: len(run_block_columns())] == list(run_block_columns())
     assert rows[0]["POL"] == "3207" and float(rows[0]["ALPHA"]) == -2.0
     assert float(rows[1]["deflection_m"]) == pytest.approx(0.001)
 
@@ -1704,13 +1704,13 @@ def test_f3_0203_f788_one_unusable_observer_costs_only_its_own_file(tmp_path):
 
 def test_f3_0203_f486_the_noise_table_leads_with_pol_and_the_condition(tmp_path):
     """F-486 (X-F-1629): a noise CSV opens with POL and the condition block."""
-    from pyflightstream._tokens import CONTEXT_COLUMNS
+    from pyflightstream.post._run_block import run_block_columns
 
     _manifest, folder = _f3_0203_noise_run(tmp_path)
     first = sorted(folder.glob("noise/*.csv"))[0]
     with first.open(encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
-    assert list(rows[0]) == ["POL", *CONTEXT_COLUMNS, "time_s", "pressure_pa"]
+    assert list(rows[0]) == [*run_block_columns(rotor_ids=(0,)), "time_s", "pressure_pa"]
     assert rows[0]["POL"] == "6001"
 
 

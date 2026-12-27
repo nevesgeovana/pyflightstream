@@ -2140,7 +2140,11 @@ class TestReach2Routes:
         assert [line for line in text if line.startswith("ZONE")] == [
             'ZONE T="samples" I=4 ZONETYPE=ORDERED DATAPACKING=POINT'
         ]
-        assert len(text) == 3 + 4 and "Velocity_x" in text[1]
+        from pyflightstream.post._run_block import run_block_columns
+
+        zone = next(i for i, line in enumerate(text) if line.startswith("ZONE "))
+        assert [line.split("=")[0].split()[1] for line in text[2:zone]] == list(run_block_columns())
+        assert len(text[zone + 1 :]) == 4 and "Velocity_x" in text[1]
         zones = [
             line for line in per_sample.read_text(encoding="utf-8").splitlines() if "ZONE" in line
         ]

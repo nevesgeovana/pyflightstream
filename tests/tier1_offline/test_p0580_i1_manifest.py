@@ -16,6 +16,7 @@ matrix), never from a product read back.
 
 from __future__ import annotations
 
+import csv
 import json
 
 import pytest
@@ -107,3 +108,47 @@ def test_p0580_a_group_name_with_a_slash_is_one_file_and_keeps_its_name(tmp_path
     assert not [path for path in polars.iterdir() if path.is_dir()], names
     _header, rows = read_csv_table(polars / "P6002-Left_Right-ACOEF.csv")
     assert {row["GROUP"] for row in rows} == {"Left/Right"}
+
+
+@pytest.mark.parametrize(
+    "campaign",
+    [
+        "steady_provenance",
+        "unsteady_rotor",
+        "qsteady_correction",
+        "noise",
+        "windowed",
+        "wheel_sections",
+        "steady_probes",
+        "healthy_rotor",
+        "superfile",
+    ],
+)
+def test_p0590_each_product_column_has_a_definition(campaign, monkeypatch):
+    from tests.tier1_offline.test_products_snapshot import regenerate
+
+    files = regenerate(campaign, monkeypatch)
+    manifests = [key for key in files if key.endswith("/products.json")]
+    assert manifests
+    for key in manifests:
+        doc = json.loads(files[key])
+        prefix = key.removesuffix("products.json")
+        for written, content in files.items():
+            if not written.startswith(prefix) or not written.endswith(".csv"):
+                continue
+            path = written.removeprefix(prefix)
+            if path.startswith("archive/") or (
+                path.startswith("structure/") and path.endswith("_history.csv")
+            ):
+                continue
+            entry = doc["products"][path]
+            kind = entry.get("column_kind", entry.get("kind"))
+            assert kind in doc.get("kinds", {}), path
+            header = next(csv.reader(content.decode("utf-8-sig").splitlines()))
+            assert expected_header(doc, kind) == header, path
+            layout = doc["kinds"][kind]
+            block = layout.get("block", doc["run_block"])
+            for column in [*block, *layout["columns"]]:
+                assert {"unit", "frame", "sign"} <= column.keys(), (path, column)
+                assert column["unit"] and column["sign"]
+                assert column["unit"] != "as exported", (path, column["name"])

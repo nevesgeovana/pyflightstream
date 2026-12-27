@@ -2,6 +2,29 @@
 
 ## 0.59.0
 
+In [products.json](pproc/products-json.md), look up the file's `column_kind`
+when present, otherwise its `kind`. The entry in `kinds` now describes
+the exact column order, including separate layouts within one campaign.
+
+Read columns by name in `structure/*_deflection.csv`, `structure/*_placement_check.csv`,
+`acoustics/*.csv`, `noise/*.csv`, `tables/*_force_distributions.csv` and
+`tables/*_surface_values.csv`. Their [run block](definitions/the-run-block.md)
+precedes the data. The same order applies to `polars/GCI-*.csv` and
+interpolated `polars/*_at_*.csv`.
+
+Look for the condition in the dataset annotations of `fields/*.dat` and
+`surfaces/*_time_average.dat`, and in the field data of `fields/*.vtk`,
+`surfaces/*_time_average.vtk` and `streamlines/*_off_body.vtk`.
+
+The `*_cn_slope.csv` file now keeps `ALPHA` in the run block and writes
+`NA` where the incidences differ. Read `ALPHA_LOW` and `ALPHA_HIGH` by name.
+The [rotor column guide](definitions/rotor-coefficients.md) lists the
+family and group RCOEF headers.
+
+Remove `polar_axes` from `[products]` in the pproc file before planning.
+Read the frame suffix in ACOEF, for example `CLW` for wind and `CLS` for
+stability. Each file carries W, S, B and each declared rotor frame R<id>.
+
 Move each setup `[[ports]]` to `[ports.<name>]` in the OBJ boundaries file, replace `port` with the table name, set `boundary` to its surface, keep the row variable names and remesh there, then rerun `pyfs-mesh mark-boundaries` before planning.
 
 The opt-in solver-frame compensation now applies to Direct routes on 27.060

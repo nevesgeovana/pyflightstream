@@ -30,6 +30,7 @@ from typing import Any
 
 import pyflightstream._textio as _textio
 from pyflightstream._errors import ProductError, PyflightstreamError
+from pyflightstream.post._block_scope import block_of_point, vtk_text_with_block
 from pyflightstream.post._tables import _one_refusal
 from pyflightstream.results import OffBodyStreamlinesReport, parse_off_body_streamlines
 
@@ -186,7 +187,8 @@ def write_streamline_products(
                 path = out / STREAMLINES_DIR / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path = target(path) if target is not None else path
-                _textio.write_text(path, text)
+                block = block_of_point(point)
+                _textio.write_text(path, vtk_text_with_block(text, block) if block else text)
                 outcomes[name] = path
     surface = exported.get("streamlines_surface")
     if surface is not None:

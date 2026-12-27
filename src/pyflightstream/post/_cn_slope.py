@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from pyflightstream._errors import NotApplicableWarning, warn
 from pyflightstream._tokens import CONTEXT_COLUMNS, POLAR_ID_COLUMN, ROTOR_ID_COLUMN
+from pyflightstream.post._block_scope import after_run_block, apply_row_blocks
 from pyflightstream.post._tables import read_group_table, write_csv_table
 
 if TYPE_CHECKING:
@@ -110,6 +111,16 @@ def cn_slope_rows(
                 *numbers,
             ]
         )
+    count = after_run_block(columns)
+    if count:
+        # This file carries the measured J in the existing J slot. Every
+        # other condition shared by the contributing rows keeps its value.
+        blocks = [
+            {name: _the_value_or_na(groups[j], name) for name in columns[:count]}
+            for j in sorted(groups)
+        ]
+        names, cells = apply_row_blocks(header, out, blocks, head=dict.fromkeys(columns[:count]))
+        return list(names), [list(row) for row in cells], skipped
     return header, out, skipped
 
 

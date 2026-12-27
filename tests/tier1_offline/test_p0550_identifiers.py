@@ -505,8 +505,8 @@ def test_p0550_the_custom_polar_is_not_widened_and_the_csv_beside_it_is_stamped(
     assert any("FLAP" in _table(path)[0] for path in (out / "polars").glob("P6001-*.csv"))
 
 
-def test_p0550_a_table_opening_without_pol_carries_them_as_its_last_columns(tmp_path):
-    """The acoustic tables of one point open with their own columns."""
+def test_p0590_observers_carry_identifiers_in_the_point_block(tmp_path):
+    """The observer tables keep the labels after the name of the point."""
     workspace = _unsteady_rotor_workspace(tmp_path, listed=True)
     record = workspace.read_manifest()[0]
     workspace.manifest_path.unlink()
@@ -517,8 +517,7 @@ def test_p0550_a_table_opening_without_pol_carries_them_as_its_last_columns(tmp_
     assert tables
     for table in tables:
         header, rows = _table(table)
-        assert header[0] != "POL", table
-        assert header[-2:] == ["FLAP", "TESTE"], table
+        assert header[:5] == ["POL", "POINT_ID", "POINT", "FLAP", "TESTE"], table
         assert {(row["FLAP"], row["TESTE"]) for row in rows} == {("0", "10")}, table
 
 
@@ -618,8 +617,8 @@ def test_p0550_the_structure_s_table_carries_them_and_its_log_copy_does_not(tmp_
     write_campaign_products(workspace, matrix_stem="coupled")
     (table,) = workspace.root.glob("post/**/structure/*_deflection.csv")
     header, rows = _table(table)
-    assert header[:3] == ["POL", "FLAP", "TESTE"]
-    assert header[3:5] == ["ALPHA", "BETA"]
+    assert header[:6] == ["POL", "POINT_ID", "POINT", "FLAP", "TESTE", "RUN_TYPE"]
+    assert header[6:8] == ["ALPHA", "BETA"]
     assert {row["TESTE"] for row in rows} == {"10"}
     (history,) = workspace.root.glob("post/**/structure/*_history.csv")
     assert history.read_text(encoding="utf-8") == log, "a copy of the log, byte for byte"

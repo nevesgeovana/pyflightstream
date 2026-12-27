@@ -301,7 +301,7 @@ def kinds_section(
 
 def run_block_section(
     identifiers: Sequence[str] = (), rotor_ids: Sequence[int] = ()
-) -> list[dict[str, str]]:
+) -> list[dict[str, Any]]:
     """Return the ``run_block`` section: each column with unit, source and definition page.
 
     Parameters
@@ -324,7 +324,7 @@ def run_block_section(
     """
     pairs = _expanded(tuple(identifiers), _rotor_ids(tuple(rotor_ids)))
     by_name = {column.name: column for column in RUN_BLOCK_SPEC}
-    entries: list[dict[str, str]] = []
+    entries: list[dict[str, Any]] = []
     for header, template in pairs:
         column = by_name[template]
         if template == IDENTIFIER_PLACEHOLDER:
@@ -529,7 +529,7 @@ def expected_header(document: Mapping[str, Any], kind: str) -> list[str]:
         raise ProductError(f"products.json states no kind {kind!r}; it states {sorted(kinds)}")
     entry = kinds[kind]
     head = (
-        [str(column["name"]) for column in document.get("run_block", [])]
+        [str(column["name"]) for column in entry.get("block", document.get("run_block", []))]
         if entry.get("run_block", True)
         else []
     )
