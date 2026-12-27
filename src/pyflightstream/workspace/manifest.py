@@ -610,6 +610,7 @@ class RunRecord(BaseModel):
     density_kg_m3: float | None = None
     temperature_k: float | None = None
     viscosity_pa_s: float | None = None
+    fluid: str | None = None
     density_source: str | None = None
     reference_length_m: float | None = None
     package_version: str
@@ -822,7 +823,7 @@ class RunRecord(BaseModel):
         pydantic 2.11 where this package's floor is pydantic 2.
         """
         keys = (
-            "inventory mesh_import mesh_frame wake_edge_sets rotor_mach clocking_verdicts"
+            "fluid inventory mesh_import mesh_frame wake_edge_sets rotor_mach clocking_verdicts"
             " marked restart discarded_by fsi_step fsi_state_sha256"
             " iterations_requested skipped_names settings_sources farfield_layout"
             " probe_field_layout surface_probe_layout frame_motions custom_field_coverage"

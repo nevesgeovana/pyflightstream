@@ -164,6 +164,7 @@ farfield_layers = 5               # the far-field layers; state them in every se
 stabilization = true
 stabilization_strength = 1.0
 
+# fluid = "AIR"                   # on 27.060, before [flight_condition]
 # [notes]                         # FlightStream 27.060, stored in the simulation
 # text = ["Trim check"]           # one line per entry
 # description = true              # add POL and DESCRIPTION

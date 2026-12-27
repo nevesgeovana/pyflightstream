@@ -535,6 +535,7 @@ def _prepare_point_script(job: _PointJob) -> RunRecord | None:
         "density_kg_m3": None if at_point.fluid is None else at_point.fluid.density_kg_m3,
         "temperature_k": None if at_point.fluid is None else at_point.fluid.temperature_k,
         "viscosity_pa_s": None if at_point.fluid is None else at_point.fluid.viscosity_pa_s,
+        "fluid": at_point.solver.fluid,
         "density_source": None if at_point.fluid is None else at_point.fluid.source,
         "reference_length_m": None if at_point.fluid is None else at_point.fluid.reference_length_m,
         "inputs_sha256": job.inputs_sha256,

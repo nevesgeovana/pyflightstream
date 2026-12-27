@@ -409,3 +409,229 @@ def test_p0581_jsweep_a_row_stating_neither_speed_form_is_still_refused(tmp_path
             default_fs_version="26.127",
             write_plan=False,
         )
+
+
+SEA = "WATER-LIQUID-SEA"
+
+
+def _medium(
+    tmp_path,
+    *,
+    setup="",
+    condition="TASmps:sweep, ALPHA:0",
+    values="4,8",
+    cell="",
+    version="27.060",
+):
+    workspace, matrix = _matrix(tmp_path, condition=condition, values=values, cell=cell)
+    matrix.write_text(matrix.read_text().replace("26.120", version))
+    (workspace.inputs_dir / "setups/s002.toml").write_text(setup, encoding="utf-8")
+    return workspace, matrix
+
+
+def _wet_plan(tmp_path, **kw):
+    workspace, matrix = _medium(tmp_path, **kw)
+    return resolve_matrix(
+        matrix,
+        workspace,
+        name="water",
+        fs_version=kw.get("version", "27.060"),
+        fs_exe="offline.exe",
+        recipes=RECIPES,
+    ).campaign.sims[0]
+
+
+def _fluid_script(case, version="27.060"):
+    script = Script(version)
+    build_script(case_at_point(case, next(iter(case.sweep.points()))), script)
+    return script.render()
+
+
+@pytest.mark.requirement("FR-3848")
+def test_p0590_fluid_selection(tmp_path):
+    case = _wet_plan(tmp_path, cell="fluid:water-liquid-sea")
+    text = _fluid_script(case)
+    assert "SET_FLUID WATER-LIQUID-SEA" in text
+    assert "FLUID_PROPERTIES" not in text
+    assert case.fluid.density_kg_m3 == 1022
+    assert case.fluid.velocity_m_per_s == 4
+
+
+@pytest.mark.requirement("FR-3849")
+@pytest.mark.parametrize(
+    ("name", "rho", "mu"),
+    [
+        (SEA, 1022, 0.0010000000474974513),
+        ("WATER-LIQUID-PURE", 1000, 0.0010000000474974513),
+        ("WATER-GAS-VAPOR", 1.2699999809265137, 1.2999999853491317e-05),
+    ],
+)
+def test_p0590_measured_states(tmp_path, name, rho, mu):
+    case = _wet_plan(tmp_path, setup=f'fluid="{name}"')
+    assert case.fluid.density_kg_m3 == rho
+    assert case.fluid.viscosity_pa_s == mu
+    assert case.fluid.pressure_pa == 101000
+    assert case.fluid.temperature_k == 283
+    assert case.fluid.heat_capacity_ratio == 1.4
+    for point in case.sweep.points():
+        concrete = case_at_point(case, point)
+        assert concrete.fluid.density_kg_m3 == rho
+        assert concrete.reynolds == pytest.approx(rho * concrete.velocity * 1.2 / mu)
+
+
+@pytest.mark.requirement("FR-3849")
+def test_p0590_pinned_water(tmp_path):
+    case = _wet_plan(
+        tmp_path,
+        setup=f'fluid="{SEA}"\n[flight_condition]\nPPA=99000',
+        condition="TASmps:sweep, RHOkgm3:990, MUPas:0.003, TK:270",
+    )
+    text = _fluid_script(case)
+    assert text.index("SET_FLUID") < text.index("FLUID_PROPERTIES")
+    assert float(_every_value(text, "DENSITY")[0]) == 990
+    assert case.fluid.temperature_k == 270
+    assert case.fluid.pressure_pa == 99000
+    assert case.fluid.viscosity_pa_s == 0.003
+
+
+@pytest.mark.requirement("FR-3850")
+@pytest.mark.parametrize("key", ["MACH", "REmi", "ALTFT", "dISA", "ASMPS", "TK"])
+def test_p0590_water_keys(tmp_path, key):
+    from pyflightstream._errors import PyflightstreamError
+
+    with pytest.raises(PyflightstreamError, match=key):
+        _wet_plan(tmp_path, setup=f'fluid="{SEA}"', condition=f"TASmps:sweep, {key}:1")
+
+
+@pytest.mark.requirement("FR-3850")
+@pytest.mark.parametrize(
+    ("setup", "key"),
+    [
+        ('freestream_input="mach"', "freestream_input"),
+        ("reference_mach=0.1", "reference_mach"),
+        ('solver_model="SUBSONIC_PRANDTL_GLAUERT"', "solver_model"),
+    ],
+)
+def test_p0590_water_settings(tmp_path, setup, key):
+    from pyflightstream._errors import PyflightstreamError
+
+    with pytest.raises(PyflightstreamError, match=key):
+        _wet_plan(tmp_path, setup=f'fluid="{SEA}"\n' + setup)
+
+
+@pytest.mark.requirement("FR-3848")
+def test_p0590_water_build(tmp_path):
+    from pyflightstream._errors import PyflightstreamError
+
+    with pytest.raises(PyflightstreamError, match="26.120.*27.060"):
+        _wet_plan(tmp_path, setup=f'fluid="{SEA}"', version="26.120")
+
+
+@pytest.mark.requirement("FR-3848")
+def test_p0590_air_pins(tmp_path):
+    from pyflightstream._errors import PyflightstreamError
+
+    with pytest.raises(PyflightstreamError, match="MUPas"):
+        _wet_plan(tmp_path, setup="[flight_condition]\nMUPas=0.00002", cell="fluid:" + SEA)
+
+
+@pytest.mark.requirement("FR-3848")
+def test_p0590_air_identity(tmp_path):
+    base = _wet_plan(tmp_path, condition="TASmps:sweep, ALTFT:0, ALPHA:0")
+    assert _fluid_script(base, "26.120") == _fluid_script(
+        base.model_copy(update={"solver": base.solver.model_copy(update={"fluid": "AIR"})}),
+        "26.120",
+    )
+    air = _fluid_script(
+        base.model_copy(update={"solver": base.solver.model_copy(update={"fluid": "AIR"})})
+    )
+    assert air.replace("SET_FLUID AIR\n", "") == _fluid_script(base)
+    assert "SET_FLUID AIR" in air
+
+
+@pytest.mark.requirement("FR-3849")
+def test_p0590_water_records(tmp_path):
+    from types import SimpleNamespace
+
+    from pyflightstream.post._condition import point_condition, point_state
+    from pyflightstream.run.matrix import run_matrix
+    from tests.tier1_offline.test_matrix_run import WRITES_EVERY_EXPORT, CountingStub, converged
+
+    workspace, matrix = _medium(tmp_path, setup=f'fluid="{SEA}"')
+    run_matrix(
+        matrix,
+        workspace,
+        name="water",
+        default_fs_version="27.060",
+        fs_exe="offline.exe",
+        recipes=RECIPES,
+        recipe_registry=workflow_registry(),
+        assess=converged,
+        executor=CountingStub(WRITES_EVERY_EXPORT),
+    )
+    records = workspace.read_manifest()
+    assert len(records) == 2
+    for record in records:
+        assert record.fluid == SEA
+        assert record.density_kg_m3 == 1022
+        state = point_state(record)
+        assert state.density_kg_m3 == 1022
+        condition = point_condition(
+            SimpleNamespace(point=record.point, state=state, loads=None), mach=0.024
+        )
+        assert condition["FLUID"] == SEA
+        assert condition["MACH"] == "NA"
+        assert condition["RHO"] == 1022
+
+
+@pytest.mark.requirement("FR-3849")
+def test_p0590_water_rebuild(tmp_path):
+    from pyflightstream.run.records import assemble_records
+    from tests.tier1_offline.test_p0320_b3_post_records import _from_sims_workspace
+
+    workspace = _from_sims_workspace(tmp_path, printed_velocity="8.000")
+    matrix = workspace.root / "matriz.fs"
+    row = (
+        matrix.read_text()
+        .replace("26.123", "27.060")
+        .replace("MACH:0.2, REmi:11.7716754", "TASmps:8.0")
+    )
+    matrix.write_text(row)
+    (workspace.inputs_dir / "setups/s001.toml").write_text(f'fluid="{SEA}"')
+    records, refusals = assemble_records(workspace.root, "matriz")
+    assert records, refusals
+    water = [record for record in records if record.sim_id == "6001"]
+    assert water
+    assert all(record.fluid == SEA and record.density_kg_m3 == 1022.0 for record in water)
+
+
+@pytest.mark.requirement("FR-3848")
+def test_p0590_cell_agrees(tmp_path):
+    from pyflightstream._errors import PyflightstreamError
+
+    with pytest.raises(PyflightstreamError, match="fluid"):
+        _wet_plan(tmp_path, setup=f'fluid="{SEA}"', cell="fluid:AIR")
+
+
+@pytest.mark.requirement("FR-3849")
+def test_p0590_run_block_water():
+    from pyflightstream.post._run_block import run_block_row
+
+    block = run_block_row(
+        pol="091",
+        point_id=1,
+        point="V0040",
+        run_type="steady",
+        condition={"FLUID": SEA, "MACH": "NA", "RHO": 1022.0},
+    )
+    assert block["FLUID"] == SEA
+    assert block["MACH"] == "NA"
+    assert block["RHO"] == 1022.0
+
+
+@pytest.mark.requirement("FR-3850")
+def test_p0590_unmeasured_water(tmp_path):
+    from pyflightstream._errors import PyflightstreamError
+
+    with pytest.raises(PyflightstreamError, match="fluid"):
+        _wet_plan(tmp_path, setup='fluid="WATER-LIQUID-UNKNOWN"')

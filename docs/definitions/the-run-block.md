@@ -36,7 +36,8 @@ are written without it.
 | <a id="run-type"></a>`RUN_TYPE` | - | `steady`, `unsteady`, `unsteady_rotor` or `qsteady_rotor`: the workflow selected for the row |
 | <a id="alpha"></a>`ALPHA` | deg | the row's angle of attack as written |
 | <a id="beta"></a>`BETA` | deg | the row's sideslip as written |
-| <a id="mach"></a>`MACH` | - | the point's Mach number |
+| <a id="fluid"></a>`FLUID` | - | solver fluid preset, AIR where omitted |
+| <a id="mach"></a>`MACH` | - | the point's Mach number in air, `NA` in water, including rotor Mach numbers |
 | <a id="re"></a>`RE` | - | the point's Reynolds number, in millions |
 | <a id="vinf"></a>`VINF` | m/s | the free-stream speed of the point |
 | <a id="vref"></a>`VREF` | m/s | the loads export's reference velocity |

@@ -3472,7 +3472,7 @@ def test_the_campaign_writes_its_products_and_names_them(tmp_path):
     text = (products / "polars" / "P9001-g01-ACOEF.csv").read_text(encoding="utf-8").splitlines()
     # The run block opens every file (design of the post outputs, section 3): `POL`, the one
     # column that states the polar, first; the description is in products.json, not a column.
-    assert text[0].startswith("POL,POINT_ID,POINT,RUN_TYPE,ALPHA,BETA,MACH,RE,VINF,VREF")
+    assert text[0].startswith("POL,POINT_ID,POINT,RUN_TYPE,ALPHA,BETA,FLUID,MACH,RE,VINF,VREF")
     header = text[0].split(",")
     cells = text[1].split(",")
     # BY NAME AND NOT BY POSITION. This asserted `header[9] == "J"`, and item 5

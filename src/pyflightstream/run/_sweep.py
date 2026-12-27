@@ -292,6 +292,7 @@ def _prepare_sweep_script(job: _SweepJob) -> RunRecord | None:
         "density_kg_m3": None if job.case.fluid is None else job.case.fluid.density_kg_m3,
         "temperature_k": None if job.case.fluid is None else job.case.fluid.temperature_k,
         "viscosity_pa_s": None if job.case.fluid is None else job.case.fluid.viscosity_pa_s,
+        "fluid": job.case.solver.fluid,
         "density_source": None if job.case.fluid is None else job.case.fluid.source,
         "reference_length_m": None if job.case.fluid is None else job.case.fluid.reference_length_m,
         # Filled from the built script below, as the point path fills it (PFS-2103.026).

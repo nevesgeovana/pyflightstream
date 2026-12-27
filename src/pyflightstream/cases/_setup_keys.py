@@ -81,6 +81,18 @@ def _a_moments_model(value: str) -> str:
 MomentsModel = Annotated[str, AfterValidator(_a_moments_model)]
 
 
+def _fluid_name(value: str) -> str:
+    """Match the spelling in the command registry (FSM-27.060 p.342)."""
+    allowed = CommandRegistry.load().commands["SET_FLUID"].args[0].values or ()
+    token = value.strip().upper()
+    if token not in allowed:
+        raise InputValueError(f"fluid = {value!r}. Choose one of {', '.join(map(str, allowed))}.")
+    return token
+
+
+FluidName = Annotated[str, AfterValidator(_fluid_name)]
+
+
 class UserNotes(BaseModel):
     """One setup's simulation notes, including the optional file under inputs/notes."""
 
@@ -227,6 +239,7 @@ SOLVER_SETTING_COMMANDS: dict[str, str] = {
     "inviscid_loads": "SET_INVISCID_LOADS",
     "vorticity_lift_model": "SET_VORTICITY_LIFT_MODEL",
     "unsteady_viscous_coupling_iteration": "SET_UNSTEADY_VISCOUS_COUPLING_ITERATION",
+    "fluid": "SET_FLUID",
     "moments_model": "SET_ANALYSIS_MOMENTS_MODEL",
     "unsteady_solver_actions": "SET_NEW_UNSTEADY_SOLVER_ACTION",
     "aeroelastic_convergence_threshold": "SET_AEROELASTIC_CONVERGENCE_THRESHOLD",
@@ -319,6 +332,7 @@ TEMPLATE_SETTINGS_LEFT_OUT: tuple[str, ...] = (
     "unsteady_viscous_coupling_iteration",
     "delete_surfaces",
     "slipstream_wake_stabilization",
+    "fluid",
     "moments_model",
     "unsteady_solver_actions",
     "aeroelastic_convergence_threshold",
