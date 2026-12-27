@@ -635,3 +635,61 @@ def test_p0590_unmeasured_water(tmp_path):
 
     with pytest.raises(PyflightstreamError, match="fluid"):
         _wet_plan(tmp_path, setup='fluid="WATER-LIQUID-UNKNOWN"')
+
+
+@pytest.mark.requirement("FR-3849")
+def test_p0590_water_forces(tmp_path):
+    from types import SimpleNamespace
+
+    from pyflightstream.post._condition import _q_ref
+    from pyflightstream.post._family_polar import steady_family_loads
+    from pyflightstream.post._reduction_stage import _flow
+    from pyflightstream.post.rotor_table import _rotor_coefficients
+
+    case = _wet_plan(tmp_path, setup=f'fluid="{SEA}"')
+    for point in case.sweep.points():
+        wet = case_at_point(case, point)
+        density = wet.fluid.density_kg_m3
+        velocity = wet.velocity
+        load = 0.5 * 1022 * velocity**2 * 2
+        surface = {"Cx": 0.0, "Cy": 0.0, "Cz": 1.0, "CMx": 0.0, "CMy": 0.0, "CMz": 0.0}
+        family = steady_family_loads(
+            {"foil": surface}, density_kg_m3=density, vref_m_s=velocity, sref_m2=2, cref_m=1
+        )
+        assert family["foil"][0][2] == pytest.approx(load)
+        coefficients = _rotor_coefficients(
+            thrust_n=load,
+            torque_nm=1,
+            rps=2,
+            diameter_m=1,
+            density_kg_m3=density,
+            speed_m_s=velocity,
+        )
+        assert float(coefficients["CT"]) * 1022 * 2**2 == pytest.approx(load)
+        report = SimpleNamespace(
+            freestream_velocity_m_s=velocity,
+            reference_velocity_m_s=None,
+            angle_of_attack_deg=0,
+            sideslip_deg=0,
+        )
+        sample = SimpleNamespace(state=wet.fluid, loads=report)
+        rho, speed, _, _ = _flow(sample)
+        assert _q_ref(sample, rho) * 2 == pytest.approx(load)
+        assert speed == velocity
+
+
+@pytest.mark.requirement("FR-3849")
+def test_p0590_water_mach_columns():
+    from pyflightstream.post._run_block import RotorRunValues, run_block_row
+
+    rotor = RotorRunValues(1, 2.0, 0.0, 0.0, rpm=120, mtip=0.35, mhel=0.36)
+    block = run_block_row(
+        pol="091",
+        point_id=1,
+        point="V0040",
+        run_type="steady",
+        condition={"FLUID": SEA, "MACH": 0.03},
+        rotors=(rotor,),
+    )
+    for column in ("MACH", "MTIP1", "MHEL1"):
+        assert block[column] == "NA"

@@ -363,6 +363,7 @@ def run_block_row(
     columns = run_block_columns(tuple(stated_identifiers), tuple(by_id))
     fixed: dict[str, object] = {"POL": pol, "POINT_ID": point_id, "POINT": point}
     fixed["RUN_TYPE"] = run_type
+    fluid = _stated(condition, "FLUID") or "AIR"
     vinf = _stated(condition, "VINF")
     per_rotor = {rotor_id: _rotor_values(rotor, vinf) for rotor_id, rotor in by_id.items()}
     templates = dict(_expanded(tuple(stated_identifiers), sorted(by_id)))
@@ -374,15 +375,15 @@ def run_block_row(
         elif _ROTOR in template:
             rotor_id = int(header[len(template.split(_ROTOR)[0]) :])
             value = per_rotor[rotor_id][template]
-            if template.startswith(("MTIP", "MHEL")) and condition.get("FLUID", "AIR") != "AIR":
-                value = None
         elif header == "FLUID":
-            value = condition.get("FLUID", "AIR")
+            value = fluid
         elif header in fixed:
             value = fixed[header]
         elif header in _WINDOW_COLUMNS and run_type == "steady":
             value = None
         else:
             value = _stated(condition, header)
+        if fluid != "AIR" and template in ("MACH", "MTIP<id>", "MHEL<id>"):
+            value = None
         row[header] = _finite_or_na(_viscosity(value) if header == "MU" else value)
     return row
