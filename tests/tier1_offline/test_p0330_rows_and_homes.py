@@ -302,7 +302,7 @@ def test_both_post_modules_refuse_a_removed_name_through_one_hook():
 
 
 def test_the_dead_private_helpers_are_gone():
-    # P0330-WP2 (AD-10, GEO-072 4.4): three private helpers are deleted. A
+    # P0330-WP2 (AD-10, item 4.4): three private helpers are deleted. A
     # tombstone only: it holds the deletion, not the absence of a caller,
     # which rests on the git grep of the tracked files named in the WP2
     # review-fix commit message (no caller of any of the three).

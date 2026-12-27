@@ -10,7 +10,7 @@ records, which this module reads with the standard library rather than through t
 own readers: a gatherer shared with the writer would agree with the writer by construction.
 
 The fixture is built from the shape of the workspace that RAN on the licensed
-machine on 2026-09-11, `GeoverseResearch/tools/fts_workspace/pfs0160`: two
+machine on 2026-09-11, the use case workspace `pfs0160`: two
 polars of one matrix, one steady with a two-point alpha sweep and one unsteady
 rotor whose row declares `ADVANCE_RATIO:sweep` and whose sweep resolved to a
 SINGLE value.
@@ -642,7 +642,7 @@ def test_every_record_scalar_reaches_the_file_with_its_value(tmp_path):
     )
 
 
-# --- PFS-2038.02, GEO-039-F02: a recorded point's conditions are its own ------
+# --- PFS-2038.02: a recorded point's conditions are its own ------
 
 
 def test_goal019_bandd_editing_the_matrix_does_not_relabel_a_recorded_point(tmp_path):

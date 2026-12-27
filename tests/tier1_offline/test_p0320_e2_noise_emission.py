@@ -1,6 +1,6 @@
 """Tier 1: the acoustic toolbox emitted by the unsteady run types (0.32.0, work package E2).
 
-GEO-066 2.6 parts 1 to 3, FR-265 to FR-269. A row key switches
+FR-265 to FR-269. A row key switches
 ``ACOUSTIC_SOURCES`` on in the setup of an unsteady run, before the solver
 initialises; observers are declared by the row as named points, imported from a
 file of the input library, or as an acoustic section, with the observer time;

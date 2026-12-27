@@ -1071,7 +1071,7 @@ def test_the_results_tables_module_imports_the_workspace_layer_nowhere_at_runtim
 
     Whole-file absence, not module-level absence: the blessing rested on
     the import staying deferred, and there is no blessing left to rest
-    on. Since 0.29.0 (GEO-060 B1) the annotation-only import under
+    on. Since 0.29.0 the annotation-only import under
     `TYPE_CHECKING` is gone too, replaced by two structural protocols
     defined in the module, so the scan reads EVERY import at any level,
     as the matrix reader's guard above does: an annotation-only import
