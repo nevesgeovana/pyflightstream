@@ -594,19 +594,31 @@ def test_p0520_every_26126_command_has_a_26127_row_read_or_carried_with_its_gram
     """FR-3406: retain the previous form unless the new edition states a change.
     Each reading cites its own page and every run cites its own build.
 
-    Control: no command gains a 26.127 row without a 26.126 one, and the commands FSM-26.127
-    stops printing keep a row (an edition is not a run).
+    Control: every new row has an edition citation and the commands FSM-26.127 stops
+    printing keep a row (an edition is not a run).
     """
     from pyflightstream.commands import CommandRegistry
 
     registry = CommandRegistry.load()
     v127, v126 = resolve("26.127"), resolve("26.126")
     on126, on127 = registry.for_version(v126), registry.for_version(v127)
+    additions = {"FREE_SURFACE_WAVE_PROFILE_EXPORT": "FSM-26.127 p.338"}
+    assert {
+        name
+        for name, entry in registry.commands.items()
+        if "26.127" in entry.versions and "26.126" not in entry.versions
+    } == additions.keys()
     read = carried = judged = 0
     for name, entry in registry.commands.items():
         old, new = entry.versions.get("26.126"), entry.versions.get("26.127")
-        assert (old is None) == (new is None), name
+        if old is not None:
+            assert new is not None, name
         if new is None:
+            continue
+        if name in additions:
+            assert name in on127 and new.note.startswith(additions[name]), name
+            assert new.report is None and str(new.status) == "documented", name
+            read += 1
             continue
         if name in on126 and name in on127:
             before, after = on126[name], on127[name]
@@ -626,7 +638,7 @@ def test_p0520_every_26126_command_has_a_26127_row_read_or_carried_with_its_gram
         else:
             assert new.note.startswith("Carried from 26.126"), name
             carried += 1
-    assert read + carried + judged == 382 and judged > 150
+    assert read + carried + judged == 383 and judged > 150
     for dropped in ("ACOUSTIC_SOURCES", "DETECT_LEADING_EDGES_WAKES_BY_SURFACE"):
         assert dropped in on127, dropped
 
@@ -702,7 +714,8 @@ def test_p0590_command_evidence_starts_over_on_27060():
         if old is not None and str(old.status) != "removed" and name not in changed:
             assert after[name].args == before[name].args, name
             assert after[name].layout == before[name].layout, name
-    assert sum("26.127" in entry.versions for entry in registry.commands.values()) == 382
+    # FREE_SURFACE_WAVE_PROFILE_EXPORT (FSM-26.127 p.338) also has a 26.127 row.
+    assert sum("26.127" in entry.versions for entry in registry.commands.values()) == 383
 
 
 def test_p0590_latest_build_of_each_release_has_no_unread_differences():

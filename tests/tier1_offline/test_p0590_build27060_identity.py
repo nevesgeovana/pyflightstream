@@ -10,7 +10,6 @@ from pyflightstream.results.core import SOFTWARE_LINE
 from pyflightstream.run import (
     ExecutionResult,
     ExecutorConfigurationError,
-    _cli_geometry,
     check_solver_identity,
 )
 from pyflightstream.versions import resolve
@@ -54,11 +53,30 @@ def test_p0590_preflight(tmp_path):
         check_solver_identity(Offline(), resolve("26.127"), tmp_path)
 
 
-def test_p0590_marking_preflight(tmp_path, monkeypatch):
-    outcome = SimpleNamespace(log=BANNER, failed=False)
-    monkeypatch.setattr(_cli_geometry, "_runner", lambda exe: lambda path, work: outcome)
-    monkeypatch.setattr(_cli_geometry, "resolve", lambda version: SimpleNamespace(build=BUILD))
-    _cli_geometry._check_marking_executable(tmp_path / "solver.exe", "26.127", tmp_path)
+def test_p0590_marking_preflight(tmp_path, monkeypatch, capsys):
+    import sys
+
+    from pyflightstream.commands import CommandRegistry
+    from pyflightstream.run import LocalExecutor
+    from pyflightstream.run.mesh_cli import main
+    from tests.tier1_offline.test_raw_mesh_conditions import (
+        _p0460_saved_plan,
+        _p0460_verified_registry,
+    )
+
+    plan, _ = _p0460_saved_plan(tmp_path)
+    registry = _p0460_verified_registry()
+    monkeypatch.setattr(CommandRegistry, "load", lambda: registry)
+    calls = []
+
+    def other_build(self, script_path, working_dir, timeout_s=None):
+        calls.append(script_path.name)
+        return ExecutionResult(0, 0.01, False, BANNER, "", "")
+
+    monkeypatch.setattr(LocalExecutor, "run_script", other_build)
+    assert main(["mark-boundaries", str(plan.mesh), "--apply", "--fs-exe", sys.executable]) == 2
+    assert calls == ["identity.txt"]
+    assert BUILD in capsys.readouterr().err
 
 
 def test_p0590_saved_pass(tmp_path, monkeypatch):

@@ -284,9 +284,11 @@ def _spec_version(command: str) -> str:
         return "26.120"
     if command in registry.for_version("26.124"):
         return "26.124"
-    # A command the 26.125 manual documents first (FR-423) is built on 26.125;
-    # a command the manual dropped at 26.12 on the last build that holds it.
-    return "26.125" if command in registry.for_version("26.125") else "26.101"
+    # Preserve the reviewed fixture builds, then use the first available edition.
+    for build in ("26.125", "26.101", *registry.commands[command].versions):
+        if command in registry.for_version(build):
+            return build
+    raise CommandNotInVersionError(f"{command} has no emittable build")
 
 
 _INSTRUMENT_FILES = (
@@ -339,7 +341,8 @@ def _render_specs(workroot: Path) -> dict[str, dict]:
         workdir = workroot / command
         workdir.mkdir()
         try:
-            script = generate_probe_script(spec, _spec_version(command), workdir, fsm=fsm)
+            build = _spec_version(command)
+            script = generate_probe_script(spec, build, workdir, fsm=fsm)
         except CommandNotInVersionError:
             # A command the licensed probes of 2026-10-12 MEASURED REMOVED (RPT-166) refuses
             # to emit on any build, so its spec has no script to render; any other refusal
@@ -353,7 +356,7 @@ def _render_specs(workroot: Path) -> dict[str, dict]:
         end = next(i for i, ln in enumerate(lines) if ln == f"PRINT PYFS_PROBE_END_{command}")
         target = _target_lines(lines[begin + 1 : end], workdir)
         out[command] = {
-            "version": _spec_version(command),
+            "version": build,
             "requires": getattr(spec.requires, "name", str(spec.requires)),
             "build": target,
         }

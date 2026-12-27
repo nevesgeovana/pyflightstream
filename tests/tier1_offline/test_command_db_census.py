@@ -148,7 +148,8 @@ EMITTABLE = {
     # probe campaigns of 2026-10-30 measured SET_MOTION_FSI_EXECUTABLE,
     # SET_MOTION_FSI_STRUCTURAL_NODES and SET_VORTICITY_LIFT_MODEL refused
     # (CMP-26127_2026-10-30_probe-campaign and -fsm): 378.
-    "26.127": 378,
+    # FREE_SURFACE_WAVE_PROFILE_EXPORT (FSM-26.127 p.338) adds one emittable row.
+    "26.127": 379,
     # Only the earlier documentary withdrawal stays removed on the new line.
     "27.060": 389,  # 381 carried or read plus eight entries from this edition.
 }

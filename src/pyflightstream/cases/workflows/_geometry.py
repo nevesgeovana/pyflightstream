@@ -12,7 +12,6 @@ from collections.abc import (
     Mapping,
     Sequence,
 )
-from hashlib import sha256
 from pathlib import (
     Path,
     PurePath,
@@ -36,7 +35,6 @@ from pyflightstream._lengths import scale
 from pyflightstream.cases import (
     BaseRegionOperation,
     CampaignConfigError,
-    PortBoundary,
     ProbesSpec,
     SimCase,
 )
@@ -54,6 +52,7 @@ from pyflightstream.cases.ccs_wing import (
 from pyflightstream.cases.field_coverage import (
     operated_corners,
 )
+from pyflightstream.cases.ports import emit_port
 from pyflightstream.probes.geometry import (
     apply_geometry_gate,
     load_surface_mesh,
@@ -165,31 +164,6 @@ def _geometry_simulation_controls(
         script.emit("SET_GEOMETRIC_EDGE_BLUNTNESS_ANGLE", solver.geometric_edge_bluntness_angle_deg)
 
 
-def _park_the_inlet_profile(
-    case: SimCase, script: Script, port: PortBoundary, port_index: int, name: str
-) -> str:
-    """Read a port's inlet profile, verify it and park it; return the parked file name."""
-    if name != "inlets":
-        raise CampaignConfigError("an outlet profile has no documented native command")
-    profile = Path(str(port.profile))
-    try:
-        payload = profile.read_bytes()
-    except OSError as error:
-        raise CampaignConfigError(
-            f"case {case.sim_id!r}: the inlet profile {profile} of port "
-            f"{port.boundary!r} cannot be read ({error.strerror or error}); "
-            "restore the file the matrix row names, or drop the profile."
-        ) from error
-    digest = sha256(payload).hexdigest()
-    if port.profile_sha256 and digest != port.profile_sha256:
-        raise CampaignConfigError(f"inlet profile changed after binding: {profile}")
-    if not payload:
-        raise CampaignConfigError(f"inlet profile is empty: {profile}")
-    profile_name = f"pfs_inlet_{port_index}_{digest[:16]}.txt"
-    script.park_input_file(profile_name, payload)
-    return profile_name
-
-
 def _setup_ports(case: SimCase, script: Script) -> None:
     """Replace marked ports in reverse index order, then create in declaration order."""
     ports = case.solver.ports
@@ -204,43 +178,18 @@ def _setup_ports(case: SimCase, script: Script) -> None:
                 f"[ports.{port.port}] needs boundary {port.boundary!r} and MATRIX "
                 f"{port.velocity_variable}. Check the saved inventory and row."
             )
-    if case.geometry and PurePath(case.geometry).suffix.lower() == SIMULATION_SUFFIX:
+    saved = case.geometry and PurePath(case.geometry).suffix.lower() == SIMULATION_SUFFIX
+    if saved:
         for index in range(len(ports), 0, -1):
             kind = ports[index - 1].kind
             script.emit("DELETE_INLET" if kind == "inlet" else "DELETE_OUTLET", index)
     for index, port in enumerate(ports, 1):
         assert port.boundary is not None
-        _emit_port(case, script, port, index, labels[port.boundary])
-
-
-def _emit_port(
-    case: SimCase | None, script: Script, port: PortBoundary, index: int, boundary: int
-) -> None:
-    """Create one selected port, then remesh and attach its staged profile in native order."""
-    name = "inlets" if port.kind == "inlet" else "outlets"
-    command = "CREATE_NEW_INLET" if port.kind == "inlet" else "CREATE_NEW_OUTLET"
-    profile = (
-        _park_the_inlet_profile(case, script, port, index, name)
-        if case is not None and port.profile is not None
-        else None
-    )
-    script.emit(command, boundary, port.velocity)
-    # The mesh saved by mark-boundaries survives port replacement.
-    saved = case and case.geometry and PurePath(case.geometry).suffix.lower() == SIMULATION_SUFFIX
-    if port.remesh is not None and not saved:
-        mesh = port.remesh
-        # The marking pass sets metres immediately after import.
-        unit_scale = 1.0 if case is None else _from_metres(case, script, f"{name} remesh radius")
-        script.emit(
-            "REMESH_INLET" if name == "inlets" else "REMESH_OUTLET",
-            index,
-            inner_radius=mesh.inner_radius_m * unit_scale,
-            elements=mesh.radial_faces,
-            growth_scheme="1" if mesh.growth_scheme == "successive" else "2",
-            growth_rate=mesh.growth_rate,
-        )
-    if profile is not None:
-        script.emit("SET_INLET_CUSTOM_PROFILE", index, profile)
+        scale = None
+        if not saved and port.remesh is not None:
+            name = "inlets" if port.kind == "inlet" else "outlets"
+            scale = _from_metres(case, script, f"{name} remesh radius")
+        emit_port(script, port, index, labels[port.boundary], case=case, remesh_scale=scale)
 
 
 def _sidecar_surfaces(
