@@ -1,0 +1,1 @@
+- Read quasi-steady rotor loads from the FAM and group files. The post warns about the retired `_rotor.csv` file.

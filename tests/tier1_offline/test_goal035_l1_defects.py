@@ -578,3 +578,27 @@ def test_a_quasi_steady_sector_gets_its_rotor_table_from_its_one_solve(tmp_path)
         assert float(row["RPM0"]) == pytest.approx(1200.0)
         # Thrust is positive forward and the declared axis X is aft (D12): opposite sign.
         assert float(row["CT"]) == pytest.approx(-0.0274326 * _QS / _RHO_N2_D4, rel=1e-5)
+
+
+@pytest.mark.parametrize((), [pytest.param(id="P0590-PRODUCTS-2239")])
+@pytest.mark.parametrize("case", ["wheel", "sector"])
+def test_p0590_quasi_steady_files(tmp_path, case):
+    from pyflightstream.post._retired_polars import warn_retired_polar_files
+    from pyflightstream.post.products import read_csv_table
+
+    products, folder = _posted_qsteady(tmp_path, case)
+    for kind in ("DIM", "ACOEF", "RCOEF"):
+        family = f"polars/FAM-{kind}-P6001.csv"
+        group = f"polars/P6001-PROP-{kind}.csv"
+        assert {family, group} <= products["products"].keys()
+        rows = read_csv_table(folder / family)[1]
+        assert {row["FAMILY"] for row in rows} == {"W", "B"}
+        assert len(rows) == 4
+        assert len(read_csv_table(folder / group)[1]) == 2
+    old = folder / "polars/P6001-PROP_rotor.csv"
+    old.write_text("POL\n6001\n", encoding="utf-8")
+    with pytest.warns(Warning, match="P6001-PROP-RCOEF"):
+        assert (
+            warn_retired_polar_files(folder)["polars/" + old.name] == "polars/P6001-PROP-RCOEF.csv"
+        )
+    assert old.read_text(encoding="utf-8") == "POL\n6001\n"

@@ -2,6 +2,8 @@
 
 ## 0.59.0
 
+Read quasi-steady rotor loads from the FAM and group files. The post warns about the retired `_rotor.csv` file.
+
 Select FlightStream 27.060 with `--fs-version 27.060` or set `FS_BUILD` to
 `27.060` in your matrix. The banner prints `2706` and build `20261216-093b8967`.
 The program filename still contains 2612. Check the banner when choosing

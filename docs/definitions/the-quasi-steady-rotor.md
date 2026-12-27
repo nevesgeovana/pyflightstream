@@ -228,10 +228,12 @@ point under `skipped` as `runs/<run>#qsteady_validity`. The file lies outside
 the products folder, in the datapoint folder. `products.json` names each point's file under the clockings and average
 tables' entries (`validity_files`, relative to the products folder).
 
-The steady polar table and the rotor table of a quasi-steady point do not
-carry the validity columns: their columns are a fixed contract a reader's
-scripts index, and no line precedes a CSV header, so a reader of those two
-finds the point's values in its super-file row and in its validity file.
+A quasi-steady point writes `FAM-DIM-P<POL>.csv`, `FAM-ACOEF-P<POL>.csv` and
+`FAM-RCOEF-P<POL>.csv` in `polars/`, plus the group files. A wheel uses the mean
+over clockings. Read its rotor coefficients in `P<POL>-<alias>-RCOEF.csv` and its
+speed in `RPM<id>`. The post warns about an earlier `P<POL>-<alias>_rotor.csv`
+and leaves it in place. The clocking and average tables keep their own names.
+Read the validity columns in the validity file.
 
 **A point whose quasi-steady record cannot be read** (missing, not JSON, of a
 schema other than the one the package writes, or holding a key it does not
