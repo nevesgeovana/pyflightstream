@@ -1,18 +1,4 @@
-# Chapter: Scripting reference, Boundary Layer Transition Trips
-# (FSM-26.120 p.327).
-#
-# This chapter contains one documented command: a delete.
-#
-# A transition trip forces the boundary layer from laminar to turbulent
-# at a chosen line, which is how a wind-tunnel trip strip or a
-# manufacturing step is represented. No edition of the scripting
-# reference documents a command that CREATES one. So a script can remove
-# the trips an opened simulation carries and cannot add any, which means
-# the feature is reachable from a script only in one direction.
-#
-# Stated as a chapter fact rather than left to be discovered, because the
-# natural reading of a delete command is that a create command is
-# somewhere nearby; none is documented in the four cited editions.
+# Transition trips. FSM-27.060 p.341 adds file import beside deletion.
 
 DELETE_TRANSITION_TRIP:
   layout: inline
@@ -41,9 +27,26 @@ DELETE_TRANSITION_TRIP:
     1-based index. The manual requires an index greater than zero and
     states no all-form, so -1 is not accepted here.
 
-    THE INDEX HAS NO SCRIPTED SOURCE. Nothing in any edition creates a
-    transition trip or reports how many exist, so the number can only
-    come from the application's own tree, from a simulation file the
-    script opened, or from counting by hand. That is why it is not
-    declared as an entity citation: there is no inventory for the script
-    builder to resolve it against and nothing it could range check.
+    FSM-27.060 p.341 adds a file import. Neither command returns the
+    inventory of trips in an opened simulation. Obtain the index from
+    the solver tree before requesting deletion.
+
+IMPORT_TRIP_EDGES_FROM_FILE:
+  layout: mixed_inline
+  phase: setup
+  args:
+    - name: tolerance
+      type: float
+      unit: "simulation length units"
+    - name: node_type
+      type: enum
+      values: [MIDPOINT, CORNERS]
+    - name: file
+      type: path
+      own_line: true
+  manual_ref: "FSM-27.060 p.341"
+  versions:
+    "27.060": {status: documented, note: "FSM-27.060 p.341, read from the command heading and example."}
+  notes: >
+    Matches a trip to the mesh using a distance tolerance and a node convention.
+    The input path follows on the next line.

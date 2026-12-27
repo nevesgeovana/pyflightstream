@@ -150,7 +150,7 @@ EMITTABLE = {
     # (CMP-26127_2026-10-30_probe-campaign and -fsm): 378.
     "26.127": 378,
     # Only the earlier documentary withdrawal stays removed on the new line.
-    "27.060": 381,
+    "27.060": 389,  # 381 carried or read plus eight entries from this edition.
 }
 
 #: Rows recording `verified` per build, measured the same day. Pinned
@@ -286,7 +286,8 @@ VERIFIED = {
 #: +1 on 2026-10-05: SET_DIRECT_AEROELASTIC_MESH_MORPHING (route C), whose
 #: 26.124 row is `removed` on the probe that found the build refusing it; it
 #: raises no emittable count of a build registered before 26.125.
-ENTRIES = 428
+#: FR-3837: six new headings and two earlier headings missing from the database.
+ENTRIES = 436
 
 
 def _emittable(canonical: str) -> int:

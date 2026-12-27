@@ -4812,3 +4812,64 @@ def test_p0430_x_f1236_a_payload_lines_string_scalar_must_be_one_token():
     script = Script("26.124")
     with pytest.raises(CommandArgumentError, match="one nonempty token"):
         script.emit("CREATE_STRATFORD_BULK_SEPARATION", "a b", 1, [1])
+
+
+@pytest.mark.parametrize(
+    ("command", "args", "expected"),
+    [
+        (
+            "FREE_SURFACE_WAVE_PROFILE_EXPORT",
+            ("XZ", 0.17),
+            "FREE_SURFACE_WAVE_PROFILE_EXPORT XZ 0.17",
+        ),
+        (
+            "DETECT_LEADING_EDGE_WAKES_BY_SURFACE",
+            ([2, 6],),
+            "DETECT_LEADING_EDGE_WAKES_BY_SURFACE 2 6",
+        ),
+        (
+            "DETECT_LEADING_EDGE_WAKES_BY_SURFACE",
+            ([-1],),
+            "DETECT_LEADING_EDGE_WAKES_BY_SURFACE -1",
+        ),
+        ("SET_FLUID", ("WATER-LIQUID-PURE",), "SET_FLUID WATER-LIQUID-PURE"),
+        (
+            "IMPORT_TRIP_EDGES_FROM_FILE",
+            (0.002, "CORNERS", "edges.dat"),
+            "IMPORT_TRIP_EDGES_FROM_FILE 0.002 CORNERS\nedges.dat",
+        ),
+        ("ADD_USER_NOTE", ("check mesh settings",), "ADD_USER_NOTE\ncheck mesh settings"),
+        ("IMPORT_USER_NOTE", ("case.txt",), "IMPORT_USER_NOTE\ncase.txt"),
+        ("USER_NOTES_APPEND_TO_OUTPUT", ("DISABLE",), "USER_NOTES_APPEND_TO_OUTPUT DISABLE"),
+        ("DELETE_USER_NOTE", (), "DELETE_USER_NOTE"),
+    ],
+)
+def test_p0590_new_commands(command, args, expected):
+    """FSM-27.060 pp.331, 340-342 and 391. A note or file occupies its own line."""
+    script = Script("27.060")
+    script.emit(command, *args)
+    assert script.render().rstrip("\n") == expected
+    with pytest.raises(CommandNotInVersionError):
+        Script("26.127").emit(command, *args)
+
+
+@pytest.mark.parametrize(
+    ("command", "old", "extra", "head"),
+    [
+        (
+            "CREATE_AXIAL_VORTEX_SEPARATION",
+            ("Body", 2, 1, "Y", 0.45, "DISABLE"),
+            "ENABLE",
+            "Body 2 1 Y 0.45 DISABLE",
+        ),
+        ("CREATE_STRATFORD_BULK_SEPARATION", ("Body", 2), -0.36, "Body 2"),
+    ],
+)
+def test_p0590_separation(command, old, extra, head):
+    """FSM-26.127 p.354 and FSM-27.060 p.356. Keep the boundary list on its own line."""
+    previous = Script("26.127")
+    previous.emit(command, *old, [2, 6])
+    assert previous.render() == f"{command} {head}\n2,6\n\n"
+    current = Script("27.060")
+    current.emit(command, *old, extra, [2, 6])
+    assert current.render() == f"{command} {head} {extra}\n2,6\n\n"

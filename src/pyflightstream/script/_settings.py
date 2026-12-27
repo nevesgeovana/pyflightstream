@@ -392,6 +392,25 @@ def _separation_arguments(model: object, script: Script | None = None) -> dict[s
     boundaries = fields.pop("boundaries")
     name = fields.get("name", "?")
     _choose_airfoil_grammar(script, fields, name)
+    # FSM-27.060 p.356. Older signatures have no slot for either argument.
+    for key in ("vortex_breakdown", "pressure_coefficient"):
+        if key not in fields:
+            continue
+        value = fields.pop(key)
+        if script is not None and script.version.canonical == "27.060":
+            if key == "vortex_breakdown" and value is None:
+                raise CommandArgumentError(
+                    f"solver_settings: axial vortex separation {name!r} on 27.060 requires "
+                    "vortex_breakdown. Choose True or False (FSM-27.060 p.356)."
+                )
+            fields[key] = 0.0 if value is None else value
+        elif value is not None:
+            if script is not None:
+                raise CommandArgumentError(
+                    f"solver_settings: {name!r} states {key} on {script.version.canonical}. "
+                    f"Omit {key} there or target 27.060 (FSM-27.060 p.356)."
+                )
+            fields[key] = value
     arguments: dict[str, Any] = {}
     for field_name, value in fields.items():
         arguments[field_name] = _toggle(value) if isinstance(value, bool) else value

@@ -74,3 +74,19 @@ DELETE_FREE_SURFACE:
     Deletes the free surface. The page prints the bare name with no
     parameter table and no sample. First documented by the 26.125
     edition.
+
+FREE_SURFACE_WAVE_PROFILE_EXPORT:
+  layout: inline
+  phase: export
+  args:
+    - name: plane
+      type: enum
+      values: [XY, XZ]
+    - name: offset
+      type: float
+      unit: "simulation length units"
+  manual_ref: "FSM-27.060 p.340"
+  versions:
+    "27.060": {status: documented, note: "FSM-27.060 p.340, read from the command heading and example."}
+  notes: >
+    Writes a wave profile on a plane displaced from the reference origin.

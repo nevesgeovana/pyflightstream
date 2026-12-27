@@ -341,7 +341,7 @@ CREATE_AXIAL_VORTEX_SEPARATION:
     "26.125": {status: documented, note: "FSM-26.125 p.354, unchanged from FSM-26.124 p.347"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.354, unchanged from FSM-26.124 p.347"}
     "26.127": {status: documented, note: "FSM-26.127 p.354, unchanged from FSM-26.125 p.354"}
-    "27.060": {status: documented, note: "FSM-27.060 p.356, adds a vortex breakdown switch before the boundary list."}
+    "27.060": {status: documented, note: "FSM-27.060 p.356, adds a vortex breakdown switch before the boundary list.", args: [{name: name}, {name: num_boundaries}, {name: frame}, {name: body_axis}, {name: diameter}, {name: sharp_nose_vortices}, {name: vortex_breakdown, type: enum, values: [ENABLE, DISABLE]}, {name: boundary_indices}]}
   notes: >
     Assigns the axial vortex separation model to a slender body. FRAME
     is the 1-based index of the coordinate system acting as the body
@@ -407,7 +407,7 @@ CREATE_STRATFORD_BULK_SEPARATION:
     "26.125": {status: documented, note: "FSM-26.125 p.354, unchanged from FSM-26.124 p.347"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.354, unchanged from FSM-26.124 p.347"}
     "26.127": {status: documented, note: "FSM-26.127 p.354, unchanged from FSM-26.125 p.354"}
-    "27.060": {status: documented, note: "FSM-27.060 p.356, adds the separated pressure coefficient before the boundary list."}
+    "27.060": {status: documented, note: "FSM-27.060 p.356, adds the separated pressure coefficient before the boundary list.", args: [{name: name}, {name: num_boundaries}, {name: pressure_coefficient, type: float}, {name: boundary_indices}], default: 0.0, default_ref: "FSM-27.060 p.356"}
   notes: >
     The Stratford bulk separation model, which takes no diameter. As
     with the cylindrical command above, RPT-015 accepted it on 26.120
