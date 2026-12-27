@@ -6,3 +6,4 @@
 - Add a custom motion table probe.
 - Add plot selection and export probes.
 - Add stability coefficient definition, deletion and export probes.
+- Add a stability toolbox settings probe.

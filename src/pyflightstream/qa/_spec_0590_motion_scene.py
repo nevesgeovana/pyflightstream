@@ -140,6 +140,14 @@ _spec(
     effect_note="the stability export exists and has content after computation",
     timeout_s=180.0,
 )
+_spec(
+    command="STABILITY_TOOLBOX_SETTINGS",
+    prelude=_seq(_geometry, _emit("STABILITY_TOOLBOX_SETTINGS", 1, "PER_RADIAN", "DISABLE", 0.125)),
+    build_target=_emit("STABILITY_TOOLBOX_SETTINGS", 1, "PER_RADIAN", "DISABLE", 0.375),
+    save_state=True,
+    assert_effect=fsm_gained("0.375"),
+    effect_note="the saved state gains the requested angular rate increment 0.375",
+)
 
 for _command in (
     "CHANGE_SCENE_TO_CAD",

@@ -46,6 +46,7 @@ STABILITY = (
     "STABILITY_TOOLBOX_DELETE_ALL",
     "STABILITY_TOOLBOX_EXPORT",
 )
+NEW_EFFECTS = {"STABILITY_TOOLBOX_SETTINGS": "0.375"}
 
 
 @pytest.mark.requirement("FR-49")
@@ -57,12 +58,31 @@ def test_p0590_all_specified_commands_are_registered():
         *ACTUATORS,
         *MOTIONS,
         *STABILITY,
+        *NEW_EFFECTS,
         "SAVE_SCENE_AS_IMAGE",
         "OUTPUT_SURFACE_INDICES",
         "SET_PLOT_TYPE",
         "SAVE_PLOT_TO_FILE",
     )
     assert set(commands) <= PROBE_SPECS.keys()
+
+
+@pytest.mark.requirement("FR-49")
+@pytest.mark.parametrize("command,value", NEW_EFFECTS.items())
+def test_p0590_new_state_effects(command: str, value: str, tmp_path: Path):
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
+    end = lines.index(f"PRINT PYFS_PROBE_END_{command}")
+    assert sum(line.split()[:1] == [command] for line in lines[begin + 1 : end]) == 1
+    before = tmp_path / "state_before.fsm"
+    after = tmp_path / "state_after.fsm"
+    before.write_text("control\n", encoding="utf-8")
+    after.write_text("control\n", encoding="utf-8")
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts_in(tmp_path)) is False
+    after.write_text(f"control\n{value}\n", encoding="utf-8")
+    assert spec.assert_effect(artifacts_in(tmp_path)) is True
 
 
 @pytest.mark.requirement("FR-49")
