@@ -1004,6 +1004,7 @@ import pyflightstream.qa._spec_0400_gap as _spec_0400_gap  # noqa: E402,F401
 import pyflightstream.qa._spec_0460_marking as _spec_0460_marking  # noqa: E402,F401
 import pyflightstream.qa._spec_0540_marking as _spec_0540_marking  # noqa: E402,F401
 import pyflightstream.qa._spec_0560_export_detect as _spec_0560_export_detect  # noqa: E402,F401
+import pyflightstream.qa._spec_0590_solver as _spec_0590_solver  # noqa: E402,F401
 import pyflightstream.qa._spec_26125 as _spec_26125  # noqa: E402,F401
 import pyflightstream.qa._spec_catalog_b as _spec_catalog_b  # noqa: E402,F401
 import pyflightstream.qa._spec_ccs_mesh as _spec_ccs_mesh  # noqa: E402,F401
