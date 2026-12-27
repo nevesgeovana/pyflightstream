@@ -665,20 +665,15 @@ def _skipped_besides_the_axes(manifest) -> dict:
     }
 
 
-_PFS_2245 = pytest.mark.xfail(strict=True, reason="PFS-2245: [names] on plot columns, 0.59.0")
-
-
 @pytest.mark.parametrize(
     "existing_tip",
     [
         pytest.param(None, id="P0410-tip"),
-        pytest.param(
-            "tip_deflection_m_blade_1", id="P0410-RV3-deflection-collision", marks=_PFS_2245
-        ),
-        pytest.param("tip_twist_deg_blade_1", id="P0410-RV3-twist-collision", marks=_PFS_2245),
+        pytest.param("tip_deflection_m_blade_1", id="P0590-deflection"),
+        pytest.param("tip_twist_deg_blade_1", id="P0590-twist"),
     ],
 )
-def test_p0410_rv2_unsteady_polar_keeps_structural_tip(tmp_path, existing_tip):
+def test_p0590_unsteady_polar_keeps_structural_tip(tmp_path, existing_tip):
     import shutil
 
     import numpy as np
@@ -727,13 +722,7 @@ def test_p0410_rv2_unsteady_polar_keeps_structural_tip(tmp_path, existing_tip):
     assert list(workspace.root.glob("post/**/structure/*_deflection.csv"))
     path = next(workspace.root.glob("post/**/polars/P*-TOTAL-ACOEF.csv"))
     columns, rows = read_csv_table(path)
-    if existing_tip:
-        assert float(rows[0][existing_tip]) == pytest.approx(2.2)
-        assert len(columns) == len(set(columns))
-        manifest = _products_manifest(workspace)
-        relative = path.relative_to(workspace.products_dir(None)).as_posix()
-        assert existing_tip in manifest["skipped"][f"{relative}#structure"]
-        return
+    assert len(columns) == len(set(columns))
     assert "tip_deflection_m_blade_1" in columns
     assert float(rows[0]["tip_deflection_m_blade_1"]) == pytest.approx(0.008)
     assert float(rows[0]["tip_twist_deg_blade_1"]) == pytest.approx(0.0)
@@ -3636,3 +3625,23 @@ def test_p0530_the_placement_check_reads_a_blade_imported_from_a_saved_simulatio
     assert placed[6] > 0.3
     assert misplaced[:2] == (1, 36) and misplaced[-2:] == (True, "")
     assert misplaced[6] == pytest.approx(0.001, abs=1e-9)
+
+
+@pytest.mark.requirement("NFR-19")
+def test_p0590_names_rename_only_the_reduction_tables(tmp_path):
+    from pyflightstream.post.products import write_campaign_products
+
+    workspace = _unsteady_workspace(tmp_path, reductions=ROTOR_PLAN)
+    (workspace.inputs_dir / "pproc" / "p001.toml").write_text(
+        '[groups]\n"1" = "all"\n[names]\nCL_MRP_TOTAL = "Lift"\n', encoding="utf-8"
+    )
+    write_campaign_products(workspace)
+    products = workspace.root / "post" / "products"
+    for kind in ("phase_locked", "per_revolution"):
+        columns, _ = read_csv_table(products / "reductions" / f"AL-020_{kind}.csv")
+        assert "Lift" in columns and "CL_MRP_TOTAL" not in columns
+    history, _ = read_csv_table(products / "time_history" / "AL-020_plots.csv")
+    assert "CL_MRP_TOTAL" in history and "Lift" not in history
+    for name in ("FAM-ACOEF-P7001", "P7001-TOTAL-ACOEF", "P7001-g01-ACOEF"):
+        columns, _ = read_csv_table(products / "polars" / f"{name}.csv")
+        assert "Lift" not in columns
