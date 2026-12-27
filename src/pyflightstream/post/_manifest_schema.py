@@ -697,13 +697,19 @@ def note_polar(
     ...         groups=[GroupEntry(0, "TOTAL", "default", (1,))], rotors=[],
     ...         load_frame="MRP", drag_split=["CD0", "CDI"],
     ...     )
-    ...     notes.polars, sorted(notes.groups)
-    ({'7001': {'description': 'sweep', 'run_type': 'steady'}}, [0])
+    ...     notes.polars["7001"]["description"], sorted(notes.groups)
+    ('sweep', [0])
     """
     notes = _NOTES.get()
     if notes is None:
         return
-    notes.polars[str(pol)] = {"description": description, "run_type": run_type}
+    notes.polars[str(pol)] = {
+        "description": description,
+        "run_type": run_type,
+        "families": families_section(families),
+        "groups": groups_section(groups),
+        "rotors": [dict(rotor) for rotor in sorted(rotors, key=lambda item: int(item["id"]))],
+    }
     _note_families(notes, families)
     _note_groups(notes, groups)
     for rotor in rotors:

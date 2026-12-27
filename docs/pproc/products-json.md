@@ -16,7 +16,7 @@ here once.
 | `frames` | the frames the columns are stated in: the export frame `E`, the body, stability and wind frames, one `R<id>` per rotor with its pitch and toe, and the mesh frame |
 | `families` | each family of the geometry, with its `FAMILY_ID`, its name and the id of its rotor |
 | `groups` | each group of the polar files, with its `GROUP_ID`, its origin and its member family ids |
-| `polars` | each polar, with its description and run type |
+| `polars` | each polar with its description, run type, `families`, `groups` and `rotors` |
 | `migrated` | each file of an [earlier layout](#reading-the-earlier-layout) found in the tree, with the path that replaces it; `null` for a table that is no longer written |
 | `skipped`, `log`, `log_json`, `provenance`, `complete` | unchanged: what was not written and why, the post logs and the provenance of each run |
 
@@ -26,10 +26,10 @@ column is listed by its own name (`CDR0`, `RPM0`). A column that is a scalar has
 kind, in that order.
 
 `kinds` states the polar files (`FAM-DIM`, `FAM-ACOEF`, `FAM-RCOEF`, `DIM`, `ACOEF`,
-`RCOEF`), the sections table and the Cp table. `run_block`, `frames`, `families` and
-`groups` are stated over every polar of the matrix: a matrix whose polars use several
-references lists each rotor, family and group once, and `run_block` holds every
-`IDENTIFIERS` name and every rotor id met, while each file carries those of its own row. A
+`RCOEF`), the sections table and the Cp table. Look up the row's `POL` in `polars` before interpreting a
+family, group or rotor id. For example, `polars["6002"]["rotors"]` gives the aliases,
+pitch and toe angles of that reference. Another polar can use the same id for a
+different shaft. The matrix lists retain their shared summary for earlier readers. A
 post that writes no polar file states none of these sections.
 
 ### The tree

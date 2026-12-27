@@ -139,3 +139,24 @@ def test_p0580_polars_and_migrated_pass_through():
     )
     assert doc["polars"]["P0001"]["run_type"] == "steady"
     assert doc["migrated"] == {"probes/a_plots.csv": "time_history/a_plots.csv"}
+
+
+@pytest.mark.parametrize((), [pytest.param(id="P0590-PRODUCTS-2247")])
+def test_p0590_polar_references():
+    with ms.noting_manifest() as notes:
+        for pol, blade, alias in (("7", "BladeA", "LEFT"), ("8", "BladeB", "RIGHT")):
+            ms.note_polar(
+                pol,
+                run_type="steady",
+                description=None,
+                families=[ms.FamilyEntry(1, blade, 0)],
+                groups=[ms.GroupEntry(10, alias, "rotor", (1,))],
+                rotors=[dict(ROTORS[0], alias=alias)],
+                load_frame="MRP",
+                drag_split=[],
+            )
+        polars = ms.noted_sections(notes)["polars"]
+    for pol, blade, alias in (("7", "BladeA", "LEFT"), ("8", "BladeB", "RIGHT")):
+        assert polars[pol]["families"] == [{"FAMILY_ID": 1, "FAMILY": blade, "ROTOR_ID": 0}]
+        assert polars[pol]["groups"][0]["GROUP"] == alias
+        assert polars[pol]["rotors"] == [dict(ROTORS[0], alias=alias)]

@@ -1,1 +1,1 @@
-- Read quasi-steady rotor loads from the FAM and group files. The post warns about the retired `_rotor.csv` file.
+- Read quasi-steady rotor loads from the FAM and group files. The post warns about the retired `_rotor.csv` file.- Use `polars[POL]` in `products.json` to resolve family, group and rotor ids within each reference.
