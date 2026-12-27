@@ -12,20 +12,22 @@ from collections.abc import Callable
 from pathlib import Path
 from shutil import which
 
+from pyflightstream._fsm import MeshReadError, trailing_edge_midpoints
 from pyflightstream._textio import write_text
 from pyflightstream.qa._spec_0400_gapbase import _names
 from pyflightstream.qa._spec_0400_gapkit import (
     _export,
     _flow,
     _import_wing,
+    _save,
     _sixdof_body,
+    _solved_wing,
     _start,
     _units_and_edges,
 )
 from pyflightstream.qa._spec_0460_marking import _FIRST, _geometry, _invoke, _section
 from pyflightstream.qa._spec_0590_geometry import _mesh_x_transform
-from pyflightstream.qa._spec_0590_motion_scene import _COEFFICIENT, _solved
-from pyflightstream.qa._spec_0590_solver_kit import _wing_body, _wing_mark
+from pyflightstream.qa._spec_0590_motion_scene import _COEFFICIENT
 from pyflightstream.qa._spec_kit import _emit, _emit_full, _named_frame, _seq, _spec, _unobservable
 from pyflightstream.qa.probes import ProbeArtifacts, _read_log
 from pyflightstream.script import Script
@@ -75,13 +77,28 @@ _spec(
     effect_note="air changes to pure water at 1000 kg/m3, 0.001 Pa s and 283 K",
 )
 
+
+def _leading_marks(artifacts: ProbeArtifacts) -> bool | None:
+    """Require the saved trailing edge as a positive control on the metre wing."""
+    try:
+        old, new = (
+            set(trailing_edge_midpoints(artifacts.workdir / name))
+            for name in ("state_before.fsm", "state_after.fsm")
+        )
+    except (MeshReadError, OSError, ValueError, IndexError):
+        return None
+    if not old or not all(abs(x - 1) < 1e-6 for x, _, _ in old) or not old <= new:
+        return None
+    return any(abs(x) < 1e-6 and abs(y) < 2 and abs(z) < 1e-6 for x, y, z in new - old)
+
+
 _spec(
     command="DETECT_LEADING_EDGE_WAKES_BY_SURFACE",
-    prelude=_wing_body,
+    prelude=_seq(_import_wing(), _units_and_edges),
     build_target=_emit("DETECT_LEADING_EDGE_WAKES_BY_SURFACE", [1]),
     save_state=True,
-    assert_effect=_wing_mark((0.0, 2.0, 0.0)),
-    effect_note="the diamond wing gains a leading-edge mark at (0,2,0) m",
+    assert_effect=_leading_marks,
+    effect_note="the wing retains its marked trailing edge and gains wake edges at the nose",
 )
 
 
@@ -296,23 +313,37 @@ _spec(
 )
 
 
-def _coefficient_row(artifacts: ProbeArtifacts) -> bool:
-    for line in (_read_log(artifacts.workdir / "stability.txt") or "").splitlines():
-        name, _, value = line.partition(",")
-        if name.strip() == "PYFS_DERIVATIVE":
-            try:
-                return math.isfinite(float(value)) and float(value) != 0
-            except ValueError:
-                return False
-    return False
+def _coefficient_row(artifacts: ProbeArtifacts) -> bool | None:
+    """Require measured lift before judging the exported derivative."""
+    report = _read_log(artifacts.workdir / "lift.txt") or ""
+    values = _read_log(artifacts.workdir / "stability.txt") or ""
+    try:
+        lift = next(
+            float(row.split(",")[4])
+            for row in report.splitlines()
+            if row.strip().startswith("Total,")
+        )
+        slopes = [
+            float(line.partition(",")[2])
+            for line in values.splitlines()
+            if line.partition(",")[0].strip() == "PYFS_DERIVATIVE"
+        ]
+    except (ValueError, IndexError, StopIteration):
+        return None
+    if not math.isfinite(lift) or not lift or len(slopes) != 1 or not math.isfinite(slopes[0]):
+        return None
+    return True if slopes[0] else None
 
 
 _spec(
     command="COMPUTE_STABILITY_COEFFICIENTS",
-    prelude=_seq(_solved, _COEFFICIENT),
+    prelude=_seq(_solved_wing(), _COEFFICIENT),
     build_target=_emit("COMPUTE_STABILITY_COEFFICIENTS"),
-    epilogue=lambda script, workdir: script.emit(
-        "STABILITY_TOOLBOX_EXPORT", workdir / "stability.txt"
+    epilogue=_seq(
+        lambda script, workdir: script.emit("STABILITY_TOOLBOX_EXPORT", workdir / "stability.txt"),
+        lambda script, workdir: script.emit(
+            "EXPORT_SOLVER_ANALYSIS_SPREADSHEET", workdir / "lift.txt"
+        ),
     ),
     assert_effect=_coefficient_row,
     timeout_s=180.0,
@@ -336,11 +367,29 @@ def _trip_change(artifacts: ProbeArtifacts) -> bool:
 
 
 def _trip_deleted(artifacts: ProbeArtifacts) -> bool | None:
-    if not (artifacts.workdir / "trip.txt").is_file():
+    """Calibrate the saved trip against the same geometry before its one import."""
+    clean = _read_log(artifacts.workdir / "clean.fsm")
+    seeded, result = artifacts.saved_before(), artifacts.saved_after()
+    if (
+        not clean
+        or not seeded
+        or not result
+        or not re.search(
+            r"(?im)^\s*1 turbulent trip edges imported\s*$", artifacts.log_before or ""
+        )
+    ):
         return None
-    return bool(
-        re.search(r"(?i)\btransition trip 1 (?:deleted|removed)\b", artifacts.target_region())
-    )
+    try:
+        control, loaded, final = (
+            _section(text, "MESH") + _section(text, "PHYSICS") for text in (clean, seeded, result)
+        )
+    except ValueError:
+        return None
+    if loaded == control:
+        return None
+    if final == loaded:
+        return False
+    return True if final == control else None
 
 
 _spec(
@@ -355,6 +404,7 @@ _spec(
 def _seed_trip(script: Script, workdir: Path) -> None:
     """Seed a known trip where the build carries the import introduced in 27.060."""
     if _TRIP in script.registry.for_version(script.version):
+        _save("clean.fsm")(script, workdir)
         _trip(script, workdir)
 
 
@@ -362,6 +412,7 @@ _spec(
     command="DELETE_TRANSITION_TRIP",
     prelude=_seq(_geometry, _seed_trip),
     build_target=_emit("DELETE_TRANSITION_TRIP", 1),
+    save_state=True,
     assert_effect=_trip_deleted,
-    effect_note="the target reports deleting trial trip 1 when its file import is available",
+    effect_note="deleting imported trip 1 restores the clean mesh and physics records",
 )

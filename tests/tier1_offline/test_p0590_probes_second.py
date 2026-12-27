@@ -343,8 +343,9 @@ def test_p0590_note_append(tmp_path):
 
 
 def test_p0590_stability_row(tmp_path):
+    (tmp_path / "lift.txt").write_text("Total,0,0,0,.42,0,0,0,0,0")
     effect = PROBE_SPECS["COMPUTE_STABILITY_COEFFICIENTS"].assert_effect
-    for line, ok in [("", False), ("other,+1.250", False), ("PYFS_DERIVATIVE,+0.275", True)]:
+    for line, ok in [("", None), ("other,+1.250", None), ("PYFS_DERIVATIVE,+0.275", True)]:
         (tmp_path / "stability.txt").write_text(line)
         assert effect(artifacts_in(tmp_path)) is ok
 
@@ -353,7 +354,6 @@ def test_p0590_stability_row(tmp_path):
     "command,signal",
     [
         ("IMPORT_TRIP_EDGES_FROM_FILE", "1 trip edge imported"),
-        ("DELETE_TRANSITION_TRIP", "Transition trip 1 removed"),
     ],
 )
 def test_p0590_transition_log(command, signal, tmp_path):
@@ -448,3 +448,45 @@ def test_p0590_note_footer(tmp_path):
     assert judge(tmp_path, "USER_NOTES_APPEND_TO_OUTPUT") is True
     (tmp_path / "control.txt").write_text(loads + "     PYFS_NOTE_904\n")
     assert judge(tmp_path, "USER_NOTES_APPEND_TO_OUTPUT") is None
+
+
+def test_p0590_lifting_derivative(tmp_path):
+    cmd = "COMPUTE_STABILITY_COEFFICIENTS"
+    script = generate_probe_script(PROBE_SPECS[cmd], "27.060", tmp_path).render()
+    path = tmp_path / "stability.txt"
+    path.write_text("     PYFS_DERIVATIVE,+.0000\n")
+    assert judge(tmp_path, cmd) is None
+    assert "wing.stl" in script and "SOLVER_SET_AOA 4.0" in script
+    assert "DETECT_TRAILING_EDGES_BY_SURFACE" in script
+    (tmp_path / "lift.txt").write_text("     Total,0,0,0,+.35,0,0,0,0,0\n")
+    path.write_text("     PYFS_DERIVATIVE,+.2180\n")
+    assert judge(tmp_path, cmd) is True
+
+
+def test_p0590_seeded_trip(tmp_path):
+    command = "DELETE_TRANSITION_TRIP"
+    spec = PROBE_SPECS[command]
+    script = generate_probe_script(spec, "27.060", tmp_path).render()
+    assert spec.assert_effect(artifacts_in(tmp_path)) is None
+    assert script.index("clean.fsm") < script.index("IMPORT_TRIP_EDGES_FROM_FILE")
+    assert script.index("state_before.fsm") < script.index("DELETE_TRANSITION_TRIP 1")
+    clean = "$MESH_START$\n1\nBody\n0\n$MESH_END$"
+    clean += "\n$PHYSICS_START$\n0\n$PHYSICS_END$"
+    marked = clean.replace("0\n", "1\n1,\n", 1)
+    (tmp_path / "clean.fsm").write_text(clean)
+    a = replace(artifacts_in(tmp_path), log_before="1 turbulent trip edges imported\nBEGIN")
+    for prior, result, expected in [
+        (clean, clean, None),
+        (marked, marked, False),
+        (marked, clean, True),
+    ]:
+        saves(tmp_path, prior, result)
+        assert spec.assert_effect(a) is expected
+
+
+def test_p0590_leading_wing(tmp_path):
+    cmd = "DETECT_LEADING_EDGE_WAKES_BY_SURFACE"
+    script = generate_probe_script(PROBE_SPECS[cmd], "27.060", tmp_path).render()
+    assert "wing.stl" in script and "DETECT_TRAILING_EDGES_BY_SURFACE" in script
+    saves(tmp_path, "$MESH_START$\nWing\nBody\n$MESH_END$", "$MESH_START$\nWing\nBody\n$MESH_END$")
+    assert judge(tmp_path, cmd) is None
