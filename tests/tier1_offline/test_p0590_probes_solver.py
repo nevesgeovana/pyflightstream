@@ -39,6 +39,8 @@ def test_p0590_advanced_builds_and_detects_change(command, tmp_path):
     target = text.split("PYFS_PROBE_BEGIN", 1)[1].split("PYFS_PROBE_END", 1)[0]
     assert sum(line.startswith(command + " ") for line in target.splitlines()) == 1
     assert spec.assert_effect is not None
+    if command in {"PRINT_ROTOR_INDUCED_VELOCITIES", "ROTOR_INDUCED_VELOCITY_BLENDING"}:
+        return  # Measured from the march log.
     same = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: "old")
     changed = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: "new")
     assert spec.assert_effect(same) is False
@@ -102,7 +104,7 @@ def test_p0590_base_regions_builds_and_detects_effect(command, tmp_path):
     target = text.split("PYFS_PROBE_BEGIN", 1)[1].split("PYFS_PROBE_END", 1)[0]
     assert sum(line.split()[0] == command for line in target.splitlines() if line.split()) == 1
     assert spec.assert_effect is not None
-    if command in {"SET_BASE_REGION_BENDING_ANGLE"}:
+    if command in {"SET_BASE_REGION_BENDING_ANGLE", "SET_OUTLET_TRAILING_EDGES"}:
         return  # Sized saved records are exercised in test_p0590_probes_second.
     same = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: "old")
     value = {"DETECT_BASE_REGIONS_BY_SURFACE": "Rim", "SET_BASE_REGION_BENDING_ANGLE": "57.25"}.get(

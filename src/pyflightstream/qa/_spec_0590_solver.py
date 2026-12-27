@@ -3,6 +3,7 @@
 Pipeline role: register self-contained settings probes in the shared catalog.
 """
 
+import re
 from pathlib import Path
 
 from pyflightstream.qa._spec_0400_gapkit import (
@@ -11,13 +12,14 @@ from pyflightstream.qa._spec_0400_gapkit import (
     _calls_read,
     _flow,
     _import_wing,
+    _motion,
     _save,
     _solved_wing,
     _start,
     _states_read,
     _units_and_edges,
 )
-from pyflightstream.qa._spec_0460_marking import _geometry
+from pyflightstream.qa._spec_0460_marking import _geometry, _invoke
 from pyflightstream.qa._spec_0590_solver_kit import (
     _INLET_VALUES,
     _angle,
@@ -37,7 +39,7 @@ from pyflightstream.qa._spec_0590_solver_kit import (
     _wing_mark,
 )
 from pyflightstream.qa._spec_kit import _emit, _seq, _spec, _unobservable
-from pyflightstream.qa.probes import file_effect, fsm_changed, fsm_gained
+from pyflightstream.qa.probes import ProbeArtifacts, file_effect, fsm_changed, fsm_gained
 from pyflightstream.script import Script
 
 __all__: list[str] = []
@@ -63,7 +65,6 @@ for _command in (
     "ADDITIONAL_WAKE_RELAXATION_ITERATION",
     "KUTTA_JOUKOWSKI_LIFT_FORCES",
     "LAMINAR_SEPARATION",
-    "PRINT_ROTOR_INDUCED_VELOCITIES",
     "REYNOLDS_AVERAGED_DRAG_FORCES",
     "SET_ADAPTIVE_FIELD_GRID_REFINEMENT",
     "SET_WAKE_ON_WAKE_INDUCTION",
@@ -73,7 +74,6 @@ for _command in (
     _setting(_command, "DISABLE", "ENABLE")
 
 _setting("AEROELASTIC_RBF_TYPE", "WENDLAND_C2", "GAUSSIAN")
-_setting("ROTOR_INDUCED_VELOCITY_BLENDING", 0.25, 0.73)
 _setting("SET_JET_WAKE_DECAY_NORMALIZED_LENGTH", 100.0, 37.25)
 _setting("SET_WAKE_DECAY_CONSTANT", 0.0, 0.073)
 _setting("SET_WAKE_NUMERICAL_RELAXATION", 0.15, 0.67)
@@ -208,14 +208,25 @@ _spec(
     assert_effect=fsm_gained("Rim", strict=False),
     effect_note="a changed saved-state line gains the name of the detected aft boundary",
 )
+
+
+def _outlet_edges(artifacts: ProbeArtifacts) -> bool:
+    return bool(
+        re.search(
+            r"(?i)\b4 trailing edges marked for outlet boundary Rim\b", artifacts.target_region()
+        )
+    )
+
+
 _spec(
     command="SET_OUTLET_TRAILING_EDGES",
-    prelude=_seq(_base, _emit("SET_BASE_REGION_TRAILING_EDGES", -1)),
-    preconditions=("CREATE_NEW_BASE_REGION", "SET_BASE_REGION_TRAILING_EDGES"),
-    build_target=_emit("SET_OUTLET_TRAILING_EDGES", -1),
-    save_state=True,
-    assert_effect=fsm_changed(strict=False),
-    effect_note="the saved simulation changes after marking the base rim as outlet edges",
+    prelude=_seq(
+        _base, _emit("SET_BASE_REGION_TRAILING_EDGES", -1), _emit("CREATE_NEW_OUTLET", 2, 17.25)
+    ),
+    preconditions=("CREATE_NEW_BASE_REGION", "SET_BASE_REGION_TRAILING_EDGES", "CREATE_NEW_OUTLET"),
+    build_target=_emit("SET_OUTLET_TRAILING_EDGES", 1),
+    assert_effect=_outlet_edges,
+    effect_note="the target reports marking four outlet edges on the named rim",
 )
 
 
@@ -464,4 +475,80 @@ _spec(
     build_target=_emit("SET_SCENE_CONTOUR", "face_area"),
     assert_effect=_unobservable,
     effect_note="the hidden scene has no contour reader for the switch from none to face area",
+)
+
+
+_ROTOR = _seq(
+    _import_wing(),
+    _units_and_edges,
+    _motion("ROTARY"),
+    _emit("SET_MOTION_ROTOR_AXIS", 1, "Y"),
+    _emit("SET_MOTION_ROTOR_RPM", 1, 120.0),
+    _flow(steady=False, steps=6, dt=0.005),
+)
+_PRINT = "PRINT_ROTOR_INDUCED_VELOCITIES"
+_BLEND = "ROTOR_INDUCED_VELOCITY_BLENDING"
+
+
+def _rotor_rows(log: str) -> list[str]:
+    return [
+        row.strip()
+        for row in log.splitlines()
+        if re.search(r"(?i)rotor.*induced.*(?:velocity|velocities).*[-+]?\d+\.\d+", row)
+    ]
+
+
+def _rotor_printed(artifacts: ProbeArtifacts) -> bool:
+    return bool(_rotor_rows(artifacts.log_final() or ""))
+
+
+def _rotor_blended(artifacts: ProbeArtifacts) -> bool | None:
+    path = artifacts.workdir / "control.txt"
+    if not path.is_file():
+        return None
+    control = _rotor_rows(path.read_text(errors="replace"))
+    log = _rotor_rows(artifacts.log_final() or "")
+    trial = (
+        log[len(control) :] if log[: len(control)] == control and len(log) > len(control) else log
+    )
+    if not control or len(control) != len(trial):
+        return None
+
+    def values(rows: list[str]) -> list[tuple[float, ...]]:
+        return [
+            tuple(
+                float(x) for x in re.findall(r"[-+]?\d+\.\d+(?:[Ee][-+]?\d+)?", row.split("=")[-1])
+            )
+            for row in rows
+        ]
+
+    return values(control) != values(trial)
+
+
+def _rotor_control(script: Script, workdir: Path) -> None:
+    """Keep each rotor solve in its own independently checked simulation."""
+    prepare = _seq(_ROTOR, _emit(_PRINT, "ENABLE"), _emit(_BLEND, 0.25))
+    _invoke(script, workdir, "control_rotor", lambda inner: _seq(prepare, _start())(inner, workdir))
+    script.emit("EXPORT_LOG", workdir / "control.txt")
+    prepare(script, workdir)
+
+
+_spec(
+    command=_PRINT,
+    prelude=_seq(_ROTOR, _emit(_PRINT, "DISABLE")),
+    build_target=_emit(_PRINT, "ENABLE"),
+    epilogue=_start(),
+    assert_effect=_rotor_printed,
+    effect_note="the six-step rotor run logs numeric induced velocities",
+    timeout_s=180.0,
+)
+_spec(
+    command=_BLEND,
+    prelude=_rotor_control,
+    build_target=_emit(_BLEND, 0.73),
+    epilogue=_start(),
+    assert_effect=_rotor_blended,
+    preconditions=(_PRINT,),
+    effect_note="matched rotor runs print different induced velocities at 0.25 and 0.73",
+    timeout_s=240.0,
 )

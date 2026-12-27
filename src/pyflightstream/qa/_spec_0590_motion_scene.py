@@ -8,6 +8,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 from pyflightstream._textio import write_text
+from pyflightstream.qa._spec_0400_gapkit import _flow, _import_wing, _start, _units_and_edges
 from pyflightstream.qa._spec_0460_marking import _geometry
 from pyflightstream.qa._spec_0590_solver_kit import _angle, _saved_field
 from pyflightstream.qa._spec_catalog_b import _CREATE_RECT_VSECTION
@@ -208,20 +209,34 @@ _spec(
     assert_effect=fsm_changed(),
     effect_note="the saved state changes after deleting the unsteady plot",
 )
+
+
+def _animate(script: Script, workdir: Path) -> None:
+    folder = workdir / "pyfs_animation"
+    folder.mkdir(exist_ok=True)
+    script.emit(
+        "UNSTEADY_SOLVER_ANIMATION", "ENABLE", folder=folder, filetype="PARAVIEW_VTK", frequency=1
+    )
+
+
+def _animation(artifacts: ProbeArtifacts) -> bool:
+    folder = artifacts.workdir / "pyfs_animation"
+    return any(b"DATASET " in path.read_bytes()[:256] for path in folder.rglob("*.vtk"))
+
+
 _spec(
     command="UNSTEADY_SOLVER_ANIMATION",
-    prelude=_seq(_geometry, _emit("UNSTEADY_SOLVER_ANIMATION", "DISABLE")),
-    build_target=lambda script, workdir: script.emit(
-        "UNSTEADY_SOLVER_ANIMATION",
-        "ENABLE",
-        folder=workdir / "pyfs_animation",
-        filetype="PARAVIEW_VTK",
-        frequency=7,
+    prelude=_seq(
+        _import_wing(),
+        _units_and_edges,
+        _flow(steady=False, steps=4),
+        _emit("UNSTEADY_SOLVER_ANIMATION", "DISABLE"),
     ),
-    save_state=True,
-    assert_effect=fsm_gained("pyfs_animation"),
-    effect_note="the saved state gains the requested animation output folder",
-    timeout_s=30.0,
+    build_target=_animate,
+    epilogue=_start(),
+    assert_effect=_animation,
+    effect_note="a four-step unsteady solve writes a VTK dataset to the animation folder",
+    timeout_s=180.0,
 )
 
 _VOLUME = _seq(_solved, _CREATE_RECT_VSECTION)

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from pyflightstream.qa.probes import generate_probe_script
 from pyflightstream.qa.specs import PROBE_SPECS
 from tests.tier1_offline._p0340_probe_support import artifacts_in
 
@@ -118,3 +119,97 @@ def test_p0590_termination_record(tmp_path):
     ]:
         (tmp_path / "state_after.fsm").write_text("\n".join(rows[:41] + record + rows[42:]))
         assert effect(SimpleNamespace(workdir=tmp_path)) is ok
+
+
+@pytest.mark.parametrize(
+    "command",
+    """WRAPPER_EXECUTE
+CAD_CREATE_SELF_MEDIAN_FROM_CURVES
+CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS
+PRINT_ROTOR_INDUCED_VELOCITIES
+ROTOR_INDUCED_VELOCITY_BLENDING
+SET_OUTLET_TRAILING_EDGES
+UNSTEADY_SOLVER_ANIMATION""".split(),
+)
+def test_p0590_measurement_recipe(command, tmp_path):
+    text = generate_probe_script(PROBE_SPECS[command], "27.060", tmp_path).render()
+    if command == "WRAPPER_EXECUTE":
+        assert text.index("WRAPPER_TRANSFER RETAIN") < text.index("EXPORT_SURFACE_MESH OBJ 2")
+    if command == "CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS":
+        assert (tmp_path / "spindle.stl").read_text().count("facet normal") > 40
+    if "ROTOR" in command:
+        assert text.index("CREATE_NEW_MOTION ROTARY") < text.index("START_SOLVER")
+        assert "SET_MOTION_ROTOR_RPM" in text and "SET_SOLVER_UNSTEADY" in text
+    if command == "SET_OUTLET_TRAILING_EDGES":
+        assert (
+            text.index("SET_BASE_REGION_TRAILING_EDGES")
+            < text.index("CREATE_NEW_OUTLET")
+            < text.index("PYFS_PROBE_BEGIN")
+        )
+    if command == "UNSTEADY_SOLVER_ANIMATION":
+        assert "FREQUENCY 1" in text and "START_SOLVER" in text
+
+
+def test_p0590_median_replaces_closed_section(tmp_path):
+    foil = "CrossSection;1;0;0;0.5;0;-0.06;0;0;0;0.5;0;0.06;1;0;0\n"
+    (tmp_path / "reference.ccs").write_text(foil)
+    effect = PROBE_SPECS["CAD_CREATE_SELF_MEDIAN_FROM_CURVES"].assert_effect
+    for state, expected in [
+        (foil, False),
+        (foil.replace("0.06", "0.03"), False),
+        ("CrossSection;1;0;0;0.5;0;0.001;0;0;0\n", True),
+    ]:
+        (tmp_path / "curve.ccs").write_text(state)
+        assert effect(artifacts_in(tmp_path)) is expected
+
+
+def test_p0590_animation_output(tmp_path):
+    effect = PROBE_SPECS["UNSTEADY_SOLVER_ANIMATION"].assert_effect
+    folder = tmp_path / "pyfs_animation"
+    folder.mkdir()
+    for name, expected in [("other.txt", False), ("empty.vtk", False), ("step1.vtk", True)]:
+        (folder / name).write_text(
+            ""
+            if name == "empty.vtk"
+            else "# vtk DataFile Version 3.0\nmesh\nASCII\nDATASET POLYDATA\nPOINTS 3 float\n"
+        )
+        assert effect(artifacts_in(tmp_path)) is expected
+
+
+def test_p0590_rotor_log(tmp_path):
+    effect = PROBE_SPECS["PRINT_ROTOR_INDUCED_VELOCITIES"].assert_effect
+    artifacts = artifacts_in(tmp_path)
+    for line, expected in [
+        ("", False),
+        ("Solver velocity 30", False),
+        ("Rotor 1 induced velocity = 4.75", True),
+    ]:
+        (tmp_path / "log_final.txt").write_text(line)
+        assert effect(artifacts) is expected
+
+
+def test_p0590_rotor_blending(tmp_path):
+    effect = PROBE_SPECS["ROTOR_INDUCED_VELOCITY_BLENDING"].assert_effect
+    artifacts = artifacts_in(tmp_path)
+    for line, expected in [
+        ("Rotor induced velocity x = 3.2\nRotor induced velocity x = 3.2", False),
+        ("Rotor induced velocity x = 3.2\nTime = 3.7", False),
+        ("Rotor induced velocity x = 3.2\nRotor induced velocity x = 5.7", True),
+    ]:
+        (tmp_path / "control.txt").write_text("Rotor induced velocity x = 3.2")
+        (tmp_path / "log_final.txt").write_text(line)
+        assert effect(artifacts) is expected
+
+
+def test_p0590_outlet_marks(tmp_path):
+    effect = PROBE_SPECS["SET_OUTLET_TRAILING_EDGES"].assert_effect
+    a = artifacts_in(tmp_path)
+    for line, expected in [
+        ("", False),
+        ("4 trailing edges marked for base-region boundary Rim", False),
+        ("4 trailing edges marked for outlet boundary Rim", True),
+    ]:
+        from dataclasses import replace
+
+        a = replace(a, log_after=f"{a.begin_marker}\n{line}\n{a.end_marker}")
+        assert effect(a) is expected
