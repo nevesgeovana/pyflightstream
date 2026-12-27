@@ -13,18 +13,23 @@ No arbitrary rotation is accepted: only the 24 axis-aligned right-handed frames.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import tempfile
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
+from typing import NamedTuple
 
 from pyflightstream._digest import file_sha256
-from pyflightstream._errors import MeshFrameError
+from pyflightstream._errors import InputArtifactError, MeshFrameError
 
 __all__ = [
     "EXPECTED_MESH_FRAME",
     "MESH_FRAME_WORDS",
+    "MarkingMesh",
     "MeshFrameError",
     "convert_obj_frame",
     "frame_matrix",
+    "marking_mesh",
     "mesh_frame_record",
     "parse_mesh_frame",
 ]
@@ -183,6 +188,40 @@ def convert_obj_frame(source: str | Path, target: str | Path, declared: Sequence
         else:
             out.append(line)
     Path(target).write_bytes(b"".join(out))
+
+
+class MarkingMesh(NamedTuple):
+    """The original OBJ, the copy for import and the frame of its boundary files."""
+
+    source: Path
+    obj: Path
+    declared: Sequence[str] | None
+
+    def preview_path(self, work: Path) -> Path:
+        """Name the OBJ the marking script reads after staging the planned inputs."""
+        return self.source if self.declared is None else work / self.source.name
+
+    def fsi_path(self, staged: Path, park: Callable[[str, bytes], None]) -> Path:
+        """Verify a staged import or supply the same converted bytes to a dry preview."""
+        if self.declared is not None and staged.resolve() == self.source:
+            target = Path("mesh_frame") / self.source.name
+            park(target.as_posix(), self.obj.read_bytes())
+            return target
+        if file_sha256(staged) != file_sha256(self.obj):
+            raise InputArtifactError(f"{staged}: staged FSI mesh differs from its declared source")
+        return staged
+
+
+@contextmanager
+def marking_mesh(source: Path, declared: Sequence[str] | None) -> Iterator[MarkingMesh]:
+    """Match against the converted geometry without changing the input library."""
+    if declared is None or tuple(declared) == EXPECTED_MESH_FRAME:
+        yield MarkingMesh(source, source, None)
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        converted = Path(folder) / source.name
+        convert_obj_frame(source, converted, declared)
+        yield MarkingMesh(source, converted, declared)
 
 
 def mesh_frame_record(
