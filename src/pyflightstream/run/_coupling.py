@@ -46,7 +46,7 @@ def _last_call(log_path: Path | None) -> tuple[int | None, float | None]:
 def with_coupling(
     case: SimCase | None, mode: str | None, log_path: Path | None, assessment: Assessment
 ) -> Assessment:
-    """State how the structural calls ended alongside the flow residual (FR-3911)."""
+    """Record steady coupling and judge its declared threshold (FR-3911 and FR-3912)."""
     if (
         mode != "steady"
         or case is None
@@ -83,4 +83,14 @@ def with_coupling(
     )
     if assessment.residual_note:
         note = f"{assessment.residual_note}; {note}"
-    return replace(assessment, status=status, residual_note=note)
+    warnings = assessment.warnings
+    if calls == limit and threshold is None:
+        key = (
+            "[coupling] convergence_threshold" if external else "aeroelastic_convergence_threshold"
+        )
+        warning = (
+            f"Steady coupling reached its limit of {limit} calls with coupling residual "
+            f"{reading}. Set {key} to check structural convergence."
+        )
+        warnings = [*(warnings or []), warning]
+    return replace(assessment, status=status, residual_note=note, warnings=warnings)

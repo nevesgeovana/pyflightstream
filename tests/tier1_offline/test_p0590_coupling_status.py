@@ -96,3 +96,19 @@ def test_p0590_coupling_at_threshold(tmp_path):
     result = _assess(tmp_path, _threshold(wing(tmp_path), 0.0031398), _calls(30))
     assert result.status is RunStatus.CONVERGED and not result.warnings
     assert "30 of 30" in (result.residual_note or "")
+
+
+@pytest.mark.parametrize(
+    ("make", "limit", "key"),
+    [
+        (steady_wing_case, 50, "aeroelastic_convergence_threshold"),
+        (wing, 30, "convergence_threshold"),
+    ],
+)
+def test_p0590_coupling_unspecified(tmp_path, make, limit, key):
+    result = _assess(tmp_path, make(tmp_path), _calls(limit))
+    assert result.status is RunStatus.CONVERGED
+    assert "threshold not specified" in (result.residual_note or "")
+    assert len(result.warnings) == 1
+    warning = result.warnings[0]
+    assert key in warning and str(limit) in warning and "0.0031398" in warning
