@@ -127,3 +127,15 @@ def test_p0590_bad_nodes(tmp_path, old, new):
     (work / "FSInodes.txt").write_text(NODES.replace(old, new))
     with pytest.raises(ValueError):
         write_loads(work, structure, 1)
+
+
+@pytest.mark.parametrize("call", [1, 2])
+def test_p0590_mirror_extra(tmp_path, call):
+    from pyflightstream.fsi._nodal_exchange import write_loads
+
+    work, structure = grid_point(tmp_path)
+    table = NODES.replace("nodes: 3", "nodes: 4").replace("0.05\n", "0.05\n0,-4,0,0,0,1,0,0,0\n")
+    (work / "FSInodes.txt").write_text(table)
+    with pytest.raises(FsiInputError, match="4.*3.*mirrored vertices"):
+        write_loads(work, structure, call)
+    assert not (work / "fsi_nodal_loads.txt").exists()

@@ -363,7 +363,9 @@ def _run_program(
     return done.returncode, seconds, None
 
 
-def _judge_displacements(directory: Path, structure: ExternalStructure) -> tuple[int, str | None]:
+def _judge_displacements(
+    directory: Path, structure: ExternalStructure, measurements: dict[str, float]
+) -> tuple[int, str | None]:
     """Return the rows the program wrote and why they are refused, or None."""
     path = directory / DISPLACEMENT_FILE
     if not path.is_file():
@@ -379,6 +381,17 @@ def _judge_displacements(directory: Path, structure: ExternalStructure) -> tuple
         )
     if not all(math.isfinite(float(value)) for value in rows.ravel()):
         return len(rows), f"{DISPLACEMENT_FILE} holds a value that is not finite"
+    if structure.modal is not None:
+        from pyflightstream.fsi._nodal_exchange import MIRROR_ROOT
+
+        if MIRROR_ROOT in structure.inputs_sha256 and MIRROR_ROOT not in structure.inputs:
+            try:
+                root = json.loads((directory / MIRROR_ROOT).read_bytes())
+                measurements["max_root_normal_displacement_m"] = max(
+                    abs(float(rows[node - 1, 1])) for node in root
+                )
+            except (OSError, ValueError, TypeError, IndexError) as error:
+                return len(rows), f"Cannot record the root motion from {MIRROR_ROOT}: {error}"
     return len(rows), None
 
 
@@ -482,6 +495,7 @@ def external_step(directory: str | Path) -> int:
     code: int | None = None
     seconds = 0.0
     rows = 0
+    measurements: dict[str, float] = {}
     attempted = reason is None
     if reason is None:
         code, seconds, reason = _run_program(folder, structure)
@@ -490,7 +504,7 @@ def external_step(directory: str | Path) -> int:
             if structure.modal is not None:
                 reason += ": " + (folder / _STDOUT).read_text(encoding="utf-8").strip()
         if reason is None:
-            rows, reason = _judge_displacements(folder, structure)
+            rows, reason = _judge_displacements(folder, structure, measurements)
     written = (
         _archive_outputs(folder, archive, (DISPLACEMENT_FILE, *structure.outputs))
         if attempted
@@ -517,6 +531,7 @@ def external_step(directory: str | Path) -> int:
         record["command"] = ["modal", *structure.arguments]
         record["loads_file_present"] = loads.name in read
         record["conversion"] = terms
+        record.update(measurements)
         if attempted and code is not None:
             for product in (_STDOUT, LOG):
                 if (folder / product).is_file():

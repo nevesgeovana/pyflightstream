@@ -48,9 +48,19 @@ __all__ = [
 
 # Only a licensed measurement of this complete route admits a build.
 _MEASURED_MODAL: frozenset[str] = frozenset()
+_MEASURED_MODAL_MIRROR: frozenset[str] = frozenset()
+
+
+def _symmetry(case: SimCase) -> str:
+    return str(case.variables.get("SYMMETRY", "NONE")).strip().upper()
 
 
 def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
+    symmetry = _symmetry(case)
+    if symmetry not in {"NONE", "MIRROR"}:
+        raise CampaignConfigError(
+            f"Use NONE or MIRROR for modal symmetry. This row states {symmetry}."
+        )
     if workflow != "steady":
         raise CampaignConfigError(f"Use steady for a fixed wing. This row runs {workflow}.")
     if PurePath(str(case.geometry)).suffix.lower() != ".obj":
@@ -60,6 +70,19 @@ def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
     if case.fluid is None:
         raise CampaignConfigError("Specify the steady row density in kg/m^3 for nodal forces.")
     build = script.version.canonical
+    if symmetry == "MIRROR":
+        from pyflightstream.cases.workflows import row_symmetry_loads
+
+        if row_symmetry_loads(case) is not False:
+            raise CampaignConfigError(
+                "For MIRROR set SYMMETRY_LOADS to false so only the meshed half supplies loads."
+            )
+        if build not in _MEASURED_MODAL_MIRROR:
+            raise CampaignConfigError(
+                f"MIRROR on {build}: the half-wing vertex count, first force sum and root "
+                "motion have not been measured with the external modal program."
+            )
+        return
     if build not in {"26.127", "27.060"} or build not in _MEASURED_MODAL:
         raise CampaignConfigError(
             f"The external modal program requires licensed proof for Direct RIGID on {build}. "
@@ -122,13 +145,22 @@ def validate_external_fsi(
             f"case {case.sim_id!r}: an external FSI row cannot prove its section and frame "
             "order with raw commands or custom flags."
         )
-    if str(case.variables.get("SYMMETRY", "NONE")).upper() != "NONE":
+    if case.fsi_external.modal is not None:
+        _validate_modal(case, script, workflow)
+        if _symmetry(case) == "MIRROR":
+            from pyflightstream.fsi._nodal_exchange import mirror_root, vertex_table
+            from pyflightstream.fsi.errors import FsiInputError
+
+            try:
+                grid, _ = vertex_table(Path(str(case.geometry)))
+                mirror_root(grid)
+            except (OSError, FsiInputError) as error:
+                raise CampaignConfigError(f"case {case.sim_id!r}: {error}") from error
+    elif str(case.variables.get("SYMMETRY", "NONE")).upper() != "NONE":
         raise CampaignConfigError(
             f"case {case.sim_id!r}: an external FSI row couples the whole wing, without "
             "symmetry copies."
         )
-    if case.fsi_external.modal is not None:
-        _validate_modal(case, script, workflow)
     if case.pproc is None:
         raise CampaignConfigError(
             f"case {case.sim_id!r}: an external FSI row needs a pproc whose one section "
@@ -183,6 +215,7 @@ def wire_external_fsi(
     modal_files: dict[str, bytes] = {}
     if structure.modal is not None:
         from pyflightstream.fsi._modal_interface import RESERVED, stage_modal
+        from pyflightstream.fsi._nodal_exchange import GRID, MIRROR_ROOT, mirror_root
 
         _validate_modal(case, script, workflow)
         assert case.fluid is not None
@@ -190,6 +223,14 @@ def wire_external_fsi(
         structure, modal_files = stage_modal(
             structure, Path(str(case.geometry)), case.fluid.density_kg_m3
         )
+        if _symmetry(case) == "MIRROR":
+            # Bind the root to the staged OBJ order, even after the wing moves.
+            reserved.add(MIRROR_ROOT)
+            root = mirror_root(modal_files[GRID])
+            indices = json.dumps(root).encode()
+            modal_files[MIRROR_ROOT] = indices
+            hashes = {**structure.inputs_sha256, MIRROR_ROOT: hashlib.sha256(indices).hexdigest()}
+            structure = structure.model_copy(update={"inputs_sha256": hashes})
     source_name = Path(structure.source).name
     held = {one_file_key(name) for name in reserved | {source_name}}
     collisions = {name for name in structure.inputs if one_file_key(name) in held}
