@@ -146,10 +146,14 @@ def test_p0590_separation_catalog_is_complete():
     assert SEPARATION.keys() <= PROBE_SPECS.keys()
 
 
-@pytest.mark.parametrize("command", sorted(SEPARATION))
-def test_p0590_separation_builds_and_detects_effect(command, tmp_path):
+@pytest.mark.parametrize(
+    ("command", "version"),
+    [(command, "26.127") for command in sorted(SEPARATION)]
+    + [("CREATE_AIRFOIL_SEPARATION", "26.120")],
+)
+def test_p0590_separation_builds_and_detects_effect(command, version, tmp_path):
     spec = PROBE_SPECS[command]
-    text = generate_probe_script(spec, "26.127", tmp_path, fsm=tmp_path / "input.fsm").render()
+    text = generate_probe_script(spec, version, tmp_path, fsm=tmp_path / "input.fsm").render()
     target = text.split("PYFS_PROBE_BEGIN", 1)[1].split("PYFS_PROBE_END", 1)[0]
     assert sum(line.split()[0] == command for line in target.splitlines() if line.split()) == 1
     assert spec.assert_effect is not None

@@ -214,6 +214,15 @@ for _kind in ("INLET", "OUTLET"):
 
 
 # Separation models carry a distinctive name into the saved simulation.
+def _airfoil_separation(script: Script, workdir: Path) -> None:
+    names = {
+        arg.name
+        for arg in script.registry.for_version(script.version)["CREATE_AIRFOIL_SEPARATION"].args
+    }
+    criterion = "SHARP" if "leading_edge_type" in names else "ENABLE"
+    script.emit("CREATE_AIRFOIL_SEPARATION", "PYFS_AIRFOIL_SEP", 1, criterion, [2])
+
+
 for _command, _args in (
     ("CREATE_AIRFOIL_SEPARATION", ("PYFS_AIRFOIL_SEP", 1, "SHARP", [2])),
     ("CREATE_AXIAL_VORTEX_SEPARATION", ("PYFS_AXIAL_SEP", 1, 1, "X", 0.5, "ENABLE", [2])),
@@ -222,7 +231,9 @@ for _command, _args in (
     _spec(
         command=_command,
         prelude=_geometry,
-        build_target=_emit(_command, *_args),
+        build_target=_airfoil_separation
+        if _command == "CREATE_AIRFOIL_SEPARATION"
+        else _emit(_command, *_args),
         save_state=True,
         assert_effect=fsm_gained(_args[0], strict=False),
         effect_note="a changed saved-state line gains the separation model name",
