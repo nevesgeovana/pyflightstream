@@ -78,11 +78,11 @@ def _solved(script: Script, workdir: Path) -> None:
     script.emit("START_SOLVER")
 
 
-def _residual_plot(artifacts: ProbeArtifacts) -> bool:
+def _residual_plot(artifacts: ProbeArtifacts) -> bool | None:
     path = artifacts.workdir / "plot.txt"
-    return path.is_file() and "Residual Velocity_X" in path.read_text(
-        encoding="utf-8", errors="replace"
-    )
+    if not path.is_file():
+        return None
+    return "Residual Velocity_X" in path.read_text(encoding="utf-8", errors="replace")
 
 
 _spec(
