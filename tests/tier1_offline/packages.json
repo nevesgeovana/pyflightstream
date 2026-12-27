@@ -67,6 +67,7 @@
       "tests/tier1_offline/test_p0590_api_review.py",
       "tests/tier1_offline/test_p0590_api_review_restart.py",
       "tests/tier1_offline/test_p0590_architect_review.py",
+      "tests/tier1_offline/test_p0590_guards_coupling.py",
       "tests/tier1_offline/test_p0590_inputs_review.py",
       "tests/tier1_offline/test_p0590_coupling_review.py",
       "tests/tier1_offline/test_p0590_modal_verdict.py"
@@ -572,6 +573,7 @@
       "tests/tier1_offline/test_p0580_l3_surfaces.py",
       "tests/tier1_offline/test_p0580_l3_tree.py",
       "tests/tier1_offline/test_p0580_xfix_drag_split.py",
+      "tests/tier1_offline/test_p0590_guards_notes.py",
       "tests/tier1_offline/test_post_diagnostics.py",
       "tests/tier1_offline/test_post_log.py",
       "tests/tier1_offline/test_post_superfile.py",
