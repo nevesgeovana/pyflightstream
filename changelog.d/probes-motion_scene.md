@@ -1,0 +1,1 @@
+- Add hidden-run continuation probes for scene display commands.

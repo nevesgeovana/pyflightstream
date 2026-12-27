@@ -1,0 +1,56 @@
+"""P0590: scene probes register and render without claiming a hidden visual effect."""
+
+from pathlib import Path
+
+import pytest
+
+from pyflightstream.qa.probes import generate_probe_script
+from pyflightstream.qa.specs import PROBE_SPECS
+from tests.tier1_offline._p0340_probe_support import artifacts_in
+
+SCENES = (
+    "CHANGE_SCENE_TO_CAD",
+    "CHANGE_SCENE_TO_GEOMETRY",
+    "CHANGE_SCENE_TO_PLOTS",
+    "CHANGE_SCENE_TO_SOLVER",
+    "SET_SCENE_DEFAULTVIEW",
+    "SET_SCENE_XY_NEGATIVE",
+    "SET_SCENE_XY_POSITIVE",
+    "SET_SCENE_XZ_NEGATIVE",
+    "SET_SCENE_XZ_POSITIVE",
+    "SET_SCENE_YZ_NEGATIVE",
+    "SET_SCENE_YZ_POSITIVE",
+    "VIEW_RESIZE",
+)
+
+
+@pytest.mark.requirement("FR-49")
+def test_p0590_scene_group_is_registered():
+    assert set(SCENES) <= PROBE_SPECS.keys()
+
+
+@pytest.mark.requirement("FR-49")
+@pytest.mark.parametrize("command", SCENES)
+def test_p0590_scene_script_and_unobservable_effect(command: str, tmp_path: Path):
+    assert command in PROBE_SPECS
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
+    end = lines.index(f"PRINT PYFS_PROBE_END_{command}")
+    assert lines[begin + 1 : end].count(command) == 1
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts_in(tmp_path)) is None
+
+
+@pytest.mark.requirement("FR-49")
+def test_p0590_scene_image_is_written(tmp_path: Path):
+    assert "SAVE_SCENE_AS_IMAGE" in PROBE_SPECS
+    spec = PROBE_SPECS["SAVE_SCENE_AS_IMAGE"]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = lines.index("PRINT PYFS_PROBE_BEGIN_SAVE_SCENE_AS_IMAGE")
+    end = lines.index("PRINT PYFS_PROBE_END_SAVE_SCENE_AS_IMAGE")
+    assert lines[begin + 1 : end].count("SAVE_SCENE_AS_IMAGE") == 1
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts_in(tmp_path)) is False
+    (tmp_path / "scene.bmp").write_bytes(b"BMimage")
+    assert spec.assert_effect(artifacts_in(tmp_path)) is True

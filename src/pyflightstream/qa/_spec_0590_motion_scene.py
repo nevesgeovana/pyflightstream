@@ -1,0 +1,41 @@
+"""Register hidden-run probes for scene display commands.
+
+Pipeline role: provide continuation-only probes where the hidden view cannot
+be inspected by the current instruments. Continuation does not verify a view.
+"""
+
+from pyflightstream.qa._spec_0460_marking import _geometry
+from pyflightstream.qa._spec_kit import _emit, _spec, _unobservable
+from pyflightstream.qa.probes import file_effect
+
+__all__: list[str] = []
+
+for _command in (
+    "CHANGE_SCENE_TO_CAD",
+    "CHANGE_SCENE_TO_GEOMETRY",
+    "CHANGE_SCENE_TO_PLOTS",
+    "CHANGE_SCENE_TO_SOLVER",
+    "SET_SCENE_DEFAULTVIEW",
+    "SET_SCENE_XY_NEGATIVE",
+    "SET_SCENE_XY_POSITIVE",
+    "SET_SCENE_XZ_NEGATIVE",
+    "SET_SCENE_XZ_POSITIVE",
+    "SET_SCENE_YZ_NEGATIVE",
+    "SET_SCENE_YZ_POSITIVE",
+    "VIEW_RESIZE",
+):
+    _spec(
+        command=_command,
+        build_target=_emit(_command),
+        assert_effect=_unobservable,
+        effect_note="the hidden view cannot be inspected; continuation does not verify its effect",
+    )
+
+_spec(
+    command="SAVE_SCENE_AS_IMAGE",
+    prelude=lambda script, workdir: _geometry(script, workdir),
+    build_target=lambda script, workdir: script.emit("SAVE_SCENE_AS_IMAGE", workdir / "scene.bmp"),
+    assert_effect=file_effect("scene.bmp"),
+    effect_note="the image file exists and has content; its visual contents are not judged",
+    timeout_s=30.0,
+)
