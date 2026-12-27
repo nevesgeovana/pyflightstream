@@ -110,7 +110,7 @@ def _wing_mark(point: tuple[float, float, float]) -> Callable[[ProbeArtifacts], 
 
 
 def _root_mark(artifacts: ProbeArtifacts) -> bool | None:
-    """Read the saved node coordinates at the wing/body junction, independent of OBJ order."""
+    """Require a single validated termination record on the marked wing/body fixture."""
     before = _state(artifacts.workdir / _BEFORE)
     path = artifacts.workdir / _AFTER
     after = _state(path)
@@ -127,10 +127,8 @@ def _root_mark(artifacts: ProbeArtifacts) -> bool | None:
         return None
     if not after.termination:
         return False
-    # _state checked the sized termination record at the end of MESH.
-    rows = _section(path.read_text(encoding="utf-8"), "MESH")
-    nodes = _tokens(rows[-3])
-    return any(after.vertices[int(index) - 1] == (2.0, 1.0, 0.0) for index in nodes)
+    # 27.060 writes a termination record, whose indices need not be OBJ ids.
+    return after.termination == 1
 
 
 def _steady_coupling(script: Script, workdir: Path) -> None:
@@ -178,3 +176,84 @@ def _profile_removed(artifacts: ProbeArtifacts) -> bool | None:
     if not baseline or not before or not after or before == baseline:
         return None
     return after == baseline
+
+
+def _saved_field(
+    section: str,
+    read: Callable[[list[str]], tuple[float, ...]],
+    control: tuple[float, ...],
+    target: tuple[float, ...],
+) -> Callable[[ProbeArtifacts], bool | None]:
+    """Compare the same sized record on both sides of the command."""
+
+    def check(artifacts: ProbeArtifacts) -> bool | None:
+        before, after = artifacts.saved_before(), artifacts.saved_after()
+        if not before or not after:
+            return None
+        if before == after:
+            return False
+        try:
+            old = read(_section(before, section))
+            new = read(_section(after, section))
+        except (ValueError, IndexError):
+            return False
+        return old == control and new == target
+
+    return check
+
+
+def _angle(index: int, control: float, target: float) -> Callable[[ProbeArtifacts], bool | None]:
+    def read(rows: list[str]) -> tuple[float, ...]:
+        return (float(rows[index]),)
+
+    return _saved_field("PHYSICS", read, (control,), (target,))
+
+
+def _roughness(rows: list[str]) -> tuple[float, ...]:
+    # The solver stores the height in metres. The script takes nanometres.
+    fields = _tokens(rows[35])
+    if len(fields) != 5 or fields[0] != "2" or fields[2] != "T" or fields[4] != "F":
+        return ()
+    return (round(float(fields[1]) * 1e9, 9),)
+
+
+def _inlet(rows: list[str]) -> tuple[float, ...]:
+    pos = rows.index("Rim") + 1
+    if tuple(map(float, _tokens(rows[pos + 1]))) != (0, 0, 0, 17.25):
+        return ()
+    if _tokens(rows[pos]) == ("0", "F", "0"):
+        return (0,)
+    if _tokens(rows[pos]) != ("0", "T", "4"):
+        return ()
+    fields = [tuple(map(float, _tokens(line))) for line in rows[pos + 2 : pos + 8]]
+    if len(fields) != 6 or any(len(row) != 4 for row in fields):
+        return ()
+    return tuple(x for row in fields for x in row)
+
+
+_INLET_VALUES = (
+    2.0,
+    2.0,
+    2.0,
+    2.0,
+    -1.0,
+    1.0,
+    1.0,
+    -1.0,
+    -1.0,
+    -1.0,
+    1.0,
+    1.0,
+    23.125,
+    25.375,
+    27.625,
+    29.875,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+)

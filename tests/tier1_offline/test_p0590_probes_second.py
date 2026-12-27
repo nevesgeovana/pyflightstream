@@ -1,0 +1,423 @@
+"""P0590 offline trials of the second campaign instruments (FR-49)."""
+
+from pathlib import Path
+
+import pytest
+
+from pyflightstream.qa.probes import generate_probe_script
+from pyflightstream.qa.specs import PROBE_SPECS
+from tests.tier1_offline._p0340_probe_support import artifacts_in
+
+pytestmark = pytest.mark.requirement("FR-49")
+
+
+def _check(command: str, folder: Path, before: str, wrong: str, after: str) -> None:
+    effect = PROBE_SPECS[command].assert_effect
+    assert effect
+    (folder / "state_before.fsm").write_text(before)
+    for state, expected in [
+        (before, False),
+        (before + "\n" + after, False),
+        (wrong, False),
+        (after, True),
+    ]:
+        (folder / "state_after.fsm").write_text(state)
+        assert effect(artifacts_in(folder)) is expected
+
+
+@pytest.mark.parametrize(
+    "command,index,control,value",
+    [
+        ("SET_BASE_REGION_BENDING_ANGLE", 2, "0.10000E+02", "0.57250E+02"),
+        ("SET_TRAILING_EDGE_SWEEP_ANGLE", 1, "0.12500E+02", "0.63750E+02"),
+        ("SET_GEOMETRIC_EDGE_BLUNTNESS_ANGLE", 0, "0.60000E+02", "0.13762E+03"),
+    ],
+)
+def test_p0590_saved_angle(command, index, control, value, tmp_path):
+    def state(setting):
+        rows = ["60", "45", "15"]
+        rows[index] = setting
+        return "$PHYSICS_START$\n" + "\n".join(rows) + "\n$PHYSICS_END$"
+
+    _check(command, tmp_path, state(control), state("34"), state(value))
+
+
+def test_p0590_roughness_units(tmp_path):
+    def state(value):
+        return "$SOLVER_START$\n" + "0\n" * 34 + f"12\n2,{value},T,1,F\n$SOLVER_END$"
+
+    _check(
+        "SET_SURFACE_ROUGHNESS",
+        tmp_path,
+        state("0"),
+        state("173.25"),
+        state("1.73250000000000019E-07"),
+    )
+
+
+def test_p0590_sweep_velocities(tmp_path):
+    def state(pair):
+        return f"$GLOBAL_START$\n0,0,2\n{pair},\n$GLOBAL_END$"
+
+    _check(
+        "SWEEPER_SET_MACH_SWEEP",
+        tmp_path,
+        state("37,74"),
+        state("125.912,210"),
+        state("125.912,214.391"),
+    )
+
+
+def test_p0590_frame_origin(tmp_path):
+    def state(origin):
+        return f"$GLOBAL_START$\nUser frame\n T,\n{origin}\n$GLOBAL_END$"
+
+    _check(
+        "TRANSLATE_COORDINATE_SYSTEM",
+        tmp_path,
+        state("1,0,0"),
+        state("0.5511,0.1,0.2"),
+        state("1.5511,0.1,0.2"),
+    )
+
+
+def test_p0590_inlet_values(tmp_path):
+    def state(rows):
+        return f"$PHYSICS_START$\nRim\n0, {rows}\n0\n$PHYSICS_END$"
+
+    profile = (
+        "T,4,\n0,0,0,17.25\n"
+        "2,2,2,2,\n-1,1,1,-1,\n-1,-1,1,1,\n23.125,25.375,27.625,29.875,\n0,0,0,0,\n0,0,0,0,"
+    )
+    _check(
+        "SET_INLET_CUSTOM_PROFILE",
+        tmp_path,
+        state("F,0,\n0,0,0,17.25"),
+        state(profile.replace("23.125", "12")),
+        state(profile),
+    )
+
+
+def test_p0590_termination_record(tmp_path):
+    import json
+    from types import SimpleNamespace
+
+    sample = Path(__file__).parent / "fixtures" / "p0460_marking_sections.json"
+    rows = (
+        json.loads(sample.read_text())["IMPORT_WAKE_EDGES_FROM_FILE"]["before"]
+        .replace("Body", "Wing")
+        .replace("Rim", "Body")
+        .splitlines()
+    )
+    rows[38:41] = ["0,0,0,0,2,2,2,2,", "1,3,3,1,1,3,3,1,", "0,0,1,1,0,0,1,1,"]
+    (tmp_path / "state_before.fsm").write_text("\n".join(rows))
+    effect = PROBE_SPECS["DETECT_WAKE_TERMINATION_NODES_BY_SURFACE"].assert_effect
+    for record, ok in [
+        (["0"], False),
+        (["1", "4,", "1,", "1,"], None),
+        (["1", "4,", "3,", "1,"], True),
+    ]:
+        (tmp_path / "state_after.fsm").write_text("\n".join(rows[:41] + record + rows[42:]))
+        assert effect(SimpleNamespace(workdir=tmp_path)) is ok
+
+
+@pytest.mark.parametrize(
+    "command",
+    """WRAPPER_EXECUTE
+CAD_CREATE_SELF_MEDIAN_FROM_CURVES
+CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS
+PRINT_ROTOR_INDUCED_VELOCITIES
+ROTOR_INDUCED_VELOCITY_BLENDING
+SET_OUTLET_TRAILING_EDGES
+UNSTEADY_SOLVER_ANIMATION""".split(),
+)
+def test_p0590_measurement_recipe(command, tmp_path):
+    text = generate_probe_script(PROBE_SPECS[command], "27.060", tmp_path).render()
+    if command == "WRAPPER_EXECUTE":
+        assert text.index("WRAPPER_TRANSFER RETAIN") < text.index("EXPORT_SURFACE_MESH OBJ 2")
+    if command == "CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS":
+        assert (tmp_path / "spindle.stl").read_text().count("facet normal") > 40
+    if "ROTOR" in command:
+        assert text.index("CREATE_NEW_MOTION ROTARY") < text.index("START_SOLVER")
+        assert "SET_MOTION_ROTOR_RPM" in text and "SET_SOLVER_UNSTEADY" in text
+    if command == "SET_OUTLET_TRAILING_EDGES":
+        assert (
+            text.index("SET_BASE_REGION_TRAILING_EDGES")
+            < text.index("CREATE_NEW_OUTLET")
+            < text.index("PYFS_PROBE_BEGIN")
+        )
+    if command == "UNSTEADY_SOLVER_ANIMATION":
+        assert "FREQUENCY 1" in text and "START_SOLVER" in text
+
+
+def test_p0590_median_replaces_closed_section(tmp_path):
+    foil = "CrossSection;1;0;0;0.5;0;-0.06;0;0;0;0.5;0;0.06;1;0;0\n"
+    (tmp_path / "reference.ccs").write_text(foil)
+    effect = PROBE_SPECS["CAD_CREATE_SELF_MEDIAN_FROM_CURVES"].assert_effect
+    for state, expected in [
+        (foil, False),
+        (foil.replace("0.06", "0.03"), False),
+        ("CrossSection;1;0;0;0.5;0;0.001;0;0;0\n", True),
+    ]:
+        (tmp_path / "curve.ccs").write_text(state)
+        assert effect(artifacts_in(tmp_path)) is expected
+
+
+def test_p0590_animation_output(tmp_path):
+    effect = PROBE_SPECS["UNSTEADY_SOLVER_ANIMATION"].assert_effect
+    folder = tmp_path / "pyfs_animation"
+    folder.mkdir()
+    for name, expected in [("other.txt", False), ("empty.vtk", False), ("step1.vtk", True)]:
+        (folder / name).write_text(
+            ""
+            if name == "empty.vtk"
+            else "# vtk DataFile Version 3.0\nmesh\nASCII\nDATASET POLYDATA\nPOINTS 3 float\n"
+        )
+        assert effect(artifacts_in(tmp_path)) is expected
+
+
+def test_p0590_rotor_log(tmp_path):
+    effect = PROBE_SPECS["PRINT_ROTOR_INDUCED_VELOCITIES"].assert_effect
+    artifacts = artifacts_in(tmp_path)
+    for line, expected in [
+        ("", False),
+        ("Solver velocity 30", False),
+        ("Rotor 1 induced velocity = 4.75", True),
+    ]:
+        (tmp_path / "log_final.txt").write_text(line)
+        assert effect(artifacts) is expected
+
+
+def test_p0590_rotor_blending(tmp_path):
+    effect = PROBE_SPECS["ROTOR_INDUCED_VELOCITY_BLENDING"].assert_effect
+    artifacts = artifacts_in(tmp_path)
+    for line, expected in [
+        ("Rotor induced velocity x = 3.2\nRotor induced velocity x = 3.2", False),
+        ("Rotor induced velocity x = 3.2\nTime = 3.7", False),
+        ("Rotor induced velocity x = 3.2\nRotor induced velocity x = 5.7", True),
+    ]:
+        (tmp_path / "control.txt").write_text("Rotor induced velocity x = 3.2")
+        (tmp_path / "log_final.txt").write_text(line)
+        assert effect(artifacts) is expected
+
+
+def test_p0590_outlet_marks(tmp_path):
+    effect = PROBE_SPECS["SET_OUTLET_TRAILING_EDGES"].assert_effect
+    a = artifacts_in(tmp_path)
+    for line, expected in [
+        ("", False),
+        ("4 trailing edges marked for base-region boundary Rim", False),
+        ("4 trailing edges marked for outlet boundary Rim", True),
+    ]:
+        from dataclasses import replace
+
+        a = replace(a, log_after=f"{a.begin_marker}\n{line}\n{a.end_marker}")
+        assert effect(a) is expected
+
+
+MARKING = """CREATE_NEW_BASE_REGION
+SET_BASE_REGION_CP
+SET_BASE_REGION_TRAILING_EDGES
+AUTO_DETECT_WAKE_TERMINATION_NODES
+MARK_WAKE_TERMINATION_NODES
+IMPORT_WAKE_EDGES_FROM_FILE
+SURFACE_COMBINE
+SURFACE_RENAME""".split()
+GRAMMAR = """CREATE_AXIAL_VORTEX_SEPARATION
+DELETE_SEPARATION
+CREATE_STRATFORD_BULK_SEPARATION
+CAD_CREATE_CROSS_SECTION""".split()
+
+
+@pytest.mark.parametrize("version", ["26.127", "27.060"])
+@pytest.mark.parametrize("command", MARKING + GRAMMAR)
+def test_p0590_build_forms(command, version, tmp_path):
+    text = generate_probe_script(PROBE_SPECS[command], version, tmp_path).render()
+    scripts = [text, *(path.read_text() for path in tmp_path.glob("*.txt"))]
+    lines = [line for script in scripts for line in script.splitlines()]
+    assert any(line.split()[:1] == [command] for line in lines)
+    if command == "CAD_CREATE_CROSS_SECTION":
+        cut = next(line for line in lines if line.startswith(command + " "))
+        # The 26.127 grammar was reconciled with its own manual at integration.
+        assert cut.endswith(" 0 MESH")
+        older = generate_probe_script(PROBE_SPECS[command], "26.125", tmp_path).render()
+        assert any(
+            row.startswith(command + " ") and row.endswith(" 0") for row in older.splitlines()
+        )
+    if command in GRAMMAR[:3]:
+        create = GRAMMAR[0] if command == "DELETE_SEPARATION" else command
+        index = next(i for i, line in enumerate(lines) if line.split()[:1] == [create])
+        args = " ".join(lines[index : index + 2]).split()
+        if create == GRAMMAR[0]:
+            assert ("DISABLE" in args) == (version == "27.060")
+        else:
+            assert ("-0.37" in args) == (version == "27.060")
+
+
+@pytest.mark.parametrize(
+    "command",
+    """SET_BASE_REGION_BENDING_ANGLE
+SET_TRAILING_EDGE_SWEEP_ANGLE
+SET_GEOMETRIC_EDGE_BLUNTNESS_ANGLE
+SET_SURFACE_ROUGHNESS
+SWEEPER_SET_MACH_SWEEP
+TRANSLATE_COORDINATE_SYSTEM
+DETECT_WAKE_TERMINATION_NODES_BY_SURFACE
+SET_INLET_CUSTOM_PROFILE
+CAD_CREATE_AUTO_CROSS_SECTIONS
+WRAPPER_EXECUTE
+CAD_CREATE_SELF_MEDIAN_FROM_CURVES
+CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS
+PRINT_ROTOR_INDUCED_VELOCITIES
+ROTOR_INDUCED_VELOCITY_BLENDING
+SET_OUTLET_TRAILING_EDGES
+UNSTEADY_SOLVER_ANIMATION
+CREATE_FREE_SURFACE_TFI_MESH
+CREATE_NEW_BASE_REGION
+SET_BASE_REGION_CP
+SET_BASE_REGION_TRAILING_EDGES
+AUTO_DETECT_WAKE_TERMINATION_NODES
+MARK_WAKE_TERMINATION_NODES
+IMPORT_WAKE_EDGES_FROM_FILE
+SURFACE_COMBINE
+SURFACE_RENAME
+CREATE_AXIAL_VORTEX_SEPARATION
+DELETE_SEPARATION
+CREATE_STRATFORD_BULK_SEPARATION
+CAD_CREATE_CROSS_SECTION
+WRAPPER_EDIT_LOCAL_CONTROL
+WRAPPER_DELETE_ALL_LOCAL_CONTROLS
+FREE_SURFACE_EXPORT_TYPE
+DELETE_FREE_SURFACE
+SET_FLUID
+DETECT_LEADING_EDGE_WAKES_BY_SURFACE
+CLEAR_LOG
+FREE_SURFACE_WAVE_PROFILE_EXPORT
+TRANSLATE_SURFACE_BY_FRAME
+BOOLEAN_UNITE_PATH
+BOOLEAN_UNITE_MESH
+DELETE_6DOF_EXTERNAL_FORCE
+ADD_USER_NOTE
+IMPORT_USER_NOTE
+USER_NOTES_APPEND_TO_OUTPUT
+DELETE_USER_NOTE
+COMPUTE_STABILITY_COEFFICIENTS
+DELETE_TRANSITION_TRIP
+IMPORT_TRIP_EDGES_FROM_FILE""".split(),
+)
+@pytest.mark.parametrize("version", ["27.060", "26.127"])
+def test_p0590_campaign_catalog(command, version, tmp_path):
+    from pyflightstream.script import Script
+
+    script = Script(version)
+    grammar = script.registry.for_version(script.version)
+    assert command in PROBE_SPECS
+    if version == "27.060" or command in grammar:
+        text = generate_probe_script(
+            PROBE_SPECS[command], version, tmp_path, fsm=tmp_path / "case.fsm"
+        ).render()
+        region = text.split("PRINT PYFS_PROBE_BEGIN_" + command, 1)[1].split(
+            "PRINT PYFS_PROBE_END_" + command, 1
+        )[0]
+        if command in MARKING:
+            assert any(command in path.read_text() for path in tmp_path.glob("*.txt"))
+        else:
+            assert sum(line.split()[:1] == [command] for line in region.splitlines()) == 1
+
+
+@pytest.mark.parametrize("command", ["ADD_USER_NOTE", "IMPORT_USER_NOTE", "DELETE_USER_NOTE"])
+def test_p0590_saved_note(command, tmp_path):
+    before = "other\n$USER_NOTES_START$\n"
+    end = "\n$USER_NOTES_END$"
+    empty = before + end
+    note = before + "PYFS_NOTE_904" + end
+    wrong = before + "PYFS_NOTE_123" + end
+    if command == "DELETE_USER_NOTE":
+        _check(command, tmp_path, note, wrong, empty)
+    else:
+        _check(command, tmp_path, empty, wrong, note)
+
+
+def test_p0590_cleared_transcript(tmp_path):
+    from dataclasses import replace
+
+    spec = PROBE_SPECS["CLEAR_LOG"]
+    text = generate_probe_script(spec, "27.060", tmp_path).render()
+    assert text.index("CLEAR_LOG\n") < text.index("cleared.txt")
+    a = replace(artifacts_in(tmp_path), log_before="BEGIN\n", log_after="END\n")
+    for line, ok in [("BEGIN\nEND\n", False), ("END\n", False), ("END\nPYFS_RESUMED\n", True)]:
+        (tmp_path / "cleared.txt").write_text(line)
+        assert spec.assert_effect(a) is ok
+
+
+def test_p0590_note_append(tmp_path):
+    effect = PROBE_SPECS["USER_NOTES_APPEND_TO_OUTPUT"].assert_effect
+    (tmp_path / "control.txt").write_text("CL,0.3")
+    for line, ok in [("", False), ("PYFS_OTHER", False), ("PYFS_NOTE_904", True)]:
+        (tmp_path / "report.txt").write_text(line)
+        assert effect(artifacts_in(tmp_path)) is ok
+
+
+def test_p0590_stability_row(tmp_path):
+    effect = PROBE_SPECS["COMPUTE_STABILITY_COEFFICIENTS"].assert_effect
+    for line, ok in [("", False), ("other,+1.250", False), ("PYFS_DERIVATIVE,+0.275", True)]:
+        (tmp_path / "stability.txt").write_text(line)
+        assert effect(artifacts_in(tmp_path)) is ok
+
+
+def test_p0590_liquid_pair(tmp_path):
+    def state(kind):
+        return f"$PHYSICS_START$\nflag\n{kind}\n$PHYSICS_END$"
+
+    _check(
+        "SET_FLUID", tmp_path, state("Air"), state("Air") + "\nWater (pure)", state("Water (pure)")
+    )
+
+
+def test_p0590_delete_external_force(tmp_path):
+    body = "$MOTION_START$\nMotion\n"
+    tail = "F, F,0,0\n$MOTION_END$"
+    before = body + "1\nForce-1\n1\n0,0,0\n1,0,0\n0.1,0.1\n0.25,0,0\n0,0,500\n" + tail
+    _check(
+        "DELETE_6DOF_EXTERNAL_FORCE",
+        tmp_path,
+        before,
+        before.replace("500", "0"),
+        body + "0\n" + tail,
+    )
+
+
+@pytest.mark.parametrize(
+    "command,signal",
+    [
+        ("IMPORT_TRIP_EDGES_FROM_FILE", "1 trip edge imported"),
+        ("DELETE_TRANSITION_TRIP", "Transition trip 1 removed"),
+    ],
+)
+def test_p0590_transition_log(command, signal, tmp_path):
+    from dataclasses import replace
+
+    (tmp_path / "trip.txt").write_text("1\n2,0,-1\n")
+    effect = PROBE_SPECS[command].assert_effect
+    for msg, ok in [("", False), (signal.replace("1", "2"), False), (signal, True)]:
+        a = replace(artifacts_in(tmp_path), log_after=f"{signal}\nBEGIN\n{msg}\nEND")
+        assert effect(a) is ok
+
+
+def test_p0590_translate_surface_by_frame(tmp_path):
+    effect = PROBE_SPECS["TRANSLATE_SURFACE_BY_FRAME"].assert_effect
+    (tmp_path / "reference.obj").write_text("v 1 0 0\nv 2 1 1\nf 1 1 2\n")
+    for offset, ok in [(0.0, False), (0.12, False), (0.1, True)]:
+        (tmp_path / "transformed.obj").write_text(
+            f"v {1 + offset} 0 0\nv {2 + offset} 1 1\nf 1 1 2\n"
+        )
+        assert effect(artifacts_in(tmp_path)) is ok
+
+
+def test_p0590_boolean_pair(tmp_path):
+    import json
+
+    path = Path(__file__).parent / "fixtures" / "p0460_marking_sections.json"
+    sample = json.loads(path.read_text())["SURFACE_COMBINE"]
+    before = sample["before"]
+    _check("BOOLEAN_UNITE_MESH", tmp_path, before, before.replace("Rim", "Other"), sample["after"])
