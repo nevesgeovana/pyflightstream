@@ -473,6 +473,9 @@ mistakes belong.
  gives you nothing, which is the case that would have been reported as
  a false ring.
 
+State `fluid` before any table. To run in water, use
+[the sea-water example](flight-conditions.md#a-sweep-in-sea-water).
+
 A preset may also carry a `[flight_condition]` table, which is not a
 solver setting and is not judged as one: it holds the fluid pins
 (`RHOkgm3`, `MUPas`, `ASMPS`, `TK`, `PPA`) that every row naming this
@@ -531,3 +534,30 @@ FlightStream 27.060 can keep notes and the output switch in a saved simulation.
 The readers stop at the first line `Begin user notes:` in a text export,
 including a file from a single time step. The software footer must still
 precede the notes. Two exports joined before the notes still fail the checks.
+
+For FlightStream 27.060, put the following table at the end of
+`inputs/setups/s002.toml`. With POL 7001 and DESCRIPTION `Trim check`,
+the simulation gets two lines, the contents of `inputs/notes/test.csv`
+and the line `POL 7001 Trim check`.
+
+```toml
+[notes]
+clear = true
+text = ["Flap 10 deg", "Coarse grid"]
+file = "test.csv"
+description = true
+append_to_outputs = true
+```
+
+Each entry in `text` holds one nonempty line. Give a file name with the
+extension .txt, .csv, .json or .dat. The run stages the bytes and records
+their digest. FlightStream reads each line as text (FSM-27.060 pp.16,391).
+The switches default to false. Use `clear` to remove the simulation's
+notes before adding yours. A continuation reopens the saved notes.
+A table with just `append_to_outputs = true` uses notes already in the simulation.
+
+The switch is on only for final loads, force distributions, probes, sections,
+streamlines and plots. The march runs with it off. A saved file with the
+switch on can also put notes on each step when a row omits the table.
+On 27.060 sectional loads, settings, logs, bare CSV, VTK, Tecplot,
+Nastran, volume sections and STL never carry notes.

@@ -1625,11 +1625,28 @@ def _bind_states(binding: _Binding, row: MatrixRow, update: dict[str, object]) -
 
 def _bind_rows(binding: _Binding) -> None:
     """Apply the row phases in order and bind geometry ports after all row values."""
-    for case, row in zip(binding.campaign.sims, binding.rows, strict=True):
+    for case, row, code in zip(
+        binding.campaign.sims, binding.rows, binding.row_builds, strict=True
+    ):
         update = _row_update(binding, case, row)
         _bind_geometry(binding, case, row, update)
         _bind_profiles(binding, case, row, update)
         _bind_row_variables(binding, case, row, update)
+        notes = binding.setups[row.set_code].notes
+        build = binding.builds.get(code) if code else None
+        version = (
+            (build.fs_version if build else None)
+            or binding.fs_version
+            or code
+            or binding.campaign_version
+        )
+        if notes is not None:
+            if version != "27.060":
+                raise InputArtifactError(
+                    f"POL {row.pol}: setup {row.set_code} states [notes]. FlightStream "
+                    f"{version} lacks ADD_USER_NOTE. Set FS_BUILD to 27.060 or remove [notes]."
+                )
+            update["notes"] = notes
         _bind_states(binding, row, update)
         binding.sims.append(case.model_copy(update=update))
     for index, (case, row) in enumerate(zip(binding.sims, binding.rows, strict=True)):

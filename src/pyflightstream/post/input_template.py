@@ -164,6 +164,13 @@ farfield_layers = 5               # the far-field layers; state them in every se
 stabilization = true
 stabilization_strength = 1.0
 
+# [notes]                         # FlightStream 27.060, stored in the simulation
+# text = ["Trim check"]           # one line per entry
+# description = true              # add POL and DESCRIPTION
+# file = "trial.txt"              # from inputs/notes/
+# append_to_outputs = true        # final labelled exports only
+# clear = false                   # true clears existing notes before adding any
+
 # The FLUID every row citing this setup inherits: pins that replace what the
 # standard atmosphere would supply. A row stating one of them wins, key by key,
 # and a row that solves its own density (it states REmi) drops RHOkgm3.

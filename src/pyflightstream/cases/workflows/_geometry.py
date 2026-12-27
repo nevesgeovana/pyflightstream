@@ -112,12 +112,14 @@ def _open_geometry(case: SimCase, script: Script) -> None:
     """Open prepared geometry, or import and mark the explicit FSI raw-mesh route."""
     _configuration_comment(case, script)
     if case.geometry is None:
+        _simulation_notes(case, script)
         refuse_ccs_options_off_a_ccs_file(case, "")
         _geometry_simulation_controls(case, script)
         return
     suffix = PurePath(case.geometry).suffix.lower()
     if suffix != SIMULATION_SUFFIX and (case.fsi is not None or case.fsi_external is not None):
         _import_fsi_geometry(case, script)
+        _simulation_notes(case, script)
         _geometry_simulation_controls(case, script, default_unit="METER")
         _setup_surfaces.emit_setup_surfaces(script, case)
         _judge_the_group_members_the_model_lacks(case, script)
@@ -135,11 +137,41 @@ def _open_geometry(case: SimCase, script: Script) -> None:
     refuse_ccs_options_off_a_ccs_file(case, suffix)
     load = case.solver.load_solver_initialization
     script.emit("OPEN", case.geometry, "ENABLE" if load else "DISABLE")
+    _simulation_notes(case, script)
     _geometry_simulation_controls(case, script)
     _declare_boundaries(case, script)
     _setup_surfaces.emit_setup_surfaces(script, case)
     _judge_the_group_members_the_model_lacks(case, script)
     _detect_base_regions(case, script)
+
+
+def _simulation_notes(case: SimCase, script: Script) -> None:
+    """Store the preset once, before any save (FSM-27.060 pp.16,391)."""
+    notes = case.notes
+    if notes is None:
+        return
+    if script.version.canonical != "27.060":
+        raise CampaignConfigError(
+            f"POL {case.sim_id} states [notes]. Set FS_BUILD to 27.060 or remove [notes]."
+        )
+    if notes.clear:
+        script.emit("DELETE_USER_NOTE")
+    for line in notes.text:
+        script.emit("ADD_USER_NOTE", line)
+    if notes.file:
+        source = Path(notes.file)
+        name = f"notes-{source.name}"
+        script.park_input_file(name, source.read_bytes())
+        script.emit("IMPORT_USER_NOTE", name)
+    if notes.description:
+        label = f"POL {case.sim_id} {case.description}".strip()
+        if label.splitlines() != [label] or "\x00" in label:
+            raise CampaignConfigError(
+                f"POL {case.sim_id}: [notes] requires one line. Shorten DESCRIPTION."
+            )
+        script.emit("ADD_USER_NOTE", label)
+    # The saved switch can already be on. Keep it off during the march.
+    script.emit("USER_NOTES_APPEND_TO_OUTPUT", "DISABLE")
 
 
 def _geometry_simulation_controls(

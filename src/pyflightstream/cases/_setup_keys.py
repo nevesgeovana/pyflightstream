@@ -81,6 +81,30 @@ def _a_moments_model(value: str) -> str:
 MomentsModel = Annotated[str, AfterValidator(_a_moments_model)]
 
 
+class UserNotes(BaseModel):
+    """One setup's simulation notes, including the optional file under inputs/notes."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    text: list[str] = Field(default_factory=list)
+    file: str | None = None
+    #: Add POL and DESCRIPTION after the individual entries.
+    description: bool = False
+    append_to_outputs: bool = False
+    clear: bool = False
+
+    @model_validator(mode="after")
+    def _check_lines(self) -> UserNotes:
+        if not (self.text or self.file or self.description or self.clear or self.append_to_outputs):
+            raise InputValueError(
+                "Empty [notes]. State text, file, description, clear or append_to_outputs."
+            )
+        for line in self.text:
+            if not line.strip() or line.splitlines() != [line] or "\x00" in line:
+                raise InputValueError("[notes] text requires one nonempty line per entry.")
+        return self
+
+
 class UnsteadyAction(BaseModel):
     """``[[unsteady_solver_actions]]``: SET_NEW_UNSTEADY_SOLVER_ACTION.
 

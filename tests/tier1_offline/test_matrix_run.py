@@ -6272,3 +6272,105 @@ def test_pfs_2185_18_a_run_of_one_simulation_leaves_the_others_products_untouche
         if entry.get("sim_id") == "5001":
             assert after["products"][name] == entry, name
     assert any(entry.get("sim_id") == "5002" for entry in after["products"].values())
+
+
+def _notes_case(tmp_path, table, *, version="27.060"):
+    from tests.tier1_offline.test_goal024_point_name import _matrix
+
+    workspace, matrix = _matrix(tmp_path, condition="TASmps:8, ALPHA:sweep", values="0,2")
+    matrix.write_text(matrix.read_text().replace("26.120", version))
+    preset = workspace.inputs_dir / "setups/s002.toml"
+    preset.write_text("[notes]\n" + table, encoding="utf-8")
+    plan = resolve_matrix(
+        matrix, workspace, name="notes", fs_version=version, fs_exe="offline.exe", recipes=RECIPES
+    )
+    return plan.campaign.sims[0]
+
+
+def _notes_script(case):
+    from pyflightstream.cases import case_at_point
+    from pyflightstream.cases.workflows import build_script
+    from pyflightstream.script import Script
+
+    script = Script("27.060")
+    build_script(case_at_point(case, next(iter(case.sweep.points()))), script)
+    return script
+
+
+@pytest.mark.requirement("FR-3854")
+def test_p0590_notes_order(tmp_path):
+    case = _notes_case(tmp_path, 'clear=true\ntext=["Trim A","Wet"]\ndescription=true')
+    lines = _notes_script(case).render().splitlines()
+    order = [
+        "OPEN",
+        "DELETE_USER_NOTE",
+        "ADD_USER_NOTE",
+        "Trim A",
+        "Wet",
+        case.description,
+        "START_SOLVER",
+    ]
+    positions = [next(i for i, line in enumerate(lines) if word in line) for word in order]
+    assert positions == sorted(positions)
+    assert "3207" in lines[positions[-2]]
+    assert lines.count("ADD_USER_NOTE") == 3
+
+
+@pytest.mark.requirement("FR-3854")
+@pytest.mark.parametrize("ext", ["txt", "csv", "dat", "json"])
+def test_p0590_notes_file(tmp_path, ext):
+    folder = tmp_path / "camp/inputs/notes"
+    folder.mkdir(parents=True)
+    payload = b"red,blue\r\n9,17\r\n"
+    (folder / f"test.{ext}").write_bytes(payload)
+    case = _notes_case(tmp_path, f'file="test.{ext}"')
+    script = _notes_script(case)
+    lines = script.render().splitlines()
+    parked = lines[lines.index("IMPORT_USER_NOTE") + 1]
+    assert script.pending_input_files[parked] == payload
+
+
+@pytest.mark.requirement("FR-3854")
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "",
+        'text=[""]',
+        'text=["a\\nb"]',
+        'file="../run.txt"',
+        'file="a.exe"',
+        'file="gone.txt"',
+        "clear=2",
+        "extra=true",
+    ],
+)
+def test_p0590_notes_refusals(tmp_path, bad):
+    with pytest.raises(PyflightstreamError, match="notes"):
+        _notes_case(tmp_path, bad)
+
+
+@pytest.mark.requirement("FR-3854")
+def test_p0590_notes_build(tmp_path):
+    with pytest.raises(PyflightstreamError, match="notes.*26.120.*27.060"):
+        _notes_case(tmp_path, 'text=["wet"]', version="26.120")
+
+
+@pytest.mark.requirement("FR-3855")
+def test_p0590_notes_switch(tmp_path):
+    case = _notes_case(tmp_path, "append_to_outputs=true")
+    lines = _notes_script(case).render().splitlines()
+    switch = "USER_NOTES_APPEND_TO_OUTPUT "
+    assert lines.index("START_SOLVER") < lines.index(switch + "ENABLE")
+    enabled = False
+    seen = []
+    for line in lines:
+        if line.startswith(switch):
+            enabled = line.endswith("ENABLE")
+        if line.startswith("EXPORT_SOLVER_ANALYSIS_SPREADSHEET"):
+            assert enabled
+            seen.append(line)
+        if line.startswith(
+            ("EXPORT_LOG", "SAVEAS", "EXPORT_SOLVER_ANALYSIS_TECPLOT", "EXPORT_SOLVER_ANALYSIS_CSV")
+        ):
+            assert not enabled
+    assert seen and not enabled
