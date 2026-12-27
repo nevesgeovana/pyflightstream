@@ -1,0 +1,1 @@
+- The package's public text no longer names private folders or files in the places a user reads, and a check now reads every tracked file for them.

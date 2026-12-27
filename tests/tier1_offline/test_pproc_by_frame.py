@@ -14,13 +14,14 @@ ABOUT: the alias on a per-rotor entry, the blade's label on a per-blade
 one, the family on an `each` one.
 
 Every shape here is one THE AUTHOR WROTE, in
-`GeoverseResearch/tools/fts_workspace/pfs0150/inputs/pproc/p010.toml`,
+the file `pproc/p010.toml` of the use case workspace `pfs0150`,
 read on 2026-09-10. That file is the specification this module tests
 against, which is why the entries below are quoted rather than invented.
 """
 
 from __future__ import annotations
 
+import os
 import warnings
 from pathlib import Path
 
@@ -697,12 +698,10 @@ def test_her_own_artifact_validates():
     """
     from pyflightstream.workspace.inputs import resolve_pproc
 
-    # DERIVED, not written out: the estate's own pattern for the author's
-    # workspaces (see PFS0101 in test_matrix_upgrade.py), so the case runs
-    # where the tree is and skips where it is not.
-    inputs = (
-        Path(__file__).resolve().parents[3] / "GeoverseResearch/tools/fts_workspace/pfs0150/inputs"
-    )
+    # The workspace is private to the author, so its place is stated by the
+    # environment: the case runs where the variable names the `inputs` folder
+    # and skips everywhere else.
+    inputs = Path(os.environ.get("PYFS_USE_CASE_INPUTS", "absent"))
     if not (inputs / "pproc" / "p010.toml").is_file():
         pytest.skip("the use case workspace is not on this machine")
     resolve_pproc(inputs, "p010")
