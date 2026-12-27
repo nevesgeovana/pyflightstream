@@ -464,6 +464,13 @@ for _command, _prelude, _target, _effect, _note in (
         fsm_changed(strict=False),
         "the saved state changes when the input binding changes",
     ),
+    (
+        "WRAPPER_SET_VERTEX_PROJECTION",
+        _seq(_wrapper_wing, _emit("WRAPPER_SET_VERTEX_PROJECTION", "DISABLE")),
+        _emit("WRAPPER_SET_VERTEX_PROJECTION", "ENABLE"),
+        fsm_changed(strict=False),
+        "the saved state changes when vertex projection is enabled",
+    ),
 ):
     _spec(
         command=_command,
@@ -496,5 +503,30 @@ _spec(
     epilogue=_export(1, "wrapped.obj"),
     assert_effect=_wrapper_faces_changed,
     effect_note="the wrap changes the exported mesh face count",
+    timeout_s=30.0,
+)
+
+
+def _transfer_added_boundary(artifacts: ProbeArtifacts) -> bool | None:
+    before = _names(artifacts.workdir / "reference.fsm")
+    after = _names(artifacts.workdir / "transferred.fsm")
+    if before is None or after is None:
+        return None
+    return len(after) > len(before)
+
+
+_spec(
+    command="WRAPPER_TRANSFER",
+    prelude=_seq(
+        _wrapper_wing,
+        _emit("WRAPPER_SET_INPUT", 1, [1]),
+        _emit("WRAPPER_SET_GLOBAL_SIZE", 0.2371),
+        _emit("WRAPPER_EXECUTE"),
+        _save("reference.fsm"),
+    ),
+    build_target=_emit("WRAPPER_TRANSFER", "RETAIN"),
+    epilogue=_save("transferred.fsm"),
+    assert_effect=_transfer_added_boundary,
+    effect_note="retaining the source adds a wrapped boundary to the simulation",
     timeout_s=30.0,
 )
