@@ -50,7 +50,7 @@ def _positive(text: str, label: str) -> float:
 def write_loads(folder: Path, structure: ExternalStructure, call: int) -> dict[str, float]:
     """Return the terms of the force conversion and write the point's vertex loads."""
     modal = structure.modal
-    if modal is None or modal.density is None:
+    if modal is None or modal.density_kg_m3 is None:
         raise FsiInputError("Supply the steady row's density in kg/m^3.")
     text = (folder / AERO_NODES_FILE).read_text(encoding="utf-8-sig")
     rows = _aero_table(text, AERO_NODES_FILE)
@@ -61,7 +61,7 @@ def write_loads(folder: Path, structure: ExternalStructure, call: int) -> dict[s
     speed = _positive(text, "Reference velocity (m/s)")
     area = _positive(text, "Reference area (m^2)")
     iteration = int(_header(text, "Current aeroelastic iteration number"))
-    scale = 0.5 * modal.density * speed * speed * area
+    scale = 0.5 * modal.density_kg_m3 * speed * speed * area
     if not math.isfinite(scale) or scale <= 0:
         raise FsiInputError("Invalid nodal force factor. Check density, reference area and speed.")
     with (folder / GRID).open(encoding="utf-8") as stream:
@@ -93,7 +93,7 @@ def write_loads(folder: Path, structure: ExternalStructure, call: int) -> dict[s
     lines.extend([rule, "Force Units: Newtons"])
     (folder / LOADS).write_bytes(("\n".join(lines) + "\n").encode())
     return {
-        "density_kg_m3": modal.density,
+        "density_kg_m3": modal.density_kg_m3,
         "velocity_m_s": speed,
         "area_m2": area,
         "factor_N": scale,

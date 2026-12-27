@@ -85,7 +85,7 @@ def stage_modal(
     return structure.model_copy(
         update={
             "node_count": count,
-            "modal": modal.model_copy(update={"density": density}),
+            "modal": modal.model_copy(update={"density_kg_m3": density}),
             "inputs_sha256": {**structure.inputs_sha256, **hashes},
         }
     ), files
@@ -167,7 +167,7 @@ def prepare_modal(folder: Path, structure: ExternalStructure) -> None:
         **facts,
         "manifest_sha256": external._sha256(folder / MANIFEST),
         "archive": "fsi_archive",
-        "density_kg_m3": structure.modal.density if structure.modal else None,
+        "density_kg_m3": structure.modal.density_kg_m3 if structure.modal else None,
     }
     if reason := external._verify_digests(folder, structure):
         raise FsiInputError(f"prep: {reason}")

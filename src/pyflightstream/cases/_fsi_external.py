@@ -232,7 +232,7 @@ def wire_external_fsi(
         )
     boundaries = aeroelastic_surface_ids(case, script, [family], context="external FSI family")
     post = aeroelastic_post(script.version, exports=exports, updates=updates)
-    manifest = structure.model_dump_json(indent=2) + "\n"
+    manifest = structure.model_dump_json(indent=2, by_alias=True) + "\n"
     payloads: dict[str, str | bytes] = {
         **modal_files,
         EXTERNAL_MANIFEST: manifest,

@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from pyflightstream.fsi.errors import FsiInputError
 from pyflightstream.workspace.sidecars import load_toml
 
+__all__ = ["resolve_program"]
+
 
 class _Registration(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -25,6 +27,21 @@ def resolve_program(inputs: Path, name: str) -> tuple[Path, str]:
         The workspace inputs folder.
     name : str
         The key of the external modal program.
+
+    Returns
+    -------
+    Path
+        Absolute launcher path after applying the local path override.
+    str
+        Version declared in the shared registry.
+
+    Raises
+    ------
+    FsiInputError
+        If the registration or local override is invalid, the program is unknown,
+        or the launcher is missing or inside the workspace.
+    InputArtifactError
+        If a registry file cannot be read as UTF-8 TOML.
     """
     registry = inputs / "structural_programs.toml"
     overlay = inputs / "structural_programs.local.toml"
