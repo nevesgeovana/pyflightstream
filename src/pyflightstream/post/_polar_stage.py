@@ -801,10 +801,9 @@ def _file_entry(
 def _with_the_farfield_cells(ctx: SimContext, polar: PolarFile) -> PolarFile:
     """Return a group ACOEF file with each row's far-field cells, before MESH_FACES (i2 #5).
 
-    THE 0.57.0 PLACEMENT ON THE NEW FILES (FR-1062): the far-field step leaves
-    each point's ``<Q>_FF_<variant>_<target>`` cells for the polars, and the
-    0.57.0 group polars carried them; the page is silent, so every group ACOEF
-    file carries them as trailing values before ``MESH_FACES``, which stays last
+    As defined in docs/definitions/the-far-field-family.md (FR-1062), every group
+    ACOEF file carries all targets, including those of other groups. Family files
+    keep their own columns. The last column remains ``MESH_FACES``
     for positional readers. A cell the far-field step read off the row's window
     is named under ``polars/<file>#farfield`` and warned.
     """
