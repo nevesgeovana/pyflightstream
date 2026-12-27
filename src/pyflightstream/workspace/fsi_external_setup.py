@@ -216,7 +216,7 @@ def resolve_external_fsi(path: str | Path) -> ExternalStructure:
     table = spec.external
     modal = None
     if isinstance(table, _ModalTable):
-        from pyflightstream.fsi._modal_interface import CONFIG
+        from pyflightstream.fsi.modal_interface import CONFIG
         from pyflightstream.workspace.structural_programs import resolve_program
 
         try:

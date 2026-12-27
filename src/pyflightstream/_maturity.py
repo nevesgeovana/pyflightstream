@@ -42,6 +42,7 @@ MATURITY = {
     "pyflightstream.cases.matrix": "stable",
     "pyflightstream.cases.mesh": "provisional",
     "pyflightstream.cases.naming": "provisional",
+    "pyflightstream.cases.ports": "provisional",
     "pyflightstream.cases.pproc": "provisional",
     "pyflightstream.cases.qsteady": "stable",
     "pyflightstream.cases.reference_blocks": "provisional",
@@ -83,6 +84,7 @@ MATURITY = {
     "pyflightstream.fsi.kinematics": "stable",
     "pyflightstream.fsi.loads": "stable",
     "pyflightstream.fsi.materials": "stable",
+    "pyflightstream.fsi.modal_interface": "provisional",
     "pyflightstream.fsi.nodes": "stable",
     "pyflightstream.fsi.sections": "stable",
     "pyflightstream.fsi.state": "stable",
@@ -212,6 +214,7 @@ MATURITY = {
     # the command-gap capabilities (FR-460 to FR-462).
     "pyflightstream.workspace.sixdof_setup": "provisional",
     "pyflightstream.workspace.storage": "stable",
+    "pyflightstream.workspace.structural_programs": "provisional",
     "pyflightstream.workspace.trailing_edges": "stable",
     "pyflightstream.workspace.wake_edges": "stable",
 }

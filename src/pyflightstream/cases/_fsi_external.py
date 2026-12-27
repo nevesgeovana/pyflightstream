@@ -182,7 +182,7 @@ def wire_external_fsi(
     reserved = set(STEP_NAMES) | {POST_FILE, CALLBACK_FILE, "fsi-provenance.json"}
     modal_files: dict[str, bytes] = {}
     if structure.modal is not None:
-        from pyflightstream.fsi._modal_interface import RESERVED, stage_modal
+        from pyflightstream.fsi.modal_interface import RESERVED, stage_modal
 
         _validate_modal(case, script, workflow)
         assert case.fluid is not None

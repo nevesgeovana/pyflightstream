@@ -51,6 +51,7 @@ PUBLIC_MODULES = [
     "pyflightstream.cases.mesh",
     # 0.34.0 (AD-16): a model module cut out of the root, which re-exports its names.
     "pyflightstream.cases.naming",
+    "pyflightstream.cases.ports",
     # 0.34.0 (AD-16): a model module cut out of the root, which re-exports its names.
     "pyflightstream.cases.pproc",
     # 0.30.0: the quasi-steady rotor's arithmetic, clocking and 1P reduced
@@ -101,6 +102,7 @@ PUBLIC_MODULES = [
     # numpy only, so a blade's properties can be generated on a base
     # install; the beam that consumes them is what needs `[fsi]`.
     "pyflightstream.fsi.materials",
+    "pyflightstream.fsi.modal_interface",
     "pyflightstream.fsi.nodes",
     "pyflightstream.fsi.sections",
     "pyflightstream.fsi.state",

@@ -490,8 +490,8 @@ def _write_pending_files(
 
 def _prepare_external_modal(work_dir: Path, digests: dict[str, str]) -> None:
     """Validate the preparation and record the exact inputs to the first solver call."""
-    from pyflightstream.fsi._modal_interface import MANIFEST, PROVENANCE, prepare_modal
     from pyflightstream.fsi.external import EXTERNAL_MANIFEST, ExternalStructure
+    from pyflightstream.fsi.modal_interface import MANIFEST, PROVENANCE, prepare_modal
 
     try:
         plan = ExternalStructure.model_validate_json((work_dir / EXTERNAL_MANIFEST).read_bytes())

@@ -12,6 +12,16 @@ from pyflightstream.fsi._nodal_exchange import GRID, LOADS, vertex_table
 from pyflightstream.fsi.errors import FsiInputError
 from pyflightstream.fsi.external import DISPLACEMENT_FILE, ExternalStructure
 
+__all__ = [
+    "CONFIG",
+    "MANIFEST",
+    "PROVENANCE",
+    "RESERVED",
+    "call_failure",
+    "prepare_modal",
+    "stage_modal",
+]
+
 CONFIG = "modal.yaml"
 BASIS = "modal_basis"
 MANIFEST = BASIS + "/manifest.json"
@@ -25,7 +35,29 @@ RESERVED = {CONFIG, GRID, LOADS, BASIS, LOG, STATE, PREP, "FSInodes.txt", PROVEN
 def stage_modal(
     structure: ExternalStructure, mesh: Path, density: float
 ) -> tuple[ExternalStructure, dict[str, bytes]]:
-    """Bind the steady point's density and vertex table to its exchange files."""
+    """Bind the steady point's density and vertex table to its exchange files.
+
+    Parameters
+    ----------
+    structure : ExternalStructure
+        Registered modal program and its structural inputs.
+    mesh : Path
+        Wing OBJ with global vertex coordinates in metres.
+    density : float
+        Fluid density in kg/m^3 for this point.
+
+    Returns
+    -------
+    ExternalStructure
+        Point plan with the vertex count, density and staged input digests.
+    dict of str to bytes
+        Vertex table and configuration keyed by their point file names.
+
+    Raises
+    ------
+    FsiInputError
+        If the mesh has no vertices or their coordinates are invalid.
+    """
     modal = structure.modal
     assert modal is not None
     grid, count = vertex_table(mesh)
@@ -83,7 +115,21 @@ def _manifest(folder: Path, structure: ExternalStructure) -> dict[str, Any]:
 
 
 def prepare_modal(folder: Path, structure: ExternalStructure) -> None:
-    """Refuse a failed preparation before the steady solver acquires its licence."""
+    """Prepare the modal basis and record its identity before the solver starts.
+
+    Parameters
+    ----------
+    folder : Path
+        Fresh point folder containing the staged files.
+    structure : ExternalStructure
+        Point plan with the registered program version and input digests.
+
+    Raises
+    ------
+    FsiInputError
+        If inputs changed, outputs already exist, preparation fails or the manifest
+        disagrees with the registered version or vertex count.
+    """
     if structure.modal is None or structure.node_count < 1:
         raise FsiInputError("Rebuild the external modal program plan with the wing vertices.")
     reason = external._verify_digests(folder, structure)
@@ -129,7 +175,18 @@ def prepare_modal(folder: Path, structure: ExternalStructure) -> None:
 
 
 def call_failure(folder: Path) -> str | None:
-    """Name the first interrupted, failed or absent call, even if the solver succeeded."""
+    """Check the archived calls after the steady solve.
+
+    Parameters
+    ----------
+    folder : Path
+        Point folder containing the external program's call archive.
+
+    Returns
+    -------
+    str or None
+        First missing, unreadable or failed call, or None if every call passed.
+    """
     calls = sorted((folder / external._ARCHIVE_DIR).glob("call_*"), key=lambda path: len(path.name))
     if not calls:
         return "external modal program: missing call 1"

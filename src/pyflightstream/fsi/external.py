@@ -445,8 +445,8 @@ def external_step(directory: str | Path) -> int:
     archive = folder / _ARCHIVE_DIR / f"call_{call:04d}"
     archive.mkdir(parents=True, exist_ok=True)
     if structure.modal is not None:
-        from pyflightstream.fsi._modal_interface import LOG, MANIFEST, PROVENANCE
         from pyflightstream.fsi._nodal_exchange import AERO_NODES_FILE, LOADS, write_loads
+        from pyflightstream.fsi.modal_interface import LOG, MANIFEST, PROVENANCE
 
         loads = folder / AERO_NODES_FILE
     else:
