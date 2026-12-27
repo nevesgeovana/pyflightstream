@@ -7,3 +7,4 @@
 - Add plot selection and export probes.
 - Add stability coefficient definition, deletion and export probes.
 - Add a stability toolbox settings probe.
+- Add a surface-section deletion probe.

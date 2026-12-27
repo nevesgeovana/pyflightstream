@@ -149,6 +149,16 @@ _spec(
     effect_note="the saved state gains the requested angular rate increment 0.375",
 )
 
+_spec(
+    command="DELETE_ALL_SURFACE_SECTIONS",
+    prelude=_seq(_solved, _emit("CREATE_NEW_SURFACE_SECTION", 1, "XZ", 0.05, "1", "DISABLE", -1)),
+    build_target=_emit("DELETE_ALL_SURFACE_SECTIONS"),
+    save_state=True,
+    assert_effect=fsm_changed(),
+    effect_note="the saved state changes after deleting the synthetic surface section",
+    timeout_s=120.0,
+)
+
 for _command in (
     "CHANGE_SCENE_TO_CAD",
     "CHANGE_SCENE_TO_GEOMETRY",
