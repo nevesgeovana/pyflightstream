@@ -223,26 +223,40 @@ class _Coupling(NamedTuple):
 
 
 def saved_coupling(path: str | Path) -> _Coupling | None:
-    """Read the callback, mapped vertex count and morphing route before a coupled OPEN."""
+    """Read the callback, mapped vertex count and morphing route before a coupled OPEN.
+
+    The layout is the one of 47 coupled saves of builds 26.127 and 27.060. The
+    block closes with the unsteady flag, the name of the post script, the length
+    of that name and a line of two numbers. The fifth line holds the kind of
+    mapping (1 for structural nodes, 2 for Direct) after the Direct variant
+    (1 rigid, 2 deflected), which the node route leaves at any value.
+    """
     lines = _block(path, "AEROELASTIC")
     if lines is None:
         return None
     try:
-        if len(lines) < 8 or lines[-3].strip() not in {"T", "F"}:
+        coupled, mapped, _, iterations, _ = map(int, lines[0].split(","))
+        if coupled == 0:
+            return None
+        if coupled != 1 or len(lines) < 9 or lines[-4].strip() not in {"T", "F"}:
             raise ValueError
-        _, mapped, _, iterations, _ = map(int, lines[0].split(","))
-        _, mode, kind, nodes, _ = map(int, lines[4].split(","))
-        route = {(0, 0): "mapped", (2, 1): "direct", (2, 2): "direct_deflected"}[mode, kind]
-        if iterations != 1 or mapped < 0 or (nodes > 0) != (route == "mapped"):
+        _, variant, kind, nodes, _ = map(int, lines[4].split(","))
+        route = "mapped" if kind == 1 else {1: "direct", 2: "direct_deflected"}[variant]
+        if kind not in (1, 2) or iterations != 1 or mapped < 0:
             raise ValueError
-        if lines[2].strip() != "." or lines[-2].strip() != "fsi_post.txt" or not lines[3].strip():
+        if (nodes > 0) != (route == "mapped"):
+            raise ValueError
+        post = lines[-3].strip()
+        if post != "fsi_post.txt" or int(lines[-2]) != len(post):
+            raise ValueError
+        if lines[2].strip() != "." or not lines[3].strip():
             raise ValueError
     except (ValueError, KeyError) as error:
         raise MeshReadError(
             f"{Path(path).name}: missing or incompatible AEROELASTIC settings. "
             "Restore the original simulation or run from the start."
         ) from error
-    return _Coupling(lines[-3].strip() == "T", mapped, route, lines[3].strip())
+    return _Coupling(lines[-4].strip() == "T", mapped, route, lines[3].strip())
 
 
 def saved_length_unit(path: str | Path) -> str | None:

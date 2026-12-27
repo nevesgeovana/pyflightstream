@@ -17,17 +17,27 @@ from tests.tier1_offline.test_fsig_fixed_wing import steady_wing_case
 
 
 def saved(path, route="mapped", enabled="T", mapped=12, command='"old" "fsi_callback.py"'):
-    nodes = {"mapped": "1,0,0,1,1", "direct": "4,2,1,0,1", "direct_deflected": "4,2,2,0,1"}
+    # Lines copied from coupled saves of builds 26.127 and 27.060.
+    nodes = {
+        "mapped": "1,1,1,48,1",
+        "sector": "1,0,1,48,1",
+        "direct": "6,1,2,0,1",
+        "direct_deflected": "6,2,2,0,1",
+    }
     body = [
         f"1,{mapped},1,1,4",
-        "F,F,1,2",
+        " F, F,1,66",
         ".",
         command,
         nodes[route],
-        "0,0,0",
-        enabled,
-        "fsi_post.txt",
-        "0",
+        *(f"{node}, 1.0E-01, 5.3E-02, 3.8E-01" for node in range(1, mapped + 1)),
+        "2,",
+        "6,436,0",
+        "0,0,0,0,0,",
+        f" {enabled}",
+        "fsi_post.txt" + " " * 128,
+        "12",
+        " 1.00000000000000002E-03, 0.00000000000000000E+00",
     ]
     path.write_text(
         "$GLOBAL_START$\n1\n5\n$GLOBAL_END$\n$AEROELASTIC_START$\n"
@@ -38,15 +48,20 @@ def saved(path, route="mapped", enabled="T", mapped=12, command='"old" "fsi_call
 
 
 @pytest.mark.requirement("FR-3863")
-@pytest.mark.parametrize("route", ["mapped", "direct", "direct_deflected"])
+@pytest.mark.parametrize("route", ["mapped", "sector", "direct", "direct_deflected"])
 def test_p0590_saved_coupling(tmp_path, route):
     path = saved(tmp_path / "blade.fsm", route)
     assert hasattr(_fsm, "saved_coupling")
     block = _fsm.saved_coupling(path)
-    assert block.route == route and block.mapped == 12 and block.enabled
+    assert block.route == route.replace("sector", "mapped")
+    assert block.mapped == 12 and block.enabled
     assert block.command == '"old" "fsi_callback.py"'
     assert not _fsm.saved_coupling(saved(path, enabled="F")).enabled
     assert _fsm.saved_coupling(saved(path, mapped=0)).mapped == 0
+    # A save with no coupling holds the same block with a leading zero.
+    bare = ["0,0,0,10,1", " F, F,0,0", "", "", "1,1,1,0,1", " F", "", "0", " 1.0E-03, 0.0"]
+    path.write_text("\n".join(["$AEROELASTIC_START$", *bare, "$AEROELASTIC_END$"]))
+    assert _fsm.saved_coupling(path) is None
     path.write_text("$AEROELASTIC_START$\n1,10\n$AEROELASTIC_END$")
     with pytest.raises(ValueError, match="AEROELASTIC"):
         _fsm.saved_coupling(path)
