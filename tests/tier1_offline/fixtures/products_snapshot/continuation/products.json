@@ -6,7 +6,8 @@
    "pproc": "p001",
    "runs": [
     "camp/sim_7001/r20261001-120000/AL-020"
-   ]
+   ],
+   "kind": "plots"
   },
   "polars/FAM-DIM-P7001.csv": {
    "sim_id": "7001",
@@ -25,7 +26,8 @@
      9,
      12
     ]
-   }
+   },
+   "kind": "FAM-DIM"
   },
   "polars/FAM-ACOEF-P7001.csv": {
    "sim_id": "7001",
@@ -44,7 +46,8 @@
      9,
      12
     ]
-   }
+   },
+   "kind": "FAM-ACOEF"
   },
   "polars/P7001-TOTAL-DIM.csv": {
    "sim_id": "7001",
@@ -64,7 +67,8 @@
      12
     ]
    },
-   "group": "TOTAL"
+   "group": "TOTAL",
+   "kind": "DIM"
   },
   "polars/P7001-TOTAL-ACOEF.csv": {
    "sim_id": "7001",
@@ -84,7 +88,8 @@
      12
     ]
    },
-   "group": "TOTAL"
+   "group": "TOTAL",
+   "kind": "ACOEF"
   },
   "polars/P7001-AIRFRAME-DIM.csv": {
    "sim_id": "7001",
@@ -104,7 +109,8 @@
      12
     ]
    },
-   "group": "AIRFRAME"
+   "group": "AIRFRAME",
+   "kind": "DIM"
   },
   "polars/P7001-AIRFRAME-ACOEF.csv": {
    "sim_id": "7001",
@@ -124,7 +130,8 @@
      12
     ]
    },
-   "group": "AIRFRAME"
+   "group": "AIRFRAME",
+   "kind": "ACOEF"
   },
   "polars/P7001-g01-DIM.csv": {
    "sim_id": "7001",
@@ -144,7 +151,8 @@
      12
     ]
    },
-   "group": "g01"
+   "group": "g01",
+   "kind": "DIM"
   },
   "polars/P7001-g01-ACOEF.csv": {
    "sim_id": "7001",
@@ -164,7 +172,8 @@
      12
     ]
    },
-   "group": "g01"
+   "group": "g01",
+   "kind": "ACOEF"
   }
  },
  "log": "post.log",
@@ -290,63 +299,72 @@
      "unit": "-",
      "frame": null,
      "quantity": "family name in the OBJ or FSM",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "FAMILY_ID",
      "unit": "-",
      "frame": null,
      "quantity": "1-based boundary index",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "FX_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along x",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +x"
     },
     {
      "name": "FY_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along y",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +y"
     },
     {
      "name": "FZ_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along z",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +z"
     },
     {
      "name": "MX_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about x",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about x"
     },
     {
      "name": "MY_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about y",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about y"
     },
     {
      "name": "MZ_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about z",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about z"
     },
     {
      "name": "MESH_FACES",
      "unit": "-",
      "frame": null,
      "quantity": "mesh face count",
-     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces"
+     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces",
+     "sign": "scalar"
     }
    ]
   },
@@ -364,14 +382,16 @@
      "unit": "-",
      "frame": null,
      "quantity": "family name in the OBJ or FSM",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "FAMILY_ID",
      "unit": "-",
      "frame": null,
      "quantity": "1-based boundary index",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "CDW",
@@ -522,21 +542,24 @@
      "unit": "-",
      "frame": "W",
      "quantity": "drag split component",
-     "definition": "docs/definitions/airframe-coefficients.md#drag-split"
+     "definition": "docs/definitions/airframe-coefficients.md#drag-split",
+     "sign": "as stated"
     },
     {
      "name": "CDI",
      "unit": "-",
      "frame": "W",
      "quantity": "drag split component",
-     "definition": "docs/definitions/airframe-coefficients.md#drag-split"
+     "definition": "docs/definitions/airframe-coefficients.md#drag-split",
+     "sign": "as stated"
     },
     {
      "name": "MESH_FACES",
      "unit": "-",
      "frame": null,
      "quantity": "mesh face count",
-     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces"
+     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces",
+     "sign": "scalar"
     }
    ]
   },
@@ -554,63 +577,72 @@
      "unit": "-",
      "frame": null,
      "quantity": "group name",
-     "definition": "docs/definitions/airframe-coefficients.md#group"
+     "definition": "docs/definitions/airframe-coefficients.md#group",
+     "sign": "identifier or category"
     },
     {
      "name": "GROUP_ID",
      "unit": "-",
      "frame": null,
      "quantity": "group number",
-     "definition": "docs/definitions/airframe-coefficients.md#group"
+     "definition": "docs/definitions/airframe-coefficients.md#group",
+     "sign": "identifier or category"
     },
     {
      "name": "FX_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along x",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +x"
     },
     {
      "name": "FY_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along y",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +y"
     },
     {
      "name": "FZ_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along z",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +z"
     },
     {
      "name": "MX_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about x",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about x"
     },
     {
      "name": "MY_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about y",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about y"
     },
     {
      "name": "MZ_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about z",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about z"
     },
     {
      "name": "MESH_FACES",
      "unit": "-",
      "frame": null,
      "quantity": "mesh face count",
-     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces"
+     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces",
+     "sign": "scalar"
     }
    ]
   },
@@ -628,14 +660,16 @@
      "unit": "-",
      "frame": null,
      "quantity": "group name",
-     "definition": "docs/definitions/airframe-coefficients.md#group"
+     "definition": "docs/definitions/airframe-coefficients.md#group",
+     "sign": "identifier or category"
     },
     {
      "name": "GROUP_ID",
      "unit": "-",
      "frame": null,
      "quantity": "group number",
-     "definition": "docs/definitions/airframe-coefficients.md#group"
+     "definition": "docs/definitions/airframe-coefficients.md#group",
+     "sign": "identifier or category"
     },
     {
      "name": "CDW",
@@ -786,21 +820,24 @@
      "unit": "-",
      "frame": "W",
      "quantity": "drag split component",
-     "definition": "docs/definitions/airframe-coefficients.md#drag-split"
+     "definition": "docs/definitions/airframe-coefficients.md#drag-split",
+     "sign": "as stated"
     },
     {
      "name": "CDI",
      "unit": "-",
      "frame": "W",
      "quantity": "drag split component",
-     "definition": "docs/definitions/airframe-coefficients.md#drag-split"
+     "definition": "docs/definitions/airframe-coefficients.md#drag-split",
+     "sign": "as stated"
     },
     {
      "name": "MESH_FACES",
      "unit": "-",
      "frame": null,
      "quantity": "mesh face count",
-     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces"
+     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces",
+     "sign": "scalar"
     }
    ]
   },
@@ -822,91 +859,104 @@
      "unit": "-",
      "frame": null,
      "quantity": "family name in the OBJ or FSM",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "FAMILY_ID",
      "unit": "-",
      "frame": null,
      "quantity": "1-based boundary index",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "STEP",
      "unit": "-",
      "frame": null,
      "quantity": "solver step, NA on a steady point",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "PLANE",
      "unit": "-",
      "frame": null,
      "quantity": "cutting plane of the distribution",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "ROTOR_ID",
      "unit": "-",
      "frame": null,
      "quantity": "the rotor's declared id, NA off a rotor",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "identifier or category"
     },
     {
      "name": "AZIMUTH",
      "unit": "deg",
      "frame": null,
      "quantity": "blade azimuth, NA off a rotor",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "Offset",
      "unit": "m",
      "frame": "section",
      "quantity": "station position along the cut normal",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "as stated"
     },
     {
      "name": "Chord",
      "unit": "m",
      "frame": "section",
      "quantity": "local chord",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "as stated"
     },
     {
      "name": "X_QC",
      "unit": "m",
      "frame": "section",
      "quantity": "quarter-chord x",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "positive along +x"
     },
     {
      "name": "Z_QC",
      "unit": "m",
      "frame": "section",
      "quantity": "quarter-chord z",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "positive along +z"
     },
     {
      "name": "Fx",
      "unit": "N/m",
      "frame": "section",
      "quantity": "sectional force along the section x",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "positive along +x"
     },
     {
      "name": "Fz",
      "unit": "N/m",
      "frame": "section",
      "quantity": "sectional force along the section z",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "positive along +z"
     },
     {
      "name": "Moment",
      "unit": "N m/m",
      "frame": "section",
      "quantity": "sectional moment",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "as stated"
     }
    ]
   },
@@ -929,190 +979,251 @@
      "unit": "-",
      "frame": null,
      "quantity": "family name in the OBJ or FSM",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "FAMILY_ID",
      "unit": "-",
      "frame": null,
      "quantity": "1-based boundary index",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "STEP",
      "unit": "-",
      "frame": null,
      "quantity": "solver step, NA on a steady point",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "PLANE",
      "unit": "-",
      "frame": null,
      "quantity": "cutting plane of the distribution",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "ROTOR_ID",
      "unit": "-",
      "frame": null,
      "quantity": "the rotor's declared id, NA off a rotor",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "identifier or category"
     },
     {
      "name": "AZIMUTH",
      "unit": "deg",
      "frame": null,
      "quantity": "blade azimuth, NA off a rotor",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "SECTION",
      "unit": "-",
      "frame": null,
      "quantity": "index of the cut in its distribution",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "Section_direction_value",
      "unit": "model length",
      "frame": "section",
      "quantity": "station along the section's direction",
-     "definition": "docs/pproc/cp.md#section-direction-value"
+     "definition": "docs/pproc/cp.md#section-direction-value",
+     "sign": "as stated"
     },
     {
      "name": "X",
      "unit": "model length",
      "frame": "reference",
      "quantity": "x of the cut point",
-     "definition": "docs/pproc/cp.md#x"
+     "definition": "docs/pproc/cp.md#x",
+     "sign": "positive along +x"
     },
     {
      "name": "Y",
      "unit": "model length",
      "frame": "reference",
      "quantity": "y of the cut point",
-     "definition": "docs/pproc/cp.md#y"
+     "definition": "docs/pproc/cp.md#y",
+     "sign": "positive along +y"
     },
     {
      "name": "Z",
      "unit": "model length",
      "frame": "reference",
      "quantity": "z of the cut point",
-     "definition": "docs/pproc/cp.md#z"
+     "definition": "docs/pproc/cp.md#z",
+     "sign": "positive along +z"
     },
     {
      "name": "nx",
      "unit": "-",
      "frame": "reference",
      "quantity": "x of the unit surface normal",
-     "definition": "docs/pproc/cp.md#nx"
+     "definition": "docs/pproc/cp.md#nx",
+     "sign": "positive along +x"
     },
     {
      "name": "ny",
      "unit": "-",
      "frame": "reference",
      "quantity": "y of the unit surface normal",
-     "definition": "docs/pproc/cp.md#ny"
+     "definition": "docs/pproc/cp.md#ny",
+     "sign": "positive along +y"
     },
     {
      "name": "nz",
      "unit": "-",
      "frame": "reference",
      "quantity": "z of the unit surface normal",
-     "definition": "docs/pproc/cp.md#nz"
+     "definition": "docs/pproc/cp.md#nz",
+     "sign": "positive along +z"
     },
     {
      "name": "L",
      "unit": "-",
      "frame": null,
      "quantity": "normalized position along the cut",
-     "definition": "docs/pproc/cp.md#l"
+     "definition": "docs/pproc/cp.md#l",
+     "sign": "scalar"
     },
     {
      "name": "Cp",
      "unit": "-",
      "frame": null,
      "quantity": "pressure coefficient against the free stream",
-     "definition": "docs/pproc/cp.md#cp"
+     "definition": "docs/pproc/cp.md#cp",
+     "sign": "scalar"
     },
     {
      "name": "Mach",
      "unit": "-",
      "frame": null,
      "quantity": "local Mach number",
-     "definition": "docs/pproc/cp.md#mach"
+     "definition": "docs/pproc/cp.md#mach",
+     "sign": "scalar"
     },
     {
      "name": "vx",
      "unit": "m/s",
      "frame": "reference",
      "quantity": "x velocity at the point",
-     "definition": "docs/pproc/cp.md#vx"
+     "definition": "docs/pproc/cp.md#vx",
+     "sign": "positive along +x"
     },
     {
      "name": "vy",
      "unit": "m/s",
      "frame": "reference",
      "quantity": "y velocity at the point",
-     "definition": "docs/pproc/cp.md#vy"
+     "definition": "docs/pproc/cp.md#vy",
+     "sign": "positive along +y"
     },
     {
      "name": "vz",
      "unit": "m/s",
      "frame": "reference",
      "quantity": "z velocity at the point",
-     "definition": "docs/pproc/cp.md#vz"
+     "definition": "docs/pproc/cp.md#vz",
+     "sign": "positive along +z"
     },
     {
      "name": "vtot",
      "unit": "m/s",
      "frame": null,
      "quantity": "speed at the point",
-     "definition": "docs/pproc/cp.md#vtot"
+     "definition": "docs/pproc/cp.md#vtot",
+     "sign": "scalar"
     },
     {
      "name": "Cp_ref",
      "unit": "-",
      "frame": null,
      "quantity": "pressure coefficient against the reference velocity",
-     "definition": "docs/pproc/cp.md#cp-ref"
+     "definition": "docs/pproc/cp.md#cp-ref",
+     "sign": "scalar"
     },
     {
      "name": "Theta",
      "unit": "model length",
      "frame": null,
      "quantity": "momentum thickness",
-     "definition": "docs/pproc/cp.md#theta"
+     "definition": "docs/pproc/cp.md#theta",
+     "sign": "scalar"
     },
     {
      "name": "CF",
      "unit": "-",
      "frame": null,
      "quantity": "skin-friction coefficient",
-     "definition": "docs/pproc/cp.md#cf"
+     "definition": "docs/pproc/cp.md#cf",
+     "sign": "scalar"
     },
     {
      "name": "Delta*",
      "unit": "model length",
      "frame": null,
      "quantity": "displacement thickness",
-     "definition": "docs/pproc/cp.md#delta-star"
+     "definition": "docs/pproc/cp.md#delta-star",
+     "sign": "scalar"
     },
     {
      "name": "Delta",
      "unit": "model length",
      "frame": null,
      "quantity": "boundary-layer thickness",
-     "definition": "docs/pproc/cp.md#delta"
+     "definition": "docs/pproc/cp.md#delta",
+     "sign": "scalar"
     },
     {
      "name": "H",
      "unit": "-",
      "frame": null,
      "quantity": "shape factor",
-     "definition": "docs/pproc/cp.md#h"
+     "definition": "docs/pproc/cp.md#h",
+     "sign": "scalar"
     }
+   ]
+  },
+  "plots": {
+   "run_block": true,
+   "columns": [
+    {
+     "name": "Time-step",
+     "unit": "-",
+     "frame": null,
+     "quantity": "Time-step",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "identifier or category"
+    },
+    {
+     "name": "CL_MRP_TOTAL",
+     "unit": "-",
+     "frame": "MRP",
+     "quantity": "CL of TOTAL",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive up"
+    },
+    {
+     "name": "CDI_MRP_TOTAL",
+     "unit": "-",
+     "frame": "MRP",
+     "quantity": "CDI of TOTAL",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive aft"
+    }
+   ],
+   "rows": "one per sample or record of plots",
+   "keys": [
+    "POL",
+    "POINT_ID"
    ]
   }
  },
@@ -1121,175 +1232,262 @@
    "name": "POL",
    "unit": "-",
    "source": "the matrix row's polar",
-   "definition": "docs/definitions/the-run-block.md#pol"
+   "definition": "docs/definitions/the-run-block.md#pol",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the matrix row's polar"
   },
   {
    "name": "POINT_ID",
    "unit": "-",
    "source": "1-based position of the point in its polar's sweep order",
-   "definition": "docs/definitions/the-run-block.md#point-id"
+   "definition": "docs/definitions/the-run-block.md#point-id",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "1-based position of the point in its polar's sweep order"
   },
   {
    "name": "POINT",
    "unit": "-",
    "source": "the point name the per-point files carry",
-   "definition": "docs/definitions/the-run-block.md#point"
+   "definition": "docs/definitions/the-run-block.md#point",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the point name the per-point files carry"
   },
   {
    "name": "RUN_TYPE",
    "unit": "-",
    "source": "the workflow selected for the row",
-   "definition": "docs/definitions/the-run-block.md#run-type"
+   "definition": "docs/definitions/the-run-block.md#run-type",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the workflow selected for the row"
   },
   {
    "name": "ALPHA",
    "unit": "deg",
    "source": "angle of attack as written",
-   "definition": "docs/definitions/the-run-block.md#alpha"
+   "definition": "docs/definitions/the-run-block.md#alpha",
+   "frame": "B",
+   "sign": "positive incidence",
+   "quantity": "angle of attack as written"
   },
   {
    "name": "BETA",
    "unit": "deg",
    "source": "sideslip as written",
-   "definition": "docs/definitions/the-run-block.md#beta"
+   "definition": "docs/definitions/the-run-block.md#beta",
+   "frame": "B",
+   "sign": "positive sideslip",
+   "quantity": "sideslip as written"
   },
   {
    "name": "MACH",
    "unit": "-",
    "source": "the point's Mach number",
-   "definition": "docs/definitions/the-run-block.md#mach"
+   "definition": "docs/definitions/the-run-block.md#mach",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the point's Mach number"
   },
   {
    "name": "RE",
    "unit": "-",
    "source": "the point's Reynolds number, in millions",
-   "definition": "docs/definitions/the-run-block.md#re"
+   "definition": "docs/definitions/the-run-block.md#re",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the point's Reynolds number, in millions"
   },
   {
    "name": "VINF",
    "unit": "m/s",
    "source": "free-stream speed of the point",
-   "definition": "docs/definitions/the-run-block.md#vinf"
+   "definition": "docs/definitions/the-run-block.md#vinf",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "free-stream speed of the point"
   },
   {
    "name": "VREF",
    "unit": "m/s",
    "source": "the loads export's reference velocity",
-   "definition": "docs/definitions/the-run-block.md#vref"
+   "definition": "docs/definitions/the-run-block.md#vref",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the loads export's reference velocity"
   },
   {
    "name": "J",
    "unit": "-",
    "source": "advance ratio the row requested",
-   "definition": "docs/definitions/the-run-block.md#j"
+   "definition": "docs/definitions/the-run-block.md#j",
+   "frame": null,
+   "sign": "as declared",
+   "quantity": "advance ratio the row requested"
   },
   {
    "name": "J_CLOCK",
    "unit": "-",
    "source": "advance ratio the clock rotor ran at",
-   "definition": "docs/definitions/the-run-block.md#j-clock"
+   "definition": "docs/definitions/the-run-block.md#j-clock",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "advance ratio the clock rotor ran at"
   },
   {
    "name": "RPM_CLOCK",
    "unit": "rev/min",
    "source": "speed of the clock rotor, with its hand",
-   "definition": "docs/definitions/the-run-block.md#rpm-clock"
+   "definition": "docs/definitions/the-run-block.md#rpm-clock",
+   "frame": "declared shaft",
+   "sign": "positive right-hand about the declared axis",
+   "quantity": "speed of the clock rotor, with its hand"
   },
   {
    "name": "THRUST",
    "unit": "N",
    "source": "thrust condition the row states",
-   "definition": "docs/definitions/the-run-block.md#thrust"
+   "definition": "docs/definitions/the-run-block.md#thrust",
+   "frame": "actuator disc",
+   "sign": "positive thrust",
+   "quantity": "thrust condition the row states"
   },
   {
    "name": "ALT",
    "unit": "m",
    "source": "altitude of the resolved atmosphere",
-   "definition": "docs/definitions/the-run-block.md#alt"
+   "definition": "docs/definitions/the-run-block.md#alt",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "altitude of the resolved atmosphere"
   },
   {
    "name": "RHO",
    "unit": "kg/m^3",
    "source": "density of the point",
-   "definition": "docs/definitions/the-run-block.md#rho"
+   "definition": "docs/definitions/the-run-block.md#rho",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "density of the point"
   },
   {
    "name": "TEMP",
    "unit": "K",
    "source": "temperature of the point",
-   "definition": "docs/definitions/the-run-block.md#temp"
+   "definition": "docs/definitions/the-run-block.md#temp",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "temperature of the point"
   },
   {
    "name": "MU",
    "unit": "Pa s",
    "source": "dynamic viscosity, in scientific notation",
-   "definition": "docs/definitions/the-run-block.md#mu"
+   "definition": "docs/definitions/the-run-block.md#mu",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "dynamic viscosity, in scientific notation"
   },
   {
    "name": "SREF",
    "unit": "m^2",
    "source": "reference area",
-   "definition": "docs/definitions/the-run-block.md#sref"
+   "definition": "docs/definitions/the-run-block.md#sref",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "reference area"
   },
   {
    "name": "CREF",
    "unit": "m",
    "source": "reference chord",
-   "definition": "docs/definitions/the-run-block.md#cref"
+   "definition": "docs/definitions/the-run-block.md#cref",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "reference chord"
   },
   {
    "name": "BREF",
    "unit": "m",
    "source": "reference span",
-   "definition": "docs/definitions/the-run-block.md#bref"
+   "definition": "docs/definitions/the-run-block.md#bref",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "reference span"
   },
   {
    "name": "XMOM",
    "unit": "m",
    "source": "moment reference point x, mesh frame",
-   "definition": "docs/definitions/the-run-block.md#xmom"
+   "definition": "docs/definitions/the-run-block.md#xmom",
+   "frame": "mesh",
+   "sign": "positive along +x",
+   "quantity": "moment reference point x, mesh frame"
   },
   {
    "name": "YMOM",
    "unit": "m",
    "source": "moment reference point y, mesh frame",
-   "definition": "docs/definitions/the-run-block.md#ymom"
+   "definition": "docs/definitions/the-run-block.md#ymom",
+   "frame": "mesh",
+   "sign": "positive along +y",
+   "quantity": "moment reference point y, mesh frame"
   },
   {
    "name": "ZMOM",
    "unit": "m",
    "source": "moment reference point z, mesh frame",
-   "definition": "docs/definitions/the-run-block.md#zmom"
+   "definition": "docs/definitions/the-run-block.md#zmom",
+   "frame": "mesh",
+   "sign": "positive along +z",
+   "quantity": "moment reference point z, mesh frame"
   },
   {
    "name": "FIRST_STEP",
    "unit": "-",
    "source": "first step of the averaging window, 1-based",
-   "definition": "docs/definitions/the-run-block.md#first-step"
+   "definition": "docs/definitions/the-run-block.md#first-step",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "first step of the averaging window, 1-based"
   },
   {
    "name": "LAST_STEP",
    "unit": "-",
    "source": "last step of the averaging window, inclusive",
-   "definition": "docs/definitions/the-run-block.md#last-step"
+   "definition": "docs/definitions/the-run-block.md#last-step",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "last step of the averaging window, inclusive"
   },
   {
    "name": "STEPS",
    "unit": "-",
    "source": "steps in the averaging window",
-   "definition": "docs/definitions/the-run-block.md#steps"
+   "definition": "docs/definitions/the-run-block.md#steps",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "steps in the averaging window"
   },
   {
    "name": "WINDOW_REVS",
    "unit": "-",
    "source": "clock rotor revolutions the window spans",
-   "definition": "docs/definitions/the-run-block.md#window-revs"
+   "definition": "docs/definitions/the-run-block.md#window-revs",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "clock rotor revolutions the window spans"
   },
   {
    "name": "WINDOW_PASSAGES",
    "unit": "-",
    "source": "clock rotor blade passages the window spans",
-   "definition": "docs/definitions/the-run-block.md#window-passages"
+   "definition": "docs/definitions/the-run-block.md#window-passages",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "clock rotor blade passages the window spans"
   }
  ],
  "frames": {

@@ -22,15 +22,33 @@ here once.
 
 Every column of every kind written is listed once, expanded: a per-rotor or per-frame
 column is listed by its own name (`CDR0`, `RPM0`). A column that is a scalar has the frame
-`null`. The header of every file is the run block of `run_block`, then the columns of its
-kind, in that order.
+`null`. Read the file's entry in `products`. Use its `column_kind` when present,
+otherwise its `kind`, as the key in `kinds`. A sampling or correction label can
+therefore keep its meaning in `kind`. Treat the key as a whole, including any
+suffix that identifies a particular layout.
 
-`kinds` states the polar files (`FAM-DIM`, `FAM-ACOEF`, `FAM-RCOEF`, `DIM`, `ACOEF`,
-`RCOEF`), the sections table and the Cp table. Look up the row's `POL` in `polars` before interpreting a
+### Column conventions
+
+When a kind has `run_block` set to true, read its `block` if present or the
+document's `run_block` otherwise. A sweep can have its own identifiers and
+rotor set. Append the kind's `columns` in order to obtain the exact header.
+For Tecplot and VTK read the run condition from the dataset metadata. The
+variables start with the coordinates. A VTK vector counts as one named array.
+
+`unit` is the unit of the printed value, with `-` for a ratio, flag or key.
+`sign` gives the positive direction, the sense of a difference or the role of
+a category. A component follows the positive axis of its stated frame and a
+moment follows the right-hand rule. A reduction of several quantities inherits
+the unit and sense of the row's `QUANTITY`. Coded settings use the settings
+codebook. Read the frame of a moving probe from its `FRAME` and the acquisition
+record. The solver's verbatim histories and the plan's inputs are described
+with the [run block](../definitions/the-run-block.md).
+
+Look up the row's `POL` in `polars` before interpreting a
 family, group or rotor id. For example, `polars["6002"]["rotors"]` gives the aliases,
 pitch and toe angles of that reference. Another polar can use the same id for a
 different shaft. The matrix lists retain their shared summary for earlier readers. A
-post that writes no polar file states none of these sections.
+post with point products alone can carry the column definitions without a polar summary.
 
 ### The tree
 

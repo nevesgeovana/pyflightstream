@@ -2,6 +2,10 @@
 
 ## 0.59.0
 
+In [products.json](pproc/products-json.md), look up the file's `column_kind`
+when present, otherwise its `kind`. The entry in `kinds` now describes
+the exact column order, including separate layouts within one campaign.
+
 Read columns by name in `structure/*_deflection.csv`, `structure/*_placement_check.csv`,
 `acoustics/*.csv`, `noise/*.csv`, `tables/*_force_distributions.csv` and
 `tables/*_surface_values.csv`. Their [run block](definitions/the-run-block.md)

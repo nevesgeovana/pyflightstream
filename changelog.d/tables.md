@@ -1,3 +1,4 @@
+- Use the column definitions in `products.json` for each table and field dataset, including its frame, sign convention and unit.
 - Remove `polar_axes` from `[products]` before planning. Read the frame suffix in ACOEF for wind, stability, body and each declared rotor.
 - Find the family and group RCOEF headers in Rotor coefficients. Each `*_cn_slope.csv` starts with the full run block.
 - Read the run block before observer signals, structural results, export tables and refinement estimates. Probe fields, averaged surfaces and streamlines carry the condition in their dataset metadata.

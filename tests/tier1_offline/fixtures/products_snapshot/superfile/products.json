@@ -8,7 +8,8 @@
     "camp/sim_6001/M200RE1177AL-020BE+000",
     "camp/sim_6001/M200RE1177AL+000BE+000"
    ],
-   "source": "the loads export of a steady run"
+   "source": "the loads export of a steady run",
+   "kind": "FAM-DIM"
   },
   "polars/FAM-ACOEF-P6001.csv": {
    "sim_id": "6001",
@@ -18,7 +19,8 @@
     "camp/sim_6001/M200RE1177AL-020BE+000",
     "camp/sim_6001/M200RE1177AL+000BE+000"
    ],
-   "source": "the loads export of a steady run"
+   "source": "the loads export of a steady run",
+   "kind": "FAM-ACOEF"
   },
   "polars/P6001-TOTAL-DIM.csv": {
    "sim_id": "6001",
@@ -29,7 +31,8 @@
     "camp/sim_6001/M200RE1177AL+000BE+000"
    ],
    "source": "the loads export of a steady run",
-   "group": "TOTAL"
+   "group": "TOTAL",
+   "kind": "DIM"
   },
   "polars/P6001-TOTAL-ACOEF.csv": {
    "sim_id": "6001",
@@ -40,7 +43,8 @@
     "camp/sim_6001/M200RE1177AL+000BE+000"
    ],
    "source": "the loads export of a steady run",
-   "group": "TOTAL"
+   "group": "TOTAL",
+   "kind": "ACOEF"
   },
   "polars/P6001-AIRFRAME-DIM.csv": {
    "sim_id": "6001",
@@ -51,7 +55,8 @@
     "camp/sim_6001/M200RE1177AL+000BE+000"
    ],
    "source": "the loads export of a steady run",
-   "group": "AIRFRAME"
+   "group": "AIRFRAME",
+   "kind": "DIM"
   },
   "polars/P6001-AIRFRAME-ACOEF.csv": {
    "sim_id": "6001",
@@ -62,7 +67,8 @@
     "camp/sim_6001/M200RE1177AL+000BE+000"
    ],
    "source": "the loads export of a steady run",
-   "group": "AIRFRAME"
+   "group": "AIRFRAME",
+   "kind": "ACOEF"
   },
   "polars/P6001-g01-DIM.csv": {
    "sim_id": "6001",
@@ -73,7 +79,8 @@
     "camp/sim_6001/M200RE1177AL+000BE+000"
    ],
    "source": "the loads export of a steady run",
-   "group": "g01"
+   "group": "g01",
+   "kind": "DIM"
   },
   "polars/P6001-g01-ACOEF.csv": {
    "sim_id": "6001",
@@ -84,7 +91,8 @@
     "camp/sim_6001/M200RE1177AL+000BE+000"
    ],
    "source": "the loads export of a steady run",
-   "group": "g01"
+   "group": "g01",
+   "kind": "ACOEF"
   },
   "polars/P6001-g02-DIM.csv": {
    "sim_id": "6001",
@@ -95,7 +103,8 @@
     "camp/sim_6001/M200RE1177AL+000BE+000"
    ],
    "source": "the loads export of a steady run",
-   "group": "g02"
+   "group": "g02",
+   "kind": "DIM"
   },
   "polars/P6001-g02-ACOEF.csv": {
    "sim_id": "6001",
@@ -106,7 +115,8 @@
     "camp/sim_6001/M200RE1177AL+000BE+000"
    ],
    "source": "the loads export of a steady run",
-   "group": "g02"
+   "group": "g02",
+   "kind": "ACOEF"
   },
   "time_history/POLAR-6002_M14AL+000BE+000J+170_plots.csv": {
    "sim_id": "6002",
@@ -114,7 +124,8 @@
    "pproc": "p002",
    "runs": [
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
-   ]
+   ],
+   "kind": "plots"
   },
   "reductions/POLAR-6002_M14AL+000BE+000J+170_per_revolution_PUSHER.csv": {
    "sim_id": "6002",
@@ -132,7 +143,8 @@
    ],
    "window_from": "the plots table cut into complete revolutions of 2 solver steps",
    "steps_per_revolution": 2.0,
-   "rotor": "PUSHER"
+   "rotor": "PUSHER",
+   "kind": "reductions"
   },
   "polars/FAM-DIM-P6002.csv": {
    "sim_id": "6002",
@@ -141,7 +153,8 @@
    "runs": [
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
-   "kind": "instant"
+   "kind": "instant",
+   "column_kind": "FAM-DIM"
   },
   "polars/FAM-ACOEF-P6002.csv": {
    "sim_id": "6002",
@@ -150,7 +163,8 @@
    "runs": [
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
-   "kind": "instant"
+   "kind": "instant",
+   "column_kind": "FAM-ACOEF"
   },
   "polars/P6002-TOTAL-DIM.csv": {
    "sim_id": "6002",
@@ -160,7 +174,8 @@
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
    "kind": "instant",
-   "group": "TOTAL"
+   "group": "TOTAL",
+   "column_kind": "DIM"
   },
   "polars/P6002-TOTAL-ACOEF.csv": {
    "sim_id": "6002",
@@ -170,7 +185,8 @@
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
    "kind": "instant",
-   "group": "TOTAL"
+   "group": "TOTAL",
+   "column_kind": "ACOEF"
   },
   "polars/P6002-AIRFRAME-DIM.csv": {
    "sim_id": "6002",
@@ -180,7 +196,8 @@
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
    "kind": "instant",
-   "group": "AIRFRAME"
+   "group": "AIRFRAME",
+   "column_kind": "DIM"
   },
   "polars/P6002-AIRFRAME-ACOEF.csv": {
    "sim_id": "6002",
@@ -190,7 +207,8 @@
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
    "kind": "instant",
-   "group": "AIRFRAME"
+   "group": "AIRFRAME",
+   "column_kind": "ACOEF"
   },
   "polars/P6002-g01-DIM.csv": {
    "sim_id": "6002",
@@ -200,7 +218,8 @@
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
    "kind": "instant",
-   "group": "g01"
+   "group": "g01",
+   "column_kind": "DIM"
   },
   "polars/P6002-g01-ACOEF.csv": {
    "sim_id": "6002",
@@ -210,7 +229,8 @@
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
    "kind": "instant",
-   "group": "g01"
+   "group": "g01",
+   "column_kind": "ACOEF"
   },
   "polars/P6002-g02-DIM.csv": {
    "sim_id": "6002",
@@ -220,7 +240,8 @@
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
    "kind": "instant",
-   "group": "g02"
+   "group": "g02",
+   "column_kind": "DIM"
   },
   "polars/P6002-g02-ACOEF.csv": {
    "sim_id": "6002",
@@ -230,7 +251,8 @@
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
    "kind": "instant",
-   "group": "g02"
+   "group": "g02",
+   "column_kind": "ACOEF"
   },
   "settings/matriz_settings.csv": {
    "kind": "settings_codebook",
@@ -238,7 +260,8 @@
     "camp/sim_6001/M200RE1177AL-020BE+000",
     "camp/sim_6001/M200RE1177AL+000BE+000",
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
-   ]
+   ],
+   "column_kind": "settings"
   },
   "settings/matriz_settings.codebook.json": {
    "kind": "settings_codebook",
@@ -374,63 +397,72 @@
      "unit": "-",
      "frame": null,
      "quantity": "family name in the OBJ or FSM",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "FAMILY_ID",
      "unit": "-",
      "frame": null,
      "quantity": "1-based boundary index",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "FX_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along x",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +x"
     },
     {
      "name": "FY_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along y",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +y"
     },
     {
      "name": "FZ_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along z",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +z"
     },
     {
      "name": "MX_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about x",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about x"
     },
     {
      "name": "MY_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about y",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about y"
     },
     {
      "name": "MZ_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about z",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about z"
     },
     {
      "name": "MESH_FACES",
      "unit": "-",
      "frame": null,
      "quantity": "mesh face count",
-     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces"
+     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces",
+     "sign": "scalar"
     }
    ]
   },
@@ -448,14 +480,16 @@
      "unit": "-",
      "frame": null,
      "quantity": "family name in the OBJ or FSM",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "FAMILY_ID",
      "unit": "-",
      "frame": null,
      "quantity": "1-based boundary index",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "CDW",
@@ -606,21 +640,24 @@
      "unit": "-",
      "frame": "W",
      "quantity": "drag split component",
-     "definition": "docs/definitions/airframe-coefficients.md#drag-split"
+     "definition": "docs/definitions/airframe-coefficients.md#drag-split",
+     "sign": "as stated"
     },
     {
      "name": "CDI",
      "unit": "-",
      "frame": "W",
      "quantity": "drag split component",
-     "definition": "docs/definitions/airframe-coefficients.md#drag-split"
+     "definition": "docs/definitions/airframe-coefficients.md#drag-split",
+     "sign": "as stated"
     },
     {
      "name": "MESH_FACES",
      "unit": "-",
      "frame": null,
      "quantity": "mesh face count",
-     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces"
+     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces",
+     "sign": "scalar"
     }
    ]
   },
@@ -638,63 +675,72 @@
      "unit": "-",
      "frame": null,
      "quantity": "group name",
-     "definition": "docs/definitions/airframe-coefficients.md#group"
+     "definition": "docs/definitions/airframe-coefficients.md#group",
+     "sign": "identifier or category"
     },
     {
      "name": "GROUP_ID",
      "unit": "-",
      "frame": null,
      "quantity": "group number",
-     "definition": "docs/definitions/airframe-coefficients.md#group"
+     "definition": "docs/definitions/airframe-coefficients.md#group",
+     "sign": "identifier or category"
     },
     {
      "name": "FX_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along x",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +x"
     },
     {
      "name": "FY_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along y",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +y"
     },
     {
      "name": "FZ_MRP",
      "unit": "N",
      "frame": "MRP",
      "quantity": "force along z",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "positive along +z"
     },
     {
      "name": "MX_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about x",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about x"
     },
     {
      "name": "MY_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about y",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about y"
     },
     {
      "name": "MZ_MRP",
      "unit": "N m",
      "frame": "MRP",
      "quantity": "moment about z",
-     "definition": "docs/definitions/airframe-coefficients.md#dim"
+     "definition": "docs/definitions/airframe-coefficients.md#dim",
+     "sign": "right-hand about z"
     },
     {
      "name": "MESH_FACES",
      "unit": "-",
      "frame": null,
      "quantity": "mesh face count",
-     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces"
+     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces",
+     "sign": "scalar"
     }
    ]
   },
@@ -712,14 +758,16 @@
      "unit": "-",
      "frame": null,
      "quantity": "group name",
-     "definition": "docs/definitions/airframe-coefficients.md#group"
+     "definition": "docs/definitions/airframe-coefficients.md#group",
+     "sign": "identifier or category"
     },
     {
      "name": "GROUP_ID",
      "unit": "-",
      "frame": null,
      "quantity": "group number",
-     "definition": "docs/definitions/airframe-coefficients.md#group"
+     "definition": "docs/definitions/airframe-coefficients.md#group",
+     "sign": "identifier or category"
     },
     {
      "name": "CDW",
@@ -870,21 +918,24 @@
      "unit": "-",
      "frame": "W",
      "quantity": "drag split component",
-     "definition": "docs/definitions/airframe-coefficients.md#drag-split"
+     "definition": "docs/definitions/airframe-coefficients.md#drag-split",
+     "sign": "as stated"
     },
     {
      "name": "CDI",
      "unit": "-",
      "frame": "W",
      "quantity": "drag split component",
-     "definition": "docs/definitions/airframe-coefficients.md#drag-split"
+     "definition": "docs/definitions/airframe-coefficients.md#drag-split",
+     "sign": "as stated"
     },
     {
      "name": "MESH_FACES",
      "unit": "-",
      "frame": null,
      "quantity": "mesh face count",
-     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces"
+     "definition": "docs/definitions/airframe-coefficients.md#mesh-faces",
+     "sign": "scalar"
     }
    ]
   },
@@ -906,91 +957,104 @@
      "unit": "-",
      "frame": null,
      "quantity": "family name in the OBJ or FSM",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "FAMILY_ID",
      "unit": "-",
      "frame": null,
      "quantity": "1-based boundary index",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "STEP",
      "unit": "-",
      "frame": null,
      "quantity": "solver step, NA on a steady point",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "PLANE",
      "unit": "-",
      "frame": null,
      "quantity": "cutting plane of the distribution",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "ROTOR_ID",
      "unit": "-",
      "frame": null,
      "quantity": "the rotor's declared id, NA off a rotor",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "identifier or category"
     },
     {
      "name": "AZIMUTH",
      "unit": "deg",
      "frame": null,
      "quantity": "blade azimuth, NA off a rotor",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "Offset",
      "unit": "m",
      "frame": "section",
      "quantity": "station position along the cut normal",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "as stated"
     },
     {
      "name": "Chord",
      "unit": "m",
      "frame": "section",
      "quantity": "local chord",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "as stated"
     },
     {
      "name": "X_QC",
      "unit": "m",
      "frame": "section",
      "quantity": "quarter-chord x",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "positive along +x"
     },
     {
      "name": "Z_QC",
      "unit": "m",
      "frame": "section",
      "quantity": "quarter-chord z",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "positive along +z"
     },
     {
      "name": "Fx",
      "unit": "N/m",
      "frame": "section",
      "quantity": "sectional force along the section x",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "positive along +x"
     },
     {
      "name": "Fz",
      "unit": "N/m",
      "frame": "section",
      "quantity": "sectional force along the section z",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "positive along +z"
     },
     {
      "name": "Moment",
      "unit": "N m/m",
      "frame": "section",
      "quantity": "sectional moment",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "as stated"
     }
    ]
   },
@@ -1013,190 +1077,2285 @@
      "unit": "-",
      "frame": null,
      "quantity": "family name in the OBJ or FSM",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "FAMILY_ID",
      "unit": "-",
      "frame": null,
      "quantity": "1-based boundary index",
-     "definition": "docs/definitions/airframe-coefficients.md#family"
+     "definition": "docs/definitions/airframe-coefficients.md#family",
+     "sign": "identifier or category"
     },
     {
      "name": "STEP",
      "unit": "-",
      "frame": null,
      "quantity": "solver step, NA on a steady point",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "PLANE",
      "unit": "-",
      "frame": null,
      "quantity": "cutting plane of the distribution",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "ROTOR_ID",
      "unit": "-",
      "frame": null,
      "quantity": "the rotor's declared id, NA off a rotor",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "identifier or category"
     },
     {
      "name": "AZIMUTH",
      "unit": "deg",
      "frame": null,
      "quantity": "blade azimuth, NA off a rotor",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "SECTION",
      "unit": "-",
      "frame": null,
      "quantity": "index of the cut in its distribution",
-     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which"
+     "definition": "docs/definitions/the-sections-table-and-which-row-is-which.md#the-sections-table-and-which-row-is-which",
+     "sign": "scalar"
     },
     {
      "name": "Section_direction_value",
      "unit": "model length",
      "frame": "section",
      "quantity": "station along the section's direction",
-     "definition": "docs/pproc/cp.md#section-direction-value"
+     "definition": "docs/pproc/cp.md#section-direction-value",
+     "sign": "as stated"
     },
     {
      "name": "X",
      "unit": "model length",
      "frame": "reference",
      "quantity": "x of the cut point",
-     "definition": "docs/pproc/cp.md#x"
+     "definition": "docs/pproc/cp.md#x",
+     "sign": "positive along +x"
     },
     {
      "name": "Y",
      "unit": "model length",
      "frame": "reference",
      "quantity": "y of the cut point",
-     "definition": "docs/pproc/cp.md#y"
+     "definition": "docs/pproc/cp.md#y",
+     "sign": "positive along +y"
     },
     {
      "name": "Z",
      "unit": "model length",
      "frame": "reference",
      "quantity": "z of the cut point",
-     "definition": "docs/pproc/cp.md#z"
+     "definition": "docs/pproc/cp.md#z",
+     "sign": "positive along +z"
     },
     {
      "name": "nx",
      "unit": "-",
      "frame": "reference",
      "quantity": "x of the unit surface normal",
-     "definition": "docs/pproc/cp.md#nx"
+     "definition": "docs/pproc/cp.md#nx",
+     "sign": "positive along +x"
     },
     {
      "name": "ny",
      "unit": "-",
      "frame": "reference",
      "quantity": "y of the unit surface normal",
-     "definition": "docs/pproc/cp.md#ny"
+     "definition": "docs/pproc/cp.md#ny",
+     "sign": "positive along +y"
     },
     {
      "name": "nz",
      "unit": "-",
      "frame": "reference",
      "quantity": "z of the unit surface normal",
-     "definition": "docs/pproc/cp.md#nz"
+     "definition": "docs/pproc/cp.md#nz",
+     "sign": "positive along +z"
     },
     {
      "name": "L",
      "unit": "-",
      "frame": null,
      "quantity": "normalized position along the cut",
-     "definition": "docs/pproc/cp.md#l"
+     "definition": "docs/pproc/cp.md#l",
+     "sign": "scalar"
     },
     {
      "name": "Cp",
      "unit": "-",
      "frame": null,
      "quantity": "pressure coefficient against the free stream",
-     "definition": "docs/pproc/cp.md#cp"
+     "definition": "docs/pproc/cp.md#cp",
+     "sign": "scalar"
     },
     {
      "name": "Mach",
      "unit": "-",
      "frame": null,
      "quantity": "local Mach number",
-     "definition": "docs/pproc/cp.md#mach"
+     "definition": "docs/pproc/cp.md#mach",
+     "sign": "scalar"
     },
     {
      "name": "vx",
      "unit": "m/s",
      "frame": "reference",
      "quantity": "x velocity at the point",
-     "definition": "docs/pproc/cp.md#vx"
+     "definition": "docs/pproc/cp.md#vx",
+     "sign": "positive along +x"
     },
     {
      "name": "vy",
      "unit": "m/s",
      "frame": "reference",
      "quantity": "y velocity at the point",
-     "definition": "docs/pproc/cp.md#vy"
+     "definition": "docs/pproc/cp.md#vy",
+     "sign": "positive along +y"
     },
     {
      "name": "vz",
      "unit": "m/s",
      "frame": "reference",
      "quantity": "z velocity at the point",
-     "definition": "docs/pproc/cp.md#vz"
+     "definition": "docs/pproc/cp.md#vz",
+     "sign": "positive along +z"
     },
     {
      "name": "vtot",
      "unit": "m/s",
      "frame": null,
      "quantity": "speed at the point",
-     "definition": "docs/pproc/cp.md#vtot"
+     "definition": "docs/pproc/cp.md#vtot",
+     "sign": "scalar"
     },
     {
      "name": "Cp_ref",
      "unit": "-",
      "frame": null,
      "quantity": "pressure coefficient against the reference velocity",
-     "definition": "docs/pproc/cp.md#cp-ref"
+     "definition": "docs/pproc/cp.md#cp-ref",
+     "sign": "scalar"
     },
     {
      "name": "Theta",
      "unit": "model length",
      "frame": null,
      "quantity": "momentum thickness",
-     "definition": "docs/pproc/cp.md#theta"
+     "definition": "docs/pproc/cp.md#theta",
+     "sign": "scalar"
     },
     {
      "name": "CF",
      "unit": "-",
      "frame": null,
      "quantity": "skin-friction coefficient",
-     "definition": "docs/pproc/cp.md#cf"
+     "definition": "docs/pproc/cp.md#cf",
+     "sign": "scalar"
     },
     {
      "name": "Delta*",
      "unit": "model length",
      "frame": null,
      "quantity": "displacement thickness",
-     "definition": "docs/pproc/cp.md#delta-star"
+     "definition": "docs/pproc/cp.md#delta-star",
+     "sign": "scalar"
     },
     {
      "name": "Delta",
      "unit": "model length",
      "frame": null,
      "quantity": "boundary-layer thickness",
-     "definition": "docs/pproc/cp.md#delta"
+     "definition": "docs/pproc/cp.md#delta",
+     "sign": "scalar"
     },
     {
      "name": "H",
      "unit": "-",
      "frame": null,
      "quantity": "shape factor",
-     "definition": "docs/pproc/cp.md#h"
+     "definition": "docs/pproc/cp.md#h",
+     "sign": "scalar"
     }
+   ]
+  },
+  "plots": {
+   "run_block": true,
+   "columns": [
+    {
+     "name": "Time-step",
+     "unit": "-",
+     "frame": null,
+     "quantity": "Time-step",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "identifier or category"
+    },
+    {
+     "name": "CL_MRP_TOTAL",
+     "unit": "-",
+     "frame": "MRP",
+     "quantity": "CL of TOTAL",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive up"
+    },
+    {
+     "name": "CDI_MRP_TOTAL",
+     "unit": "-",
+     "frame": "MRP",
+     "quantity": "CDI of TOTAL",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive aft"
+    },
+    {
+     "name": "FX_MRP_TOTAL",
+     "unit": "N",
+     "frame": "MRP",
+     "quantity": "force",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive along +x"
+    },
+    {
+     "name": "CL_ROTOR_PUSHER",
+     "unit": "-",
+     "frame": "ROTOR",
+     "quantity": "CL of PUSHER",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive up"
+    },
+    {
+     "name": "MACH1",
+     "unit": "-",
+     "frame": null,
+     "quantity": "MACH1",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "scalar"
+    },
+    {
+     "name": "VELOCITY1",
+     "unit": "m/s",
+     "frame": null,
+     "quantity": "probe speed",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "magnitude"
+    },
+    {
+     "name": "STATIC_PRESSURE_RATIO1",
+     "unit": "-",
+     "frame": null,
+     "quantity": "STATIC_PRESSURE_RATIO1",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "scalar"
+    }
+   ],
+   "rows": "one per sample or record of plots",
+   "keys": [
+    "POL",
+    "POINT_ID"
+   ]
+  },
+  "reductions": {
+   "run_block": true,
+   "columns": [
+    {
+     "name": "REDUCTION",
+     "unit": "-",
+     "frame": null,
+     "quantity": "REDUCTION",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "scalar"
+    },
+    {
+     "name": "ROTOR",
+     "unit": "-",
+     "frame": null,
+     "quantity": "ROTOR",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "identifier or category"
+    },
+    {
+     "name": "REVOLUTION",
+     "unit": "-",
+     "frame": null,
+     "quantity": "REVOLUTION",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "scalar"
+    },
+    {
+     "name": "CL_MRP_TOTAL",
+     "unit": "-",
+     "frame": "MRP",
+     "quantity": "CL of TOTAL",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive up"
+    },
+    {
+     "name": "CDI_MRP_TOTAL",
+     "unit": "-",
+     "frame": "MRP",
+     "quantity": "CDI of TOTAL",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive aft"
+    },
+    {
+     "name": "FX_MRP_TOTAL",
+     "unit": "N",
+     "frame": "MRP",
+     "quantity": "force",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive along +x"
+    },
+    {
+     "name": "CL_ROTOR_PUSHER",
+     "unit": "-",
+     "frame": "ROTOR",
+     "quantity": "CL of PUSHER",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive up"
+    },
+    {
+     "name": "MACH1",
+     "unit": "-",
+     "frame": null,
+     "quantity": "MACH1",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "scalar"
+    },
+    {
+     "name": "VELOCITY1",
+     "unit": "m/s",
+     "frame": null,
+     "quantity": "probe speed",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "magnitude"
+    },
+    {
+     "name": "STATIC_PRESSURE_RATIO1",
+     "unit": "-",
+     "frame": null,
+     "quantity": "STATIC_PRESSURE_RATIO1",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "scalar"
+    },
+    {
+     "name": "CL_MRP_TOTAL_DRIFT_PCT",
+     "unit": "-",
+     "frame": "MRP",
+     "quantity": "CL of TOTAL_DRIFT_PCT",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive up"
+    },
+    {
+     "name": "CDI_MRP_TOTAL_DRIFT_PCT",
+     "unit": "-",
+     "frame": "MRP",
+     "quantity": "CDI of TOTAL_DRIFT_PCT",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive aft"
+    },
+    {
+     "name": "FX_MRP_TOTAL_DRIFT_PCT",
+     "unit": "%",
+     "frame": null,
+     "quantity": "change from preceding revolution",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive increase"
+    },
+    {
+     "name": "CL_ROTOR_PUSHER_DRIFT_PCT",
+     "unit": "-",
+     "frame": "ROTOR",
+     "quantity": "CL of PUSHER_DRIFT_PCT",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive up"
+    },
+    {
+     "name": "MACH1_DRIFT_PCT",
+     "unit": "%",
+     "frame": null,
+     "quantity": "change from preceding revolution",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive increase"
+    },
+    {
+     "name": "VELOCITY1_DRIFT_PCT",
+     "unit": "%",
+     "frame": null,
+     "quantity": "change from preceding revolution",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive increase"
+    },
+    {
+     "name": "STATIC_PRESSURE_RATIO1_DRIFT_PCT",
+     "unit": "%",
+     "frame": null,
+     "quantity": "change from preceding revolution",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "positive increase"
+    }
+   ],
+   "rows": "one per sample or record of reductions",
+   "keys": [
+    "POL",
+    "POINT_ID"
+   ],
+   "block": [
+    {
+     "name": "POL",
+     "unit": "-",
+     "source": "the matrix row's polar",
+     "definition": "docs/definitions/the-run-block.md#pol",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "the matrix row's polar"
+    },
+    {
+     "name": "POINT_ID",
+     "unit": "-",
+     "source": "1-based position of the point in its polar's sweep order",
+     "definition": "docs/definitions/the-run-block.md#point-id",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "1-based position of the point in its polar's sweep order"
+    },
+    {
+     "name": "POINT",
+     "unit": "-",
+     "source": "the point name the per-point files carry",
+     "definition": "docs/definitions/the-run-block.md#point",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "the point name the per-point files carry"
+    },
+    {
+     "name": "RUN_TYPE",
+     "unit": "-",
+     "source": "the workflow selected for the row",
+     "definition": "docs/definitions/the-run-block.md#run-type",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "the workflow selected for the row"
+    },
+    {
+     "name": "ALPHA",
+     "unit": "deg",
+     "source": "angle of attack as written",
+     "definition": "docs/definitions/the-run-block.md#alpha",
+     "frame": "B",
+     "sign": "positive incidence",
+     "quantity": "angle of attack as written"
+    },
+    {
+     "name": "BETA",
+     "unit": "deg",
+     "source": "sideslip as written",
+     "definition": "docs/definitions/the-run-block.md#beta",
+     "frame": "B",
+     "sign": "positive sideslip",
+     "quantity": "sideslip as written"
+    },
+    {
+     "name": "MACH",
+     "unit": "-",
+     "source": "the point's Mach number",
+     "definition": "docs/definitions/the-run-block.md#mach",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "the point's Mach number"
+    },
+    {
+     "name": "RE",
+     "unit": "-",
+     "source": "the point's Reynolds number, in millions",
+     "definition": "docs/definitions/the-run-block.md#re",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "the point's Reynolds number, in millions"
+    },
+    {
+     "name": "VINF",
+     "unit": "m/s",
+     "source": "free-stream speed of the point",
+     "definition": "docs/definitions/the-run-block.md#vinf",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "free-stream speed of the point"
+    },
+    {
+     "name": "VREF",
+     "unit": "m/s",
+     "source": "the loads export's reference velocity",
+     "definition": "docs/definitions/the-run-block.md#vref",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "the loads export's reference velocity"
+    },
+    {
+     "name": "J",
+     "unit": "-",
+     "source": "advance ratio the row requested",
+     "definition": "docs/definitions/the-run-block.md#j",
+     "frame": null,
+     "sign": "as declared",
+     "quantity": "advance ratio the row requested"
+    },
+    {
+     "name": "J_CLOCK",
+     "unit": "-",
+     "source": "advance ratio the clock rotor ran at",
+     "definition": "docs/definitions/the-run-block.md#j-clock",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "advance ratio the clock rotor ran at"
+    },
+    {
+     "name": "RPM_CLOCK",
+     "unit": "rev/min",
+     "source": "speed of the clock rotor, with its hand",
+     "definition": "docs/definitions/the-run-block.md#rpm-clock",
+     "frame": "declared shaft",
+     "sign": "positive right-hand about the declared axis",
+     "quantity": "speed of the clock rotor, with its hand"
+    },
+    {
+     "name": "THRUST",
+     "unit": "N",
+     "source": "thrust condition the row states",
+     "definition": "docs/definitions/the-run-block.md#thrust",
+     "frame": "actuator disc",
+     "sign": "positive thrust",
+     "quantity": "thrust condition the row states"
+    },
+    {
+     "name": "ALT",
+     "unit": "m",
+     "source": "altitude of the resolved atmosphere",
+     "definition": "docs/definitions/the-run-block.md#alt",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "altitude of the resolved atmosphere"
+    },
+    {
+     "name": "RHO",
+     "unit": "kg/m^3",
+     "source": "density of the point",
+     "definition": "docs/definitions/the-run-block.md#rho",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "density of the point"
+    },
+    {
+     "name": "TEMP",
+     "unit": "K",
+     "source": "temperature of the point",
+     "definition": "docs/definitions/the-run-block.md#temp",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "temperature of the point"
+    },
+    {
+     "name": "MU",
+     "unit": "Pa s",
+     "source": "dynamic viscosity, in scientific notation",
+     "definition": "docs/definitions/the-run-block.md#mu",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "dynamic viscosity, in scientific notation"
+    },
+    {
+     "name": "SREF",
+     "unit": "m^2",
+     "source": "reference area",
+     "definition": "docs/definitions/the-run-block.md#sref",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "reference area"
+    },
+    {
+     "name": "CREF",
+     "unit": "m",
+     "source": "reference chord",
+     "definition": "docs/definitions/the-run-block.md#cref",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "reference chord"
+    },
+    {
+     "name": "BREF",
+     "unit": "m",
+     "source": "reference span",
+     "definition": "docs/definitions/the-run-block.md#bref",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "reference span"
+    },
+    {
+     "name": "XMOM",
+     "unit": "m",
+     "source": "moment reference point x, mesh frame",
+     "definition": "docs/definitions/the-run-block.md#xmom",
+     "frame": "mesh",
+     "sign": "positive along +x",
+     "quantity": "moment reference point x, mesh frame"
+    },
+    {
+     "name": "YMOM",
+     "unit": "m",
+     "source": "moment reference point y, mesh frame",
+     "definition": "docs/definitions/the-run-block.md#ymom",
+     "frame": "mesh",
+     "sign": "positive along +y",
+     "quantity": "moment reference point y, mesh frame"
+    },
+    {
+     "name": "ZMOM",
+     "unit": "m",
+     "source": "moment reference point z, mesh frame",
+     "definition": "docs/definitions/the-run-block.md#zmom",
+     "frame": "mesh",
+     "sign": "positive along +z",
+     "quantity": "moment reference point z, mesh frame"
+    },
+    {
+     "name": "FIRST_STEP",
+     "unit": "-",
+     "source": "first step of the averaging window, 1-based",
+     "definition": "docs/definitions/the-run-block.md#first-step",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "first step of the averaging window, 1-based"
+    },
+    {
+     "name": "LAST_STEP",
+     "unit": "-",
+     "source": "last step of the averaging window, inclusive",
+     "definition": "docs/definitions/the-run-block.md#last-step",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "last step of the averaging window, inclusive"
+    },
+    {
+     "name": "STEPS",
+     "unit": "-",
+     "source": "steps in the averaging window",
+     "definition": "docs/definitions/the-run-block.md#steps",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "steps in the averaging window"
+    },
+    {
+     "name": "WINDOW_REVS",
+     "unit": "-",
+     "source": "clock rotor revolutions the window spans",
+     "definition": "docs/definitions/the-run-block.md#window-revs",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "clock rotor revolutions the window spans"
+    }
+   ]
+  },
+  "settings": {
+   "run_block": true,
+   "columns": [
+    {
+     "name": "RUN_ID",
+     "unit": "-",
+     "frame": null,
+     "quantity": "RUN ID",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "identifier or category"
+    },
+    {
+     "name": "codebook_version",
+     "unit": "-",
+     "frame": null,
+     "quantity": "codebook version",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "scalar"
+    },
+    {
+     "name": "run_index",
+     "unit": "-",
+     "frame": null,
+     "quantity": "run index",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "scalar"
+    },
+    {
+     "name": "f1_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 1 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f1_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 1 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f1_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 1 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f2_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 2 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f2_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 2 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f2_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 2 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f3_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 3 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f3_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 3 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f3_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 3 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f4_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 4 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f4_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 4 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f4_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 4 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f5_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 5 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f5_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 5 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f5_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 5 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f6_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 6 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f6_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 6 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f6_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 6 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f7_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 7 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f7_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 7 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f7_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 7 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f8_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 8 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f8_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 8 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f8_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 8 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f9_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 9 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f9_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 9 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f9_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 9 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f10_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 10 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f10_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 10 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f10_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 10 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f11_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 11 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f11_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 11 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f11_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 11 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f12_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 12 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f12_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 12 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f12_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 12 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f13_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 13 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f13_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 13 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f13_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 13 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f14_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 14 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f14_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 14 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f14_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 14 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f15_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 15 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f15_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 15 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f15_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 15 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f16_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 16 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f16_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 16 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f16_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 16 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f17_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 17 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f17_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 17 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f17_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 17 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f18_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 18 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f18_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 18 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f18_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 18 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f19_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 19 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f19_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 19 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f19_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 19 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f20_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 20 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f20_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 20 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f20_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 20 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f21_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 21 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f21_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 21 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f21_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 21 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f22_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 22 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f22_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 22 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f22_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 22 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f23_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 23 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f23_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 23 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f23_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 23 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f24_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 24 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f24_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 24 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f24_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 24 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f25_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 25 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f25_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 25 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f25_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 25 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f26_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 26 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f26_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 26 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f26_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 26 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f27_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 27 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f27_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 27 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f27_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 27 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f28_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 28 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f28_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 28 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f28_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 28 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f29_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 29 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f29_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 29 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f29_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 29 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f30_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 30 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f30_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 30 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f30_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 30 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f31_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 31 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f31_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 31 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f31_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 31 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f32_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 32 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f32_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 32 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f32_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 32 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f33_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 33 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f33_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 33 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f33_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 33 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f34_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 34 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f34_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 34 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f34_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 34 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f35_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 35 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f35_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 35 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f35_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 35 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f36_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 36 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f36_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 36 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f36_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 36 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f37_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 37 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f37_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 37 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f37_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 37 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f38_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 38 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f38_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 38 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f38_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 38 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f39_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 39 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f39_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 39 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f39_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 39 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f40_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 40 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f40_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 40 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f40_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 40 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f41_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 41 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f41_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 41 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f41_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 41 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f42_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 42 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f42_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 42 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f42_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 42 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f43_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 43 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f43_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 43 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f43_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 43 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f44_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 44 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f44_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 44 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f44_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 44 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f45_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 45 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f45_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 45 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f45_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 45 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f46_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 46 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f46_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 46 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f46_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 46 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f47_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 47 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f47_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 47 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f47_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 47 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f48_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 48 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f48_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 48 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f48_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 48 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f49_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 49 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f49_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 49 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f49_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 49 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f50_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 50 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f50_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 50 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f50_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 50 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f51_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 51 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f51_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 51 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f51_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 51 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f52_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 52 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f52_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 52 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f52_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 52 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f53_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 53 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f53_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 53 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f53_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 53 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f54_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 54 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f54_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 54 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f54_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 54 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f55_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 55 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f55_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 55 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f55_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 55 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f56_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 56 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f56_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 56 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f56_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 56 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f57_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 57 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f57_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 57 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f57_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 57 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f58_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 58 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f58_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 58 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f58_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 58 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f59_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 59 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f59_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 59 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f59_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 59 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f60_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 60 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f60_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 60 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f60_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 60 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f61_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 61 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f61_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 61 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f61_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 61 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f62_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 62 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f62_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 62 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f62_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 62 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f63_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 63 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f63_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 63 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f63_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 63 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f64_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 64 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f64_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 64 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f64_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 64 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f65_value",
+     "unit": "codebook",
+     "frame": null,
+     "quantity": "settings flag 65 value",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f65_prov",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 65 prov",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    },
+    {
+     "name": "f65_kind",
+     "unit": "-",
+     "frame": null,
+     "quantity": "settings flag 65 kind",
+     "definition": "docs/pproc/products-json.md#column-conventions",
+     "sign": "as coded in the settings codebook"
+    }
+   ],
+   "rows": "one per sample or record of settings",
+   "keys": [
+    "POL",
+    "POINT_ID"
    ]
   }
  },
@@ -1205,175 +3364,262 @@
    "name": "POL",
    "unit": "-",
    "source": "the matrix row's polar",
-   "definition": "docs/definitions/the-run-block.md#pol"
+   "definition": "docs/definitions/the-run-block.md#pol",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the matrix row's polar"
   },
   {
    "name": "POINT_ID",
    "unit": "-",
    "source": "1-based position of the point in its polar's sweep order",
-   "definition": "docs/definitions/the-run-block.md#point-id"
+   "definition": "docs/definitions/the-run-block.md#point-id",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "1-based position of the point in its polar's sweep order"
   },
   {
    "name": "POINT",
    "unit": "-",
    "source": "the point name the per-point files carry",
-   "definition": "docs/definitions/the-run-block.md#point"
+   "definition": "docs/definitions/the-run-block.md#point",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the point name the per-point files carry"
   },
   {
    "name": "RUN_TYPE",
    "unit": "-",
    "source": "the workflow selected for the row",
-   "definition": "docs/definitions/the-run-block.md#run-type"
+   "definition": "docs/definitions/the-run-block.md#run-type",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the workflow selected for the row"
   },
   {
    "name": "ALPHA",
    "unit": "deg",
    "source": "angle of attack as written",
-   "definition": "docs/definitions/the-run-block.md#alpha"
+   "definition": "docs/definitions/the-run-block.md#alpha",
+   "frame": "B",
+   "sign": "positive incidence",
+   "quantity": "angle of attack as written"
   },
   {
    "name": "BETA",
    "unit": "deg",
    "source": "sideslip as written",
-   "definition": "docs/definitions/the-run-block.md#beta"
+   "definition": "docs/definitions/the-run-block.md#beta",
+   "frame": "B",
+   "sign": "positive sideslip",
+   "quantity": "sideslip as written"
   },
   {
    "name": "MACH",
    "unit": "-",
    "source": "the point's Mach number",
-   "definition": "docs/definitions/the-run-block.md#mach"
+   "definition": "docs/definitions/the-run-block.md#mach",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the point's Mach number"
   },
   {
    "name": "RE",
    "unit": "-",
    "source": "the point's Reynolds number, in millions",
-   "definition": "docs/definitions/the-run-block.md#re"
+   "definition": "docs/definitions/the-run-block.md#re",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the point's Reynolds number, in millions"
   },
   {
    "name": "VINF",
    "unit": "m/s",
    "source": "free-stream speed of the point",
-   "definition": "docs/definitions/the-run-block.md#vinf"
+   "definition": "docs/definitions/the-run-block.md#vinf",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "free-stream speed of the point"
   },
   {
    "name": "VREF",
    "unit": "m/s",
    "source": "the loads export's reference velocity",
-   "definition": "docs/definitions/the-run-block.md#vref"
+   "definition": "docs/definitions/the-run-block.md#vref",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "the loads export's reference velocity"
   },
   {
    "name": "J",
    "unit": "-",
    "source": "advance ratio the row requested",
-   "definition": "docs/definitions/the-run-block.md#j"
+   "definition": "docs/definitions/the-run-block.md#j",
+   "frame": null,
+   "sign": "as declared",
+   "quantity": "advance ratio the row requested"
   },
   {
    "name": "J_CLOCK",
    "unit": "-",
    "source": "advance ratio the clock rotor ran at",
-   "definition": "docs/definitions/the-run-block.md#j-clock"
+   "definition": "docs/definitions/the-run-block.md#j-clock",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "advance ratio the clock rotor ran at"
   },
   {
    "name": "RPM_CLOCK",
    "unit": "rev/min",
    "source": "speed of the clock rotor, with its hand",
-   "definition": "docs/definitions/the-run-block.md#rpm-clock"
+   "definition": "docs/definitions/the-run-block.md#rpm-clock",
+   "frame": "declared shaft",
+   "sign": "positive right-hand about the declared axis",
+   "quantity": "speed of the clock rotor, with its hand"
   },
   {
    "name": "THRUST",
    "unit": "N",
    "source": "thrust condition the row states",
-   "definition": "docs/definitions/the-run-block.md#thrust"
+   "definition": "docs/definitions/the-run-block.md#thrust",
+   "frame": "actuator disc",
+   "sign": "positive thrust",
+   "quantity": "thrust condition the row states"
   },
   {
    "name": "ALT",
    "unit": "m",
    "source": "altitude of the resolved atmosphere",
-   "definition": "docs/definitions/the-run-block.md#alt"
+   "definition": "docs/definitions/the-run-block.md#alt",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "altitude of the resolved atmosphere"
   },
   {
    "name": "RHO",
    "unit": "kg/m^3",
    "source": "density of the point",
-   "definition": "docs/definitions/the-run-block.md#rho"
+   "definition": "docs/definitions/the-run-block.md#rho",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "density of the point"
   },
   {
    "name": "TEMP",
    "unit": "K",
    "source": "temperature of the point",
-   "definition": "docs/definitions/the-run-block.md#temp"
+   "definition": "docs/definitions/the-run-block.md#temp",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "temperature of the point"
   },
   {
    "name": "MU",
    "unit": "Pa s",
    "source": "dynamic viscosity, in scientific notation",
-   "definition": "docs/definitions/the-run-block.md#mu"
+   "definition": "docs/definitions/the-run-block.md#mu",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "dynamic viscosity, in scientific notation"
   },
   {
    "name": "SREF",
    "unit": "m^2",
    "source": "reference area",
-   "definition": "docs/definitions/the-run-block.md#sref"
+   "definition": "docs/definitions/the-run-block.md#sref",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "reference area"
   },
   {
    "name": "CREF",
    "unit": "m",
    "source": "reference chord",
-   "definition": "docs/definitions/the-run-block.md#cref"
+   "definition": "docs/definitions/the-run-block.md#cref",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "reference chord"
   },
   {
    "name": "BREF",
    "unit": "m",
    "source": "reference span",
-   "definition": "docs/definitions/the-run-block.md#bref"
+   "definition": "docs/definitions/the-run-block.md#bref",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "reference span"
   },
   {
    "name": "XMOM",
    "unit": "m",
    "source": "moment reference point x, mesh frame",
-   "definition": "docs/definitions/the-run-block.md#xmom"
+   "definition": "docs/definitions/the-run-block.md#xmom",
+   "frame": "mesh",
+   "sign": "positive along +x",
+   "quantity": "moment reference point x, mesh frame"
   },
   {
    "name": "YMOM",
    "unit": "m",
    "source": "moment reference point y, mesh frame",
-   "definition": "docs/definitions/the-run-block.md#ymom"
+   "definition": "docs/definitions/the-run-block.md#ymom",
+   "frame": "mesh",
+   "sign": "positive along +y",
+   "quantity": "moment reference point y, mesh frame"
   },
   {
    "name": "ZMOM",
    "unit": "m",
    "source": "moment reference point z, mesh frame",
-   "definition": "docs/definitions/the-run-block.md#zmom"
+   "definition": "docs/definitions/the-run-block.md#zmom",
+   "frame": "mesh",
+   "sign": "positive along +z",
+   "quantity": "moment reference point z, mesh frame"
   },
   {
    "name": "FIRST_STEP",
    "unit": "-",
    "source": "first step of the averaging window, 1-based",
-   "definition": "docs/definitions/the-run-block.md#first-step"
+   "definition": "docs/definitions/the-run-block.md#first-step",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "first step of the averaging window, 1-based"
   },
   {
    "name": "LAST_STEP",
    "unit": "-",
    "source": "last step of the averaging window, inclusive",
-   "definition": "docs/definitions/the-run-block.md#last-step"
+   "definition": "docs/definitions/the-run-block.md#last-step",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "last step of the averaging window, inclusive"
   },
   {
    "name": "STEPS",
    "unit": "-",
    "source": "steps in the averaging window",
-   "definition": "docs/definitions/the-run-block.md#steps"
+   "definition": "docs/definitions/the-run-block.md#steps",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "steps in the averaging window"
   },
   {
    "name": "WINDOW_REVS",
    "unit": "-",
    "source": "clock rotor revolutions the window spans",
-   "definition": "docs/definitions/the-run-block.md#window-revs"
+   "definition": "docs/definitions/the-run-block.md#window-revs",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "clock rotor revolutions the window spans"
   },
   {
    "name": "WINDOW_PASSAGES",
    "unit": "-",
    "source": "clock rotor blade passages the window spans",
-   "definition": "docs/definitions/the-run-block.md#window-passages"
+   "definition": "docs/definitions/the-run-block.md#window-passages",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "clock rotor blade passages the window spans"
   }
  ],
  "frames": {

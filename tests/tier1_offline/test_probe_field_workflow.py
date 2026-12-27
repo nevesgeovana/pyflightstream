@@ -345,7 +345,21 @@ def test_p0430_a_stray_blank_line_in_a_survey_file_is_named_as_one(tmp_path):
 
 
 def _check_field_blocks(fields):
+    import json
+    import re
+
     from pyflightstream.post._run_block import run_block_columns
+
+    doc = json.loads((fields.parent / "products.json").read_bytes())
+
+    def check_variables(path, names):
+        product = doc["products"][path.relative_to(fields.parent).as_posix()]
+        kind = product.get("column_kind", product.get("kind"))
+        columns = doc["kinds"][kind]["columns"]
+        assert [column["name"] for column in columns] == names
+        for column in columns:
+            assert column["unit"] != "as exported", column
+            assert column["sign"] and "frame" in column
 
     for path in fields.glob("*.dat"):
         if ".inflow" in path.name:
@@ -355,7 +369,13 @@ def _check_field_blocks(fields):
         ]
         assert [line.split("=")[0].split()[1] for line in records] == list(run_block_columns())
         assert records[0] == 'DATASETAUXDATA POL="7001"'
+        variables = next(
+            line for line in path.read_text().splitlines() if line.startswith("VARIABLES")
+        )
+        check_variables(path, re.findall(r'"([^"]+)"', variables))
     for path in fields.glob("*.vtk"):
         lines = path.read_text().splitlines()
         assert f"FIELD FieldData {len(run_block_columns())}" in lines
         assert lines[lines.index("POL 1 1 string") + 1] == "7001"
+        arrays = [line.split()[1] for line in lines if line.startswith(("SCALARS ", "VECTORS "))]
+        check_variables(path, ["X", "Y", "Z", *arrays])

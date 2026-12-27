@@ -113,6 +113,8 @@ def cn_slope_rows(
         )
     count = after_run_block(columns)
     if count:
+        # This file carries the measured J in the existing J slot. Every
+        # other condition shared by the contributing rows keeps its value.
         blocks = [
             {name: _the_value_or_na(groups[j], name) for name in columns[:count]}
             for j in sorted(groups)

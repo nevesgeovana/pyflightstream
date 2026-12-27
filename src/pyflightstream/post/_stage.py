@@ -54,6 +54,7 @@ from pyflightstream.cases.corrections import CalibrationError
 from pyflightstream.cases.windows import AZIMUTHAL
 from pyflightstream.cases.workflows import ROTORS_KEY
 from pyflightstream.post._block_scope import collecting_blocks
+from pyflightstream.post._file_kinds import state_written_columns
 from pyflightstream.post._manifest_schema import (
     MANIFEST_SCHEMA_VERSION,
     manifest_notes,
@@ -821,6 +822,7 @@ def write_manifest(out: Path, manifest: Mapping[str, Any], merge: ManifestMerge 
             held = (on_disk or {}).get(section)
             if isinstance(held, Mapping) and isinstance(document.get(section), Mapping):
                 document[section] = {**held, **document[section]}
+        state_written_columns(out, document)
         text = json.dumps(document, indent=1) + "\n"
         try:
             _textio.write_text(staged, text)
