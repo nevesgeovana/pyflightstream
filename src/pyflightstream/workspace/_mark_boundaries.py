@@ -78,6 +78,10 @@ EVIDENCE_GATED: frozenset[str] = frozenset(
         "SET_BASE_REGION_TRAILING_EDGES",
         "SURFACE_COMBINE",
         "SURFACE_RENAME",
+        "CREATE_NEW_INLET",
+        "CREATE_NEW_OUTLET",
+        "REMESH_INLET",
+        "REMESH_OUTLET",
     }
 )
 """Marking commands requiring verified evidence; session and mesh import are excluded."""
@@ -393,7 +397,13 @@ def _renamed_declarations(declarations, before, after):
         )
         for entry in declarations.trailing_edges
     )
-    return declarations.model_copy(update={"base_regions": bases, "trailing_edges": trailing})
+    ports = tuple(
+        port.model_copy(update={"boundary": names.get(port.boundary, port.boundary)})
+        for port in declarations.ports
+    )
+    return declarations.model_copy(
+        update={"base_regions": bases, "trailing_edges": trailing, "ports": ports}
+    )
 
 
 def _awaiting(script: Script) -> tuple[str, ...]:
@@ -475,6 +485,23 @@ def _plan_mark_boundaries(
     declarations, pending, sets, nodes, inputs, steps, names, faces = _emit_marking(
         script, prepared, inputs, work, routes, import_path=prepared.preview_path(work), say=say
     )
+    # A raw FSI import creates its ports at row velocity during setup. Only
+    # the standalone marking pass needs a nonzero value to save with the mesh.
+    if declarations.ports:
+        from pyflightstream.cases.workflows._geometry import _emit_port
+
+        declarations = declarations.model_copy(
+            update={
+                "ports": tuple(p.model_copy(update={"velocity": 1.0}) for p in declarations.ports)
+            }
+        )
+        for index, port in enumerate(declarations.ports, 1):
+            if port.boundary not in names:
+                raise InputArtifactError(
+                    f"{sidecar}: [ports.{port.port}] lost {port.boundary!r} in a base merge. "
+                    "Choose a boundary retained in the saved model."
+                )
+            _emit_port(None, script, port, index, names.index(port.boundary) + 1)
     if prepared.declared is not None:
         pending[str(prepared.preview_path(work))] = prepared.obj.read_bytes()
     say("rendering the marking script")
@@ -949,6 +976,7 @@ def _publish_record(plan, outcome, summary, package_version):
     saved = plan.work / plan.outputs[0].name
     script = plan.work / plan.outputs[2].name
     inventory = plan.work / plan.outputs[1].name
+    count = len(plan.declarations.ports)
     _textio.write_text(
         inventory,
         "\n".join(
@@ -960,7 +988,8 @@ def _publish_record(plan, outcome, summary, package_version):
                 f"marked_by = {json.dumps(plan.outputs[4].name)}",
             )
         )
-        + "\n",
+        + "\n"
+        + (f"marked_port_count = {count}\n" if count else ""),
     )
     record = {
         "schema_version": 1,
@@ -978,6 +1007,10 @@ def _publish_record(plan, outcome, summary, package_version):
         "fsm_sha256": file_sha256(saved),
         "read_back": summary,
     }
+    if plan.declarations.ports:
+        record["ports"] = [
+            port.model_dump(mode="json", exclude_none=True) for port in plan.declarations.ports
+        ]
     _textio.write_json(plan.work / plan.outputs[4].name, record)
     _promote(plan)
     return record
@@ -1241,6 +1274,13 @@ def _bind_fsi_marking(case):
 
     source, sidecar, declarations, spec, names, _ = _marking_inputs(case.geometry)
     _node_routes(sidecar, declarations, spec)
+    if declarations.ports:
+        after = list(names)
+        for op in spec.operations:
+            if op.op == "rename" and op.surface in after:
+                after[after.index(op.surface)] = op.to
+        ports = _renamed_declarations(declarations, names, after).ports
+        case = case.model_copy(update={"solver": case.solver._with_ports(ports)})
     case = case.model_copy(
         update={
             "inventory": tuple(names),

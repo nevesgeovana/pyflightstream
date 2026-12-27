@@ -386,7 +386,7 @@ A cell carries a number, a word, `true` or `false`, or a list of names
 separated by commas. It cannot carry a table, whose own pairs would need the
 cell's slash and whose records its comma, so the table-valued keys
 (`airfoil_separation`, `axial_vortex_separation`, `bulk_separation`,
-`cylindrical_bulk_separation`, `stratford_bulk_separation`, `ports`,
+`cylindrical_bulk_separation`, `stratford_bulk_separation`,
 `trailing_edge_types`, `actuator_operations`, `base_region_operations` and
 `unsteady_solver_actions`) are a preset's only, and a row naming one is refused
 with that list. A key named by a run type and by the setup at once is refused as

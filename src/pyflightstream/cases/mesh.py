@@ -5,7 +5,7 @@ Pipeline role: describes the geometry side of a case. :class:`MeshImport` and
 :class:`MeshOperation` the operations applied to it; :class:`TrailingEdgeMarking`
 how its trailing edges are found; :class:`RawMeshConditions` the boundary
 conditions a raw mesh's sidecar declares; and :class:`BaseRegionOperation` and
-:class:`PortBoundary` the base regions and the ports a setup declares.
+:class:`PortBoundary` the base regions and the ports a geometry declares.
 
 The package root re-exports these models (AD-16). This module imports the shared
 configuration error from reference_blocks and never the package root;
@@ -487,6 +487,7 @@ class BoundaryDeclarations(BaseModel):
     trailing_edges: tuple[BoundaryTrailingEdge, ...] = ()
     base_regions: tuple[BoundaryBaseRegion, ...] = ()
     no_trailing_edges: bool = False
+    ports: tuple[PortBoundary, ...] = ()
 
 
 class RadialBoundaryMesh(BaseModel):
@@ -606,7 +607,7 @@ class PortBoundary(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
-    #: Geometry-sidecar port identity selected by the setup.
+    #: Name of this port in the boundaries file.
     port: str | None = Field(default=None, min_length=1)
     #: Physical role of the selected port, independent of its geometric identity.
     kind: Literal["inlet", "outlet"] | None = None
@@ -614,7 +615,7 @@ class PortBoundary(BaseModel):
     velocity_variable: str | None = Field(default=None, pattern=r"^[A-Z][A-Z0-9_]*$")
     #: Optional MATRIX key naming a profile under inputs/profiles; no profile when omitted.
     profile_variable: str | None = Field(default=None, pattern=r"^[A-Z][A-Z0-9_]*$")
-    #: Resolved exact surface name; workspace setups use port instead of declaring this value.
+    #: Exact surface name in the boundaries file.
     boundary: str | None = Field(default=None, min_length=1)
     #: Resolved signed velocity in simulation units; the workspace reads its MATRIX variable.
     velocity: float | None = None
@@ -636,13 +637,47 @@ class PortBoundary(BaseModel):
             )
         if self.port is not None and self.kind is None:
             raise InputValueError(
-                "a setup port requires kind = inlet or outlet. State kind as inlet or outlet."
+                "a geometry port requires kind = inlet or outlet. State kind as inlet or outlet."
             )
         if self.port is None and (self.boundary is None or self.velocity is None):
             raise InputValueError(
                 "a port requires a geometry identity or a resolved boundary and velocity"
             )
         return self
+
+
+def declared_ports(data: Mapping[str, object], families: Sequence[str]) -> tuple[PortBoundary, ...]:
+    """Read the ordered [ports.<name>] tables against the geometry's surface inventory."""
+    entries = data.get("ports", {})
+    if not isinstance(entries, dict):
+        raise InputValueError("Write one [ports.<name>] table per inlet or outlet.")
+    ports = []
+    seen: set[str] = set()
+    for name, table in entries.items():
+        if not isinstance(table, dict) or not table.get("boundary"):
+            raise InputValueError(
+                f"[ports.{name}] needs a boundary and kind. Write [ports.{name}] followed by "
+                'boundary = "Inlet" and kind = "inlet".'
+            )
+        if {"port", "velocity", "profile", "profile_sha256"} & table.keys():
+            raise InputValueError(
+                f"[ports.{name}] takes velocity_variable and profile_variable. "
+                "State values in MATRIX."
+            )
+        surface = table["boundary"]
+        if surface not in families or families.count(surface) != 1:
+            raise InputValueError(
+                f"[ports.{name}] needs one exact boundary from {list(families)}, got {surface!r}."
+            )
+        if surface in seen:
+            raise InputValueError(f"boundary {surface!r} assigned to two ports. Declare it once.")
+        seen.add(surface)
+        values = {"velocity_variable": f"{name.upper()}_VELOCITY", **table}
+        port = PortBoundary(port=name, **values)
+        if not port.velocity_variable:
+            raise InputValueError(f"[ports.{name}] needs a velocity_variable. Name its MATRIX key.")
+        ports.append(port)
+    return tuple(ports)
 
 
 class WakeTerminationMarking(BaseModel):
@@ -674,8 +709,6 @@ class RawMeshConditions(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    #: Stable geometric port identities mapped to exact surface names after import renames.
-    ports: dict[str, str] = Field(default_factory=dict)
     trailing_edges: TrailingEdgeMarking | None = None
     wake_termination: Literal["auto"] | tuple[str, ...] | WakeTerminationMarking | None = None
     base_regions: Literal["auto"] | None = None
