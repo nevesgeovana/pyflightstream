@@ -89,6 +89,16 @@ _LOG_COLUMNS = (
 )
 
 
+class ModalProgram(BaseModel):
+    """Registered identity and the user's configuration of an external modal program."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    version: str = Field(min_length=1)
+    settings: dict[str, object]
+    density: float | None = Field(default=None, gt=0.0)
+
+
 class ExternalStructure(BaseModel):
     """A resolved external structural program, as the plan hashed it (FR-1090, FR-1095).
 
@@ -136,7 +146,8 @@ class ExternalStructure(BaseModel):
     arguments: list[str] = Field(default_factory=list)
     structural_nodes: str
     structural_nodes_sha256: str
-    node_count: int = Field(ge=1)
+    node_count: int = Field(ge=0)
+    modal: ModalProgram | None = Field(default=None, exclude_if=lambda value: value is None)
     inputs: dict[str, str] = Field(default_factory=dict)
     inputs_sha256: dict[str, str] = Field(default_factory=dict)
     outputs: list[str] = Field(default_factory=list)
@@ -162,6 +173,8 @@ class ExternalStructure(BaseModel):
     @model_validator(mode="after")
     def _separate_inputs_and_outputs(self) -> ExternalStructure:
         """Refuse output aliases of an input before the step removes stale outputs."""
+        if self.modal is None and self.node_count < 1:
+            raise FsiInputError("The structural node count must be positive.")
         inputs = {one_file_key(name) for name in self.inputs}
         overlap = [name for name in self.outputs if one_file_key(name) in inputs]
         if overlap:
@@ -177,6 +190,17 @@ class ExternalStructure(BaseModel):
         paths for pre-run source revalidation; the execution manifest separately
         retains the executable location needed by the local structural callback.
         """
+        if self.modal is not None:
+            return {
+                "mode": "external",
+                "route": "Direct RIGID",
+                "interface": "modal",
+                "version": self.modal.version,
+                "source": Path(self.source).name if portable else self.source,
+                "source_sha256": self.source_sha256,
+                "executable_sha256": self.executable_sha256,
+                "inputs_sha256": dict(self.inputs_sha256),
+            }
         return {
             "mode": "external",
             "route": "B: SET_AEROELASTIC_STRUCTURAL_EXECUTION_COMMAND -> pyfs-fsi external",

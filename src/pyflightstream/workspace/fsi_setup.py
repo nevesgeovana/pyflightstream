@@ -59,7 +59,10 @@ class FsiSetupError(PyflightstreamError, ValueError):
     """An FSI artifact cannot define an admissible existing beam model."""
 
 
-FSI_TEMPLATE = """# Synthetic solid-section example; no native coupled validation is implied.
+FSI_TEMPLATE = """# For an external modal program replace this example with mode = "external",
+# [external] program = "modal", inputs and [external.settings] (see fsi-external).
+# Register the installation in inputs/structural_programs.toml.
+# Synthetic solid-section example; no native coupled validation is implied.
 mode = "calculated"
 material = "ti-6al-4v-grade5-annealed"
 

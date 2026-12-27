@@ -13,7 +13,7 @@ from __future__ import annotations
 import hashlib
 import tomllib
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -22,6 +22,7 @@ from pyflightstream.fsi.errors import FsiInputError
 from pyflightstream.fsi.external import (
     STEP_NAMES,
     ExternalStructure,
+    ModalProgram,
     count_structural_nodes,
     step_name_collisions,
 )
@@ -51,6 +52,15 @@ class _ExternalTable(BaseModel):
     timeout_s: float = Field(default=3600.0, gt=0.0)
 
 
+class _ModalTable(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    program: str = Field(min_length=1)
+    inputs: list[str]
+    settings: dict[str, Any]
+    timeout_s: float = Field(default=3600.0, gt=0.0)
+
+
 class _CouplingTable(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
@@ -76,7 +86,7 @@ class ExternalFsiInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     mode: Literal["external"]
-    external: _ExternalTable
+    external: _ExternalTable | _ModalTable
     coupling: _CouplingTable
 
 
@@ -135,6 +145,31 @@ def _refuse_the_beam_keys(source: Path, data: dict[str, object]) -> None:
         )
 
 
+def _modal_settings(table: _ModalTable, staged: dict[str, str]) -> dict[str, Any]:
+    settings = table.settings
+    for group, value in settings.items():
+        if group in ("aero", "output"):
+            keys = ", ".join(f"{group}.{key}" for key in value) if isinstance(value, dict) else ""
+            raise FsiExternalSetupError(
+                f"Remove external.settings.{group} ({keys}). The package supplies the SI "
+                "grid in the global frame, force_scale = 1.0, the basis, log, state and "
+                "FSIDisp.txt with three columns."
+            )
+        if not isinstance(value, dict):
+            raise FsiExternalSetupError(f"external.settings.{group} must be a table.")
+    runtime = settings.get("runtime", {})
+    for key, fixed in (("load_file", "fsi_nodal_loads.txt"), ("iteration_source", "header")):
+        if key in runtime:
+            raise FsiExternalSetupError(f"Remove runtime.{key}. The package sets it to {fixed}.")
+    for key in ("op2", "punch", "coords", "mass_distribution"):
+        structural = settings.get("structural", {})
+        if key in structural and structural[key] not in list(staged):
+            raise FsiExternalSetupError(
+                f"structural.{key}: declare {structural[key]!r} by staged name in inputs."
+            )
+    return settings
+
+
 def resolve_external_fsi(path: str | Path) -> ExternalStructure:
     """Read, check and hash an external FSI input (FR-1090, FR-1093, FR-1095).
 
@@ -176,12 +211,29 @@ def resolve_external_fsi(path: str | Path) -> ExternalStructure:
             "couples one family, the wing fed by one section distribution, as the beam's "
             "fixed-wing route does; name one."
         )
-    executable = _under(root, spec.external.executable, what="executable", source=source)
-    nodes = _under(root, spec.external.structural_nodes, what="structural_nodes", source=source)
-    try:
-        node_count = count_structural_nodes(nodes)
-    except FsiInputError as error:
-        raise FsiExternalSetupError(f"{source}: structural_nodes: {error}") from error
+    table = spec.external
+    modal = None
+    if isinstance(table, _ModalTable):
+        from pyflightstream.workspace.structural_programs import resolve_program
+
+        try:
+            executable, version = resolve_program(root.parent, table.program)
+        except ValueError as error:
+            raise FsiExternalSetupError(f"{source}: {error}") from error
+        arguments = ["run", "--config", "modal.yaml"]
+        outputs: list[str] = []
+        nodes_name = nodes_digest = ""
+        node_count = 0  # The plan binds the surface when it resolves the OBJ.
+    else:
+        executable = _under(root, table.executable, what="executable", source=source)
+        nodes = _under(root, table.structural_nodes, what="structural_nodes", source=source)
+        try:
+            node_count = count_structural_nodes(nodes)
+        except FsiInputError as error:
+            raise FsiExternalSetupError(f"{source}: structural_nodes: {error}") from error
+        nodes_name, nodes_digest = str(nodes), _digest(nodes)
+        arguments = list(table.arguments)
+        outputs = list(table.outputs)
     inputs: dict[str, str] = {}
     digests: dict[str, str] = {}
     for stated in spec.external.inputs:
@@ -193,19 +245,22 @@ def resolve_external_fsi(path: str | Path) -> ExternalStructure:
             )
         inputs[found.name] = str(found)
         digests[found.name] = _digest(found)
-    _refuse_the_declared_names(source, list(inputs), list(spec.external.outputs))
+    _refuse_the_declared_names(source, list(inputs), outputs)
+    if isinstance(table, _ModalTable):
+        modal = ModalProgram(version=version, settings=_modal_settings(table, inputs))
     return ExternalStructure(
         source=str(source),
         source_sha256=hashlib.sha256(raw).hexdigest(),
         executable=str(executable),
         executable_sha256=_digest(executable),
-        arguments=list(spec.external.arguments),
-        structural_nodes=str(nodes),
-        structural_nodes_sha256=_digest(nodes),
+        arguments=arguments,
+        structural_nodes=nodes_name,
+        structural_nodes_sha256=nodes_digest,
         node_count=node_count,
+        modal=modal,
         inputs=inputs,
         inputs_sha256=digests,
-        outputs=list(spec.external.outputs),
+        outputs=outputs,
         timeout_s=spec.external.timeout_s,
         families=list(spec.coupling.families),
         max_iterations=spec.coupling.max_iterations,
