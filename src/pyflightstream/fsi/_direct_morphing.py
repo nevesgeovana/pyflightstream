@@ -82,7 +82,12 @@ def read_aero_nodes(path: str | Path) -> np.ndarray:
 
 
 def _aero_rows(text: str, name: str) -> np.ndarray:
-    """Validate the complete declared table before exposing any vertex positions."""
+    """Return the positions from the checked table."""
+    return _aero_table(text, name)[:, :3]
+
+
+def _aero_table(text: str, name: str) -> np.ndarray:
+    """Check every position, normal and force before returning the aerodynamic table."""
     count = re.search(r"Total elastic aerodynamic nodes:\s*(\d+)", text)
     lines = text.splitlines()
     header = next(
@@ -114,7 +119,7 @@ def _aero_rows(text: str, name: str) -> np.ndarray:
             raise FsiInputError(
                 f"{name} line {number} is not {AERO_NODE_COLUMNS} finite numbers. {remedy}"
             )
-        rows.append(values[:3])
+        rows.append(values)
     if len(rows) != int(count[1]):
         raise FsiInputError(
             f"{name} declares {count[1]} aerodynamic nodes but holds {len(rows)} rows. {remedy}"
