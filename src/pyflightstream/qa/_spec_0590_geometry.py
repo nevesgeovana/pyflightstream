@@ -3,8 +3,12 @@
 Pipeline role: registers self-contained geometry evidence instruments.
 """
 
+from pathlib import Path
+
+from pyflightstream.qa._spec_0400_gapkit import _wing_file
 from pyflightstream.qa._spec_kit import _emit, _named_frame, _seq, _spec
 from pyflightstream.qa.probes import fsm_changed, fsm_gained
+from pyflightstream.script import Script
 
 __all__: list[str] = []
 
@@ -58,4 +62,19 @@ _spec(
     save_state=True,
     assert_effect=fsm_gained("0.5511", "0.1", "0.2", strict=False),
     effect_note="the changed saved state carries the distinctive frame translation",
+)
+
+
+def _import_mesh(script: Script, workdir: Path) -> None:
+    path = _wing_file(workdir, name="PYFS_IMPORT_WING")
+    script.emit("IMPORT", "METER", "STL", path, clear=True)
+
+
+_spec(
+    command="IMPORT",
+    prelude=_emit("NEW_SIMULATION"),
+    build_target=_import_mesh,
+    save_state=True,
+    assert_effect=fsm_gained("PYFS_IMPORT_WING", strict=False),
+    effect_note="the imported synthetic wing name appears in the changed saved state",
 )

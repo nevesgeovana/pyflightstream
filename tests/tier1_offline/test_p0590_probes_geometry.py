@@ -17,6 +17,7 @@ from pyflightstream.run import ExecutionResult
         ("ROTATE_COORDINATE_SYSTEM", "frame rotated"),
         ("SET_COORDINATE_SYSTEM_NAME", "PYFS_RENAMED_FRAME"),
         ("TRANSLATE_COORDINATE_SYSTEM", "0.5511 0.1 0.2"),
+        ("IMPORT", "PYFS_IMPORT_WING"),
     ],
 )
 def test_p0590_frame_probe_builds_and_observes_change(tmp_path, command, after):
@@ -47,3 +48,17 @@ def test_p0590_frame_probe_builds_and_observes_change(tmp_path, command, after):
     assert spec.assert_effect(artifacts) is False
     after_file.write_text(after + "\n", encoding="utf-8")
     assert spec.assert_effect(artifacts) is True
+
+
+def test_p0590_geometry_catalog_completeness():
+    commands = {
+        "DELETE_COORDINATE_SYSTEM",
+        "DUPLICATE_COORDINATE_SYSTEM",
+        "MIRROR_COORDINATE_SYSTEM",
+        "NORMALIZE_COORDINATE_SYSTEM",
+        "ROTATE_COORDINATE_SYSTEM",
+        "SET_COORDINATE_SYSTEM_NAME",
+        "TRANSLATE_COORDINATE_SYSTEM",
+        "IMPORT",
+    }
+    assert commands <= PROBE_SPECS.keys()
