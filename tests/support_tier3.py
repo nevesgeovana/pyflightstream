@@ -561,7 +561,7 @@ def render(matrix: Path) -> tuple[int, dict[str, str]]:
             rendered[stem] = portable(script.render())
         return plan
 
-    # THE ACTIVITY LOG GOES TO A THROWAWAY FOLDER (GEO-060 M5). The planner's
+    # THE ACTIVITY LOG GOES TO A THROWAWAY FOLDER. The planner's
     # stages log under ``<root>/logs`` unless an activity folder is already
     # active, and the root here is this committed folder, so every offline
     # render appended ``logs/activity.log(.jsonl)`` into the source tree. A

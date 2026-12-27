@@ -610,7 +610,7 @@ def _schedule_campaign_case(state: _CampaignState) -> None:
         state.already = [_job_run_id(state.campaign, state.case)]
         # Use points_ran to identify completed points within a swept job.
         # The job id alone cannot prove completion of points added to the sweep
-        # after the recorded run (GEO-047-C05).
+        # after the recorded run.
         remaining = [
             point for point in state.case_points if point_name(state.case, point) not in ran
         ]

@@ -125,7 +125,7 @@ def _declared_outputs(record: RunRecord) -> list[str]:
     collector that re-read the matrix would read whatever the matrix says
     NOW, and a matrix edited between the submission and the collection is
     exactly the shape that made a recorded REmi of 11.7716754 read back as
-    99.0 in a regenerated product (GEO-039-F02). The submission block
+    99.0 in a regenerated product. The submission block
     carries what was declared at the moment the job was handed over.
     """
     submission = record.submission or {}

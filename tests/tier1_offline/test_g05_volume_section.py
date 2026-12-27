@@ -236,7 +236,7 @@ def test_g05_a_volume_file_with_no_section_of_its_pproc_to_export_is_refused():
 
 
 def test_g05_a_raw_delete_before_an_explicit_native_volume_export_is_refused():
-    """GEO-060 M1 / Q4 RAISE-04: the refusal workflows.py still makes keeps its test.
+    """M1 / Q4 RAISE-04: the refusal workflows.py still makes keeps its test.
 
     A row that explicitly names the native volume file while a raw line deletes a
     section before the export is refused naming the raw delete, never exported

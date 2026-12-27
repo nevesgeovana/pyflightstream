@@ -702,7 +702,6 @@ def test_p0420_docs_clean_one_architecture_page():
 _ESTATE_GEOMETRY = re.compile("xpr" + "op", re.IGNORECASE)
 _ESTATE_FOLDER = re.compile("Geo" + "verse(?=[A-Z])")
 _ESTATE_NUMBER = re.compile(r"\bGEO" + r"-(?=\d|ART\b|XXX\b)")
-_ARCHIVE_LOCATOR = "GEO" + "-106-PYFLIGHTSTREAM-INTERNAL-REPORTS"
 
 #: True exceptions: a path and why it keeps a folder name or an identifier. No
 #: exception covers the geometry name.
@@ -739,100 +738,16 @@ _ESTATE_EXCEPTIONS = {
 #: A committed report and its record, never edited, excepted by their shared prefix.
 _ESTATE_REPORT_PAIR = "reports/physics/PHY-26124_2026-10-16_"
 
-#: TEMPORARY: owned by a lane in work. Remove each path after that lane merges.
-_ESTATE_OWNED_BY_A_LANE = (
-    "src/pyflightstream/cases/workflows/_vocabulary.py",
-    "src/pyflightstream/post/_sim.py",
-    "src/pyflightstream/post/_tables.py",
-    "src/pyflightstream/post/provenance.py",
-    "src/pyflightstream/post/qsteady_noise.py",
-    "src/pyflightstream/qa/references/PHY-01.yaml",
-    "src/pyflightstream/qa/references/PHY-02.yaml",
-    "src/pyflightstream/qa/references/PHY-05.yaml",
-    "src/pyflightstream/qa/references/PHY-06.yaml",
-    "src/pyflightstream/qa/references/pressure-drag/PHY-01.yaml",
-    "src/pyflightstream/qa/references/pressure-drag/PHY-02.yaml",
-    "src/pyflightstream/qa/references/pressure-drag/PHY-05.yaml",
-    "src/pyflightstream/qa/references/pressure-drag/PHY-06.yaml",
-    "src/pyflightstream/run/_actions_counter.py",
-    "src/pyflightstream/run/_campaign.py",
-    "src/pyflightstream/run/_collect_notes.py",
-    "src/pyflightstream/run/_executors.py",
-    "src/pyflightstream/run/_points.py",
-    "src/pyflightstream/run/_sweep.py",
-    "src/pyflightstream/run/records.py",
-    "src/pyflightstream/workspace/__init__.py",
-    "src/pyflightstream/workspace/_mark_boundaries.py",
-)
-
-#: TEMPORARY: comments and records outside the files of the lane that widened
-#: this guard, still to be cleaned.
-_ESTATE_NOT_YET_CLEANED = (
-    "pyproject.toml",
-    "scripts/arch_metrics.py",
-    "src/pyflightstream/results/tables.py",
-    "src/pyflightstream/script/_ledger_tables.py",
-    "tests/requirements_l3.csv",
-    "tests/support_tier3.py",
-    "tests/tier1_offline/_workflow_docs.py",
-    "tests/tier1_offline/conftest.py",
-    "tests/tier1_offline/fixtures/pfs2119_016_delete_surfaces_ids_2026-10-16.md",
-    "tests/tier1_offline/test_conventions.py",
-    "tests/tier1_offline/test_g05_volume_section.py",
-    "tests/tier1_offline/test_goal022_translate.py",
-    "tests/tier1_offline/test_matrix_run.py",
-    "tests/tier1_offline/test_p0320_console.py",
-    "tests/tier1_offline/test_p0320_e2_noise_emission.py",
-    "tests/tier1_offline/test_p0320_fx1_restore_archive.py",
-    "tests/tier1_offline/test_p0320_records.py",
-    "tests/tier1_offline/test_p0330_docb_docstrings.py",
-    "tests/tier1_offline/test_p0330_rows_and_homes.py",
-    "tests/tier1_offline/test_p0340_run_usability.py",
-    "tests/tier1_offline/test_post_products.py",
-    "tests/tier1_offline/test_post_superfile.py",
-    "tests/tier1_offline/test_probe_positions.py",
-    "tests/tier1_offline/test_probes_planar.py",
-    "tests/tier1_offline/test_tier3_offline.py",
-    "tests/tier1_offline/test_unsteady_actions.py",
-    "tests/tier1_offline/test_workflows.py",
-    "tests/tier1_offline/test_workspace.py",
-    "tools/shipped_surface.conf",
-)
-
-#: Paths that cite an archived report by the locator the command schema accepts.
-#: Only that one string is passed over; any other folder or identifier fails.
-_ESTATE_ARCHIVE_CITATIONS = (
-    "scripts/build_command_coverage.py",
-    "src/pyflightstream/commands/_schema.py",
-    "src/pyflightstream/commands/actuators.yaml",
-    "src/pyflightstream/commands/advanced_settings.yaml",
-    "src/pyflightstream/commands/aeroelastic_coupling.yaml",
-    "src/pyflightstream/commands/boundary_conditions.yaml",
-    "src/pyflightstream/commands/motion_definitions.yaml",
-    "src/pyflightstream/commands/probe_points.yaml",
-    "src/pyflightstream/commands/solver_analysis.yaml",
-    "src/pyflightstream/commands/solver_export.yaml",
-    "src/pyflightstream/commands/solver_settings.yaml",
-    "src/pyflightstream/commands/surface_sections.yaml",
-    "src/pyflightstream/commands/unsteady_solver.yaml",
-    "tests/tier1_offline/test_command_db.py",
-    "tests/tier1_offline/test_p0390_r03.py",
-    "tests/tier1_offline/test_regression_workspace_inputs_setup.py",
-)
-
 
 def estate_leaks(sources):
     """Path, line number (0 is the path itself) and kind of each leak."""
-    passed_over = {*_ESTATE_EXCEPTIONS, *_ESTATE_OWNED_BY_A_LANE, *_ESTATE_NOT_YET_CLEANED}
     leaks = []
     for name, text in sources:
         for number, line in enumerate([name, *text.split("\n")]):
             if _ESTATE_GEOMETRY.search(line):
                 leaks.append((name, number, "geometry name"))
-            if name in passed_over or name.startswith(_ESTATE_REPORT_PAIR):
+            if name in _ESTATE_EXCEPTIONS or name.startswith(_ESTATE_REPORT_PAIR):
                 continue
-            if name in _ESTATE_ARCHIVE_CITATIONS:
-                line = line.replace(_ARCHIVE_LOCATOR, "")
             if _ESTATE_FOLDER.search(line):
                 leaks.append((name, number, "estate folder"))
             if _ESTATE_NUMBER.search(line):
@@ -846,16 +761,13 @@ def test_p0590_the_tracked_tree_names_nothing_private():
 
 def test_p0590_the_estate_guard_planted_controls():
     geometry, folder, number = "xpr" + "op", "Geo" + "verseCloud", "GEO" + "-123"
-    planted = f"{geometry}\n{folder}/file\n{number}\n{_ARCHIVE_LOCATOR}/reports/a.md"
+    planted = f"{geometry}\n{folder}/file\n{number}"
     kinds = [(line, kind) for _, line, kind in estate_leaks([("tools/new.py", planted)])]
     assert kinds == [
         (1, "geometry name"),
         (2, "estate folder"),
         (3, "estate identifier"),
-        (4, "estate identifier"),
     ]
-    cited = "src/pyflightstream/commands/actuators.yaml"
-    assert [line for _, line, _ in estate_leaks([(cited, planted)])] == [1, 2, 3]
     report = next(path for path in _ESTATE_EXCEPTIONS if path.startswith("reports/"))
     assert estate_leaks([(report, planted)]) == [(report, 1, "geometry name")]
     assert not estate_leaks([("README.md", "Geoverse Goddess, the public project name")])

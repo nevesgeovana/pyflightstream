@@ -422,7 +422,7 @@ def prov_document(record: RunRecord, sim_dir: Path) -> dict[str, object]:
         # If a file cannot be opened, retain its recorded provenance as for
         # an absent file; computing a digest must not abort the post stage.
         current = optional_file_sha256(path) if path.is_file() else None
-        # PFS-2038.01, GEO-039-F01: bind wasGeneratedBy to the digest recorded
+        # PFS-2038.01: bind wasGeneratedBy to the digest recorded
         # by the run. Current bytes may have been edited, repaired or re-exported
         # and must not be attributed to a run that did not produce them.
         changed = current is not None and recorded is not None and current != recorded

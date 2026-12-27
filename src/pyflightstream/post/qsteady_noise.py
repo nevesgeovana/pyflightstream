@@ -4,8 +4,8 @@ Pipeline role: the opt-in exploratory post model. The workspace writes observer
 signals, Gutin harmonics and reference comparisons, indexed by
 :func:`write_qsteady_noise_report`.
 QS-NOISE is exploratory: it carries no threshold and no gate, and the package
-does not wait on it. The module holds the model of route A of the scope (GEO-066
-section 2.6 part 5): reconstruct a blade's load against azimuth from the loads
+does not wait on it. The module holds the first of the
+models considered: reconstruct a blade's load against azimuth from the loads
 a ``qsteady_rotor`` wheel wrote at its clockings, and propagate it to an
 observer by a compact tonal model. The comparison with the solver's own
 acoustic signals of an ``unsteady_rotor`` run is report RPT-099.

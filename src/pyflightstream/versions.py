@@ -31,7 +31,9 @@ from pyflightstream._errors import PyflightstreamError
 
 __all__ = [
     "AmbiguousVersionAliasError",
+    "BUILD_TOKEN",
     "FsVersion",
+    "PRINTED_BUILD",
     "SETUP_RESET_LOG_PREFIXES",
     "UnknownVersionError",
     "known_versions",

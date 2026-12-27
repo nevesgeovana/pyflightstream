@@ -1035,7 +1035,7 @@ def _plotted_number(text: str | None) -> float:
 def plots_table_series(path: str | Path) -> tuple[tuple[str, ...], TimestepSeries]:
     """Read a written plots table back as the series its reductions are taken over.
 
-    THE TABLE'S OWN CLOCK WHEN IT STATES ONE (PFS-2038.04, GEO-039-F05).
+    THE TABLE'S OWN CLOCK WHEN IT STATES ONE (PFS-2038.04).
     The export writes one row per time step (the manual's paraphrase in the
     database entry for ``UNSTEADY_SOLVER_EXPORT_PLOTS``) and states the step
     it wrote in a ``Time-step`` column; the step axis is that column, so a

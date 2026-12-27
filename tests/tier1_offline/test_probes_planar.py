@@ -150,7 +150,7 @@ def test_coordinate_frame_helper_mirrors_the_frame_definition():
     assert "VECTOR_Z_X 1.0" in text
 
 
-# --- PFS-2038.07, GEO-039-F08: a non-finite coordinate reaches no file --------
+# --- PFS-2038.07: a non-finite coordinate reaches no file --------
 
 
 def test_goal019_bandd_a_nan_axis_is_refused_and_not_normalized():

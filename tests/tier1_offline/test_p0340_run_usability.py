@@ -1,7 +1,7 @@
 """Tier 1, 0.34.0: a selection is planned and run, and a second run says how to continue.
 
-Pipeline role: quality gate on the two run-usability items of the 0.34.0 scope (GEO-071,
-section 4.8), through ``pyflightstream.run.cli.main``.
+Pipeline role: quality gate on the two run-usability items of the 0.34.0 scope
+through ``pyflightstream.run.cli.main``.
 
 FR-326 (P0340-RUN-ONE-POINT): ``plan`` and ``run`` take ``--sims SIM [SIM ...]`` and
 ``--points POINT [POINT ...]``; only that selection is planned or run, the matrix file is not

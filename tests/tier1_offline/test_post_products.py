@@ -2340,11 +2340,11 @@ def test_p0550_an_end_of_input_at_the_question_confirms_nothing(monkeypatch):
     assert _confirmed_destruction(False) is False
 
 
-# --- GOAL-019 item 9: the Band D fixes of the GEO-039 triage ------------------
+# --- GOAL-019 item 9: the Band D fixes of the triage ------------------
 
 
 def test_goal019_bandd_changed_bytes_stop_claiming_the_run_that_did_not_write_them(tmp_path):
-    """PFS-2038.01, GEO-039-F01, and it is a false statement, not a wrong number.
+    """PFS-2038.01, and it is a false statement, not a wrong number.
 
     `_prov_document` preferred a fresh file digest whenever the file
     existed and then bound that entity to the original run through
@@ -2442,7 +2442,7 @@ def _restate_records(workspace, digests_by_run):
 
 
 def test_goal019_bandd_two_rotor_names_one_file_name_refuses_before_any_write(tmp_path):
-    """PFS-2038.03, GEO-039-F03. `A/B` and `A:B` both become `A_B`.
+    """PFS-2038.03. `A/B` and `A:B` both become `A_B`.
 
     The reviewer measured two writes reported and one file left, carrying
     the second rotor's identity. Silent replacement of a derived result
@@ -2487,7 +2487,7 @@ def test_goal019_bandd_rotor_names_that_differ_after_sanitizing_are_left_alone(t
 
 
 def test_goal019_bandd_a_reduction_reads_the_clock_the_export_states(tmp_path):
-    """PFS-2038.04, GEO-039-F05. Steps 101, 102, 103 are not 1, 2, 3.
+    """PFS-2038.04. Steps 101, 102, 103 are not 1, 2, 3.
 
     `plots_table_series` built steps 1..N even where the table carried an
     explicit `Time-step` column, so a window was labelled with row
@@ -2685,7 +2685,7 @@ def test_goal019_post_the_archiver_takes_one_flag_and_not_two(tmp_path):
 
 
 def test_goal019_record_a_job_writes_one_polar_row_per_point(tmp_path):
-    """GEO-047-C02: the headline feature produced a ONE-POINT polar.
+    """The headline feature produced a ONE-POINT polar.
 
     The job record reached the product stage whole, so `_sim_products`
     classified every point's outputs together and selected one loads file.

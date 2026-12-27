@@ -1,6 +1,6 @@
 """Tier 1: the writers of four record kinds archive the previous file (0.32.0).
 
-P0320-RESTORE-ARCHIVE. ``restore`` (GEO-066 2.3 item 1) serves ``storage_management.json``,
+P0320-RESTORE-ARCHIVE. ``restore`` serves ``storage_management.json``,
 ``post/<matrix>/products.json``, ``plan.json`` and ``additional.json`` too, but their
 writers never archived the file they rewrote, so a restore of those kinds had nothing
 to bring back but its own copies. Each test writes twice through the real writer and

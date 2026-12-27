@@ -1038,9 +1038,7 @@ def test_p0390_r03_without_the_files_every_output_is_that_of_0380(tmp_path):
         b"reports/RPT-030_what-an-unsteady-action-receives_2026-08-19.md",
         b"reports/RPT-041_script-action-reread-on-26123_2026-09-08.md",
     ):
-        captured[plan_name] = captured[plan_name].replace(
-            locator, b"GEO-106-PYFLIGHTSTREAM-INTERNAL-REPORTS/" + locator
-        )
+        captured[plan_name] = captured[plan_name].replace(locator, b"internal-reports/" + locator)
     captured[plan_name] = (
         captured[plan_name]
         .replace(

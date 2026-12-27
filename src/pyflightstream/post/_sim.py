@@ -428,7 +428,7 @@ def _resolve(
         # record alone decided it, and a first point that failed to state its
         # clock took the polar away from every other point of the sweep.
         window = window or next(iter(admitted.point_windows.values()))
-    # PFS-2038.03, GEO-039-F03. HERE, before the first product of this
+    # PFS-2038.03. HERE, before the first product of this
     # simulation is written, and not in the reduction loop where the first
     # colliding file has already been written over the second. Two aliases
     # that a file name cannot tell apart are refused for the whole

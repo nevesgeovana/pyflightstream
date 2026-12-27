@@ -3023,7 +3023,7 @@ def test_the_two_setup_models_store_the_name_and_the_line_they_validated():
     )
 
 
-# --- PFS-2038.06, GEO-039-F07: a collection that will refuse moves nothing ----
+# --- PFS-2038.06: a collection that will refuse moves nothing ----
 
 
 def test_goal019_bandd_a_collision_on_the_second_file_moves_neither(tmp_path):

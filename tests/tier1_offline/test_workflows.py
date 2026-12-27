@@ -6291,7 +6291,7 @@ def test_goal019_a_row_with_no_configuration_writes_no_comment():
 
 
 def test_goal019_warm_a_sweep_does_not_reset_the_physics_after_its_first_point():
-    """GEO-047-C01: a wrong number reaching a user silently, inside one script.
+    """A wrong number reaching a user silently, inside one script.
 
     The per-point call went through `solver_settings`, which emits its own
     default for every argument omitted, so a sweep whose setup states any
@@ -6343,7 +6343,7 @@ def test_goal019_warm_a_sweep_does_not_reset_the_physics_after_its_first_point()
 
 
 def test_goal019_watchdog_the_setup_can_state_the_margin_it_is_documented_to_state():
-    """GEO-047-C09: a documented override nobody could exercise.
+    """A documented override nobody could exercise.
 
     The settings model forbids extras and had no such field, so a setup
     stating the margin was REFUSED by name and every run was locked to
