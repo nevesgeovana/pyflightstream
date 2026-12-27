@@ -281,6 +281,8 @@ def _write_products(ctx, rows, strips, contexts):
             {**row, **contexts[str(row["POL"])], "POINT": row["POL"], "POL": ctx.sim_id}
             for row in records
         ]
+        # Each distribution and its strips describe one rotor. Its alias identifies
+        # the rotor when several distributions share the same sweep stem.
         path = ctx.target(ctx.out / "farfield" / f"{group}_rotor_sections_{spec.rotor}{suffix}.csv")
         path.parent.mkdir(parents=True, exist_ok=True)
         columns = tuple(dict.fromkeys(key for row in records for key in row if key != "STATUS")) + (

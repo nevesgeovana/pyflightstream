@@ -170,13 +170,8 @@ def _read(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-def test_p0550_the_post_names_the_merged_polar_a_skip_when_asked(tmp_path):
-    """Through the real post: off by default, then, asked, the named skip of 0.58.0.
-
-    The unsteady polar and the rotor tables the merged polar joined are replaced by the FAM
-    and group files, and the join of a group ACOEF file with the rotor groups' RCOEF files is
-    not yet defined: the post says so once, writes no file, and the manifest names the skip.
-    """
+def test_p0550_the_post_writes_the_merged_polar_when_asked(tmp_path):
+    """The option is silent by default and applies to each group when selected."""
     from pyflightstream.post.products import write_campaign_products
     from tests.tier1_offline.test_b01_frozen_solve import _post_workspace
 
@@ -194,18 +189,17 @@ def test_p0550_the_post_names_the_merged_polar_a_skip_when_asked(tmp_path):
             + '[products.rotate_columns]\nTILT = "STAR:NAC-Y"\n',
             encoding="utf-8",
         )
-    with pytest.warns(Warning, match="the merged polar is not written"):
-        write_campaign_products(workspace, matrix_stem="products", overwrite=True)
-    assert not list(folder.glob("*_merge.csv"))
+    write_campaign_products(workspace, matrix_stem="products", overwrite=True)
     manifest = json.loads((folder.parent / "products.json").read_text(encoding="utf-8"))
-    (key,) = [key for key in manifest["skipped"] if key.endswith("#merged_polar")]
-    assert "the merged polar is not written" in manifest["skipped"][key]
-    assert not [name for name in manifest["products"] if name.endswith("_merge.csv")]
+    for path in folder.glob("P*-*-ACOEF.csv"):
+        name = f"polars/{path.stem}_merge.csv"
+        assert name in manifest["products"]
+        assert "TILT" in _read(folder.parent / name)[0]
 
 
 def _context(tmp_path: Path, **products: object) -> SimpleNamespace:
     return SimpleNamespace(
-        pproc=SimpleNamespace(products=ProductsSpec(**products)),
+        pproc=SimpleNamespace(products=ProductsSpec.model_validate(products)),
         written_names={},
         skipped={},
         sim_id="7",
@@ -236,15 +230,19 @@ def test_p0550_the_product_is_off_and_silent_by_default(tmp_path):
 def _written_tables(tmp_path: Path, matrix_row: object, **products: object) -> SimpleNamespace:
     folder = tmp_path / "polars"
     folder.mkdir()
-    (folder / "P7_a_uns_avg.csv").write_text("POL,ALPHA,run_id\n7,-2,a\n7,0,b\n", encoding="utf-8")
-    (folder / "P7-PROP_rotor.csv").write_text(
-        "POL,ROTOR,CT_PROP\n7,PROP,0.22\n7,PROP,0.11\n", encoding="utf-8"
+    (folder / "P7-TOTAL-ACOEF.csv").write_text(
+        "POL,POINT_ID,ALPHA,GROUP\n7,1,-2,TOTAL\n7,2,0,TOTAL\n", encoding="utf-8"
+    )
+    (folder / "P7-PROP-RCOEF.csv").write_text(
+        "POL,POINT_ID,GROUP,CT\n7,2,PROP,0.22\n7,1,PROP,0.11\n", encoding="utf-8"
     )
     ctx = SimpleNamespace(
-        pproc=SimpleNamespace(products=ProductsSpec(merged_polar=True, **products)),
+        pproc=SimpleNamespace(
+            products=ProductsSpec.model_validate(dict(products, merged_polar=True))
+        ),
         written_names={
-            "polars/P7_a_uns_avg.csv": {"runs": ["a", "b"]},
-            "polars/P7-PROP_rotor.csv": {"rotor": "PROP", "runs": ["b", "a"]},
+            "polars/P7-TOTAL-ACOEF.csv": {"runs": ["a", "b"]},
+            "polars/P7-PROP-RCOEF.csv": {"rotor": "PROP", "runs": ["b", "a"]},
         },
         skipped={},
         sim_id="7",
@@ -261,29 +259,30 @@ def _written_tables(tmp_path: Path, matrix_row: object, **products: object) -> S
 def test_p0550_the_written_tables_join_by_the_runs_the_manifest_states(tmp_path):
     ctx = _written_tables(tmp_path, SimpleNamespace(rotations=[]))
     merged_polar_products(ctx)
-    out = _read(tmp_path / "polars" / "P7_a_merge.csv")
-    assert [(row["run_id"], row["CT_PROP"]) for row in out] == [("a", "0.11"), ("b", "0.22")]
+    out = _read(tmp_path / "polars" / "P7-TOTAL-ACOEF_merge.csv")
+    assert [(row["POINT_ID"], row["CT_PROP"]) for row in out] == [("1", "0.11"), ("2", "0.22")]
 
 
-def test_p0550_the_written_table_takes_the_matrix_rows_rotation(tmp_path):
+@pytest.mark.parametrize((), [pytest.param(id="P0590-PRODUCTS-3512")])
+def test_p0590_matrix_rotation(tmp_path):
     row = SimpleNamespace(rotations=[{"ANGLE": "3.5", "AXIS": "NAC-Y", "ALIAS": "STAR"}])
     ctx = _written_tables(tmp_path, row, rotate_columns={"TILT": "STAR:NAC-Y"})
     merged_polar_products(ctx)
-    out = _read(tmp_path / "polars" / "P7_a_merge.csv")
+    out = _read(tmp_path / "polars" / "P7-TOTAL-ACOEF_merge.csv")
     assert [float(row["TILT"]) for row in out] == [3.5, 3.5]
-    assert "polars/P7_a_merge.csv" not in ctx.skipped
+    assert "polars/P7-TOTAL-ACOEF_merge.csv" not in ctx.skipped
 
 
 def test_p0550_a_simulation_with_no_matrix_row_writes_na_not_zero(tmp_path):
     ctx = _written_tables(tmp_path, None, rotate_columns={"TILT": "STAR:NAC-Y"})
     with pytest.warns(Warning, match="no matrix row"):
         merged_polar_products(ctx)
-    out = _read(tmp_path / "polars" / "P7_a_merge.csv")
+    out = _read(tmp_path / "polars" / "P7-TOTAL-ACOEF_merge.csv")
     assert [row["TILT"] for row in out] == ["NA", "NA"]
 
 
 def test_p0550_turning_the_product_off_retires_its_skip_on_a_rebuild(tmp_path):
-    """The merged polar is a named skip in 0.58.0; off again, the skip and the file are gone."""
+    """Rebuilding with the option off retires the merged products."""
     import warnings
 
     from pyflightstream.post.products import write_campaign_products
@@ -299,7 +298,7 @@ def test_p0550_turning_the_product_off_retires_its_skip_on_a_rebuild(tmp_path):
         write_campaign_products(workspace, matrix_stem="products")
     folder = workspace.root / "post" / "products" / "polars"
     manifest = json.loads((folder.parent / "products.json").read_text(encoding="utf-8"))
-    assert [key for key in manifest["skipped"] if key.endswith("#merged_polar")]
+    assert list(folder.glob("*_merge.csv"))
     for path, text in original.items():
         path.write_text(text, encoding="utf-8")
     write_campaign_products(workspace, matrix_stem="products", overwrite=True)
@@ -307,3 +306,22 @@ def test_p0550_turning_the_product_off_retires_its_skip_on_a_rebuild(tmp_path):
     manifest = json.loads((folder.parent / "products.json").read_text(encoding="utf-8"))
     assert not [key for key in manifest["skipped"] if key.endswith("#merged_polar")]
     assert not [name for name in manifest["products"] if name.endswith("_merge.csv")]
+
+
+@pytest.mark.parametrize((), [pytest.param(id="P0590-PRODUCTS-2240")])
+@pytest.mark.parametrize("count", [1, 2])
+def test_p0590_group_merge(tmp_path, count):
+    from tests.tier1_offline.test_p0580_l2_polar_files import _posted
+
+    rotors = (("PUSHER", 1, "B"), ("LIFT", 2, "W"))[:count]
+    folder, _, _ = _posted(tmp_path, rotors=rotors, groups="[products]\nmerged_polar = true\n")
+    assert (folder / "P6002-TOTAL-ACOEF.csv").is_file()
+    for polar in folder.glob("P6002-*-ACOEF.csv"):
+        merged = polar.with_name(polar.stem + "_merge.csv")
+        assert merged.is_file()
+        (row,) = _read(merged)
+        assert row.items() >= _read(polar)[0].items()
+        for alias, _, _ in rotors:
+            (source,) = _read(folder / f"P6002-{alias}-RCOEF.csv")
+            assert row[f"CT_{alias}"] == source["CT"]
+            assert row[f"CFZ_{alias}"] == source["CFZ"]

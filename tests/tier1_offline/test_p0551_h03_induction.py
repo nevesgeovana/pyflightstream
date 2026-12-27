@@ -150,3 +150,14 @@ def _mirror_edge_cases():
         [], [], [], [left, right], np.array([3.0, -3.0]), mirror=True
     )
     assert len(lines) == 2
+
+
+@pytest.mark.parametrize((), [pytest.param(id="P0590-PRODUCTS-2266")])
+def test_p0590_section_names(tmp_path):
+    """The distribution and its strips each identify the one rotor they describe."""
+    _snapshot(tmp_path / "case", "rotor")
+    folder = tmp_path / "case/post/farfield"
+    assert {path.name for path in folder.glob("*_rotor_sections_*.csv")} == {
+        "P1-point_rotor_sections_ROTOR.csv",
+        "P1-point_rotor_sections_ROTOR_strips.csv",
+    }

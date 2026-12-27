@@ -4,7 +4,10 @@ Pipeline role: registers self-contained geometry evidence instruments.
 """
 
 from collections.abc import Callable
+from math import cos, sin, tau
 from pathlib import Path
+
+import numpy as np
 
 from pyflightstream.qa._spec_0400_gapbase import _ccs_sections, _names, _obj
 from pyflightstream.qa._spec_0400_gapkit import (
@@ -21,7 +24,9 @@ from pyflightstream.qa._spec_0400_gapkit import (
     _wing_file,
     iges_two_sheets_text,
 )
-from pyflightstream.qa._spec_kit import _emit, _named_frame, _seq, _spec
+from pyflightstream.qa._spec_0590_solver_kit import _saved_field
+from pyflightstream.qa._spec_kit import _emit, _emit_full, _named_frame, _seq, _spec
+from pyflightstream.qa.geometry import write_stl
 from pyflightstream.qa.probes import ProbeArtifacts, fsm_changed, fsm_gained
 from pyflightstream.script import Script
 
@@ -70,13 +75,20 @@ _spec(
     assert_effect=fsm_gained("PYFS_RENAMED_FRAME", strict=False),
     effect_note="the renamed frame's distinctive name appears in the changed saved state",
 )
+
+
+def _origin(rows: list[str]) -> tuple[float, ...]:
+    index = rows.index("User frame")
+    return tuple(map(float, rows[index + 2].split(",")))
+
+
 _spec(
     command="TRANSLATE_COORDINATE_SYSTEM",
     build_target=_emit("TRANSLATE_COORDINATE_SYSTEM", 2, 0.5511, 0.1, 0.2, "METER"),
     prelude=_emit("CREATE_NEW_COORDINATE_SYSTEM"),
     save_state=True,
-    assert_effect=fsm_gained("0.5511", "0.1", "0.2", strict=False),
-    effect_note="the changed saved state carries the distinctive frame translation",
+    assert_effect=_saved_field("GLOBAL", _origin, (1.0, 0.0, 0.0), (1.5511, 0.1, 0.2)),
+    effect_note="the user frame origin moves from (1,0,0) to (1.5511,0.1,0.2) m",
 )
 
 
@@ -224,7 +236,9 @@ _spec(
         _emit("CAD_CREATE_CURVE_SELECT", -1),
         _export_ccs("reference.ccs"),
     ),
-    build_target=_emit("CAD_CREATE_CROSS_SECTION", 1, "YZ", 0.37, 1, 0),
+    build_target=_emit_full(
+        "CAD_CREATE_CROSS_SECTION", 1, "YZ", 0.37, 1, 0, tail=(("cad_mesh", "MESH"),)
+    ),
     epilogue=_export_curves,
     assert_effect=_section_coordinate_gained,
     effect_note="the cut adds exported points at x = 0.37",
@@ -307,12 +321,70 @@ for _command, _project_args in (
     )
 
 
+def _median_replaced(artifacts: ProbeArtifacts) -> bool | None:
+    """Require one closed symmetric foil to become an open chordwise median."""
+    before = _ccs_sections(artifacts.workdir / "reference.ccs")
+    after = _ccs_sections(artifacts.workdir / "curve.ccs")
+    if not before or not after or not all(before) or not all(after):
+        return None
+    if len(before) != 1 or len(after) != 1 or any(len(p) != 3 for p in before[0] + after[0]):
+        return False
+    if before == after:
+        return False
+    foil, median = before[0], after[0]
+    if foil[0] != foil[-1] or max(p[2] for p in foil) < 0.05 or min(p[2] for p in foil) > -0.05:
+        return None
+    return (
+        len(median) >= 3
+        and abs(median[0][0] - median[-1][0]) > 0.99
+        and all(abs(y) < 1e-6 and abs(z) < 0.005 for _, y, z in median)
+    )
+
+
+def _spindle(script: Script, workdir: Path) -> None:
+    """Give concentric cuts an open bore and a closed wall around the X axis."""
+
+    def point(x: float, radius: float, j: int) -> tuple[float, float, float]:
+        angle = tau * (j % 32) / 32
+        return x, radius * cos(angle), radius * sin(angle)
+
+    # A solid cylinder offers only one radius along its barrel. This hollow
+    # duct has a finite range of radii with an upstream and downstream rim.
+    wall = ((-1.0, 0.3), (1.0, 0.3), (1.0, 1.0), (-1.0, 1.0), (-1.0, 0.3))
+    triangles = []
+    for first, last in zip(wall[:-1], wall[1:], strict=True):
+        for j in range(32):
+            a, b = point(*first, j), point(*first, j + 1)
+            c, d = point(*last, j), point(*last, j + 1)
+            triangles.extend([(a, b, c), (b, d, c)])
+    path = write_stl(np.asarray(triangles), workdir / "spindle.stl", name="Spindle")
+    script.emit("NEW_SIMULATION")
+    script.emit("IMPORT", "METER", "STL", path, clear=True)
+
+
 def _curve_count_increased(artifacts: ProbeArtifacts) -> bool | None:
     before = _ccs_sections(artifacts.workdir / "reference.ccs")
     after = _ccs_sections(artifacts.workdir / "curve.ccs")
     if not before or not after or not all(before) or not all(after):
         return None
-    return len(after) > len(before)
+    if before == after:
+        # A line alone demonstrates line export only. Require the same mesh
+        # to yield planar cuts before calling an empty annular result a failure.
+        control = _ccs_sections(artifacts.workdir / "planar.ccs")
+        if len(control) < 2 or not all(len(section) >= 3 for section in control):
+            return None
+        return False
+    return (
+        len(before) == 1
+        and len(after) == 4
+        and after.count(before[0]) == 1
+        and len({tuple(curve) for curve in after}) == 4
+        and all(
+            len(curve) > 2 and all(abs(x) <= 1.001 and y * y + z * z <= 1.001 for x, y, z in curve)
+            for curve in after
+            if curve != before[0]
+        )
+    )
 
 
 _spec(
@@ -320,24 +392,30 @@ _spec(
     prelude=_seq(_cad_session_ccs(_SECTION_TXT), _export_ccs("reference.ccs")),
     build_target=_emit("CAD_CREATE_SELF_MEDIAN_FROM_CURVES"),
     epilogue=_export_curves,
-    assert_effect=_curve_count_increased,
-    effect_note="the exported curve count increases after the median is created",
+    assert_effect=_median_replaced,
+    effect_note="one closed foil becomes one open median within 5 mm of the chord",
     timeout_s=30.0,
 )
 
 _spec(
     command="CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS",
+    preconditions=("CAD_CREATE_AUTO_CROSS_SECTIONS",),
     prelude=_seq(
-        _import_box(hole=False, degenerate=False),
+        _spindle,
         _emit("CAD_CREATE_INITIALIZE"),
+        _emit("CAD_CREATE_AUTO_CROSS_SECTIONS", 1, "X", 3, 1, "1", 1.0, "NONE", "MESH"),
+        _emit("CAD_CREATE_CURVE_SELECT", -1),
+        _export_ccs("planar.ccs"),
+        _emit("CAD_CREATE_CURVE_DELETE_ALL"),
         _emit("CAD_CREATE_CURVE_LINE", 2.0, 0.0, 0.0, 3.0, 0.0, 0.0),
         _emit("CAD_CREATE_CURVE_SELECT", -1),
         _export_ccs("reference.ccs"),
+        _emit("CAD_CREATE_CURVE_UNSELECT", -1),
     ),
     build_target=_emit("CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS", 1, 3, 1),
     epilogue=_export_curves,
     assert_effect=_curve_count_increased,
-    effect_note="the exported curve count increases after the annular cuts",
+    effect_note="three annular sections join the reference line on the hollow duct",
     timeout_s=30.0,
 )
 
@@ -488,7 +566,7 @@ def _wrapper_faces_changed(artifacts: ProbeArtifacts) -> bool | None:
     after = _obj(artifacts.workdir / "wrapped.obj")
     if before is None or after is None:
         return None
-    return before[1] != after[1]
+    return before[1] > 0 and after[1] > 0 and before[1] != after[1]
 
 
 _spec(
@@ -500,9 +578,10 @@ _spec(
         _export(1, "reference.obj"),
     ),
     build_target=_emit("WRAPPER_EXECUTE"),
-    epilogue=_export(1, "wrapped.obj"),
+    epilogue=_seq(_emit("WRAPPER_TRANSFER", "RETAIN"), _export(2, "wrapped.obj")),
+    preconditions=("WRAPPER_TRANSFER",),
     assert_effect=_wrapper_faces_changed,
-    effect_note="the wrap changes the exported mesh face count",
+    effect_note="surface 2 after transfer has a different face count from input surface 1",
     timeout_s=30.0,
 )
 

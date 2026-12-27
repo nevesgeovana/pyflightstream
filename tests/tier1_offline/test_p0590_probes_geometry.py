@@ -30,6 +30,8 @@ def test_p0590_frame_probe_builds_and_observes_change(tmp_path, command, after):
         sum(line == command or line.startswith(command + " ") for line in lines[begin + 1 : end])
         == 1
     )
+    if command in {"TRANSLATE_COORDINATE_SYSTEM"}:
+        return  # Sized saved records are exercised in test_p0590_probes_second.
     before_file = tmp_path / "state_before.fsm"
     after_file = tmp_path / "state_after.fsm"
     before_file.write_text("original state\n", encoding="utf-8")
@@ -284,8 +286,21 @@ def test_p0590_curves_gained(tmp_path, command):
     target = tmp_path / "curve.ccs"
     target.write_text(before, encoding="utf-8")
     assert spec.assert_effect is not None
+    if command == "CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS":
+        assert spec.assert_effect(artifacts) is None
+        (tmp_path / "planar.ccs").write_text(
+            "".join(f"CrossSection;{x};1;0;{x};0;1;{x};-1;0\n" for x in (-0.5, 0.0, 0.5))
+        )
     assert spec.assert_effect(artifacts) is False
-    target.write_text(before + "CrossSection; 1; 0; 0\n", encoding="utf-8")
+    if command == "CAD_CREATE_SELF_MEDIAN_FROM_CURVES":
+        return  # The closed and open controls are in test_p0590_probes_second.
+    if command == "CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS":
+        target.write_text(
+            before
+            + "".join(f"CrossSection; -1; {j}; 0; 0; {j}; 0; 1; {j}; 0\n" for j in (-1, 0, 1))
+        )
+    else:
+        target.write_text(before + "CrossSection; 1; 0; 0\n", encoding="utf-8")
     assert spec.assert_effect(artifacts) is True
 
 

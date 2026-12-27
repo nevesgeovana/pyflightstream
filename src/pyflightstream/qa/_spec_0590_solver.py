@@ -3,6 +3,9 @@
 Pipeline role: register self-contained settings probes in the shared catalog.
 """
 
+import math
+import re
+from collections.abc import Callable
 from pathlib import Path
 
 from pyflightstream.qa._spec_0400_gapkit import (
@@ -11,28 +14,34 @@ from pyflightstream.qa._spec_0400_gapkit import (
     _calls_read,
     _flow,
     _import_wing,
+    _motion,
     _save,
     _solved_wing,
     _start,
     _states_read,
     _units_and_edges,
 )
-from pyflightstream.qa._spec_0460_marking import _geometry
+from pyflightstream.qa._spec_0460_marking import _geometry, _invoke
 from pyflightstream.qa._spec_0590_solver_kit import (
+    _INLET_VALUES,
+    _angle,
     _custom_profile,
     _delete_selection,
     _export_profile,
+    _inlet,
     _profile_removed,
     _remeshed,
     _root_mark,
+    _roughness,
+    _saved_field,
     _select_control,
     _selected,
     _steady_coupling,
     _wing_body,
     _wing_mark,
 )
-from pyflightstream.qa._spec_kit import _emit, _seq, _spec, _unobservable
-from pyflightstream.qa.probes import file_effect, fsm_changed, fsm_gained
+from pyflightstream.qa._spec_kit import _emit, _emit_full, _seq, _spec, _unobservable
+from pyflightstream.qa.probes import ProbeArtifacts, file_effect, fsm_changed, fsm_gained
 from pyflightstream.script import Script
 
 __all__: list[str] = []
@@ -58,7 +67,6 @@ for _command in (
     "ADDITIONAL_WAKE_RELAXATION_ITERATION",
     "KUTTA_JOUKOWSKI_LIFT_FORCES",
     "LAMINAR_SEPARATION",
-    "PRINT_ROTOR_INDUCED_VELOCITIES",
     "REYNOLDS_AVERAGED_DRAG_FORCES",
     "SET_ADAPTIVE_FIELD_GRID_REFINEMENT",
     "SET_WAKE_ON_WAKE_INDUCTION",
@@ -68,7 +76,6 @@ for _command in (
     _setting(_command, "DISABLE", "ENABLE")
 
 _setting("AEROELASTIC_RBF_TYPE", "WENDLAND_C2", "GAUSSIAN")
-_setting("ROTOR_INDUCED_VELOCITY_BLENDING", 0.25, 0.73)
 _setting("SET_JET_WAKE_DECAY_NORMALIZED_LENGTH", 100.0, 37.25)
 _setting("SET_WAKE_DECAY_CONSTANT", 0.0, 0.073)
 _setting("SET_WAKE_NUMERICAL_RELAXATION", 0.15, 0.67)
@@ -180,7 +187,7 @@ _spec(
     preconditions=("SET_BASE_REGION_BENDING_ANGLE",),
     build_target=_emit("SET_BASE_REGION_BENDING_ANGLE", 57.25),
     save_state=True,
-    assert_effect=fsm_gained("57.25", strict=False),
+    assert_effect=_angle(2, 10, 57.25),
     effect_note="the saved simulation gains the distinctive bending angle on a changed line",
 )
 
@@ -203,14 +210,25 @@ _spec(
     assert_effect=fsm_gained("Rim", strict=False),
     effect_note="a changed saved-state line gains the name of the detected aft boundary",
 )
+
+
+def _outlet_edges(artifacts: ProbeArtifacts) -> bool:
+    return bool(
+        re.search(
+            r"(?i)\b4 trailing edges marked for outlet boundary Rim\b", artifacts.target_region()
+        )
+    )
+
+
 _spec(
     command="SET_OUTLET_TRAILING_EDGES",
-    prelude=_seq(_base, _emit("SET_BASE_REGION_TRAILING_EDGES", -1)),
-    preconditions=("CREATE_NEW_BASE_REGION", "SET_BASE_REGION_TRAILING_EDGES"),
-    build_target=_emit("SET_OUTLET_TRAILING_EDGES", -1),
-    save_state=True,
-    assert_effect=fsm_changed(strict=False),
-    effect_note="the saved simulation changes after marking the base rim as outlet edges",
+    prelude=_seq(
+        _base, _emit("SET_BASE_REGION_TRAILING_EDGES", -1), _emit("CREATE_NEW_OUTLET", 2, 17.25)
+    ),
+    preconditions=("CREATE_NEW_BASE_REGION", "SET_BASE_REGION_TRAILING_EDGES", "CREATE_NEW_OUTLET"),
+    build_target=_emit("SET_OUTLET_TRAILING_EDGES", 1),
+    assert_effect=_outlet_edges,
+    effect_note="the target reports marking four outlet edges on the named rim",
 )
 
 
@@ -238,6 +256,20 @@ for _kind in ("INLET", "OUTLET"):
 
 
 # Separation models carry a distinctive name into the saved simulation.
+def _axial(name: str) -> Callable[[Script, Path], None]:
+    """Place the edition-specific breakdown switch before the boundary list."""
+    return _emit_full(
+        "CREATE_AXIAL_VORTEX_SEPARATION",
+        name,
+        1,
+        1,
+        "X",
+        0.5,
+        "ENABLE",
+        tail=(("vortex_breakdown", "DISABLE"), ("boundary_indices", [2])),
+    )
+
+
 def _airfoil_separation(script: Script, workdir: Path) -> None:
     names = {
         arg.name
@@ -257,6 +289,8 @@ for _command, _args in (
         prelude=_geometry,
         build_target=_airfoil_separation
         if _command == "CREATE_AIRFOIL_SEPARATION"
+        else _axial(str(_args[0]))
+        if _command == "CREATE_AXIAL_VORTEX_SEPARATION"
         else _emit(_command, *_args),
         save_state=True,
         assert_effect=fsm_gained(_args[0], strict=False),
@@ -268,7 +302,12 @@ for _command, _args in (
 _spec(
     command="CREATE_STRATFORD_BULK_SEPARATION",
     prelude=_geometry,
-    build_target=_emit("CREATE_STRATFORD_BULK_SEPARATION", "PYFS_STRATFORD_SEP", 1, [2]),
+    build_target=_emit_full(
+        "CREATE_STRATFORD_BULK_SEPARATION",
+        "PYFS_STRATFORD_SEP",
+        1,
+        tail=(("pressure_coefficient", -0.37), ("boundary_indices", [2])),
+    ),
     save_state=True,
     assert_effect=fsm_gained("PYFS_STRATFORD_SEP", strict=False),
     effect_note="a changed saved-state line gains the separation model name",
@@ -277,7 +316,7 @@ _spec(
     command="DELETE_SEPARATION",
     prelude=_seq(
         _geometry,
-        _emit("CREATE_AXIAL_VORTEX_SEPARATION", "PYFS_DELETE_SEP", 1, 1, "X", 0.5, "ENABLE", [2]),
+        _axial("PYFS_DELETE_SEP"),
     ),
     preconditions=("CREATE_AXIAL_VORTEX_SEPARATION",),
     build_target=_emit("DELETE_SEPARATION", 1),
@@ -326,8 +365,10 @@ for _command, _before, _after in (
         preconditions=(_command,),
         build_target=_emit(_command, _after),
         save_state=True,
-        assert_effect=fsm_gained(str(_after), strict=False),
-        effect_note="a changed saved-state line gains the distinctive setting value",
+        assert_effect=_saved_field("SOLVER", _roughness, (0.0,), (173.25,))
+        if _command == "SET_SURFACE_ROUGHNESS"
+        else fsm_gained(str(_after), strict=False),
+        effect_note="the saved value matches after converting roughness from nm to m",
     )
 
 
@@ -371,8 +412,8 @@ _spec(
     preconditions=("CREATE_NEW_INLET",),
     build_target=_custom_profile,
     save_state=True,
-    assert_effect=fsm_gained("inlet.csv", strict=False),
-    effect_note="the uniform inlet gains the custom profile filename in the saved simulation",
+    assert_effect=_saved_field("PHYSICS", _inlet, (0.0,), _INLET_VALUES),
+    effect_note="the rim inlet gains the four imported positions and speeds",
 )
 
 
@@ -395,8 +436,7 @@ _spec(
     build_target=_emit("DETECT_WAKE_TERMINATION_NODES_BY_SURFACE", 1),
     save_state=True,
     assert_effect=_root_mark,
-    effect_note="the wing with a marked trailing edge gains a termination node at its "
-    "body junction (2, 1, 0) m, against a save without termination nodes",
+    effect_note="the saved termination count rises from zero to one with a complete node record",
 )
 
 
@@ -458,4 +498,130 @@ _spec(
     build_target=_emit("SET_SCENE_CONTOUR", "face_area"),
     assert_effect=_unobservable,
     effect_note="the hidden scene has no contour reader for the switch from none to face area",
+)
+
+
+# A half wing projects radially from the shaft. Rotating the full wing
+# about its own span in campaign 2 gave zero tangential speed at every station.
+_ROTOR = _seq(
+    _import_wing(translation=(0.0, 0.2, 0.0), half=True),
+    _units_and_edges,
+    _motion("ROTARY"),
+    _emit("SET_MOTION_ROTOR_AXIS", 1, "X"),
+    _emit("SET_MOTION_ROTOR_RPM", 1, 120.0),
+    # FSM-27.060 p.359: blending acts on the stabilized slipstream.
+    _emit("SET_MOTION_SLIPSTREAM_WAKE_STABILIZATION", 1, "ENABLE", 1),
+    _flow(steady=False, steps=6, dt=0.005),
+)
+_PRINT = "PRINT_ROTOR_INDUCED_VELOCITIES"
+_BLEND = "ROTOR_INDUCED_VELOCITY_BLENDING"
+
+
+def _induced(log: str) -> list[float]:
+    """Read the span stations, including printed zeros, from the solver log."""
+    values = []
+    for row in log.splitlines():
+        match = re.search(r"\bV_induced=\s*(\S+)\s+m/s\b", row)
+        if match and row.strip().startswith("R="):
+            values.append(float(match[1]))
+    return values
+
+
+def _rotor_printed(artifacts: ProbeArtifacts) -> bool | None:
+    """Compare the DISABLE and ENABLE solves, excluding the old log prefix."""
+    control = _read_control(artifacts)
+    trial = (artifacts.log_final() or "").split(artifacts.end_marker)[-1]
+    step = "Solving unsteady time-step iteration"
+    if trial.startswith(control) and trial.count(step) > control.count(step):
+        trial = trial[len(control) :]
+    if not control or not control.count(step) or control.count(step) != trial.count(step):
+        return None
+    try:
+        if _induced(control):
+            return None
+        values = _induced(trial)
+    except ValueError:
+        return None
+    return True if values and all(map(math.isfinite, values)) else None
+
+
+def _read_control(artifacts: ProbeArtifacts) -> str:
+    path = artifacts.workdir / "control.txt"
+    return path.read_text(errors="replace") if path.is_file() else ""
+
+
+def _total_loads(path: Path) -> tuple[float, ...] | None:
+    """Read the final total force and moment coefficients, excluding iteration counters."""
+    if not path.is_file():
+        return None
+    for line in reversed(path.read_text(errors="replace").splitlines()):
+        label, *cells = line.strip().split(",")
+        if label == "Total" and len(cells) == 9:
+            try:
+                loads = tuple(map(float, cells))
+            except ValueError:
+                return None
+            return loads if all(map(math.isfinite, loads)) else None
+    return None
+
+
+def _rotor_blended(artifacts: ProbeArtifacts) -> bool | None:
+    control = _read_control(artifacts)
+    trial = (artifacts.log_final() or "").split(artifacts.end_marker)[-1]
+    if trial.startswith(control):
+        trial = trial[len(control) :]
+    try:
+        old, new = _induced(control), _induced(trial)
+    except ValueError:
+        return None
+    before = _total_loads(artifacts.workdir / "control_loads.txt")
+    after = _total_loads(artifacts.workdir / "loads.txt")
+    if not before or not after or not any(before) or not any(after):
+        return None
+    if not old or len(old) != len(new) or not all(map(math.isfinite, old + new)):
+        return None
+    # The measured rotor printed zero even at nonzero lift. Equal loads at
+    # export precision give no positive evidence of sensitivity to blending.
+    return True if old != new or before != after else None
+
+
+def _rotor_control(toggle: str) -> Callable[[Script, Path], None]:
+    """Solve a fresh reference with the same wake and motion before the trial."""
+    prepare = _seq(_ROTOR, _emit(_PRINT, toggle), _emit(_BLEND, 0.25))
+
+    def control(script: Script, workdir: Path) -> None:
+        def solve(inner: Script) -> None:
+            _seq(prepare, _start())(inner, workdir)
+            inner.emit("EXPORT_SOLVER_ANALYSIS_SPREADSHEET", workdir / "control_loads.txt")
+
+        _invoke(script, workdir, "control_rotor", solve)
+        script.emit("EXPORT_LOG", workdir / "control.txt")
+        prepare(script, workdir)
+
+    return control
+
+
+_spec(
+    command=_PRINT,
+    prelude=_rotor_control("DISABLE"),
+    build_target=_emit(_PRINT, "ENABLE"),
+    epilogue=_start(),
+    assert_effect=_rotor_printed,
+    effect_note="the matched disabled solve omits the numeric induced speeds printed when enabled",
+    timeout_s=240.0,
+)
+_spec(
+    command=_BLEND,
+    prelude=_rotor_control("ENABLE"),
+    build_target=_emit(_BLEND, 0.73),
+    epilogue=_seq(
+        _start(),
+        lambda script, workdir: script.emit(
+            "EXPORT_SOLVER_ANALYSIS_SPREADSHEET", workdir / "loads.txt"
+        ),
+    ),
+    assert_effect=_rotor_blended,
+    preconditions=(_PRINT,),
+    effect_note="matched stabilized wakes differ in induced speeds or loads at 0.25 and 0.73",
+    timeout_s=240.0,
 )

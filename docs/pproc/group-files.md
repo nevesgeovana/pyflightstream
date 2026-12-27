@@ -80,3 +80,8 @@ Beside each group ACOEF file, under its stem, when the pproc asks:
 
 `[products] polar_format = "legacy_polar"` writes the FAM and group files in
 the fixed-width form instead of csv.
+### Coupled blade tips
+
+A coupled point adds [blade tip deflection and twist](../output-attachment.md#blade-tips)
+at the end of each group DIM and ACOEF file. Look under those two kinds in
+`products.json` for the columns of each recorded blade.

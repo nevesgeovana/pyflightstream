@@ -127,8 +127,8 @@ sections = true # one table per point from its sectional loads export
 plots = true # one table per unsteady point from its plots export
 custom_polar_format = false # beside each group ACOEF file, the text file the reference tooling opens
 trimmed_polar = false # beside each group ACOEF file, its row at zero pitching moment
-rotor_cn_slope = false # beside each rotor table, the CN slope against ALPHA per J
-merged_polar = false # beside the unsteady polar, its rows with the rotor tables' columns
+rotor_cn_slope = false # CFZ slope against ALPHA per J beside each rotor group RCOEF
+merged_polar = false # one ACOEF file per group with rotor columns such as CT_PUSHER
 rotate_columns = {} # column = "<alias>:<AXIS>": a ROTATE angle in degrees, merged polar only
 trim_moment = "CmB" # numeric column whose zero defines trim
 trim_axis = "ALPHA" # numeric column ordering the trim search
@@ -213,9 +213,11 @@ the file is the series of blade passages it has always been. The table is read
 again by `pyfs-matrix post`, so adding, editing or removing it needs no new
 run.
 
-**`[equations]`** adds derived columns to the TOTAL group's ACOEF file of an
-unsteady polar, `polars/P<POL>-TOTAL-ACOEF.csv`, after its coefficients and
-before `MESH_FACES`, each named `<NAME>_<alias>`. An expression is arithmetic
+**`[equations]`** adds columns named `<NAME>_<alias>` before `MESH_FACES` on an
+unsteady polar. A calculation that reads plots of one rotor goes into
+`polars/P<POL>-<rotor>-RCOEF.csv`. A calculation that reads several rotors, or
+uses no rotor plots, goes into `polars/P<POL>-TOTAL-ACOEF.csv`. Equations that
+read earlier equations inherit their plot sources. An expression is arithmetic
 over the columns that row holds and the window-averaged plot columns of the
 point: numbers, names, `+ - * / **`, unary
 minus, parentheses and `abs, sqrt, sin, cos, tan, radians, degrees, min, max`.
@@ -789,16 +791,15 @@ An unavailable column warns and skips that trim while leaving its polar written.
 
 ### Rotor normal-force slope
 
-`[products] rotor_cn_slope = true` writes no slope table: the post warns and
-names the skip under `polars/<sim>#rotor_cn_slope` in `products.json`, because the rotor
-table the slope was read from is retired. PFS-2241 returns it, read from the rotor group
-RCOEF files. Off by default. The definition of the slope it will carry is in [the rotor coefficients](definitions/rotor-coefficients.md#the-normal-force-slope-against-incidence).
+`[products] rotor_cn_slope = true` writes `<RCOEF stem>_cn_slope.csv` beside
+each rotor group's RCOEF file. It uses CFZ and the shaft's J at the two lowest
+distinct absolute incidences. See [the rotor coefficients](definitions/rotor-coefficients.md#the-normal-force-slope-against-incidence).
 
 ### Merged polar
 
-`[products] merged_polar = true` writes, beside the unsteady polar,
-`polars/P<sim>_<name>_merge.csv`: one row per row of the polar, with the columns of the
-simulation's rotor tables after its own. `[products.rotate_columns]` adds an angle of the
+`[products] merged_polar = true` writes `<group ACOEF stem>_merge.csv` beside each
+group ACOEF file. It adds the rotor coefficients by point, with each rotor name
+after the coefficient, as in `CT_PUSHER` and `CT_LIFT`. `[products.rotate_columns]` adds an angle of the
 row's `ROTATE` as a column of the name you choose, written `"<alias>:<AXIS>"`:
 
 ```toml
