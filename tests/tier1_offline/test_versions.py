@@ -673,13 +673,29 @@ def test_p0520_the_commands_26127_refuses_are_recorded_by_name():
 
 
 def test_p0590_command_evidence_starts_over_on_27060():
-    """FR-3837: retain the previous scope and grammar except for two new signatures."""
+    """FR-3837: retain the previous scope and grammar except for reviewed edition differences."""
     from pyflightstream.commands import CommandRegistry
 
     registry = CommandRegistry.load()
     before = registry.for_version(resolve("26.127"))
     after = registry.for_version(resolve("27.060"))
-    changed = {"CREATE_AXIAL_VORTEX_SEPARATION", "CREATE_STRATFORD_BULK_SEPARATION"}
+    changed = {
+        "CAD_CREATE_CROSS_SECTION",
+        "CAD_CREATE_IMPORT_CURVE_TXT",
+        "CREATE_AIRFOIL_SEPARATION",
+        "CREATE_AXIAL_VORTEX_SEPARATION",
+        "CREATE_FREE_SURFACE_TFI_MESH",
+        "CREATE_NEW_6DOF_EXTERNAL_FORCE",
+        "CREATE_STRATFORD_BULK_SEPARATION",
+        "NEW_OFF_BODY_STREAMLINE",
+        "NEW_STREAMLINE_DISTRIBUTION",
+        "SET_SCENE_COLORMAP_CUSTOM_MODE",
+        "SET_SCENE_COLORMAP_CUSTOM_RANGE",
+        "SET_SCENE_COLORMAP_POSITION",
+        "SET_SCENE_COLORMAP_SHADING",
+        "SET_SCENE_COLORMAP_SIZE",
+        "SET_SCENE_COLORMAP_TYPE",
+    }
     for name, entry in registry.commands.items():
         old, new = entry.versions.get("26.127"), entry.versions.get("27.060")
         if old is not None:

@@ -548,7 +548,7 @@ PER_VERSION_OPTIONAL.update(
 )
 
 
-# FSM-27.060 retains the 26.127 overrides. The two changed separation
+# Start with the 26.127 overrides and refine them below. The two changed separation
 # commands used the base grammar through 26.127.
 for _command, _rows in PER_VERSION_GRAMMAR.items():
     if "26.127" in _rows:
@@ -583,6 +583,65 @@ PER_VERSION_GRAMMAR["CREATE_STRATFORD_BULK_SEPARATION"] = {
     "27.060": {"names": ("name", "num_boundaries", "pressure_coefficient", "boundary_indices")}
 }
 PER_VERSION_OPTIONAL[("CREATE_STRATFORD_BULK_SEPARATION", "27.060")] = ("boundary_indices",)
+
+
+# FSM-27.060 pp.301-303, 340, 348-349, 365-366 and 382.
+PER_VERSION_GRAMMAR["CREATE_FREE_SURFACE_TFI_MESH"] = {
+    "27.060": {
+        "names": (
+            "z_offset",
+            "x_min",
+            "x_max",
+            "y_length",
+            "hull_points",
+            "lateral_points",
+            "symmetry_faces",
+        )
+    }
+}
+PER_VERSION_GRAMMAR["CAD_CREATE_IMPORT_CURVE_TXT"] = {
+    "27.060": {"names": ("units", "dimensions", "frame", "plane", "replace_curve_index", "file")}
+}
+PER_VERSION_GRAMMAR["CAD_CREATE_CROSS_SECTION"] = {
+    "27.060": {"names": ("frame", "plane", "offset", "body_index", "quadrant", "cad_mesh")}
+}
+PER_VERSION_GRAMMAR["CREATE_NEW_6DOF_EXTERNAL_FORCE"] = {
+    "27.060": {
+        "names": (
+            "motion_id",
+            "x",
+            "y",
+            "z",
+            "t_start",
+            "delta_t",
+            "fx",
+            "fy",
+            "fz",
+            "origin_frame",
+            "force_frame",
+        )
+    }
+}
+PER_VERSION_GRAMMAR["NEW_OFF_BODY_STREAMLINE"] = {
+    "27.060": {"names": ("frame_index", "position_x", "position_y", "position_z", "direction")}
+}
+PER_VERSION_GRAMMAR["NEW_STREAMLINE_DISTRIBUTION"] = {
+    "27.060": {
+        "names": (
+            "frame_index",
+            "position_1_x",
+            "position_1_y",
+            "position_1_z",
+            "position_2_x",
+            "position_2_y",
+            "position_2_z",
+            "num_streamlines",
+        )
+    }
+}
+for _command, _rows in PER_VERSION_GRAMMAR.items():
+    if _command.startswith("SET_SCENE_COLORMAP_"):
+        _rows["27.060"] = {**_rows["27.060"], "enum:colormap": ("PRIMARY", "FREE_SURFACE")}
 
 
 def _layout_delta(command: str, version: str, arg: str, field: str) -> bool:
@@ -817,9 +876,10 @@ def test_every_field_an_override_leaves_unstated_is_filled_from_the_base():
     # FR-3402: the 26.125 overrides carried to 26.126 word for word, 141 more.
     # FR-3406: the same overrides carried again to 26.127, 141 more.
     # FR-3837 carries 141 fields and inherits 20 across the two new signatures.
-    assert checked == 623, (
-        f"{checked} inherited fields were checked and the shipped database has 33, "
-        "distributed cites 12, unit 12, separator 7 and joins_previous 2. A change "
+    # Six further edition signatures inherit 46 fields.
+    assert checked == 669, (
+        f"{checked} inherited fields were checked instead of 669. "
+        "A change "
         "here is an override that stopped inheriting or started, both of which are "
         "readable in the diff; a DROP with no such diff means the walk stopped "
         "reaching a chapter file"
@@ -937,8 +997,9 @@ def test_an_override_differs_from_its_base_only_where_a_delta_table_says_so():
     # the 733 comparisons they make on 26.125. 3415 since FR-3406: carried again to
     # 26.127, the same 733.
     # FR-3837 carries 733 and compares eight fields on ten separation arguments.
-    assert compared == 4228, (
-        f"{compared} field comparisons ran and the shipped database supports 976. "
+    # Six further edition signatures share 34 arguments with the base.
+    assert compared == 4500, (
+        f"{compared} field comparisons ran instead of 4500. "
         "A rise is an override gaining an argument the base also carries, a fall is "
         "one losing it or the walk losing a chapter file"
     )
