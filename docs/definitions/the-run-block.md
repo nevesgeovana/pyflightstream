@@ -87,8 +87,8 @@ or rotor frame. Its recorded speed and diameter also define revolution windows.
 
 The row needs a finite `J_CLOCK` greater than zero. A steady row warns and
 skips this input. An unsteady row refuses it if a rotor turns, if the workflow
-requires rotation or if another clock sets the advance ratio, shaft speed or
-time step. The reference may declare zero rotors.
+requires rotation or if the row states `ADVANCE_RATIO`, `RPM` or `DELTA_TIME`.
+The reference may declare zero rotors.
 
 For example, take `J_CLOCK = 1`, a reference diameter of 2 m and a speed of
 20 m/s. The reference clock counts 10 revolutions per second. At 36 degrees
