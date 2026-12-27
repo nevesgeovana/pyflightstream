@@ -61,6 +61,10 @@ and names both files.
 | 26.125 | 10052026 | Flightstream_26125.exe | withheld; build 10052026 | 19278728 |
 | 26.126 | 10282026 | Flightstream.exe | withheld; build 10282026 | 18795072 |
 | 26.127 | 10282026 | Flightstream_2612.exe | withheld; build 10282026 | 19549576 |
+| 27.060 | 20261216-093b8967 | Flightstream_2612.exe | withheld; build 20261216-093b8967 | 19772296 |
+
+Added on 2026-12-27 from the recorded identity check. The executable shipped for 27.060
+keeps the earlier filename and reports 2706 with build 20261216-093b8967.
 
 The 26.124 row was ADDED ON 2026-09-14, when that build was registered, from
 the digest its identity run recorded (`reports/compat/CMP-26124_2026-09-14.yaml`);

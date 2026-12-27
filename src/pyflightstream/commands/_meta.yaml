@@ -275,6 +275,13 @@ versions:
     prints: "2612"
     inherits_base: false
 
+  - canonical: "27.060"
+    alias: "27.06"
+    # RPT-032: the executable keeps its 2612 filename across the release boundary.
+    build: "20261216-093b8967"
+    prints: "2706"
+    inherits_base: false
+
 # Each edition states two inclusive ranges: pages carrying scripting
 # signature headings, and the contiguous Script Index pages parsed for
 # command lines. test_command_db checks that citations lie within the

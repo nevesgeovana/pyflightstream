@@ -31,6 +31,7 @@ from dataclasses import dataclass
 
 from pyflightstream._errors import PyflightstreamError, PyflightstreamWarning, warn
 from pyflightstream.versions import (
+    BUILD_TOKEN,
     AmbiguousVersionAliasError,
     FsVersion,
     UnknownVersionError,
@@ -88,7 +89,7 @@ RESIDUAL_PAGE = re.compile(r"^[ \t]*Iteration", re.MULTILINE)
 #: verbatim; :func:`cross_check_version` reads it against the registry.
 SOFTWARE_LINE = re.compile(
     r"Software\s*:\s*(?:Simcenter\s+)?Flightstream version\s+(?P<version>\S+),"
-    r"\s*build\s*#(?P<build>\d+)",
+    rf"\s*build\s*#(?P<build>{BUILD_TOKEN})",
     re.IGNORECASE,
 )
 

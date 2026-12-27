@@ -128,6 +128,7 @@ def test_known_versions_ordered_by_list_position():
         "26.125",
         "26.126",
         "26.127",
+        "27.060",
     ]
     assert [v.index for v in versions] == list(range(len(versions)))
     # strict=False on purpose: this zips the list against itself
