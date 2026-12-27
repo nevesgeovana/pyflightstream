@@ -53,10 +53,10 @@ NAMES = ["wing_left", "B"]
 #: Groups only: the steady rows of a campaign that asks for no distribution.
 PPROC_NO_SECTIONS = '[groups]\n"1" = "all"\n"2" = "wing_left"\n'
 
-#: One distribution over the two boundaries the geometry carries, cut twice.
+#: One cut per family, matching the two sections in the stub exports.
 PPROC_TWO_SURFACES = (
     '[groups]\n"1" = "all"\n'
-    "[sections]\ncount = 2\n"
+    "[sections]\ncount = 1\n"
     '[[sections.distributions]]\nfamilies = ["wing_left", "B"]\nplanes = ["XZ"]\n'
 )
 
@@ -238,11 +238,12 @@ def test_a_steady_row_with_a_distribution_over_two_surfaces_writes_its_split(tmp
         {
             "distribution": 1,
             "distribution_families": NAMES,
-            "families": NAMES,
+            "families": [family],
             "plane": "XZ",
             "frame": "MRP",
-            "count": 2,
+            "count": 1,
         }
+        for family in NAMES
     ]
     assert row.sections_layout == expected, row.sections_layout
     manifest = _post(workspace)
@@ -268,6 +269,26 @@ def test_an_entry_the_geometry_leaves_out_is_named_as_such_not_as_a_missing_layo
 
 
 # --- a record written before the fix: the layout its recorded script proves ---
+
+
+def _legacy_sections(tmp_path: Path, shape: str) -> CampaignWorkspace:
+    """Restore the single two-surface command and matching count used by 0.26.0."""
+    pproc = PPROC_TWO_SURFACES.replace("count = 1", "count = 2")
+    workspace = _steady(tmp_path, shape, pproc, sections=True)
+    (row,) = workspace.read_manifest()
+    script = workspace.sim_dir(row.sim_id) / str(row.script_path)
+    text = script.read_text(encoding="utf-8")
+    start = text.index("NEW_SURFACE_SECTION_DISTRIBUTION")
+    end = text.index("SET_SOLVER_ANALYSIS_LOADS_FRAME", start)
+    combined = (
+        "NEW_SURFACE_SECTION_DISTRIBUTION\nFRAME 2\nPLANE XZ\nNUM_SECTIONS 2\n"
+        "PLOT_DIRECTION 1\nINCLUDE_SYMMETRY DISABLE\nSURFACES 2\n1 2\n\n"
+    )
+    script.write_text(text[:start] + combined + text[end:], encoding="utf-8", newline="\n")
+    _rewrite_row(
+        workspace, sections_layout=None, package_version="0.26.0", script_sha256=file_sha256(script)
+    )
+    return workspace
 
 
 def _old_point(tmp_path: Path) -> tuple[CampaignWorkspace, Path]:

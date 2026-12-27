@@ -24,11 +24,9 @@ from pyflightstream.script import Script, helpers
 from pyflightstream.workspace.fsi_setup import resolve_row_fsi, stage_fsi_setup
 from tests.tier1_offline.test_geometry_units import _case as _units_case
 from tests.tier1_offline.test_goal031_sections_layout_recorded import (
-    PPROC_TWO_SURFACES,
+    _legacy_sections,
     _post,
-    _rewrite_row,
     _splits_refused,
-    _steady,
 )
 from tests.tier1_offline.test_workflows import _wb_geometry, _with_pproc, unsteady_case
 from tests.tier1_offline.test_workspace_fsi_setup import CALCULATED, SUPPLIED
@@ -59,8 +57,7 @@ def test_g40_a_steady_job_recorded_by_0_26_0_recovers_its_sections_without_a_run
     The control: the same record whose script no longer matches its hash keeps
     the refusal."""
     # GOAL033:capability_ids:items:G40
-    workspace = _steady(tmp_path, "job", PPROC_TWO_SURFACES, sections=True)
-    _rewrite_row(workspace, sections_layout=None, package_version="0.26.0")
+    workspace = _legacy_sections(tmp_path, "job")
     before = workspace.manifest_path.read_bytes()
     manifest = _post(workspace)
     assert not _splits_refused(manifest), manifest["skipped"]
