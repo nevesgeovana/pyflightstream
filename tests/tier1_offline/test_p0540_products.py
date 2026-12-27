@@ -128,6 +128,11 @@ def test_p0590_group_slope(tmp_path):
     folder, _, _ = _posted(tmp_path, groups="[products]\nrotor_cn_slope = true\n")
     slope = folder / "P6002-PUSHER-RCOEF_cn_slope.csv"
     assert slope.is_file()
+    from pyflightstream.post.products import read_csv_table
+
+    source, _ = read_csv_table(folder / "P6002-PUSHER-RCOEF.csv")
+    expected = source[: source.index("GROUP")]
+    assert read_csv_table(slope)[0][: len(expected)] == expected
     (row,) = _rows(slope)
     assert row["CN_SLOPE_PER_DEG"] == "NA"
     assert row["ROTOR"] == "PUSHER"

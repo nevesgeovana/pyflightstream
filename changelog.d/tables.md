@@ -1,1 +1,2 @@
 - Remove `polar_axes` from `[products]` before planning. Read the frame suffix in ACOEF for wind, stability, body and each declared rotor.
+- Find the family and group RCOEF headers in Rotor coefficients. Each `*_cn_slope.csv` starts with the full run block.

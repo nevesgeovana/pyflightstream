@@ -1,136 +1,58 @@
 ## Rotor coefficients
 
-The rotor coefficients `J`, `CT`, `CQ`, `CP`, `ETA` and the in-plane `CFZ`, `CFY`, `CMZ`, `CMY` are
-written in the RCOEF files, `polars/FAM-RCOEF-P<POL>.csv` (one row per point and rotor family) and
-`polars/P<POL>-<GROUP>-RCOEF.csv` (one row per point and rotor group), in the frame `R<id>` of the
-row's own rotor. The columns of both files are in [FAM-RCOEF](../pproc/fam-rcoef.md); `J<id>`,
-`MTIP<id>` and `MHEL<id>` of rotor `<id>`
-([Tip and helical Mach numbers](tip-and-helical-mach-numbers.md#tip-and-helical-mach-numbers)) are in
-the run block of every file. The coefficients make physical sense for **one** rotor and not for
-several summed: the diameters and speeds that normalise them are different numbers. The earlier
-standalone rotor table and its `CN`, `CS`, `CMN`, `CMS` columns are retired, see
-[the polar files by family and by group](../upgrading.md#polar-files-by-family-and-by-group).
-Missing recorded ALPHA or BETA leaves the shaft angle and ETAW as `NA`, with
-a warning naming the rows; unsteady axis coefficients refuse missing attitude.
-MADV's documented zero-angle default is the one exception for these products.
+Read `polars/FAM-RCOEF-P<POL>.csv` for one row per point and family
+inside a rotor. Read `polars/P<POL>-<GROUP>-RCOEF.csv` for a group
+whose members belong to one rotor. The group row uses their summed loads.
+The separate `P<POL>-<alias>_rotor.csv` table is retired.
 
-### Where an unsteady point's numbers come from
+### Reading a header
 
-A steady point's row is built from the loads export. **An unsteady point's row
-is the average of the PLOTS history over the row's window**, because the loads
-export of an unsteady run states the last time step, one instant of a cycle.
-**Each rotor's RCOEF row follows its own rotor's clock**, as each blade does:
-`LAST_REVS_AVG` counts that rotor's
-own revolutions, so on a row with several rotors turning at different rates
-each rotor's row averages over the stated number of its own revolutions, and its
-window in steps can differ from the clock rotor's, which the unsteady polar
-uses. `LAST_ITERS_AVG` is the stated step count for every rotor.
+The [run block](the-run-block.md) gives the condition, including the requested
+`J` and the measured `J<id>`. The following example uses the family and group files of polar 6002,
+with a single rotor PUSHER of id 0. For several rotors the triplets repeat in ascending id order.
+Use `ROTOR_ID` to choose the row's speed and diameter.
 
-- **The history is the rotor's own six components in the global `MRP` frame**,
-  `FX, FY, FZ, MX, MY, MZ` in Newtons, over the rotor's own families, general
-  and blades. It is found through the pproc: a `[[plots.groups]]` entry with
-  `frame = "MRP"` whose families are exactly the rotor's, whatever it is
-  called. Where the pproc plots none, the run adds one itself, `ROTOR_<ALIAS>`.
-- **A group in a rotor's own frame is never the source.** Its force is stated in
-  axes that turn with the rotor and its moment is already about the hub. A
-  group that merely shares the alias's name over other families is not one either.
-- **A row that states a window never holds an instant.** A point whose history
-  does not cover the window, or holds no such columns, is LEFT OUT of the rotor's RCOEF row
-  and named in `products.json`, as the unsteady polar beside it does. The
-  rotor group's manifest entry states `source`, `window`, the row's window on its
-  clock rotor, and `windows`, each point's window of THIS rotor in steps.
-- **A rotor's revolution is its own `steps_per_revolution`** in the run's
-  plan, and its window ends at the row's last step. A row whose matrix states
-  no window key, or a record that states no clock of the rotor, averages every
-  rotor over the row's window.
+**FAMILY header** `FAMILY`, `FAMILY_ID`, `ROTOR_ID`, `T`, `Q`, `P`, `CT`, `CQ`, `CP`, `CFZ`, `CFY`, `CMZ`, `CMY`, `ETA`, `TC`, `YC`, `ZC`, `QC`, `NC`, `MC`, `TCA`, `YCA`, `ZCA`, `QCA`, `NCA`, `MCA`, `CTW`, `CQW`, `ETAW`, `CTS`, `CQS`, `ETAS`, `CTB`, `CQB`, `ETAB`, `CTR0`, `CQR0`, `ETAR0`, `MESH_FACES`.
 
-The earlier standalone rotor table is retired, see [the polar files by family and by group](../upgrading.md#polar-files-by-family-and-by-group).
+**GROUP header** `GROUP`, `GROUP_ID`, `ROTOR_ID`, `T`, `Q`, `P`, `CT`, `CQ`, `CP`, `CFZ`, `CFY`, `CMZ`, `CMY`, `ETA`, `TC`, `YC`, `ZC`, `QC`, `NC`, `MC`, `TCA`, `YCA`, `ZCA`, `QCA`, `NCA`, `MCA`, `CTW`, `CQW`, `ETAW`, `CTS`, `CQS`, `ETAS`, `CTB`, `CQB`, `ETAB`, `CTR0`, `CQR0`, `ETAR0`, `MESH_FACES`.
 
-### `ETAW`
+In an unsteady run the post averages each family's six load components over
+the recorded window before forming the coefficients. A quasi-steady point
+uses the mean loads over its clockings. The companion
+`P<POL>-<alias>_qs_positions.csv` and `P<POL>-<alias>_qs_avg.csv` give
+the individual positions and their average. A corrected file appends
+`CORRECTION_ROUTE` and `CALIBRATION_SHA256`.
 
-It is an efficiency, with the rotor's force vector turned to wind axes in
-place of the thrust.
+<a id="etaw"></a>
 
-1. Take the full force vector in the rotor frame, `[Fx, Fy, Fz]_rotor`.
-2. Carry it to the airframe body frame by the **transpose** of the
-   rotor-to-body rotation.
-3. Carry it to wind axes by the **AIAA** rotation, with **alpha and beta**.
-4. Take the **X** component: `Fx_W`.
-5. `ETAW = J * CTW / CP`, where `CTW = Fx_W / (rho n^2 D^4)` -- the wind-axis
-   force nondimensionalised exactly as the thrust is, entering the same
-   efficiency where `CT` enters. It stays **dimensionless**.
+### Wind-axis efficiency
 
-**It reduces to `ETA` when the shaft lies along the stream**, whichever way the
-reference points the rotor's axis, which is what makes the column readable
-beside `ETA`. The sense `Fx_W` is counted in is fixed once per rotor, from its
-frame `R<id>` against the body's `+x`: a shaft with a forward component counts
-`Fx_W` forward, as `CTW` does, and a shaft square to the body's `+x` (a lift
-rotor) counts it along the stream, so its `ETAW` is `J (-CTW) / CP`. The sense
-does not follow the incidence, so a lift rotor's `ETAW` changes sign with
-`Fx_W`, as its thrust tilts through the stream, never because the sense rule
-turned. A caller that states no wind-axis force gets
-`NA`, never the old cosine: publishing the superseded number under the corrected
-name would leave a reader unable to tell which of the two they hold.
+`ETAW` uses the wind-axis projection of the force, `CTW`, with the shaft
+power coefficient `CP` of the same row. The full vector enters the rotation
+into wind axes, including the in-plane loads.
 
-**It is two rotations on a vector, never the cosine of a scalar angle.** A cosine
-discards the components that are not along the axis, which is exactly what the
-rotation chain preserves.
+### A static point
 
-### The in-plane coefficients
-
-The table states the rotor's force and moment square to its
-axis, in the rotor's own axes `(T, S, N)`:
-
-- `T` is the rotor's axis as the reference declares it, the direction in
-  which its thrust is counted positive (the same axis `CT` projects on).
-- `N`, the normal, is the part of the reference frame's up direction (`+z`
-  of the loads frame: x aft, y right, z up) square to `T`, normalised.
-- `S`, the side axis, completes the right-handed set: `S = N x T`, so
-  `T x S = N`.
-
-For a level rotor whose axis points forward (`-x`), `N` is `+z` and `S` is
-`-y`, the right of a viewer upstream of the rotor looking downstream at it;
-the force components are then `N = +FZ` and `S = -FY`, and the moments
-`MN = +MZ` and `MS = -MY`. `N`, `S`, `MN` and `MS` are taken from the same
-rotor force and the same moment about the HUB that `CT` and `CQ` are taken
-from (`M_hub = M_mrp + (r_mrp - r_hub) x F`), and normalised as they are,
-with that row's density, the magnitude of its rotor speed and the rotor's
-diameter:
-
-```text
-CN  = N  / (rho n^2 D^4)
-CS  = S  / (rho n^2 D^4)
-CMN = MN / (rho n^2 D^5)
-CMS = MS / (rho n^2 D^5)
-```
-
-- The axes turn with the rotor: a tilted axis tilts `N` with it, and `N`
-  stays in the vertical plane that holds the axis.
-- The sense of rotation does not enter them: none is a power.
-- **An axis along the up direction has no normal and no side axis.** The four
-  read `NA` on every row, and the post says so once for the table, in its log.
-  They also read `NA` wherever `CT` does (a zero or unstated reference speed,
-  a loads frame that is not the geometry's), because they come from the same
-  force.
-- On an unsteady point they are the window's average, as every other column
-  of the row is. On a quasi-steady wheel they are of the mean loads over its
-  clockings, as every other column of the row is, and on a
-  sector solved without symmetry loads they are the modelled sector's, not
-  the whole rotor's.
+At zero free-stream speed the useful propulsive power is zero. Read
+`J<id>` as zero for a turning shaft and all efficiencies as `NA`.
+The dimensional loads come from the exported coefficients using
+`qref = rho VREF^2 / 2`. A positive `VREF` allows the post to recover them
+even in hover. The reference velocity also enters the Reynolds number.
+The hover normalisation report under `reports/` records the comparison.
 
 ### The normal-force slope against incidence
 
 `[products] rotor_cn_slope = true` writes `<RCOEF stem>_cn_slope.csv` beside each
 rotor group's coefficient file. The post reads `CFZ` (called `CN` in the slope table)
 against `ALPHA` in degrees, using the shaft's measured `J<id>` for each group.
-The option defaults to false. The same calculation applies to every row type (steady, unsteady window average, or quasi-steady mean over
-clockings); no solver run is added.
+The option defaults to false. The calculation uses steady loads, an unsteady window average or the mean over
+clockings, according to the run type.
 
 - **One row per distinct `J<id>` of the table**, in ascending `J`. Rows of
-  the table with the same `J` (rounded to six decimals) form one
-  group. The columns are `POL`, the context columns of the rotor table
-  (`ALPHA` and `J` excluded: both are columns of the row), `ROTOR`, `J`, `ALPHA_LOW`, `ALPHA_HIGH`, `CN_LOW`,
-  `CN_HIGH` and `CN_SLOPE_PER_DEG`. A context column holds its value when every
+  the table with the same `J<id>` (rounded to six decimals) form one
+  group. The run block carries the values shared by the group.
+  `J` in this table holds the group's measured `J<id>`. The remaining columns are `ROTOR`, `ALPHA_LOW`, `ALPHA_HIGH`,
+  `CN_LOW`, `CN_HIGH` and `CN_SLOPE_PER_DEG`. A context column holds its value when every
   row of the group states the same one and `NA` otherwise.
 - **The slope is the secant between the two rows of lowest distinct `|ALPHA|`
   at that `J`.** `ALPHA_LOW` and `CN_LOW` are the row of smaller `|ALPHA|`,
@@ -140,7 +62,7 @@ clockings); no solver run is added.
   unchanged. Two rows with the same `|ALPHA|` (for example `+2` and `-2`)
   count as one value of `|ALPHA|`, the positive one being taken. A row whose
   `ALPHA` or `CFZ` is `NA` is not a candidate.
-- **A row of the table that states no `J` belongs to no group.** It gives no slope row and
+- **A row of the table that states no `J<id>` belongs to no group.** It gives no slope row and
   the products manifest names it under `skipped` for the table.
 - **A `J` with one usable `|ALPHA|` only is not an error**, and that includes a
   `J` sampled at `+2` and `-2` alone. Its row is written with `NA` in the two
@@ -152,42 +74,13 @@ clockings); no solver run is added.
   not the derivative at zero incidence: its value depends on which two
   incidences the sweep sampled, which is why both are in the row.
 
-### A static point
-
-**A zero free stream and a zero reference speed are two different things.** A
-static point has a zero free stream: `J` is a real `0.00000`, and `ETA` and
-`ETAW` read `NA`. They are the useful propulsive power over the shaft power,
-`J CT / CP` and `J CTW / CP`, and at zero free stream the useful power is nil:
-the rotor produces thrust and absorbs torque and no propulsive work, so any
-number there would be an artifact of the algebra and not a measurement. The
-package states `NA` whenever the free-stream speed or `CP` is zero; `CT` and
-`CQ` stay real. The export states its
-coefficients normalised by the reference dynamic pressure
-
-```text
-qref = rho VREF^2 / 2
-```
-
-where `VREF` is the run's reference velocity, and the rotor's RCOEF row takes them
-back to newtons and newton-metres with that `qref`. So a static point with a
-positive `VREF` has its forces and moments, and `CT`, `CQ`, `CP` and the
-in-plane coefficients are written from them. A point whose `VREF` is zero or
-not stated has a zero `qref`: no load is recoverable from coefficients divided
-by it, and every rotor coefficient reads `NA` except `J`.
-
-`VREF` is not a pure scale factor in hover. The reference speed also sets the
-Reynolds number of the solve, so two hover runs that differ only in `VREF` can
-differ in their solution and not only in their normalisation; the measured
-hover arms behind this definition are in the hover normalisation report under
-`reports/`. A hover figure of merit is not a column of the table.
-
 <a id="the-rotor-frame-set"></a>
 
 ### The rotor frame set (`RCOEF`)
 
 The `RCOEF` polar files hold the coefficients of every family inside a rotor
 (one row per point and family) and of every group whose members all sit inside
-one rotor (one row per point). After the run block and the identity columns
+one rotor (one row per point). After the run block and the family or group columns
 comes `ROTOR_ID`, then the columns below, then `MESH_FACES`. Every value is in
 the frame `R<id>` of the row's own rotor
 ([the rotor frame](axes-and-signs.md#the-rotor-frame)) except the per-frame
@@ -199,7 +92,7 @@ hub (`x_m, y_m, z_m`, transferred from the moment reference point by
 rate in rev/s, signed about `x_R` (`n = s RPM<id> / 60`, see the sense rule);
 `D = D<id>`; `A = ADISC<id> = pi D^2 / 4`; `q = 0.5 RHO VINF^2`, the free
 stream's dynamic pressure, which is zero at a static point; and
-`J = J<id> = VINF / (|n| D)`.
+`J<id> = VINF / (|n| D)`. In the equations below, `J` denotes this measured ratio.
 
 <a id="rotor-id"></a>
 
@@ -210,8 +103,7 @@ stream's dynamic pressure, which is zero at a static point; and
 **Thrust, torque and power.** `T = F_R,x` in N, the thrust, positive forward;
 `Q = M_R,x` in N m, the torque about the hub, right-hand about `x_R`; and
 `P = 2 pi n Q / 1000` in kW, the shaft power, by the sign rule
-`CP = 2 pi CQ sign(n)`. The thrust and the torque are stated in the rotor frame
-only.
+`CP = 2 pi CQ sign(n)`. The thrust and torque use the axes of the shaft.
 
 <a id="rotor-frame-coefficients"></a>
 
@@ -269,8 +161,8 @@ with `x_f` the frame's forward axis. In the row's own rotor frame they repeat
 the bare values: `CTR<id> = CT`, `CQR<id> = CQ`, `ETAR<id> = ETA`. In another
 rotor's frame (`CTR1` of a blade of rotor 0) the value is the same force along
 that rotor's axis, still normalised by the row's own rotor's `n` and `D`.
-`ETAW`, the efficiency in wind axes (see [`ETAW`](#etaw)), is the `ETA<f>` of
-`f = W`. Every other column of the set is in the rotor frame only.
+`ETAW`, the efficiency in wind axes, is the `ETA<f>` of
+`f = W`. The remaining load components follow the rotor frame.
 
 <a id="na-rules-of-the-rotor-frame-set"></a>
 

@@ -2,6 +2,11 @@
 
 ## 0.59.0
 
+The `*_cn_slope.csv` file now keeps `ALPHA` in the run block and writes
+`NA` where the incidences differ. Read `ALPHA_LOW` and `ALPHA_HIGH` by name.
+The [rotor column guide](definitions/rotor-coefficients.md) lists the
+family and group RCOEF headers.
+
 Remove `polar_axes` from `[products]` in the pproc file before planning.
 Read the frame suffix in ACOEF, for example `CLW` for wind and `CLS` for
 stability. Each file carries W, S, B and each declared rotor frame R<id>.
