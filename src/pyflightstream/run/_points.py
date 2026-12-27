@@ -103,6 +103,7 @@ from pyflightstream.run._pending import (
     _write_probe_points,
 )
 from pyflightstream.run._step_exports import missing_step_warning, untranslated_surfaces
+from pyflightstream.run._stop_exports import adopt_stop_exports
 from pyflightstream.run._wake_edge_verdict import (
     collected_log_texts,
     log_verdict,
@@ -1102,6 +1103,12 @@ def _run_point_solver(job: _PointJob) -> RunRecord | None:
 
 def _collect_point_outputs(job: _PointJob) -> RunRecord | None:
     """Collect point outputs."""
+    stopped = job.base.get("stopped_at")
+    if stopped:
+        # The translators and the log reader both need the plain names.
+        adopt_stop_exports(
+            (job.work_dir / name for name in job.point_case.outputs), stopped["step"]
+        )
     if job.base.get("surface_translations"):
         job.base["surface_translations"] = translate_surface_exports(
             job.work_dir,

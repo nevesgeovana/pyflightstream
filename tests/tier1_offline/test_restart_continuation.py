@@ -20,6 +20,7 @@ import json
 import shutil
 import warnings
 from datetime import datetime
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -29,6 +30,7 @@ from pyflightstream.cases.workflows import (
     RESTART_FROM_VARIABLE,
     RESTART_ITERATIONS_VARIABLE,
     RESTART_VARIABLE,
+    WALLTIME_CLOCK_STATE,
     WORKFLOW_KEY,
     build_script,
     continuation_of,
@@ -38,7 +40,7 @@ from pyflightstream.cases.workflows import (
 )
 from pyflightstream.exceptions import PyflightstreamWarning
 from pyflightstream.post.products import plots_table_series, write_campaign_products
-from pyflightstream.run import PlanStatus
+from pyflightstream.run import CampaignErrors, PlanStatus
 from pyflightstream.run._continuation_frame import (
     continuation_block,
     continuation_verdict,
@@ -987,3 +989,63 @@ def test_p0430_f1341_cold_start_on_a_continuation_is_explained_as_a_reopened_sta
     message = str(refused.value)
     assert "reopens the saved solution" in message, message
     assert "starts from no solution" not in message, message
+
+
+def _p0590_stop(step):
+    """Have the local stub leave only the action exports and the fired clock."""
+    return _Fr96ConvergedContinuationCountingStub(
+        _FR96_CONVERGED_CONTINUATION__WRITES_EVERY_EXPORT
+        + f"""
+import json
+clock = pathlib.Path({WALLTIME_CLOCK_STATE!r})
+if clock.is_file():
+    state = json.loads(clock.read_text())
+    state.update(fired=True, steps={step}, stopped_at=dict(step={step}, elapsed_s=12.5))
+    clock.write_text(json.dumps(state))
+    for i, line in enumerate(lines):
+        if line.split(' ')[0] in verbs:
+            path = pathlib.Path(lines[i + 1])
+            path.rename(path.with_name(path.stem + '_iteration={step}' + path.suffix))
+"""
+    )
+
+
+def _run_to_p0590_stop(workspace, matrix, step):
+    try:
+        (record,) = _fr96_converged_continuation___run(workspace, matrix, _p0590_stop(step))
+    except CampaignErrors as exc:
+        (record,) = exc.records
+    return record
+
+
+@pytest.mark.requirement("FR-3910")
+def test_p0590_stop_local_exports_fr3910(tmp_path):
+    workspace = _fr96_converged_continuation___workspace(tmp_path)
+    record = _run_to_p0590_stop(
+        workspace, _fr96_converged_continuation___rotor_row(tmp_path, sweep="0.0"), 160
+    )
+    assert record.status is RunStatus.WALLTIME_REACHED, record.error
+    assert record.stopped_at == {"step": 160, "elapsed_s": 12.5}
+    assert any(name.endswith(".fsm") for name in record.outputs)
+    assert any(name.endswith("_log.txt") for name in record.outputs)
+    for name in record.outputs:
+        path = workspace.sim_dir(record.sim_id) / name
+        assert "_iteration=" not in path.name
+        assert record.outputs_sha256[name] == sha256(path.read_bytes()).hexdigest()
+        if path.suffix != ".dat":  # The package translates the surface from stamped inputs.
+            stamped = path.with_name(f"{path.stem}_iteration=160{path.suffix}")
+            assert stamped.read_bytes() == path.read_bytes()
+
+
+@pytest.mark.requirement("FR-3910")
+def test_p0590_stop_local_restart_fr3910(tmp_path):
+    workspace = _fr96_converged_continuation___workspace(tmp_path)
+    _run_to_p0590_stop(
+        workspace, _fr96_converged_continuation___rotor_row(tmp_path, sweep="0.0"), 160
+    )
+    matrix = _fr96_converged_continuation___rotor_row(
+        tmp_path, sweep="0.0", extra=" / RESTART: {ADDITIONAL_ITERS=40}"
+    )
+    (entry,) = _fr96_converged_continuation___plan(workspace, matrix).points
+    assert entry.status is PlanStatus.READY, entry.error
+    assert entry.continuation
