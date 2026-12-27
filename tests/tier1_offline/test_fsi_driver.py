@@ -931,17 +931,18 @@ def test_a_call_with_state_beside_the_log_still_appends_its_row(tmp_path):
 
 @pytest.mark.requirement("FR-3865")
 def test_p0590_record(tmp_path):
-    from pyflightstream.run import _points
+    from pyflightstream.run._coupling import judge_collected_structure
     from tests.tier1_offline.test_restart_continuation import _stopped_record
 
     old = _stopped_record()
     assert "fsi_step" not in old.model_dump()
-    assert hasattr(_points, "_structural_record")
     path = tmp_path / "state.json"
     path.write_text('{"step_count":7,"call_count":7}')
     from pyflightstream._digest import file_sha256
 
-    record = type(old)(**old.model_dump(), **_points._structural_record(tmp_path))
+    update = {}
+    assert judge_collected_structure(tmp_path, None, update, old.status, None) == old.status
+    record = type(old)(**old.model_dump(), **update)
     assert record.fsi_step == 7
     assert record.fsi_state_sha256 == file_sha256(path)
 

@@ -394,10 +394,18 @@ def test_p0590_translate_surface_by_frame(tmp_path):
         assert effect(artifacts_in(tmp_path)) is ok
 
 
-def test_p0590_boolean_pair(tmp_path, monkeypatch):
-    from pyflightstream.qa import _spec_0590_second as second
+def install_vsp(folder, monkeypatch):
+    """Put an OpenVSP executable on the search path, which is all the probe looks for."""
+    folder.mkdir()
+    program = folder / "vsp.exe"
+    program.write_bytes(b"")
+    program.chmod(0o755)
+    monkeypatch.setenv("PATH", str(folder))
 
-    monkeypatch.setattr(second, "which", lambda _: "vsp.exe")
+
+def test_p0590_boolean_pair(tmp_path, monkeypatch):
+
+    install_vsp(tmp_path / "bin", monkeypatch)
     import json
 
     path = Path(__file__).parent / "fixtures" / "p0460_marking_sections.json"
@@ -554,14 +562,13 @@ def test_p0590_wave_file(tmp_path, version):
 
 @pytest.mark.parametrize("command", ["BOOLEAN_UNITE_MESH", "BOOLEAN_UNITE_PATH"])
 def test_p0590_vsp_dependency(tmp_path, command, monkeypatch):
-    from pyflightstream.qa import _spec_0590_second as second
 
-    monkeypatch.setattr(second, "which", lambda _: None)
+    monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     script = generate_probe_script(PROBE_SPECS[command], "27.060", tmp_path).render()
     assert judge(tmp_path, command) is None
     assert "OpenVSP is unavailable" in script
     assert not any(row.startswith(command) for row in script.splitlines())
-    monkeypatch.setattr(second, "which", lambda _: str(tmp_path / "vsp.exe"))
+    install_vsp(tmp_path / "bin", monkeypatch)
     script = generate_probe_script(PROBE_SPECS[command], "27.060", tmp_path).render()
     if command == "BOOLEAN_UNITE_MESH":
         assert "BOOLEAN_UNITE_MESH -1\n" in script
