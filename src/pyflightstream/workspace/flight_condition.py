@@ -563,9 +563,9 @@ class _MeasuredFluid(NamedTuple):
     heat_ratio: float
 
 
-#: The fluid presets measured in options-27060-measured.md, M1, by build and
-#: preset. Source: options-27060-fluid.csv, selected states, build
-#: 20261216-093b8967. The simulation stores the five properties and a solver
+#: The fluid presets measured on 27.060, build 20261216-093b8967, by build and
+#: preset. Source: reports/RPT-084_27060-fluid-presets_2026-12-27.md, the rows
+#: of each preset. The simulation stores the five properties and a solver
 #: sonic velocity. That velocity is an air calculation even for water, so it
 #: cannot supply a reported Mach number.
 _MEASURED_FLUIDS = {
