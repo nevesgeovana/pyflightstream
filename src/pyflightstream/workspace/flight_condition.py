@@ -133,6 +133,7 @@ from pyflightstream._atmosphere import (
 from pyflightstream._atmosphere import density as ideal_gas_density
 from pyflightstream._errors import PyflightstreamError
 from pyflightstream.cases.matrix import VELOCITY_KEYS
+from pyflightstream.versions import UnknownVersionError, resolve
 from pyflightstream.workspace._fluids import MEASURED
 
 __all__ = [
@@ -562,6 +563,10 @@ def _water(
     origin: str | None,
 ) -> ResolvedCondition:
     """Resolve a measured preset directly, without visiting the air atmosphere."""
+    try:
+        build = resolve(build).canonical
+    except UnknownVersionError:
+        pass  # refused below: an unregistered build has no measured state
     measured = MEASURED.get((build, fluid))
     where = f"POL {pol} states fluid = {fluid}"
     if measured is None:

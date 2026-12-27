@@ -64,6 +64,7 @@ from pyflightstream.cases.workflows import (
     row_outputs,
 )
 from pyflightstream.fsi.external import ExternalStructure
+from pyflightstream.versions import UnknownVersionError, resolve
 from pyflightstream.workspace import CampaignWorkspace
 from pyflightstream.workspace._geometry_record import judge_the_row_geometry
 from pyflightstream.workspace._matrix_binding import (
@@ -1683,6 +1684,10 @@ def _bind_rows(binding: _Binding) -> None:
             or code
             or binding.campaign_version
         )
+        try:
+            version = resolve(version).canonical  # an alias such as 27.06 names one build
+        except UnknownVersionError:
+            pass  # an unregistered id keeps its own later refusal
         if notes is not None:
             if version != "27.060":
                 raise InputArtifactError(

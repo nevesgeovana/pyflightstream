@@ -5,6 +5,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from pyflightstream.fsi._nodal_exchange import LOADS
 from pyflightstream.fsi.errors import FsiInputError
 from pyflightstream.workspace.sidecars import load_toml
 
@@ -35,7 +36,7 @@ class _ModalTable(BaseModel):
             if not isinstance(value, dict):
                 raise FsiInputError(f"external.settings.{group} must be a table.")
         runtime = settings.get("runtime", {})
-        for key, fixed in (("load_file", "fsi_nodal_loads.txt"), ("iteration_source", "header")):
+        for key, fixed in (("load_file", LOADS), ("iteration_source", "header")):
             if key in runtime:
                 raise FsiInputError(f"Remove runtime.{key}. The package sets it to {fixed}.")
         structural = settings.get("structural", {})
@@ -84,21 +85,26 @@ def resolve_program(inputs: Path, name: str) -> tuple[Path, str]:
     """
     registry = inputs / "structural_programs.toml"
     overlay = inputs / "structural_programs.local.toml"
+    register = (
+        f"Register {name!r} in {registry} before planning: "
+        f'{name} = {{ path = "C:/path/to/program.exe", interface = "modal", version = "1.2" }}. '
+        f"Put the path of this machine in {overlay.name}."
+    )
     if not registry.is_file():
-        raise FsiInputError(f"Register {name!r} in {registry} before planning.")
+        raise FsiInputError(register)
     table = load_toml(registry, "structural program")
     local = load_toml(overlay, "structural program") if overlay.is_file() else {}
     for key, value in local.items():
         if key not in table or not isinstance(value, str):
             raise FsiInputError(f"{overlay}: supply only the path of a registered program: {key!r}")
     if name not in table:
-        raise FsiInputError(f"Register {name!r} in {registry} before planning.")
+        raise FsiInputError(register)
     try:
         entry = _Registration.model_validate(table[name])
     except ValidationError as error:
         raise FsiInputError(f"{registry}: invalid registration for {name!r}: {error}") from error
-    if name != "modal" or entry.interface != "modal":
-        raise FsiInputError(f"{registry}: {name!r} requires program and interface 'modal'.")
+    if entry.interface != "modal":
+        raise FsiInputError(f"{registry}: {name!r} requires interface = 'modal'.")
     if not Path(entry.path).is_absolute():
         raise FsiInputError(f"{registry}: register an absolute path for {name!r}.")
     launcher = Path(local.get(name, entry.path))

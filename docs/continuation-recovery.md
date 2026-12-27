@@ -71,12 +71,12 @@ The new run records them under `restart.structure`, with the source and digest.
 For example, at solver step 51 the next callback is 52, even after a second
 continuation.
 
-| Structural step when the solver stopped at 51 | Action before launch |
-| --- | --- |
-| 51 | Keep the state. |
-| 50 with sectional loads for 51 | Run call 51 with those loads. |
-| 50 without those loads, or earlier | Advance the counters to 51 and keep the last displacement. The log has a gap. |
-| Later than 51 | Return the counters to 51 and trim later load, revolution and twist samples. |
+| Printed action | Structural step when the solver stopped at 51 | Action before launch |
+| --- | --- | --- |
+| `keep` | 51 | Keep the state. |
+| `replay` | 50 with sectional loads for 51 | Run call 51 with those loads. |
+| `advance` | 50 without those loads, or earlier | Advance the counters to 51 and keep the last displacement. The log has a gap. |
+| `trim` | Later than 51 | Return the counters to 51 and trim later load, revolution and twist samples. |
 
 The point inherits the saved coupling and length unit. The row rebuilt from
 the mesh must match the recorded geometry, nodes, node order, section order

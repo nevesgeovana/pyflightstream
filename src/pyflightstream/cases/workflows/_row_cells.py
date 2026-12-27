@@ -107,7 +107,8 @@ def reference_clock_values(
         if rotor.diameter_m is not None and rotor.diameter_m != diameter:
             warn(
                 f"case {case.sim_id!r}: rotor {alias} has diameter_m = {rotor.diameter_m} m. "
-                f"J_CLOCK uses rotor_diameter_m = {diameter} m from REFERENCE.",
+                f"J_CLOCK uses rotor_diameter_m = {diameter} m from REFERENCE. "
+                "Make them equal if the clock should follow this rotor.",
                 PyflightstreamWarning,
                 stacklevel=2,
             )

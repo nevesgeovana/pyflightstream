@@ -13,9 +13,9 @@ from __future__ import annotations
 import hashlib
 import tomllib
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Discriminator, Field, Tag, ValidationError
 
 from pyflightstream._errors import PyflightstreamError
 from pyflightstream.fsi.errors import FsiInputError
@@ -61,6 +61,12 @@ class _CouplingTable(BaseModel):
     convergence_threshold: float | None = Field(default=None, gt=0.0)
 
 
+def _external_form(value: object) -> str:
+    """Read a table naming ``program`` as the registered form, any other as the node-file form."""
+    registered = "program" in value if isinstance(value, dict) else isinstance(value, _ModalTable)
+    return "program" if registered else "executable"
+
+
 class ExternalFsiInput(BaseModel):
     """The ``inputs/fsi/f<id>.toml`` of an external structural program (FR-1090).
 
@@ -78,7 +84,10 @@ class ExternalFsiInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     mode: Literal["external"]
-    external: _ExternalTable | _ModalTable
+    external: Annotated[
+        Annotated[_ExternalTable, Tag("executable")] | Annotated[_ModalTable, Tag("program")],
+        Discriminator(_external_form),
+    ]
     coupling: _CouplingTable
 
 
@@ -131,9 +140,8 @@ def _refuse_the_beam_keys(source: Path, data: dict[str, object]) -> None:
         )
     if "morphing" in data or (isinstance(table, dict) and "morphing" in table):
         raise FsiExternalSetupError(
-            f"{source}: morphing: the solver's direct mesh morphing is a route of the "
-            "package's beam; an external program is coupled through the aeroelastic "
-            "toolbox's interpolation. Remove it."
+            f"{source}: morphing: an external program has a fixed route: Direct RIGID with "
+            "program, the node import with executable. Remove it."
         )
 
 

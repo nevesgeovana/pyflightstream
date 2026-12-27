@@ -15,6 +15,7 @@ configuration error from reference_blocks and never the package root;
 from __future__ import annotations
 
 import math
+import re
 import tomllib
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -684,7 +685,15 @@ def declared_ports(data: Mapping[str, object], families: Sequence[str]) -> tuple
             raise InputValueError(f"boundary {surface!r} assigned to two ports. Declare it once.")
         seen.add(surface)
         values = {"velocity_variable": f"{name.upper()}_VELOCITY", **table}
-        port = PortBoundary(port=name, **values)
+        if "velocity_variable" not in table and not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name):
+            raise InputValueError(
+                f"[ports.{name}] cannot name its MATRIX key. State velocity_variable, "
+                "for example FEED_VELOCITY."
+            )
+        try:
+            port = PortBoundary(port=name, **values)
+        except ValueError as error:
+            raise InputValueError(f"[ports.{name}]: {error}") from error
         if not port.velocity_variable:
             raise InputValueError(f"[ports.{name}] needs a velocity_variable. Name its MATRIX key.")
         ports.append(port)

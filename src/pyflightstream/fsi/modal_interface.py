@@ -24,7 +24,7 @@ __all__ = [
     "validate_mirror_mesh",
 ]
 
-CONFIG = "modal.yaml"
+CONFIG = external.MODAL_CONFIG
 BASIS = "modal_basis"
 MANIFEST = BASIS + "/manifest.json"
 LOG = "modal.log"
@@ -213,7 +213,8 @@ def call_failure(folder: Path) -> str | None:
     str or None
         First missing, unreadable or failed call, or None if every call passed.
     """
-    calls = sorted((folder / external._ARCHIVE_DIR).glob("call_*"), key=lambda path: len(path.name))
+    found = (folder / external._ARCHIVE_DIR).glob("call_*")
+    calls = sorted(found, key=lambda path: (len(path.name), path.name))
     if not calls:
         return "external modal program: missing call 1"
     for number, archive in enumerate(calls, 1):

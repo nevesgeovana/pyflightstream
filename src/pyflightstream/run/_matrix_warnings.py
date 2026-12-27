@@ -37,6 +37,13 @@ def _warn_matrix_inputs(resolved: ResolvedMatrix) -> None:
     _warn_the_legacy_rows_saving_no_simulation(resolved)
     rows = []
     for index, case in enumerate(resolved.campaign.sims):
+        if case.fsi_external is not None and case.fsi_external.modal is not None:
+            warn(
+                f"POL {case.sim_id}: the external modal program sets the validity of the "
+                "structure. Check its limits on planform, supports and deflection.",
+                PyflightstreamWarning,
+                stacklevel=3,
+            )
         if case.geometry is None or not str(case.geometry).lower().endswith(".fsm"):
             continue
         record = read_marking_record(case.geometry)

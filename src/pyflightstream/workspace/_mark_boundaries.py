@@ -68,6 +68,7 @@ from pyflightstream.workspace.wake_edges import (
 
 EVIDENCE_GATED: frozenset[str] = frozenset(
     {
+        "IMPORT_TRIP_EDGES_FROM_FILE",
         "IMPORT_WAKE_EDGES_FROM_FILE",
         "TRAILING_EDGES_IMPORT",
         "DETECT_TRAILING_EDGES_BY_SURFACE",
@@ -105,7 +106,7 @@ these builds the merge keeps them; on any other build explicit nodes across a me
 """
 
 
-RIM_GROUP_BUILDS: frozenset[str] = frozenset({"26.127"})
+RIM_GROUP_BUILDS: frozenset[str] = frozenset({"26.127", "27.060"})
 """Builds on which a trailing-edge file is imported one rim at a time, one group per rim.
 
 On 26.127 one IMPORT_WAKE_EDGES_FROM_FILE is one trailing-edge group: a second import adds a
@@ -114,7 +115,8 @@ reports/compat/CMP-26127_2026-11-06_marking.yaml, groups ``["Rim", "Rim"]``), an
 marking of a six-blade wheel whose blunt rims came two to a file saved one group per blade
 where the solver's own sector of that blade holds one per rim. Importing each connected run of
 a file on its own gives the groups the saved route copies; the edges marked are the same. 26.100
-parts its vertex files into rims for its own reason (FR-3470).
+parts its vertex files into rims for its own reason (FR-3470). 27.060 adds a second group as 26.127
+does (reports/compat/CMP-27060_2026-12-27_campaign-2.yaml), so it carries the same rule.
 """
 
 
@@ -122,7 +124,7 @@ RIMS_FIRST_BUILDS: frozenset[str] = frozenset({VERTEX_FILE_BUILD})
 """Builds on which every file rim is imported before the first base is created (26.100, measured,
 :func:`_bases_on_the_vertex_build`)."""
 
-CREATES_FIRST_BUILDS: frozenset[str] = frozenset({"26.127"})
+CREATES_FIRST_BUILDS: frozenset[str] = frozenset({"26.127", "27.060"})
 """Builds on which every base is created before the first IMPORT_WAKE_EDGES_FROM_FILE.
 
 Licensed markings of a six-blade wheel on 26.127 (receipt
@@ -133,7 +135,8 @@ placed after the creates survived. With all thirteen imports before the seven cr
 saved one group of one edge; with the rims imported after their creates the groups survived.
 So on 26.127 every base is created first, then every trailing-edge entry and every file rim is
 imported, then the ``auto`` rims and the rest of the pass follow in their order. 26.124 to
-26.126 keep create, rim (not measured there).
+26.126 keep create, rim (not measured there). 27.060 carries the order of 26.127; the loss
+itself was not measured on it.
 """
 
 

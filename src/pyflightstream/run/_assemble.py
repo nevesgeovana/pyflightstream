@@ -34,6 +34,7 @@ from pyflightstream.cases.matrix import ATTITUDE_KEYS, UNSTATED_CELLS, MatrixRow
 from pyflightstream.cases.windows import LAST_REVS_AVG, replan, stated_key
 from pyflightstream.results import parse_loads, parse_unsteady_plots
 from pyflightstream.run._collect_notes import _RecordAsCase
+from pyflightstream.versions import resolve
 from pyflightstream.workspace import (
     AdditionalRecord,
     CampaignWorkspace,
@@ -567,6 +568,20 @@ class _FoundExports:
         return getattr(self._case, name)
 
 
+def _emitted_version(workspace: CampaignWorkspace, row: MatrixRow) -> str:
+    """Return the version the row's build declares, or its FS_BUILD cell as written."""
+    if row.fs_build in UNSTATED_CELLS:
+        return "unstated"
+    try:
+        declared = workspace.resolve_build(row.fs_build).fs_version
+    except PyflightstreamError:
+        declared = None  # The machine that posts may hold no executable registry.
+    try:
+        return resolve(declared or row.fs_build).canonical
+    except PyflightstreamError:
+        return declared or row.fs_build
+
+
 def _assembled_record(
     workspace: CampaignWorkspace,
     row: MatrixRow,
@@ -600,6 +615,7 @@ def _assembled_record(
     )
     stem = datapoint_name_of(loads.parent.name)
     name = stem if stem is not None else PointName(loads.stem)
+    requested = _emitted_version(workspace, row)
     cell = dict(row.flight_condition)
     swept = POINT_AXIS_KEYS.get(row.sweep.type)
     if swept is not None and swept not in ATTITUDE_KEYS and row.sweep.type in point:
@@ -610,7 +626,7 @@ def _assembled_record(
             pol=row.pol,
             reference_length_m=reference.chord_m,
             fluid=fluid,
-            build=row.fs_build,
+            build=requested,
             defaults=pins or None,
             defaults_origin=origin,
         )
@@ -628,7 +644,7 @@ def _assembled_record(
         point_name=str(name),
         sweep_name=_swept_name(row),
         matrix_stem=matrix_stem,
-        fs_version_requested=row.fs_build if row.fs_build not in UNSTATED_CELLS else "unstated",
+        fs_version_requested=requested,
         velocity_requested_m_s=resolved.velocity_m_per_s,
         flight_condition=cell,
         flight_condition_defaults=dict(resolved.defaulted),

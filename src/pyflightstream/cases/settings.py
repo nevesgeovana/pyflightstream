@@ -25,6 +25,7 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
+    ModelWrapValidatorHandler,
     PrivateAttr,
     SerializerFunctionWrapHandler,
     field_validator,
@@ -472,6 +473,24 @@ class SolverSettings(BaseModel):
             if removed:
                 raise InputValueError(" ".join(entry.message() for entry in removed))
         return data
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _restore_bound_ports(cls, data: object, handler: ModelWrapValidatorHandler) -> object:
+        """Read ports that already carry a velocity; a setup's own [[ports]] is refused."""
+        if not isinstance(data, Mapping) or not data.get("ports"):
+            return handler(data)
+        ports = tuple(
+            PortBoundary.model_validate(entry)
+            for entry in data["ports"]
+            if isinstance(entry, PortBoundary)
+            or (isinstance(entry, Mapping) and entry.get("velocity") is not None)
+        )
+        if len(ports) != len(data["ports"]):
+            return handler(data)
+        solver = handler({key: value for key, value in data.items() if key != "ports"})
+        solver._ports = ports
+        return solver
 
     #: Explicit measured simulation unit, applied after geometry and before frames.
     simulation_length_unit: Literal["METER", "MILLIMETER"] | None = None

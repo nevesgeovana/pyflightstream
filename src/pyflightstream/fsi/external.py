@@ -59,6 +59,9 @@ ARCHIVE_RECORD = "call.json"
 _ARCHIVE_DIR = "fsi_archive"
 _ERROR_LOG = "pyfs_fsi_error.log"
 _STDOUT = "fsi_external_stdout.txt"
+#: The configuration a registered modal program reads (FR-3898).
+MODAL_CONFIG = "modal.yaml"
+
 #: Every name the step reads or writes in the point folder or in a call's archive
 #: (FR-1092, FR-1093). A declared input or output under one of them, compared without
 #: case as the file system does, would be overwritten by the step or overwrite
@@ -187,7 +190,7 @@ class ExternalStructure(BaseModel):
         if self.modal is not None:
             if self.structural_nodes or self.structural_nodes_sha256 or self.outputs:
                 raise FsiInputError("A modal exchange binds the mesh vertices and its own outputs.")
-            if self.arguments != ["run", "--config", "modal.yaml"]:
+            if self.arguments != ["run", "--config", MODAL_CONFIG]:
                 raise FsiInputError("Restore the registered modal call from the plan.")
         if self.modal is None and self.node_count < 1:
             raise FsiInputError("The structural node count must be positive.")
@@ -342,6 +345,9 @@ def _run_program(
         previous = directory / name
         if previous.is_file():
             previous.unlink()
+    if structure.modal is not None:
+        # The archive must not take the previous call's streams for this call's.
+        (directory / _STDOUT).unlink(missing_ok=True)
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
     started = time.perf_counter()
     try:
@@ -589,7 +595,7 @@ def external_step(directory: str | Path) -> int:
         record["loads_file_present"] = loads.name in read
         record["conversion"] = terms
         record.update(measurements)
-        if attempted and code is not None:
+        if attempted:
             _archive_modal_logs(folder, archive, written)
         if reason is not None and stale.is_file():
             stale.unlink()

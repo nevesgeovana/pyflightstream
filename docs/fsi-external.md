@@ -71,7 +71,7 @@ with no factor of two.
 ### Example for a wing
 
 Register the version you installed. Set the real path on each machine in
-the local file and keep that file private.
+the local file and add it to `.gitignore`.
 
 ```toml
 # inputs/structural_programs.toml

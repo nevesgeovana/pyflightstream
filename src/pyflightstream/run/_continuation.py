@@ -233,9 +233,7 @@ def resolve_continuation(
                 fs_version or case.fs_build or previous.fs_version_requested,
             )
         except (OSError, ValueError) as error:
-            raise CampaignConfigError(
-                f"Run {previous.run_id}: {error} Restore the original files or remove RESTART."
-            ) from error
+            raise CampaignConfigError(f"Cannot continue run {previous.run_id}: {error}") from error
         recovery["structure"] = restart["structure"] = plan
         plan["source"] = (Path(str(saved)).parent / "state.json").as_posix()
         summary = (
@@ -297,8 +295,8 @@ def _structural_restart(
         alignment = alignment_plan(folder, cfg, step)
     except (OSError, ValueError, IndexError) as error:
         raise CampaignConfigError(
-            f"Cannot continue run {previous.run_id}: {error}. Restore its structural files "
-            "or run from the start."
+            f"{error} Restore the structural files of that run, or remove RESTART and run "
+            "from the start."
         ) from error
     if previous.fsi_step is not None and previous.fsi_step != alignment["structural_step"]:
         alignment["warnings"].append(

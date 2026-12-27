@@ -248,8 +248,13 @@ def emit_custom_motions(
         frame: int | None = None
         if "FRAME" in record:
             name = record["FRAME"].strip()
-            index = next(
-                (value for key, value in frames.items() if key.casefold() == name.casefold()), None
+            index = (
+                1  # the simulation's reference frame, which the script never creates
+                if name.casefold() == "reference"
+                else next(
+                    (value for key, value in frames.items() if key.casefold() == name.casefold()),
+                    None,
+                )
             )
             if not isinstance(index, int):
                 raise CampaignConfigError(

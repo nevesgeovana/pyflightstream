@@ -134,6 +134,8 @@ def _apply(mesh, log, monkeypatch):
 
     from pyflightstream.workspace import _mark_boundaries as marking
 
+    # The offline outcome stands in for a build whose import is verified.
+    monkeypatch.setattr(marking, "EVIDENCE_GATED", frozenset())
     plan = plan_mark_boundaries(mesh)
     monkeypatch.setattr(marking, "_read_back", lambda plan, saved: {})
 

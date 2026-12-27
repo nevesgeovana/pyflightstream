@@ -62,35 +62,44 @@ def _symmetry(case: SimCase) -> str:
 
 def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
     symmetry = _symmetry(case)
+    where = f"case {case.sim_id!r}"
     if symmetry not in {"NONE", "MIRROR"}:
         raise CampaignConfigError(
-            f"Use NONE or MIRROR for modal symmetry. This row states {symmetry}."
+            f"{where}: use NONE or MIRROR for modal symmetry. This row states {symmetry}."
         )
     if workflow != "steady":
-        raise CampaignConfigError(f"Use steady for a fixed wing. This row runs {workflow}.")
+        raise CampaignConfigError(
+            f"{where}: use steady for a fixed wing. This row runs {workflow}."
+        )
     if PurePath(str(case.geometry)).suffix.lower() != ".obj":
-        raise CampaignConfigError("Use a fresh fixed wing OBJ mesh in metres for modal coupling.")
+        raise CampaignConfigError(
+            f"{where}: use a fresh fixed wing OBJ mesh in metres for modal coupling."
+        )
     if case.inventory is None or len(case.inventory) != 1:
-        raise CampaignConfigError("Use one fixed wing family in the OBJ inventory.")
+        raise CampaignConfigError(f"{where}: use one fixed wing family in the OBJ inventory.")
     if case.fluid is None:
-        raise CampaignConfigError("Specify the steady row density in kg/m^3 for nodal forces.")
+        raise CampaignConfigError(
+            f"{where}: state FLIGHT_CONDITION. The nodal forces need the density of the row."
+        )
     build = script.version.canonical
     if symmetry == "MIRROR":
         from pyflightstream.cases.workflows import row_symmetry_loads
 
         if row_symmetry_loads(case) is not False:
             raise CampaignConfigError(
-                "For MIRROR set SYMMETRY_LOADS to false so only the meshed half supplies loads."
+                f"{where}: for MIRROR set SYMMETRY_LOADS to false so only the meshed half "
+                "supplies loads."
             )
         if build not in _MEASURED_MODAL_MIRROR:
             raise CampaignConfigError(
-                f"MIRROR on {build}: the half-wing vertex count, first force sum and root "
+                f"{where}: MIRROR on {build}: the half-wing vertex count, first force sum and root "
                 "motion have not been measured with the external modal program."
             )
         return
     if build not in {"26.127", "27.060"} or build not in _MEASURED_MODAL:
         raise CampaignConfigError(
-            f"The external modal program requires licensed proof for Direct RIGID on {build}. "
+            f"{where}: the external modal program requires licensed proof "
+            f"for Direct RIGID on {build}. "
             "Only 26.127 and 27.060 are candidates. Use the package beam until verified."
         )
 
@@ -123,7 +132,10 @@ def validate_external_fsi(
     if case.fsi is not None:
         raise CampaignConfigError(f"case {case.sim_id!r} states two structures; state one.")
     if case.fsi_external.modal is not None and workflow != "steady":
-        raise CampaignConfigError(f"Use a steady fixed wing for modal coupling. Row: {workflow}.")
+        raise CampaignConfigError(
+            f"case {case.sim_id!r}: use a steady fixed wing for modal coupling. "
+            f"This row runs {workflow}."
+        )
     if workflow not in FIXED_WING_WORKFLOWS:
         raise CampaignConfigError(
             f'case {case.sim_id!r}: FSI mode "external" couples a fixed wing on '

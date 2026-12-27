@@ -1476,8 +1476,11 @@ def _declared_trips(
     if not isinstance(tables, dict) or not tables:
         raise InputValueError("Write one [transition_trips.<label>] table per trip.")
     if build != "27.060":
+        stated = f"FlightStream {build}"
+        if not build:
+            stated = "This file states no fs_build, and an older build"
         raise InputValueError(
-            f"transition_trips requires IMPORT_TRIP_EDGES_FROM_FILE. FlightStream {build} "
+            f"transition_trips requires IMPORT_TRIP_EDGES_FROM_FILE. {stated} "
             "cannot import these edges. Set fs_build to 27.060 or remove the table."
         )
     trips = []
