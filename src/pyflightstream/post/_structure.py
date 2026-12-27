@@ -34,6 +34,7 @@ from pyflightstream.fsi.nodes import (
     unflatten_translations,
 )
 from pyflightstream.fsi.state import load_state
+from pyflightstream.post._manifest_schema import manifest_notes
 from pyflightstream.post._tables import context_row
 
 if TYPE_CHECKING:
@@ -172,6 +173,8 @@ def append_tip_columns(ctx: SimContext, path: Path, runs: Sequence[str]) -> None
         )
     with _textio.open_text(path, "w") as handle:
         _textio.csv_writer(handle).writerows([*prefix, *rows])
+    if notes := manifest_notes():
+        notes.tip_blades = max(notes.tip_blades, count)
 
 
 def _recorded_displacements(folder: Path, config: FsiConfig, layout: NodeOrderingMap):

@@ -2,6 +2,8 @@
 
 ## 0.59.0
 
+`products.json` describes each recorded blade tip in the DIM and ACOEF group files.
+
 Use `polars[POL]` in `products.json` to resolve family, group and rotor ids within each reference.
 
 Read quasi-steady rotor loads from the FAM and group files. The post warns about the retired `_rotor.csv` file.

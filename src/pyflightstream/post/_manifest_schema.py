@@ -630,10 +630,13 @@ class ManifestNotes:
         The frames the loads exports state their loads in, in the order met.
     drag_split : list of str
         The drag split columns met, in the order met.
+    tip_blades : int
+        Highest blade number written in a coupled group's tip columns.
     identifiers : list of str
         The ``IDENTIFIERS`` names the polars' rows state, in the order met.
     """
 
+    tip_blades: int = 0
     identifiers: list[str] = field(default_factory=list)
     rotors: dict[int, dict[str, Any]] = field(default_factory=dict)
     families: dict[int, FamilyEntry] = field(default_factory=dict)
@@ -766,5 +769,20 @@ def noted_sections(notes: ManifestNotes, *, integrated_sections: bool = False) -
         groups=[notes.groups[key] for key in sorted(notes.groups)],
         polars=notes.polars,
     )
+    for blade in range(1, notes.tip_blades + 1):
+        for stem, unit, quantity, sign in (
+            ("tip_deflection_m", "m", "tip deflection", "positive along local +Y"),
+            ("tip_twist_deg", "deg", "tip twist", "positive nose up"),
+        ):
+            spec = ColumnSpec(
+                f"{stem}_blade_{blade}",
+                unit,
+                "blade",
+                f"blade {blade} {quantity}",
+                "docs/output-attachment.md#blade-tips",
+                sign,
+            )
+            for kind in ("DIM", "ACOEF"):
+                sections["kinds"][kind]["columns"].append(_column_entry(spec))
     sections.pop("migrated")
     return sections

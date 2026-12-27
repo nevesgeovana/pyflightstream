@@ -640,3 +640,16 @@ def test_p0410_workspace_posts_export_tables(tmp_path, kind, fixture, suffix, ex
     tables = list(workspace.root.glob(f"post/**/tables/*_{kind}.csv"))
     assert len(tables) == 1
     assert len(tables[0].read_text().splitlines()) == expected + 1
+
+
+@pytest.mark.parametrize((), [pytest.param(id="P0590-PRODUCTS-2243")])
+def test_p0590_tip_columns(tmp_path):
+    import json
+
+    test_p0410_workspace_post_reports_structure(tmp_path, "direct", None)
+    manifest = json.loads(next(tmp_path.rglob("products.json")).read_text(encoding="utf-8"))
+    for kind in ("DIM", "ACOEF"):
+        columns = {c["name"]: c for c in manifest["kinds"][kind]["columns"]}
+        for name, unit in (("tip_deflection_m_blade_1", "m"), ("tip_twist_deg_blade_1", "deg")):
+            assert columns[name]["unit"] == unit
+            assert columns[name]["frame"] and columns[name]["sign"]
