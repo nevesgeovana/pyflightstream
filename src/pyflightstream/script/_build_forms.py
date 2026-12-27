@@ -197,6 +197,25 @@ def detect_every_boundary(script: Script, kind: str) -> str:
     return command
 
 
+def _create_a_curve_by_default(
+    entry: CommandEntry, args: tuple, kwargs: dict
+) -> tuple[tuple, dict]:
+    """Return the arguments of a section loft, which creates its curve unless told to replace one.
+
+    The build that takes ``replace_curve_index`` documents -1 as a new curve
+    (FSM-26.127 p.299, FSM-27.060 p.301), so a call in the form of the earlier
+    builds keeps its meaning. Every other command is returned as given.
+    """
+    if entry.name == "CAD_CREATE_IMPORT_CURVE_TXT" and any(
+        spec.name == "replace_curve_index" for spec in entry.args
+    ):
+        if len(args) == 5 and "file" not in kwargs:
+            args = (*args[:4], -1, args[4])
+        elif len(args) <= 4 and "replace_curve_index" not in kwargs:
+            kwargs = {**kwargs, "replace_curve_index": -1}
+    return args, kwargs
+
+
 def _wake_argument_alias(entry: CommandEntry, key: str) -> str:
     """Preserve the former 26.124 keyword without broadening the later enum."""
     if (
@@ -427,7 +446,14 @@ def _positional_form(
 def _check_bound_form(
     entry: CommandEntry, specs: tuple[ArgSpec, ...], checked: Mapping[str, object]
 ) -> None:
-    """Refuse a missing bare folder or a shifted positional argument."""
+    """Refuse a single seed, a missing bare folder, a stray mode argument or a shifted slot."""
+    # The inline form counts seeds, including both ends (FSM-26.127 p.380).
+    if entry.name == "NEW_STREAMLINE_DISTRIBUTION":
+        count = checked.get("num_streamlines")
+        if isinstance(count, int) and count < 2:
+            raise CommandArgumentError(
+                f"{entry.name} requires at least two streamlines ({entry.citation})"
+            )
     if entry.name == "EXECUTE_SOLVER_SWEEPER":
         exporting = checked["export_surface_data_per_step"] != "DISABLE"
         if exporting != ("export_folder" in checked):
@@ -447,17 +473,23 @@ def _check_bound_form(
                 f"line as if they belonged to it ({entry.citation})"
             )
     if entry.layout in (Layout.INLINE, Layout.MIXED_INLINE):
-        positional = _positional_form(entry, specs, checked)
-        missing = None
-        for spec in positional:
-            if spec.name not in checked:
-                missing = missing or spec.name
-            elif missing is not None:
-                raise CommandArgumentError(
-                    f"{entry.name}: argument {spec.name!r} follows omitted inline "
-                    f"argument {missing!r}; supply preceding positional arguments "
-                    f"to preserve their slots ({entry.citation})"
-                )
+        _refuse_a_shifted_slot(entry, _positional_form(entry, specs, checked), checked)
+
+
+def _refuse_a_shifted_slot(
+    entry: CommandEntry, positional: Sequence[ArgSpec], checked: Mapping[str, object]
+) -> None:
+    """Refuse an inline argument given after an omitted one: the solver reads by position."""
+    missing = None
+    for spec in positional:
+        if spec.name not in checked:
+            missing = missing or spec.name
+        elif missing is not None:
+            raise CommandArgumentError(
+                f"{entry.name}: argument {spec.name!r} follows omitted inline "
+                f"argument {missing!r}; supply preceding positional arguments "
+                f"to preserve their slots ({entry.citation})"
+            )
 
 
 def _check_inline_token(entry: CommandEntry, spec: ArgSpec, value: object) -> None:

@@ -1167,11 +1167,11 @@
  "one_home_allowlist": [],
  "facade_lines": {
   "__init__.py": 9,
-  "cases/__init__.py": 950,
+  "cases/__init__.py": 889,
   "commands/__init__.py": 626,
   "fsi/__init__.py": 25,
   "post/__init__.py": 13,
-  "script/__init__.py": 1491,
+  "script/__init__.py": 1490,
   "workspace/__init__.py": 1900
  },
  "facade_definitions": {
