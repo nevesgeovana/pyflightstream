@@ -1,3 +1,4 @@
 - A periodic sector can omit `PERIODIC_COPIES` when the full rotor blade count divided by the meshed blade count gives a whole number of copies greater than one.
 - A `J_CLOCK` row warns when a rotor block gives a different diameter. The clock still uses `rotor_diameter_m` from `REFERENCE`.
 - `J_CLOCK` now rounds the derived speed to four decimal places, like `ADVANCE_RATIO`. The speed changes by at most 0.00005 rpm, which can change the time step.
+- A table in `MOTIONS` accepts `FRAME` to select a coordinate system. Omit it to keep the previous script. The solver's default frame has not been measured.

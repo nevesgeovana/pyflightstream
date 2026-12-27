@@ -95,13 +95,19 @@ MOTIONS: {ALIAS: FLAP / TABLE: flap.txt / TABLE_TYPE: POSITION-TIME} / CLOCK_MOT
 - `TABLE_TYPE` is `POSITION-TIME` or `VELOCITY-TIME`, the solver's own
   tokens, and has no default: the two kinds read the same columns as
   different quantities.
+- Optional `FRAME` names a coordinate system created by the row. For
+  example, add `/ FRAME: MRP` inside the braces to use the moment point
+  defined by the reference. The script sets the coordinate system on
+  this motion before assigning its boundaries.
 - The row states `CLOCK_MOTION`, naming the table motion, and `DELTA_TIME`,
   since a table has no rotation speed to derive a time step from.
 
 The table holds one row per time and seven numbers a row, separated by
 commas or spaces, with no header line: the solver's physical time in
 seconds, then three translational components and three angular components,
-in the motion's coordinate system, which the row does not set: the solver's default frame for a new motion applies, and it is not measured. For `VELOCITY-TIME` the angular
+in the motion's coordinate system. Without `FRAME`, the script omits
+`SET_MOTION_COORDINATE_SYSTEM`. The default frame for a new motion
+has not been measured. For `VELOCITY-TIME` the angular
 components are rates in rad/s; for `POSITION-TIME` they are angles in
 degrees. The solver interpolates linearly between rows.
 The manual names no unit for the three translational columns.

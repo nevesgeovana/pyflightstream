@@ -339,7 +339,7 @@ def _build_unsteady(case: SimCase, script: Script, conventions: WorkflowConventi
     _acoustic_setup(case, script)
     stepping = unsteady_time_stepping(case)
     # PFS-2254: the table motions, each table checked against the run's end.
-    emit_custom_motions(case, script, stepping)
+    emit_custom_motions(case, script, stepping, frames)
     _rotorless_frame_motions(case, script, frames)
     helpers.unsteady_solver(
         script,

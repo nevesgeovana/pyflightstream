@@ -3016,7 +3016,7 @@
       "parent": "",
       "area": "PHYS",
       "hid": "PHYS-1",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3038",
@@ -4010,7 +4010,7 @@
       "parent": "FR-3032",
       "area": "PHYS",
       "hid": "PHYS-1.8",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3845",
