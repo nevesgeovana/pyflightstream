@@ -1,4 +1,4 @@
-"""Probe specifications for solver settings added in 0.59.0.
+"""Probe specifications for solver settings.
 
 Pipeline role: register self-contained settings probes in the shared catalog.
 """
