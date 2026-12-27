@@ -45,6 +45,7 @@ from pyflightstream.cases import (
 )
 from pyflightstream.cases._ccs import CCS_FORMATS
 from pyflightstream.cases._geometry_instruction import BUILD_RECORD_SUFFIX, INSTRUCTION_SUFFIX
+from pyflightstream.cases.mesh import PortBoundary, declared_ports
 from pyflightstream.cases.workflows._vocabulary import (
     CAD_FORMATS,
     RAW_MESH_FORMATS,
@@ -235,6 +236,41 @@ def read_marking_record(geometry: str | Path) -> dict[str, Any] | None:
             f"{record}: cannot read marking record: {error}; run {remedy}."
         ) from error
     return data
+
+
+def ports_for_row(geometry: Path, boundaries_file: str | None) -> tuple[PortBoundary, ...]:
+    """Recover the marked sequence of a saved model or read the raw mesh declarations."""
+    sidecar = Path(boundaries_file) if boundaries_file else boundaries_for_matrix(geometry)
+    if geometry.suffix.lower() != SIMULATION_SUFFIX:
+        return read_boundary_declarations(sidecar).ports if sidecar.is_file() else ()
+    record = read_marking_record(geometry)
+    marked = record.get("ports") if record else None
+    remedy = f"Run pyfs-mesh mark-boundaries {geometry.with_suffix('.obj')} --apply --overwrite."
+    data = _sidecar_data(sidecar) if sidecar.is_file() else {}
+    if "ports" in data:
+        raise InputArtifactError(
+            f"{sidecar}: declare [ports] in the OBJ boundaries file. The saved simulation "
+            f"needs a marking record to establish its port indices. {remedy}"
+        )
+    if marked is None and not data.get("marked_port_count"):
+        return ()
+    if (
+        not record
+        or not isinstance(marked, list)
+        or not marked
+        or data.get("marked_port_count", len(marked)) != len(marked)
+        or (record.get("fsm_sha256") != file_sha256(geometry))
+    ):
+        raise InputArtifactError(f"{geometry}: cannot verify saved simulation ports. {remedy}")
+    try:
+        ports = tuple(PortBoundary.model_validate(item) for item in marked)
+    except ValueError as error:
+        raise InputArtifactError(f"{geometry}: invalid port record. {remedy}") from error
+    if any(not p.port or not p.kind or not p.boundary or not p.velocity_variable for p in ports):
+        raise InputArtifactError(f"{geometry}: incomplete port record. {remedy}")
+    if len({p.boundary for p in ports}) != len(ports):
+        raise InputArtifactError(f"{geometry}: duplicate surface in port record. {remedy}")
+    return ports
 
 
 def write_inventory(geometry: str | Path, *, overwrite: bool = False) -> Path:
@@ -1256,8 +1292,10 @@ DETECT_EVERYWHERE = "auto"
 #: readers read, so a key a reader gains is a key the glossary states.
 GEOMETRY_SIDECAR_KEYS: Mapping[str, InputKey] = {
     "ports": InputKey(
-        "Stable port identity to exact surface name; conditions belong to setup and MATRIX.",
-        'a table such as [ports] with feed = "Inlet"',
+        "Each [ports.<name>] states boundary, kind (inlet or outlet), velocity_variable, "
+        "optional inlet profile_variable and optional [ports.<name>.remesh]. MATRIX "
+        "supplies each velocity and profile filename.",
+        'for example [ports.feed] with boundary = "Inlet" and kind = "inlet"',
     ),
     "boundaries": InputKey(
         "The mesh's boundary names in the solver's order, the name at position i being "
@@ -1473,7 +1511,11 @@ def read_boundary_declarations(sidecar: str | Path):
                 " point merge_into at a family that is not merged"
             )
         return BoundaryDeclarations(
-            fs_build=build, trailing_edges=entries, base_regions=regions, no_trailing_edges=none
+            fs_build=build,
+            trailing_edges=entries,
+            base_regions=regions,
+            no_trailing_edges=none,
+            ports=declared_ports(data, families),
         )
     except (ValueError, TypeError) as error:
         raise InputArtifactError(f"{path}: invalid boundary declarations: {error}") from error

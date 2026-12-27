@@ -25,6 +25,8 @@ Remove `polar_axes` from `[products]` in the pproc file before planning.
 Read the frame suffix in ACOEF, for example `CLW` for wind and `CLS` for
 stability. Each file carries W, S, B and each declared rotor frame R<id>.
 
+Move each setup `[[ports]]` to `[ports.<name>]` in the OBJ boundaries file, replace `port` with the table name, set `boundary` to its surface, keep the row variable names and remesh there, then rerun `pyfs-mesh mark-boundaries` before planning.
+
 The opt-in solver-frame compensation now applies to Direct routes on 27.060
 as well as 26.127. It remains off by default; existing configurations that
 leave it off retain their serialized bytes and hash (FR-3415).

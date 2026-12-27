@@ -12,6 +12,8 @@ from collections.abc import Callable
 from pathlib import Path
 from shutil import which
 
+import numpy as np
+
 from pyflightstream._fsm import MeshReadError, trailing_edge_midpoints
 from pyflightstream._textio import write_text
 from pyflightstream.qa._spec_0400_gapbase import _names
@@ -29,6 +31,7 @@ from pyflightstream.qa._spec_0460_marking import _FIRST, _geometry, _invoke, _se
 from pyflightstream.qa._spec_0590_geometry import _mesh_x_transform
 from pyflightstream.qa._spec_0590_motion_scene import _COEFFICIENT
 from pyflightstream.qa._spec_kit import _emit, _emit_full, _named_frame, _seq, _spec, _unobservable
+from pyflightstream.qa.geometry import write_stl
 from pyflightstream.qa.probes import ProbeArtifacts, _read_log
 from pyflightstream.script import Script
 from pyflightstream.script.helpers import render_wake_edge_node_file
@@ -80,8 +83,35 @@ _spec(
 )
 
 
+def _delta_wing(script: Script, workdir: Path) -> None:
+    """Import a closed, sharp delta with six stations on each semispan."""
+    faces = []
+    for side in (1, -1):
+        for surface in (1, -1):
+
+            def point(
+                k: int, chord: float, side: int = side, surface: int = surface
+            ) -> tuple[float, float, float]:
+                span = k / 6
+                return (
+                    span + (1 - span) * chord,
+                    side * span / math.sqrt(3),
+                    surface * 0.03 * (1 - span) * (1 - abs(2 * chord - 1)),
+                )
+
+            for k in range(6):
+                for i in range(8):
+                    a, b = point(k, i / 8), point(k, (i + 1) / 8)
+                    c, d = point(k + 1, i / 8), point(k + 1, (i + 1) / 8)
+                    triangles = [(a, b, d)] + ([(a, d, c)] if k < 5 else [])
+                    faces.extend(triangles if side * surface > 0 else [t[::-1] for t in triangles])
+    path = write_stl(np.asarray(faces), workdir / "wing.stl", name="Wing")
+    script.emit("NEW_SIMULATION")
+    script.emit("IMPORT", "METER", "STL", path, clear=True)
+
+
 def _leading_marks(artifacts: ProbeArtifacts) -> bool | None:
-    """Require the saved trailing edge as a positive control on the metre wing."""
+    """Check the trailing control, target log and newly marked swept nose."""
     try:
         old, new = (
             set(trailing_edge_midpoints(artifacts.workdir / name))
@@ -91,16 +121,24 @@ def _leading_marks(artifacts: ProbeArtifacts) -> bool | None:
         return None
     if not old or not all(abs(x - 1) < 1e-6 for x, _, _ in old) or not old <= new:
         return None
-    return any(abs(x) < 1e-6 and abs(y) < 2 and abs(z) < 1e-6 for x, y, z in new - old)
+    count = re.search(
+        r"(?im)^\s*(\d+) vortex shedding edges marked on surface Wing\s*$",
+        artifacts.target_region(),
+    )
+    nose = any(
+        0 < x < 1 and abs(x - math.sqrt(3) * abs(y)) < 1e-6 and abs(z) < 1e-6
+        for x, y, z in new - old
+    )
+    return bool(count and int(count[1]) > 0 and nose)
 
 
 _spec(
     command="DETECT_LEADING_EDGE_WAKES_BY_SURFACE",
-    prelude=_seq(_import_wing(), _units_and_edges),
+    prelude=_seq(_delta_wing, _units_and_edges),
     build_target=_emit("DETECT_LEADING_EDGE_WAKES_BY_SURFACE", [1]),
     save_state=True,
     assert_effect=_leading_marks,
-    effect_note="the wing retains its marked trailing edge and gains wake edges at the nose",
+    effect_note="the target reports shedding edges and the swept nose gains saved edge marks",
 )
 
 

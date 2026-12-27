@@ -18,15 +18,13 @@ condition at another home is refused by name, and the refusal names the home.
 | Base regions: which boundary is a base, its pressure model and its rim | the boundaries file, `[base_regions.<family>]`; the row's `BASE_REGIONS` column for a per-row choice; the setup's `base_region_operations` on an opened simulation | pproc `base_regions` |
 | Thin boundaries | the boundaries file beside the geometry: `thin_boundaries = ["Wing"]` (`[]` clears a saved selection) | setup `thin_boundaries` |
 
-Keep `[ports]` identity-to-surface mappings beside the mesh. In an
-`inputs/setups/s<>.toml` file, use ordered `[[ports]]` tables with `port`,
-`kind` and optional `velocity_variable` / `profile_variable` selectors.
-The MATRIX free-variable cell supplies the selected velocities and filenames;
-no numeric port condition or profile path belongs to the geometry sidecar.
-The unreleased sidecar `[[inlets]]` and `[[outlets]]` forms are refused with
-migration guidance.
+Declare each surface, its inlet or outlet role, its MATRIX variable names and
+any radial mesh in the OBJ boundaries file. See the [duct example](setup-standards.md#uniform-inlet-and-outlet-boundaries).
+The build creates ports in file order. The marking record identifies which
+saved ports each row replaces. Keep explicit setup deletions for models where
+you manage the existing indices yourself.
 
-The surface name is exact after import renames. Velocities are passed unchanged
+Use the exact OBJ group name. Marking follows import renames. Velocities are passed unchanged
 in simulation velocity units. The manual's command description specifies a
 signed normal velocity, while its GUI note on p.189 says direction follows the
 inlet/outlet type and signs are unnecessary. The signed values in the example
@@ -41,19 +39,17 @@ A false selector skips redefinition and never clears saved FSM state.
 
 ## A native inlet profile
 
-An inlet setup entry may select `profile_variable = "FEED_PROFILE"` while
+An inlet in the boundaries file may select `profile_variable = "FEED_PROFILE"` while
 MATRIX states `FEED_PROFILE: inlet-profile.txt`. This resolves to
 `inputs/profiles/inlet-profile.txt`; a missing, empty or escaping path is
 refused. Omitting `profile_variable` requests no profile. The reader binds
 exact bytes by SHA-256; building refuses a changed file. The run stages a
 uniquely named copy in the point's working directory and records its digest.
 Neither newline style nor columns are rewritten. `profile_sha256` is resolved
-package metadata, not an authored setup value.
+package metadata, not an authored boundary value.
 
 The command addresses the created-port sequence, independently of mesh boundary
-indices. The setup preserves the written order across inlet and outlet roles.
-Creating ports on a saved FSM remains refused when its pre-existing indices are
-unknown; use a fresh mesh for this creation route.
+indices. The marking record preserves file order across inlet and outlet roles.
 
 The GUI manual gives comma-separated `x,y,z,Vmag` rows on p.190 and says the vertices are mapped onto the inlet to form a continuous field. This resolves the copied motion-data description in the scripting parameter table. Coordinate units and sign behavior still require build-specific confirmation; the fixture uses a simulation explicitly set to metres. An actuator radial-thrust file is not an inlet-profile specification. Operational acceptance of the new route is still pending.
 
@@ -80,19 +76,19 @@ Typed input, inspection and emission establish the requested script. Native acce
 A port can request an explicit radial mesh after it is marked and before its custom profile is assigned:
 
 ```toml
-[[ports]]
-port = "feed"
+[ports.feed]
+boundary = "Inlet"
 kind = "inlet"
 velocity_variable = "FEED_VELOCITY"
-[ports.remesh]
+[ports.feed.remesh]
 inner_radius_m = 0.0
 radial_faces = 4
 growth_scheme = "successive"
 growth_rate = 1.2
 ```
 
-Keep this table in the setup and supply `FEED_VELOCITY` in MATRIX. An outlet
-uses `kind = "outlet"` with the same `[ports.remesh]` table. The radius is in metres and is converted using the simulation's known length unit. Zero requests a disk; a positive inner radius requests an annulus and must remain below the outer radius of the actual geometry. `radial_faces` counts faces generated from each wall boundary edge. Growth scheme `successive` maps to native 1 and `dual_sided` to 2; growth rate 1 is uniform and a value above 1 refines the outer perimeter. These meanings come from the supplied 26.124 manual, printed/PDF pp.190-192.
+Keep this table in the boundaries file and supply `FEED_VELOCITY` in MATRIX. An outlet
+uses `kind = "outlet"` with its own `[ports.<name>.remesh]` table. The radius is in metres and is converted using the simulation's known length unit. Zero requests a disk; a positive inner radius requests an annulus and must remain below the outer radius of the actual geometry. `radial_faces` counts faces generated from each wall boundary edge. Growth scheme `successive` maps to native 1 and `dual_sided` to 2; growth rate 1 is uniform and a value above 1 refines the outer perimeter. These meanings come from the supplied 26.124 manual, printed/PDF pp.190-192.
 
 The command registry places remeshing in the setup phase because it needs an already-created port. It remains forbidden after initialization settings. Offline tests exercise that prerequisite order. The measured 26.124 build
 8172026 used the combined created-port sequence when remeshing an outlet after
@@ -100,7 +96,7 @@ an inlet. It changed the target cap from two to 28 triangles while preserving
 its area and the other boundaries.
 This establishes that mesh edit, not solved
 flow direction, profile interpolation or every radial-growth option. Repeating
-the same surface in setup port selections is refused: the manual says reassignment removes the old association and may delete its port, making later port indices ambiguous.
+the same surface in port declarations is refused: the manual says reassignment removes the old association and may delete its port, making later port indices ambiguous.
 
 ## Ordered base-region actions
 

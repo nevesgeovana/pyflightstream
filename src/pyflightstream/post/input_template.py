@@ -529,9 +529,24 @@ wake_termination_nodes = "auto"
 """
 
 _DUCT_SIDECAR_EXAMPLE = """\
-# Synthetic duct, prepared and saved before a matrix run.
-file = "duct.fsm"
+# Run pyfs-mesh inventory duct.obj first. Keep its counts and mesh_sha256.
+# Then run pyfs-mesh mark-boundaries duct.obj --apply and select duct.fsm.
+file = "duct.obj"
 boundaries = ["Inlet", "Outlet", "Wall"]
+fs_build = "26.127"
+[import]
+units = "METER"
+[trailing_edges]
+none = true
+[ports.feed]
+boundary = "Inlet"
+kind = "inlet"
+velocity_variable = "FEED_VELOCITY"
+# profile_variable = "FEED_PROFILE"
+[ports.exit]
+boundary = "Outlet"
+kind = "outlet"
+velocity_variable = "EXIT_VELOCITY"
 """
 
 _TRAILING_EDGE_POINTS_EXAMPLE = """\
@@ -893,19 +908,7 @@ _TEMPLATE_SECTIONS: tuple[TemplateSection, ...] = (
             "The solver settings of a condition, shared by every row whose `SET` "
             "names it. One file per setup in `inputs/setups/`, named by its id."
         ),
-        examples=(
-            TemplateExample("inputs/setups/s001.toml", "toml", _filled(_SETUP_EXAMPLE)),
-            TemplateExample(
-                "inputs/setups/s020.toml",
-                "toml",
-                'farfield_layers = 5\n[[ports]]\nport = "feed"\nkind = "inlet"\n'
-                'velocity_variable = "FEED_VELOCITY"\n'
-                '# profile_variable = "FEED_PROFILE" # optional MATRIX filename\n'
-                '[[ports]]\nport = "exit"\nkind = "outlet"\n'
-                'velocity_variable = "EXIT_VELOCITY"\n',
-                note=("Pair with the duct sidecar; MATRIX states FEED_VELOCITY and EXIT_VELOCITY."),
-            ),
-        ),
+        examples=(TemplateExample("inputs/setups/s001.toml", "toml", _filled(_SETUP_EXAMPLE)),),
         after=(
             "A key the package keeps in the file and sends nowhere is warned "
             "about, naming the key and why, every time the setup is read; "
@@ -920,24 +923,6 @@ _TEMPLATE_SECTIONS: tuple[TemplateSection, ...] = (
                         ),
                         "the direct form of the stabilization pair the example states": (
                             "solver_stabilization",
-                        ),
-                    }
-                ),
-                "`[[ports]]`": MappingProxyType(
-                    {
-                        "optional MATRIX profile and explicit remesh": (
-                            "profile_variable",
-                            "remesh",
-                        ),
-                    }
-                ),
-                "`[ports.remesh]`": MappingProxyType(
-                    {
-                        "optional radial remeshing before profile assignment": (
-                            "inner_radius_m",
-                            "radial_faces",
-                            "growth_scheme",
-                            "growth_rate",
                         ),
                     }
                 ),
@@ -1205,10 +1190,10 @@ _TEMPLATE_SECTIONS: tuple[TemplateSection, ...] = (
                 note="CAD conversion: inspect source dimensions and converted boundaries:",
             ),
             TemplateExample(
-                "inputs/geometries/duct/duct.fsm.boundaries.toml",
+                "inputs/geometries/duct/duct.obj.boundaries.toml",
                 "toml",
                 _DUCT_SIDECAR_EXAMPLE,
-                note="Uniform normal-velocity ports on a synthetic closed duct:",
+                note="For a closed duct, state FEED_VELOCITY and EXIT_VELOCITY in each MATRIX row:",
             ),
         ),
         left_out=MappingProxyType(
@@ -1217,7 +1202,6 @@ _TEMPLATE_SECTIONS: tuple[TemplateSection, ...] = (
                     "retired run declarations; named marking tables are documented separately": (
                         "wake_termination",
                         "base_regions",
-                        "ports",
                     ),
                     "optional; shown on the mesh reference page": ("thin_boundaries",),
                 },

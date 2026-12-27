@@ -35,7 +35,7 @@ Change one trailing edge's type: relaxed, jet outflow, vortex shedding & setup k
 Mark wake-termination nodes by hand, or stop a trailing edge's wake & setup keys \code{mark\_wake\_termination\_nodes} and \code{disabled\_wake\_trailing\_edges} & 26.121 to 26.124, except one \\
 Shed wakes from the leading edges of a surface & setup key \code{leading\_edge\_wake\_boundaries} & none \\
 Create, remesh, delete or bend a base region, set its pressure, select its faces or mark its trailing or outflow edges & setup key \code{base\_region\_operations}, applied in the written order, and setup key \code{base\_region\_bending\_angle\_deg} for the detection angle & none \\
-Add an inlet or an outlet & the geometry's \code{[ports]} identifies the surfaces; setup table \code{[[ports]]} selects each one's role, and the matrix row supplies its velocity and profile variables. Creating ports on a saved simulation stays refused while its existing port indices are unknown & none \\
+Add an inlet or an outlet & The OBJ boundaries file declares each surface and role in \code{[ports.<name>]}. The matrix row sets the velocity and optional inlet profile & none \\
 \bottomrule
 \end{tabularx}}
 \guisource{Boundary conditions}
