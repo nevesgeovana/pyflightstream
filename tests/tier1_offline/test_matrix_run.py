@@ -1173,7 +1173,7 @@ def test_goal019_warm_a_steady_row_is_one_job_for_all_its_points(tmp_path):
 
     THREE POINTS, ONE PROCESS. The predecessor's steady recipe opens the
     geometry once, sets the solver once and then loops the alphas without
-    clearing anything (GEO-043, finding 1), which is what makes a warm
+    clearing anything, which is what makes a warm
     steady row ONE cluster job rather than three.
     """
     workspace, matrix = _steady_sweep_matrix(tmp_path)
@@ -5535,7 +5535,7 @@ def test_goal019_hpc_a_rejected_submission_keeps_its_descriptor(tmp_path):
 
 
 def test_goal019_warm_a_sweep_refuses_a_folder_that_already_holds_its_outputs(tmp_path):
-    """GEO-047-C03: the sweep path lost a guard the point path has.
+    """The sweep path lost a guard the point path has.
 
     Collection asks only whether a declared output EXISTS and cannot tell
     a file this solver wrote from one that was already there, so a
@@ -5573,7 +5573,7 @@ def test_goal019_warm_a_sweep_refuses_a_folder_that_already_holds_its_outputs(tm
 
 
 def test_goal019_warm_resume_runs_the_points_the_job_did_not(tmp_path):
-    """GEO-047-C05: a silent no-op, which is the shape refused everywhere else.
+    """A silent no-op, which is the shape refused everywhere else.
 
     Once a steady row had a job record, resume discarded every requested
     point on the strength of the job id alone, so extending a sweep from
@@ -5643,7 +5643,7 @@ def test_goal019_warm_resume_runs_the_points_the_job_did_not(tmp_path):
 
 
 def test_goal019_hpc_the_queued_point_refusal_is_gone_because_its_cause_is():
-    """GEO-047-C04 was taken NARROWED at 0.17.0: refused rather than given its own folder.
+    """The queued-point finding was NARROWED at 0.17.0: refused rather than given its own folder.
 
     THE HOLD IS LIFTED ON THE PER-POINT PATH, by the owner's decision recorded
     in GOAL-021. The refusal existed because every point of a case shared one

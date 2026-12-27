@@ -11,7 +11,7 @@ The row's grammar and its consequences, each case below one of them:
 * every translation precedes every rotation; one row is one position.
 
 The test names carry ``goal022_<arm>`` so the goal's checker runs exactly
-them (GeoversePlan/goals/check_goal_022.py).
+them.
 """
 
 from __future__ import annotations
@@ -602,7 +602,7 @@ def test_goal022_frames_move_the_ledger_forgets_what_it_does_not_follow():
     script, index = placed()
     script.emit("SET_COORDINATE_SYSTEM_ORIGIN", index, 5.0, 0.0, 0.0, "INCH")
     assert script.frame_placements[index].origin is None, "an origin in inches is not metres"
-    # GOAL-034 Q4 (GEO-060 A1a, CX-1): with the simulation's unit known, the one length
+    # GOAL-034 Q4 (CX-1): with the simulation's unit known, the one length
     # table converts an explicit unit; without it, nothing is assumed (above).
     script.record_opened_length_unit("METER")
     script.emit("SET_COORDINATE_SYSTEM_ORIGIN", index, 5.0, 0.0, 0.0, "INCH")

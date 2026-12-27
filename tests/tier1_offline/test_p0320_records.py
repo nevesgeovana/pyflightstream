@@ -1,6 +1,6 @@
 """Tier 1: the records of a workspace, restored from archive/ and rebuilt from sims/.
 
-Package B1 of 0.32.0 (GEO-066 2.3 items 1, 2 and 4; RST-2 to RST-5, RST-7 and
+Package B1 of 0.32.0 (RST-2 to RST-5, RST-7 and
 RST-8). Two operations with two names, so a rebuilt record is never trusted as
 the original:
 
@@ -54,7 +54,7 @@ from tests.tier1_offline.test_matrix_run import (
 
 VERSION = pyflightstream.__version__
 
-#: The fields a rebuilt record may differ in by nature (GEO-066 2.3 item 4):
+#: The fields a rebuilt record may differ in by nature:
 #: the package's own identity, the
 #: clock, the warnings (the REBUILT line) and the staging. ``argv``,
 #: ``executor`` and ``cwd`` are added because the run here was started by a

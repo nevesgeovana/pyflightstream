@@ -1,7 +1,7 @@
 """Tier 1: exports that begin after a threshold the row states (PFS-2031.18).
 
 The author's design of 2026-09-08, drawn in the 0.13.0 scope and written down as
-GeoversePlan design 67: a row of an unsteady run type states
+the unsteady-action design: a row of an unsteady run type states
 ``EXPORT_UNSTEADY_AFTER_REV`` or ``EXPORT_UNSTEADY_AFTER_ITER``, the run
 type registers two unsteady solver actions, a ``COMMAND_LINE`` running a
 counter program the run layer writes and a ``SCRIPT`` pointing at a file
@@ -1137,7 +1137,7 @@ def test_goal019_watchdog_the_rescue_and_the_counter_export_the_same_lines(tmp_p
 
 
 def test_goal019_watchdog_the_rescue_writes_the_whole_run_exports_too(tmp_path):
-    """GEO-047-C08: the rescue lost the exports it exists for, on the same day.
+    """The rescue lost the exports it exists for, on the same day.
 
     Sharing one function with the per-step action was the right fix for a
     real divergence, and the shared function drops the simulation file,

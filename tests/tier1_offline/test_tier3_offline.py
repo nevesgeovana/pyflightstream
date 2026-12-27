@@ -59,7 +59,7 @@ def test_every_tier3_matrix_plans_ready(matrix):
 
 
 def test_an_offline_render_writes_no_activity_log_into_the_tier3_tree():
-    """GEO-060 M5: the planner's activity log went to ``tests/tier3_licensed/logs``.
+    """The planner's activity log went to ``tests/tier3_licensed/logs``.
 
     The workspace root of an offline render is the committed tier-3 folder,
     and every planning stage appended ``logs/activity.log(.jsonl)`` there, so

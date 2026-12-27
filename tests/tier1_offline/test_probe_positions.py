@@ -937,7 +937,7 @@ def test_a_mesh_block_whose_count_is_not_a_number_answers_nothing(tmp_path):
     assert element_count(good) == 4321
 
 
-# --- PFS-2038.05, GEO-039-F06: a probe shape the writer cannot serve ----------
+# --- PFS-2038.05: a probe shape the writer cannot serve ----------
 
 
 def test_goal019_bandd_two_entries_asking_for_different_parameters_say_so(tmp_path):

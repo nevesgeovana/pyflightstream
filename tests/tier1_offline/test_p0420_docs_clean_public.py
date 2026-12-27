@@ -765,40 +765,6 @@ _ESTATE_OWNED_BY_A_LANE = (
     "src/pyflightstream/workspace/_mark_boundaries.py",
 )
 
-#: TEMPORARY: comments and records outside the files of the lane that widened
-#: this guard, still to be cleaned.
-_ESTATE_NOT_YET_CLEANED = (
-    "pyproject.toml",
-    "scripts/arch_metrics.py",
-    "src/pyflightstream/results/tables.py",
-    "src/pyflightstream/script/_ledger_tables.py",
-    "tests/requirements_l3.csv",
-    "tests/support_tier3.py",
-    "tests/tier1_offline/_workflow_docs.py",
-    "tests/tier1_offline/conftest.py",
-    "tests/tier1_offline/fixtures/pfs2119_016_delete_surfaces_ids_2026-10-16.md",
-    "tests/tier1_offline/test_conventions.py",
-    "tests/tier1_offline/test_g05_volume_section.py",
-    "tests/tier1_offline/test_goal022_translate.py",
-    "tests/tier1_offline/test_matrix_run.py",
-    "tests/tier1_offline/test_p0320_console.py",
-    "tests/tier1_offline/test_p0320_e2_noise_emission.py",
-    "tests/tier1_offline/test_p0320_fx1_restore_archive.py",
-    "tests/tier1_offline/test_p0320_records.py",
-    "tests/tier1_offline/test_p0330_docb_docstrings.py",
-    "tests/tier1_offline/test_p0330_rows_and_homes.py",
-    "tests/tier1_offline/test_p0340_run_usability.py",
-    "tests/tier1_offline/test_post_products.py",
-    "tests/tier1_offline/test_post_superfile.py",
-    "tests/tier1_offline/test_probe_positions.py",
-    "tests/tier1_offline/test_probes_planar.py",
-    "tests/tier1_offline/test_tier3_offline.py",
-    "tests/tier1_offline/test_unsteady_actions.py",
-    "tests/tier1_offline/test_workflows.py",
-    "tests/tier1_offline/test_workspace.py",
-    "tools/shipped_surface.conf",
-)
-
 #: Paths that cite an archived report by the locator the command schema accepts.
 #: Only that one string is passed over; any other folder or identifier fails.
 _ESTATE_ARCHIVE_CITATIONS = (
@@ -823,7 +789,7 @@ _ESTATE_ARCHIVE_CITATIONS = (
 
 def estate_leaks(sources):
     """Path, line number (0 is the path itself) and kind of each leak."""
-    passed_over = {*_ESTATE_EXCEPTIONS, *_ESTATE_OWNED_BY_A_LANE, *_ESTATE_NOT_YET_CLEANED}
+    passed_over = {*_ESTATE_EXCEPTIONS, *_ESTATE_OWNED_BY_A_LANE}
     leaks = []
     for name, text in sources:
         for number, line in enumerate([name, *text.split("\n")]):
