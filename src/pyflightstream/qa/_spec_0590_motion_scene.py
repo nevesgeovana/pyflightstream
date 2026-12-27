@@ -102,6 +102,44 @@ _spec(
     timeout_s=120.0,
 )
 
+_COEFFICIENT = _emit(
+    "STABILITY_TOOLBOX_NEW_COEFFICIENT",
+    "PYFS_DERIVATIVE",
+    "CL",
+    "AOA",
+    1,
+    "COEFFICIENTS",
+    1.0,
+    -1,
+)
+
+_spec(
+    command="STABILITY_TOOLBOX_NEW_COEFFICIENT",
+    prelude=_geometry,
+    build_target=_COEFFICIENT,
+    save_state=True,
+    assert_effect=fsm_gained("PYFS_DERIVATIVE"),
+    effect_note="the saved state gains the named coefficient",
+)
+_spec(
+    command="STABILITY_TOOLBOX_DELETE_ALL",
+    prelude=_seq(_geometry, _COEFFICIENT),
+    build_target=_emit("STABILITY_TOOLBOX_DELETE_ALL"),
+    save_state=True,
+    assert_effect=fsm_changed(),
+    effect_note="the saved state changes after deleting the coefficient",
+)
+_spec(
+    command="STABILITY_TOOLBOX_EXPORT",
+    prelude=_seq(_solved, _COEFFICIENT, _emit("COMPUTE_STABILITY_COEFFICIENTS")),
+    build_target=lambda script, workdir: script.emit(
+        "STABILITY_TOOLBOX_EXPORT", workdir / "stability.txt"
+    ),
+    assert_effect=file_effect("stability.txt"),
+    effect_note="the stability export exists and has content after computation",
+    timeout_s=180.0,
+)
+
 for _command in (
     "CHANGE_SCENE_TO_CAD",
     "CHANGE_SCENE_TO_GEOMETRY",

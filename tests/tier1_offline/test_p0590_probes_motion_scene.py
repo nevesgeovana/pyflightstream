@@ -41,6 +41,46 @@ CONTROLS = {
 
 ACTUATORS = ("SET_ACTUATOR_WAKE_TYPE", "SET_PROP_ACTUATOR_PROFILE")
 MOTIONS = ("SET_MOTION_CUSTOM_TABLE",)
+STABILITY = (
+    "STABILITY_TOOLBOX_NEW_COEFFICIENT",
+    "STABILITY_TOOLBOX_DELETE_ALL",
+    "STABILITY_TOOLBOX_EXPORT",
+)
+
+
+@pytest.mark.requirement("FR-49")
+def test_p0590_all_specified_commands_are_registered():
+    commands = (
+        *SCENES,
+        *SCENE_SETTINGS,
+        *CONTROLS,
+        *ACTUATORS,
+        *MOTIONS,
+        *STABILITY,
+        "SAVE_SCENE_AS_IMAGE",
+        "OUTPUT_SURFACE_INDICES",
+        "SET_PLOT_TYPE",
+        "SAVE_PLOT_TO_FILE",
+    )
+    assert set(commands) <= PROBE_SPECS.keys()
+
+
+@pytest.mark.requirement("FR-49")
+@pytest.mark.parametrize("command", STABILITY)
+def test_p0590_stability_effect(command: str, tmp_path: Path):
+    assert command in PROBE_SPECS
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
+    end = lines.index(f"PRINT PYFS_PROBE_END_{command}")
+    assert sum(line.split()[:1] == [command] for line in lines[begin + 1 : end]) == 1
+    assert spec.assert_effect is not None
+    (tmp_path / "state_before.fsm").write_text("control\n", encoding="utf-8")
+    (tmp_path / "state_after.fsm").write_text("control\n", encoding="utf-8")
+    assert spec.assert_effect(artifacts_in(tmp_path)) is False
+    (tmp_path / "state_after.fsm").write_text("PYFS_DERIVATIVE\n", encoding="utf-8")
+    (tmp_path / "stability.txt").write_text("coefficient data", encoding="utf-8")
+    assert spec.assert_effect(artifacts_in(tmp_path)) is True
 
 
 @pytest.mark.requirement("FR-49")
