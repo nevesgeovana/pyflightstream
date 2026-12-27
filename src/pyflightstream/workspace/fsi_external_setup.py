@@ -161,9 +161,11 @@ def _modal_settings(table: _ModalTable, staged: dict[str, str]) -> dict[str, Any
     for key, fixed in (("load_file", "fsi_nodal_loads.txt"), ("iteration_source", "header")):
         if key in runtime:
             raise FsiExternalSetupError(f"Remove runtime.{key}. The package sets it to {fixed}.")
+    structural = settings.get("structural", {})
     for key in ("op2", "punch", "coords", "mass_distribution"):
-        structural = settings.get("structural", {})
-        if key in structural and structural[key] not in list(staged):
+        if key in structural and (
+            not isinstance(structural[key], str) or structural[key] not in staged
+        ):
             raise FsiExternalSetupError(
                 f"structural.{key}: declare {structural[key]!r} by staged name in inputs."
             )
@@ -214,13 +216,14 @@ def resolve_external_fsi(path: str | Path) -> ExternalStructure:
     table = spec.external
     modal = None
     if isinstance(table, _ModalTable):
+        from pyflightstream.fsi._modal_interface import CONFIG
         from pyflightstream.workspace.structural_programs import resolve_program
 
         try:
             executable, version = resolve_program(root.parent, table.program)
         except ValueError as error:
             raise FsiExternalSetupError(f"{source}: {error}") from error
-        arguments = ["run", "--config", "modal.yaml"]
+        arguments = ["run", "--config", CONFIG]
         outputs: list[str] = []
         nodes_name = nodes_digest = ""
         node_count = 0  # The plan binds the surface when it resolves the OBJ.
@@ -236,8 +239,18 @@ def resolve_external_fsi(path: str | Path) -> ExternalStructure:
         outputs = list(table.outputs)
     inputs: dict[str, str] = {}
     digests: dict[str, str] = {}
+    staged_keys: set[str] = set()
     for stated in spec.external.inputs:
+        if isinstance(table, _ModalTable) and (
+            Path(stated).is_absolute() or ".." in Path(stated).parts
+        ):
+            raise FsiExternalSetupError(
+                f"{source}: use a relative name under inputs/fsi: {stated!r}"
+            )
         found = _under(root, stated, what="declared input", source=source)
+        if isinstance(table, _ModalTable) and found.name.casefold() in staged_keys:
+            raise FsiExternalSetupError(f"{source}: duplicate staged input: {found.name}")
+        staged_keys.add(found.name.casefold())
         if found.name in inputs:
             raise FsiExternalSetupError(
                 f"{source}: two declared inputs share the name {found.name!r}, and both would "
@@ -247,6 +260,8 @@ def resolve_external_fsi(path: str | Path) -> ExternalStructure:
         digests[found.name] = _digest(found)
     _refuse_the_declared_names(source, list(inputs), outputs)
     if isinstance(table, _ModalTable):
+        if not inputs:
+            raise FsiExternalSetupError(f"{source}: declare structural inputs in external.inputs.")
         modal = ModalProgram(version=version, settings=_modal_settings(table, inputs))
     return ExternalStructure(
         source=str(source),

@@ -84,10 +84,21 @@ def _manifest(folder: Path, structure: ExternalStructure) -> dict[str, Any]:
 
 def prepare_modal(folder: Path, structure: ExternalStructure) -> None:
     """Refuse a failed preparation before the steady solver acquires its licence."""
+    if structure.modal is None or structure.node_count < 1:
+        raise FsiInputError("Rebuild the external modal program plan with the wing vertices.")
     reason = external._verify_digests(folder, structure)
     if reason:
         raise FsiInputError(reason)
-    for name in (BASIS, STATE, LOG, external.EXTERNAL_CALLS_LOG, external._ARCHIVE_DIR):
+    for name in (
+        BASIS,
+        STATE,
+        LOG,
+        PREP,
+        PROVENANCE,
+        DISPLACEMENT_FILE,
+        external.EXTERNAL_CALLS_LOG,
+        external._ARCHIVE_DIR,
+    ):
         if (folder / name).exists():
             raise FsiInputError(f"{folder / name} already exists. Prepare in a fresh point folder.")
     job = structure.model_copy(update={"arguments": ["prep", "--config", CONFIG]})
@@ -112,19 +123,21 @@ def prepare_modal(folder: Path, structure: ExternalStructure) -> None:
         "archive": "fsi_archive",
         "density_kg_m3": structure.modal.density if structure.modal else None,
     }
+    if reason := external._verify_digests(folder, structure):
+        raise FsiInputError(f"prep: {reason}")
     (folder / PROVENANCE).write_bytes((json.dumps(record, indent=2) + "\n").encode())
 
 
 def call_failure(folder: Path) -> str | None:
     """Name the first interrupted, failed or absent call, even if the solver succeeded."""
-    calls = sorted((folder / external._ARCHIVE_DIR).glob("call_*"))
+    calls = sorted((folder / external._ARCHIVE_DIR).glob("call_*"), key=lambda path: len(path.name))
     if not calls:
         return "external modal program: missing call 1"
     for number, archive in enumerate(calls, 1):
         try:
             record = json.loads((archive / external.ARCHIVE_RECORD).read_bytes())
             if record["call"] != number:
-                raise ValueError("missing call record")
+                return f"external modal program: missing call {number}"
             if record["verdict"] != "passed":
                 return f"external modal program call {number}: {record['reason']}"
         except (OSError, ValueError, TypeError, KeyError) as error:

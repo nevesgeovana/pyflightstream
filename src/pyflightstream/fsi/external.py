@@ -173,6 +173,11 @@ class ExternalStructure(BaseModel):
     @model_validator(mode="after")
     def _separate_inputs_and_outputs(self) -> ExternalStructure:
         """Refuse output aliases of an input before the step removes stale outputs."""
+        if self.modal is not None:
+            if self.structural_nodes or self.structural_nodes_sha256 or self.outputs:
+                raise FsiInputError("A modal exchange binds the mesh vertices and its own outputs.")
+            if self.arguments != ["run", "--config", "modal.yaml"]:
+                raise FsiInputError("Restore the registered modal call from the plan.")
         if self.modal is None and self.node_count < 1:
             raise FsiInputError("The structural node count must be positive.")
         inputs = {one_file_key(name) for name in self.inputs}
@@ -340,7 +345,12 @@ def _run_program(
             # passed on as it is, stated here rather than inherited unseen.
             env=dict(os.environ),
         )
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as timeout:
+        if structure.modal is not None:
+            _textio.write_text(
+                directory / _STDOUT,
+                ((timeout.stdout or b"") + (timeout.stderr or b"")).decode(errors="replace"),
+            )
         return None, time.perf_counter() - started, f"timed out after {structure.timeout_s} s"
     except OSError as error:
         return None, time.perf_counter() - started, f"could not start: {error}"
@@ -435,7 +445,7 @@ def external_step(directory: str | Path) -> int:
     archive = folder / _ARCHIVE_DIR / f"call_{call:04d}"
     archive.mkdir(parents=True, exist_ok=True)
     if structure.modal is not None:
-        from pyflightstream.fsi._modal_interface import MANIFEST, PROVENANCE
+        from pyflightstream.fsi._modal_interface import LOG, MANIFEST, PROVENANCE
         from pyflightstream.fsi._nodal_exchange import AERO_NODES_FILE, LOADS, write_loads
 
         loads = folder / AERO_NODES_FILE
@@ -458,8 +468,12 @@ def external_step(directory: str | Path) -> int:
     if structure.modal is not None and reason is None:
         try:
             proof = json.loads((folder / PROVENANCE).read_bytes())
+            if proof["executable_sha256"] != structure.executable_sha256:
+                raise FsiInputError("The modal launcher changed. Prepare the point again.")
             if _sha256(folder / MANIFEST) != proof["manifest_sha256"]:
-                raise ValueError("The preparation manifest changed. Prepare the point again.")
+                raise FsiInputError("The preparation manifest changed. Prepare the point again.")
+            if proof["inputs_sha256"] != structure.inputs_sha256:
+                raise FsiInputError("The preparation inputs changed. Prepare the point again.")
             terms = write_loads(folder, structure, call)
             shutil.copy2(folder / LOADS, archive / LOADS)
             read[LOADS] = _sha256(folder / LOADS)
@@ -503,6 +517,11 @@ def external_step(directory: str | Path) -> int:
         record["command"] = ["modal", *structure.arguments]
         record["loads_file_present"] = loads.name in read
         record["conversion"] = terms
+        if attempted and code is not None:
+            for product in (_STDOUT, LOG):
+                if (folder / product).is_file():
+                    shutil.copy2(folder / product, archive / product)
+                    written[product] = _sha256(folder / product)
         if reason is not None and stale.is_file():
             stale.unlink()
     _textio.write_text(archive / ARCHIVE_RECORD, json.dumps(record, indent=2) + "\n")
