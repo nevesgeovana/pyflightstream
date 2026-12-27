@@ -120,8 +120,10 @@ __all__ = [
     "STATE_FILE",
     "StepResult",
     "VERDICT_FILE",
+    "alignment_plan",
     "coupling_step",
     "relax_displacements",
+    "resume_structure",
     "revolutions_per_step",
 ]
 
@@ -1671,18 +1673,27 @@ def resume_structure(archive: Path, work: Path, plan: dict[str, Any]) -> None:
     """Stage structural history before launch, replaying at most one real export."""
     cfg = load_config(work / CONFIG_FILE)
     step = plan["solver_step"]
-    if alignment_plan(archive, cfg, step) != plan:
+    verified = alignment_plan(archive, cfg, step)
+    if any(plan.get(key) != value for key, value in verified.items() if key != "warnings"):
         raise FsiInputError("Archived structural inputs changed. Restore the stopped run.")
     state = load_state(archive / STATE_FILE)
     log = archive / LOG_FILE
-    if log.exists():
-        with log.open(encoding="utf-8") as rows, _textio.atomic_text(work / LOG_FILE) as out:
+    if log.exists() and state.step_count <= step:
+        shutil.copyfile(log, work / LOG_FILE)
+    elif log.exists():
+        with (
+            log.open(encoding="utf-8", newline="") as rows,
+            _textio.atomic_text(work / LOG_FILE) as out,
+        ):
             for row in rows:
                 if not row[0].isdigit() or int(row.split(",", 2)[1]) <= min(step, state.step_count):
                     out.write(row)
     if plan["action"] in {"advance", "trim"}:
         _move_counters_to_solver(state, cfg, step, plan["turns_per_step"])
-    write_state_atomic(state, work / STATE_FILE)
+    if plan["action"] == "keep":
+        shutil.copyfile(archive / STATE_FILE, work / STATE_FILE)
+    else:
+        write_state_atomic(state, work / STATE_FILE)
     if plan["action"] == "replay":
         transient = [LOADS_FILE, DISPLACEMENT_FILE]
         if cfg.morphing in DIRECT_NODE_TYPES:

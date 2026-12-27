@@ -55,6 +55,41 @@ callable, as the normal campaign runner does.
 
 ## What a RESTART row continues
 
+### A rotor coupled to the structural driver
+
+An `unsteady_rotor` row with `FSI` uses the same requests as an uncoupled row.
+Use `RESTART: {FINISH_PENDING}` to finish the steps owed after a wall clock stop,
+`RESTART: {ADDITIONAL_REVS=2}` to add two turns or `RESTART: {ADDITIONAL_ITERS=12}`
+to add twelve steps. The eligibility table below applies to all three forms.
+Coupled continuation still awaits a measured comparison on each build and
+morphing route. **Every pair is refused at present.** A fixed wing, an external
+structural program and a failed or killed run require a fresh run.
+
+The recorded solver step counts from the start of the first march. The plan
+reports that step, the step in `state.json` and the action to align them.
+The new run records them under `restart.structure`, with the source and digest.
+For example, at solver step 51 the next callback is 52, even after a second
+continuation.
+
+| Structural step when the solver stopped at 51 | Action before launch |
+| --- | --- |
+| 51 | Keep the state. |
+| 50 with sectional loads for 51 | Run call 51 with those loads. |
+| 50 without those loads, or earlier | Advance the counters to 51 and keep the last displacement. The log has a gap. |
+| Later than 51 | Return the counters to 51 and trim later load, revolution and twist samples. |
+
+The point inherits the saved coupling and length unit. The row rebuilt from
+the mesh must match the recorded geometry, nodes, node order, section order
+and structural configuration. A changed interpreter updates only the structural
+command. Restore a missing interpreter of the saved step counter before continuing.
+
+After archiving, the driver resumes with the structural state and convergence log.
+The previous displacement file stays in the archive. A missing log row stays a
+gap. A gap in an averaging window in phases 2 and 3 leaves fewer samples.
+The point fails if the solver advances farther than the structural calls.
+
+### Eligibility by solver status
+
 A row stating `RESTART` continues, point by point, the latest recorded run
 of each point:
 

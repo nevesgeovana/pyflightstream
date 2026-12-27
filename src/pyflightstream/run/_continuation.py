@@ -12,10 +12,11 @@ import warnings
 from collections.abc import Collection, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 from pyflightstream._digest import (
     file_sha256,
+    text_sha256,
 )
 from pyflightstream._errors import PyflightstreamWarning
 from pyflightstream._progress import (
@@ -25,6 +26,7 @@ from pyflightstream.cases import (
     CampaignConfigError,
     ScriptRecipe,
     SimCase,
+    case_at_point,
     classify_outputs,
     point_name,
     resolve_recipe,
@@ -227,15 +229,126 @@ def resolve_continuation(
             original_recipe,
             fs_version or case.fs_build or previous.fs_version_requested,
         )
+    restart = request_record(request)
+    if case.fsi is not None or case.fsi_external is not None:
+        if compacted:
+            raise CampaignConfigError(
+                "Expand the stopped simulation before planning FSI continuation."
+            )
+        try:
+            plan = _structural_restart(
+                case_at_point(case, point),
+                previous,
+                folder / str(saved),
+                step_offset,
+                fs_version or case.fs_build or previous.fs_version_requested,
+            )
+        except (OSError, ValueError) as error:
+            raise CampaignConfigError(
+                f"Run {previous.run_id}: {error} Restore the original files or remove RESTART."
+            ) from error
+        recovery["structure"] = restart["structure"] = plan
+        plan["source"] = (Path(str(saved)).parent / "state.json").as_posix()
+        summary = (
+            f"The structure stopped at step {plan['structural_step']} and the solver at step "
+            f"{step_offset}. Structural action before the next step: {plan['action']}."
+        )
+        warnings.warn(" ".join([summary, *plan["warnings"]]), PyflightstreamWarning, stacklevel=2)
     return {
         "continues": previous.run_id,
         "iterations": iterations,
         "step_offset": step_offset,
         "saved": str(saved),
         "form": request.form,
-        "restart": request_record(request),
+        "restart": restart,
         **recovery,
     }
+
+
+def _structural_restart(
+    case: SimCase, previous: RunRecord, saved: Path, step: int, version: str
+) -> dict[str, Any]:
+    """Verify the stopped structure and its mapping before the campaign archives anything."""
+    from pyflightstream.cases.fsi_workspace import (
+        FAMILY_FILE,
+        NODES_FILE,
+        _check_continuation_route,
+        check_saved_coupling,
+    )
+    from pyflightstream.cases.workflows import build_script, effective_fsi_config, select_workflow
+
+    script = Script(version)
+    if case.fsi_external is not None:
+        raise CampaignConfigError(
+            "An external structural program cannot continue. Remove RESTART and run from the start."
+        )
+    if case.fsi is None or select_workflow(case) != "unsteady_rotor":
+        raise CampaignConfigError(
+            "FSI continuation requires an unsteady rotor with the built-in structure. "
+            "Remove RESTART and run from the start."
+        )
+    route = case.fsi.morphing
+    _check_continuation_route(script.version.canonical, route)
+    from pyflightstream.fsi.config import config_sha256
+    from pyflightstream.fsi.driver import STATE_FILE, alignment_plan
+
+    folder = saved.parent
+    path = folder / STATE_FILE
+    if not path.is_file():
+        raise CampaignConfigError(
+            f"Run {previous.run_id} left no structural state in {folder}. "
+            "Restore state.json or run from the start."
+        )
+    if previous.fsi_state_sha256 is not None and previous.fsi_state_sha256 != file_sha256(path):
+        raise CampaignConfigError(
+            f"state.json changed after run {previous.run_id} ended. Restore the original file."
+        )
+    try:
+        check_saved_coupling(case, str(saved))
+        cfg = effective_fsi_config(case, version=script.version)
+        assert cfg is not None
+        alignment = alignment_plan(folder, cfg, step)
+    except (OSError, ValueError, IndexError) as error:
+        raise CampaignConfigError(
+            f"Cannot continue run {previous.run_id}: {error}. Restore its structural files "
+            "or run from the start."
+        ) from error
+    if previous.fsi_step is not None and previous.fsi_step != alignment["structural_step"]:
+        alignment["warnings"].append(
+            f"The record states structural step {previous.fsi_step}. "
+            f"The state file holds step {alignment['structural_step']}."
+        )
+    if previous.fsi_state_sha256 is None:
+        alignment["warnings"].append("The older record has no digest of state.json.")
+    if case.geometry is None:
+        raise CampaignConfigError("Restore the rotor geometry before continuing.")
+    geometry = Path(case.geometry)
+    if previous.inputs_sha256.get(geometry.name) != file_sha256(geometry):
+        _changed_input(previous, geometry.name)
+    variables = {key: value for key, value in case.variables.items() if key != RESTART_VARIABLE}
+    build_script(case.model_copy(update={"variables": variables}), script)
+    for name in (NODES_FILE, cfg.node_map_file, FAMILY_FILE):
+        payload = script.pending_input_files[name]
+        if not isinstance(payload, str) or previous.inputs_sha256.get(name) not in {
+            text_sha256(payload),
+            text_sha256(payload.replace("\n", "\r\n")),
+        }:
+            _changed_input(previous, name)
+        if file_sha256(folder / name) != previous.inputs_sha256[name]:
+            _changed_input(previous, name)
+    alignment["source_run"] = previous.run_id
+    alignment["digest_recorded"] = previous.fsi_state_sha256 is not None
+    alignment["config_sha256"] = config_sha256(cfg)
+    alignment["build"] = script.version.canonical
+    alignment["route"] = route
+    return alignment
+
+
+def _changed_input(previous: RunRecord, name: str) -> None:
+    raise CampaignConfigError(
+        f"{name} differs from the one run {previous.run_id} read. "
+        "Restore the original geometry and pproc or run from the start."
+    )
 
 
 def _continued_step_offset(workspace: CampaignWorkspace, previous: RunRecord) -> int:

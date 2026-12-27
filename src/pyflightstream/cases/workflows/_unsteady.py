@@ -185,8 +185,10 @@ def _build_continuation(
         from ..fsi_workspace import reopen_coupling
 
         unit = saved_length_unit(saved)
-        if unit is None:
-            raise CampaignConfigError("FSI continuation needs a saved length unit in METER.")
+        if unit != "METER":
+            raise CampaignConfigError(
+                "FSI continuation needs a saved length unit in METER. Restore the original file."
+            )
         script.record_opened_length_unit(unit)
         reopen_coupling(case, script, saved, action_interpreter(sys.executable))
     # THE TIME STEP IS THE ROW'S OWN AND IS UNCHANGED. It is the SAME row:

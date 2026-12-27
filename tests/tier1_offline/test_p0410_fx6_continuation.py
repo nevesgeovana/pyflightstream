@@ -118,3 +118,206 @@ def test_p0590_reopen(tmp_path, monkeypatch):
             "fsi_callback.py",
         ):
             assert script.pending_input_files[name] == fresh.pending_input_files[name]
+
+
+@pytest.mark.requirement("FR-3868")
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ("state", "no structural state"),
+        ("digest", "state.json changed"),
+        ("geometry", "blade.obj"),
+        ("family", "fsi_family_map.json"),
+        ("nodes", "fsi_nodes.csv"),
+        ("map", "fsi_node_map.json"),
+        ("configuration", "configuration"),
+        ("off", "no active coupling"),
+        ("empty", "no active coupling"),
+        ("route", "direct"),
+    ],
+)
+def test_p0590_checks(tmp_path, monkeypatch, change, expected):
+    from pyflightstream.run import _continuation
+
+    case, previous, path = stopped_rotor(tmp_path)
+    probe(monkeypatch)
+    state = path.parent / "state.json"
+    if change == "state":
+        state.rename(path.parent / "other.json")
+    elif change == "digest":
+        state.write_bytes(state.read_bytes() + b" ")
+    elif change == "configuration":
+        case.fsi = case.fsi.model_copy(update={"omega_rad_per_s": 1.0})
+    elif change == "off":
+        saved(path, enabled="F")
+    elif change == "empty":
+        saved(path, mapped=0)
+    elif change == "route":
+        saved(path, "direct")
+    else:
+        previous.inputs_sha256[expected] = "0" * 64
+    evidence = {f.name: f.read_bytes() for f in path.parent.iterdir()}
+    assert hasattr(_continuation, "_structural_restart")
+    with pytest.raises(ValueError, match=expected) as caught:
+        _continuation._structural_restart(case, previous, path, 3, "26.124")
+    assert "restore" in str(caught.value).lower() or "start" in str(caught.value).lower()
+    assert evidence == {f.name: f.read_bytes() for f in path.parent.iterdir()}
+
+
+def stopped_rotor(tmp_path):
+    from pathlib import Path
+
+    from pyflightstream._digest import file_sha256
+    from pyflightstream.cases.workflows._skeleton import effective_fsi_config
+    from pyflightstream.fsi.config import config_sha256, dump_config
+    from pyflightstream.fsi.state import FsiState, write_state_atomic
+    from pyflightstream.run._pending import _write_pending_files
+    from tests.tier1_offline.test_restart_continuation import _stopped_record
+
+    case = coupled_case(tmp_path)
+    folder = tmp_path / "prior"
+    folder.mkdir()
+    script = Script("26.124")
+    build_script(case, script)
+    mesh = Path(case.geometry)
+    inputs = {mesh.name: file_sha256(mesh)}
+    inputs.update(_write_pending_files(script, folder, case=case, recorded=inputs))
+    cfg = effective_fsi_config(case, version=script.version)
+    dump_config(cfg, folder / "config.json")
+    state = FsiState(
+        config_sha256=config_sha256(cfg), step_count=3, call_count=3, last_solver_iteration=3
+    )
+    write_state_atomic(state, folder / "state.json")
+    path = saved(folder / "prior.fsm")
+    record = _stopped_record().model_copy(
+        update={
+            "inputs_sha256": inputs,
+            "fsi_step": 3,
+            "fsi_state_sha256": file_sha256(folder / "state.json"),
+            "fs_version_requested": "26.124",
+        }
+    )
+    return case, record, path
+
+
+@pytest.mark.requirement("FR-3869")
+@pytest.mark.parametrize("failure", [False, True])
+def test_p0590_stage(tmp_path, monkeypatch, failure):
+    from types import SimpleNamespace
+
+    from pyflightstream.fsi import driver
+    from pyflightstream.run import _continuation, _points
+    from pyflightstream.workspace import RunStatus
+
+    case, previous, path = stopped_rotor(tmp_path)
+    probe(monkeypatch)
+    archive = path.parent
+    work = tmp_path / "point"
+    work.mkdir()
+    (archive / driver.LOG_FILE).write_text(driver._LOG_HEADER)
+    (archive / driver.DISPLACEMENT_FILE).write_bytes(b"old")
+    evidence = {f.name: f.read_bytes() for f in archive.iterdir()}
+    assert hasattr(_continuation, "_structural_restart")
+    plan = _continuation._structural_restart(case, previous, path, 3, "26.124")
+    assert "log lacks" in plan["warnings"][0]
+    assert not list(work.iterdir())
+    import shutil
+
+    shutil.copyfile(archive / driver.CONFIG_FILE, work / driver.CONFIG_FILE)
+
+    def launch(*args, **kwargs):
+        assert (work / driver.STATE_FILE).is_file()
+        assert (work / driver.LOG_FILE).read_bytes() == evidence[driver.LOG_FILE]
+        assert not (work / driver.DISPLACEMENT_FILE).exists()
+        raise RuntimeError("fake launch")
+
+    if failure:
+        (work / driver.CONFIG_FILE).write_text("invalid")
+    job = SimpleNamespace(
+        case=case,
+        point_case=case,
+        work_dir=work,
+        sim_dir=tmp_path,
+        executor=SimpleNamespace(run_script=launch),
+        script_path=tmp_path / "script.txt",
+        recovered_continuation={"structure": plan, "saved": str(path)},
+        base=_stopped_base(),
+        progress=None,
+    )
+    monkeypatch.setattr(_points, "start_the_wall_clock", lambda job: None)
+    monkeypatch.setattr(_points, "bind_submission_values", lambda *args: None)
+    monkeypatch.setattr(_points, "acoustic_section_leftovers", lambda *args: None)
+    if failure:
+        assert _points._run_point_solver(job).status == RunStatus.FAILED_SCRIPT
+        assert not (work / driver.STATE_FILE).exists()
+        assert not (work / driver.LOG_FILE).exists()
+    else:
+        with pytest.raises(RuntimeError, match="fake launch"):
+            _points._run_point_solver(job)
+    assert evidence == {f.name: f.read_bytes() for f in archive.iterdir()}
+
+
+def _stopped_base():
+    from tests.tier1_offline.test_restart_continuation import _stopped_record
+
+    return _stopped_record().model_dump(exclude={"status", "error"})
+
+
+@pytest.mark.requirement("FR-3870")
+def test_p0590_missing_calls():
+    from pyflightstream.run import _points
+
+    assert hasattr(_points, "_missing_structural_calls")
+    assert "2" in _points._missing_structural_calls(10, 8)
+    assert _points._missing_structural_calls(10, 10) is None
+    assert _points._missing_structural_calls(10, 11) is None
+    assert _points._missing_structural_calls(10, None)
+
+
+@pytest.mark.requirement("FR-3846")
+@pytest.mark.parametrize("form", ["FINISH_PENDING", "ADDITIONAL_ITERS=2", "ADDITIONAL_REVS=1"])
+def test_p0590_resolver(tmp_path, monkeypatch, form):
+    from types import SimpleNamespace
+
+    from pyflightstream.run import _continuation
+
+    case, prior, path = stopped_rotor(tmp_path)
+    assert hasattr(_continuation, "_structural_restart")
+    probe(monkeypatch)
+    case = case.model_copy(
+        update={"variables": {**case.variables, RESTART_VARIABLE: "{" + form + "}"}}
+    )
+    prior = prior.model_copy(
+        update={
+            "sim_id": case.sim_id,
+            "outputs": [path.relative_to(tmp_path).as_posix()],
+            "export_window": {"time_iterations": 7, "step_offset": 2, "step_deg": 5.0},
+            "stopped_at": {"step": 1},
+            "inputs_sha256": prior.inputs_sha256,
+            "fsi_step": None,
+            "fsi_state_sha256": None,
+        }
+    )
+    workspace = SimpleNamespace(
+        root=tmp_path, sim_dir=lambda sim: tmp_path, read_manifest=lambda: [prior]
+    )
+    monkeypatch.setattr(_continuation, "refuse_what_cannot_continue", lambda *args: prior)
+    monkeypatch.setattr(_continuation, "ensure_sim_expanded", lambda *args, **kwargs: None)
+    evidence = {f.name: f.read_bytes() for f in path.parent.iterdir()}
+    with pytest.warns(Warning, match="structure stopped at step 3.*solver at step 3.*no digest"):
+        planned = _continuation.resolve_continuation(
+            workspace, case, case.point, run_id="probe", expand=False
+        )
+        resolved = _continuation.resolve_continuation(workspace, case, case.point, run_id="probe")
+    assert planned == resolved
+    assert planned["restart"]["structure"] == resolved["structure"]
+    assert planned["step_offset"] == 3
+    assert planned["structure"]["action"] == "keep"
+    assert planned["structure"]["source_sha256"] == _structural_digest(path.parent)
+    assert evidence == {f.name: f.read_bytes() for f in path.parent.iterdir()}
+
+
+def _structural_digest(folder):
+    from pyflightstream._digest import file_sha256
+
+    return file_sha256(folder / "state.json")
