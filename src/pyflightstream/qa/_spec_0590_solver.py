@@ -5,8 +5,15 @@ Pipeline role: register self-contained settings probes in the shared catalog.
 
 from pathlib import Path
 
-from pyflightstream.qa._spec_0400_gapkit import _aero_frame, _import_wing
+from pyflightstream.qa._spec_0400_gapkit import _aero_frame, _import_wing, _states_read
 from pyflightstream.qa._spec_0460_marking import _geometry
+from pyflightstream.qa._spec_0590_solver_kit import (
+    _custom_profile,
+    _delete_selection,
+    _remeshed,
+    _select_control,
+    _selected,
+)
 from pyflightstream.qa._spec_kit import _emit, _seq, _spec
 from pyflightstream.qa.probes import fsm_changed, fsm_gained
 from pyflightstream.script import Script
@@ -305,3 +312,48 @@ for _command, _before, _after in (
         assert_effect=fsm_gained(str(_after), strict=False),
         effect_note="a changed saved-state line gains the distinctive setting value",
     )
+
+
+# Each newly assigned cap is entry 1, on mesh boundary 2.
+for _kind in ("BASE_REGION", "INLET", "OUTLET"):
+    _create = "CREATE_NEW_" + _kind
+    _cap = _base if _kind == "BASE_REGION" else _seq(_geometry, _emit(_create, 2, 17.25))
+    _spec(
+        command="REMESH_" + _kind,
+        prelude=_cap,
+        preconditions=(_create,),
+        build_target=_emit(
+            "REMESH_" + _kind,
+            **{_kind.lower(): 1},
+            inner_radius=0.0,
+            elements=6,
+            growth_scheme="1",
+            growth_rate=1.0,
+        ),
+        save_state=True,
+        assert_effect=_remeshed,
+        observe=_states_read(),
+        effect_note="the rim gains faces from two while the body retains ten faces",
+    )
+
+_spec(
+    command="SELECT_BASE_REGION_FACES",
+    prelude=_select_control,
+    preconditions=("CREATE_NEW_BASE_REGION",),
+    build_target=_emit("SELECT_BASE_REGION_FACES", 1),
+    epilogue=_delete_selection,
+    save_state=True,
+    assert_effect=_selected,
+    observe=_states_read("selected.fsm"),
+    effect_note="deleting the selection removes both rim faces and retains all ten body faces",
+)
+
+_spec(
+    command="SET_INLET_CUSTOM_PROFILE",
+    prelude=_seq(_geometry, _emit("CREATE_NEW_INLET", 2, 17.25)),
+    preconditions=("CREATE_NEW_INLET",),
+    build_target=_custom_profile,
+    save_state=True,
+    assert_effect=fsm_gained("inlet.csv", strict=False),
+    effect_note="the uniform inlet gains the custom profile filename in the saved simulation",
+)
