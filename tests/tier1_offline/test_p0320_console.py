@@ -1,6 +1,6 @@
 """Tier 1: one console contract for every command, and the progress of the long ones (0.32.0).
 
-Work package A of 0.32.0 (GEO-066 2.2). The owner asked, in 0.31, that the
+Work package A of 0.32.0. The owner asked, in 0.31, that the
 output read as blocks each with a title saying what it shows; 0.31.0 gave
 that to ``pyfs-matrix plan`` alone. Here every ``pyfs-matrix`` and
 ``pyfs-workspace`` command opens with a titled block (FR-200), holds its

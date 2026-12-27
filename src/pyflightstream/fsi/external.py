@@ -89,6 +89,16 @@ _LOG_COLUMNS = (
 )
 
 
+class ModalProgram(BaseModel):
+    """Registered identity and the user's configuration of an external modal program."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+
+    version: str = Field(min_length=1)
+    settings: dict[str, object]
+    density: float | None = Field(default=None, gt=0.0)
+
+
 class ExternalStructure(BaseModel):
     """A resolved external structural program, as the plan hashed it (FR-1090, FR-1095).
 
@@ -136,7 +146,8 @@ class ExternalStructure(BaseModel):
     arguments: list[str] = Field(default_factory=list)
     structural_nodes: str
     structural_nodes_sha256: str
-    node_count: int = Field(ge=1)
+    node_count: int = Field(ge=0)
+    modal: ModalProgram | None = Field(default=None, exclude_if=lambda value: value is None)
     inputs: dict[str, str] = Field(default_factory=dict)
     inputs_sha256: dict[str, str] = Field(default_factory=dict)
     outputs: list[str] = Field(default_factory=list)
@@ -162,6 +173,13 @@ class ExternalStructure(BaseModel):
     @model_validator(mode="after")
     def _separate_inputs_and_outputs(self) -> ExternalStructure:
         """Refuse output aliases of an input before the step removes stale outputs."""
+        if self.modal is not None:
+            if self.structural_nodes or self.structural_nodes_sha256 or self.outputs:
+                raise FsiInputError("A modal exchange binds the mesh vertices and its own outputs.")
+            if self.arguments != ["run", "--config", "modal.yaml"]:
+                raise FsiInputError("Restore the registered modal call from the plan.")
+        if self.modal is None and self.node_count < 1:
+            raise FsiInputError("The structural node count must be positive.")
         inputs = {one_file_key(name) for name in self.inputs}
         overlap = [name for name in self.outputs if one_file_key(name) in inputs]
         if overlap:
@@ -177,6 +195,17 @@ class ExternalStructure(BaseModel):
         paths for pre-run source revalidation; the execution manifest separately
         retains the executable location needed by the local structural callback.
         """
+        if self.modal is not None:
+            return {
+                "mode": "external",
+                "route": "Direct RIGID",
+                "interface": "modal",
+                "version": self.modal.version,
+                "source": Path(self.source).name if portable else self.source,
+                "source_sha256": self.source_sha256,
+                "executable_sha256": self.executable_sha256,
+                "inputs_sha256": dict(self.inputs_sha256),
+            }
         return {
             "mode": "external",
             "route": "B: SET_AEROELASTIC_STRUCTURAL_EXECUTION_COMMAND -> pyfs-fsi external",
@@ -267,16 +296,19 @@ def _append_log(directory: Path, row: dict[str, object]) -> None:
 
 def _verify_digests(directory: Path, structure: ExternalStructure) -> str | None:
     """Return why a digest differs from the plan's, or None."""
-    nodes = directory / EXTERNAL_NODES_FILE
-    if not nodes.is_file():
-        return f"the structural node file {EXTERNAL_NODES_FILE} is missing"
-    if _sha256(nodes) != structure.structural_nodes_sha256:
-        return f"the structural node file {EXTERNAL_NODES_FILE} changed after the plan hashed it"
-    if not (directory / LOADS_FILE).is_file():
-        return (
-            f"the loads file {LOADS_FILE} is missing: the solver's sectional loads are the "
-            "aerodynamic half of the exchange, so a call without them would pass unchecked"
-        )
+    if structure.modal is None:
+        nodes = directory / EXTERNAL_NODES_FILE
+        if not nodes.is_file():
+            return f"the structural node file {EXTERNAL_NODES_FILE} is missing"
+        if _sha256(nodes) != structure.structural_nodes_sha256:
+            return (
+                f"the structural node file {EXTERNAL_NODES_FILE} changed after the plan hashed it"
+            )
+        if not (directory / LOADS_FILE).is_file():
+            return (
+                f"the loads file {LOADS_FILE} is missing: the solver's sectional loads are the "
+                "aerodynamic half of the exchange, so a call without them would pass unchecked"
+            )
     executable = Path(structure.executable)
     if not executable.is_file():
         return f"the executable {executable} is missing"
@@ -313,7 +345,12 @@ def _run_program(
             # passed on as it is, stated here rather than inherited unseen.
             env=dict(os.environ),
         )
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as timeout:
+        if structure.modal is not None:
+            _textio.write_text(
+                directory / _STDOUT,
+                ((timeout.stdout or b"") + (timeout.stderr or b"")).decode(errors="replace"),
+            )
         return None, time.perf_counter() - started, f"timed out after {structure.timeout_s} s"
     except OSError as error:
         return None, time.perf_counter() - started, f"could not start: {error}"
@@ -407,20 +444,41 @@ def external_step(directory: str | Path) -> int:
     call = _next_call(folder)
     archive = folder / _ARCHIVE_DIR / f"call_{call:04d}"
     archive.mkdir(parents=True, exist_ok=True)
-    loads = folder / LOADS_FILE
+    if structure.modal is not None:
+        from pyflightstream.fsi._modal_interface import LOG, MANIFEST, PROVENANCE
+        from pyflightstream.fsi._nodal_exchange import AERO_NODES_FILE, LOADS, write_loads
+
+        loads = folder / AERO_NODES_FILE
+    else:
+        loads = folder / LOADS_FILE
     read = _input_digests(folder, structure)
     nodes = folder / EXTERNAL_NODES_FILE
     if nodes.is_file():
         read[nodes.name] = _sha256(nodes)
     if loads.is_file():
-        shutil.copy2(loads, archive / LOADS_FILE)
-        read[LOADS_FILE] = _sha256(loads)
+        shutil.copy2(loads, archive / loads.name)
+        read[loads.name] = _sha256(loads)
     stale = folder / DISPLACEMENT_FILE
     if stale.is_file():
         # The previous call's answer is archived there; a program that writes
         # nothing this call must not pass on it.
         stale.unlink()
     reason = _verify_digests(folder, structure)
+    terms: dict[str, float] = {}
+    if structure.modal is not None and reason is None:
+        try:
+            proof = json.loads((folder / PROVENANCE).read_bytes())
+            if proof["executable_sha256"] != structure.executable_sha256:
+                raise FsiInputError("The modal launcher changed. Prepare the point again.")
+            if _sha256(folder / MANIFEST) != proof["manifest_sha256"]:
+                raise FsiInputError("The preparation manifest changed. Prepare the point again.")
+            if proof["inputs_sha256"] != structure.inputs_sha256:
+                raise FsiInputError("The preparation inputs changed. Prepare the point again.")
+            terms = write_loads(folder, structure, call)
+            shutil.copy2(folder / LOADS, archive / LOADS)
+            read[LOADS] = _sha256(folder / LOADS)
+        except (ValueError, KeyError, TypeError, OSError) as error:
+            reason = str(error)
     code: int | None = None
     seconds = 0.0
     rows = 0
@@ -429,6 +487,8 @@ def external_step(directory: str | Path) -> int:
         code, seconds, reason = _run_program(folder, structure)
         if reason is None and code != 0:
             reason = f"the program returned {code}"
+            if structure.modal is not None:
+                reason += ": " + (folder / _STDOUT).read_text(encoding="utf-8").strip()
         if reason is None:
             rows, reason = _judge_displacements(folder, structure)
     written = (
@@ -453,6 +513,17 @@ def external_step(directory: str | Path) -> int:
         "verdict": verdict,
         "reason": reason or "",
     }
+    if structure.modal is not None:
+        record["command"] = ["modal", *structure.arguments]
+        record["loads_file_present"] = loads.name in read
+        record["conversion"] = terms
+        if attempted and code is not None:
+            for product in (_STDOUT, LOG):
+                if (folder / product).is_file():
+                    shutil.copy2(folder / product, archive / product)
+                    written[product] = _sha256(folder / product)
+        if reason is not None and stale.is_file():
+            stale.unlink()
     _textio.write_text(archive / ARCHIVE_RECORD, json.dumps(record, indent=2) + "\n")
     _append_log(folder, record)
     if reason is None:

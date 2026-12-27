@@ -688,7 +688,7 @@ _REDUCTION_NAMED = re.compile(
     r"`(time_average|per_blade|phase_locked|per_revolution)`"
     r"|_(time_average|phase_locked|per_blade|per_revolution)[._<\[]"
 )
-#: A claim a page once made against the definition of record (GEO-072 docs audit, item 6).
+#: A claim a page once made against the definition of record (docs audit, item 6).
 _STALE_CLAIMS = ("What does NOT ship yet is the step that runs those four",)
 #: A row of the upgrading page's migration map (0.58.0 post tree): two cells, an earlier
 #: path and where it went, `reductions/` or retired. It says where a file moved, not what

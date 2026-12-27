@@ -333,7 +333,7 @@ def meter_geometry(tmp_path) -> Path:
 
     The tests that take it need a geometry whose saved length unit reads as
     METER, which is the head the tier-3 saves they used to open carry; this
-    file carries that head and nothing else (GEO-060 B2, CX-7).
+    file carries that head and nothing else (CX-7).
     """
     path = tmp_path / "meter.fsm"
     path.write_text(METER_FSM_TEXT, encoding="utf-8")

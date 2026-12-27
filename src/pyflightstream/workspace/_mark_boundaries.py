@@ -125,7 +125,7 @@ CREATES_FIRST_BUILDS: frozenset[str] = frozenset({"26.127"})
 """Builds on which every base is created before the first IMPORT_WAKE_EDGES_FROM_FILE.
 
 Licensed markings of a six-blade wheel on 26.127 (receipt
-GEO-105-PYFLIGHTSTREAM-RELEASE-RECORDS/0.56.0/receipts/wheel-routes-0550.json, sections
+release record 0.56.0/receipts/wheel-routes-0550.json, sections
 marked_counts and marked_counts_b67210f0b): every wake-edge import placed before the first
 CREATE_NEW_BASE_REGION was reported imported by the solver and lost at the save, and every one
 placed after the creates survived. With all thirteen imports before the seven creates the wheel

@@ -12,7 +12,7 @@ reset, an angle step or a convergence threshold is written into the saved file
 at all is what no run has measured, and a setting the file does not carry is
 not a command that failed. The two exceptions are measured shapes: the CCS
 curve assignment, judged by the loft after it naming its component in the saved
-simulation, and the free-surface export, judged by the file it writes.
+simulation, and the free-surface probes, judged by the saved surface or export.
 
 SET_DIRECT_AEROELASTIC_MESH_MORPHING, the thirteenth, is probed under
 FR-341, with evidence on 26.124 (RPT-154), so it has no
@@ -24,6 +24,7 @@ shared registry of ``pyflightstream.qa._spec_kit``.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 
@@ -57,18 +58,16 @@ _UNSTEADY = _emit("SET_SOLVER_UNSTEADY", time_iterations=3, delta_time=0.0123)
 #: killed after a minute rather than the default, and a hang costs one minute.
 _HANG_GUARD_S = 60.0
 
-#: The free surface every free-surface probe creates first: half a metre above
-#: the reference plane, two metres either side of the origin in X, two wide,
-#: and a coarse grid (FSM-26.125 p.338).
+#: The surface is placed above the supplied simulation, as in the measured case.
 _FREE_SURFACE = _emit_full(
     "CREATE_FREE_SURFACE_TFI_MESH",
-    0.5,
-    -1.0,
-    3.0,
-    2.0,
+    20,
+    -10,
+    30,
+    20,
     20,
     10,
-    tail=(("symmetry_faces", "ENABLE"),),
+    tail=(("symmetry_faces", "DISABLE"),),
 )
 _FREE_SURFACE_VTK = "free_surface.vtk"
 
@@ -91,6 +90,40 @@ def _free_surface_written(artifacts: ProbeArtifacts) -> bool | None:
     """Judge the free-surface export by the file it names; absent records unprobed."""
     path = artifacts.workdir / _FREE_SURFACE_VTK
     return True if path.is_file() and path.stat().st_size > 0 else None
+
+
+def _surface_present(state: str | None) -> bool | None:
+    """Read the surface flag and mesh count in the saved physics section."""
+    if not state or state.count("$PHYSICS_START$") != 1 or state.count("$PHYSICS_END$") != 1:
+        return None
+    section = state.split("$PHYSICS_START$", 1)[1].split("$PHYSICS_END$", 1)[0]
+    matches = re.findall(
+        r"(?m)^\s*0,0\s*\n\s*([TF]),\s*[TF],\s*[TF],\s*[TF]\s*\n"
+        r"[^\n]+\n[^\n]+\n\s*(\d+)\s*$",
+        section,
+    )
+    if len(matches) != 1:
+        return None
+    flag, count = matches[0]
+    if flag == "F" and count == "0":
+        return False
+    if flag == "T" and int(count) > 0:
+        return True
+    return None
+
+
+def _surface_created(artifacts: ProbeArtifacts) -> bool | None:
+    """Recognize the surface appearing across the target command."""
+    before = _surface_present(artifacts.saved_before())
+    after = _surface_present(artifacts.saved_after())
+    return True if before is False and after is True else None
+
+
+def _surface_deleted(artifacts: ProbeArtifacts) -> bool | None:
+    """Recognize the surface disappearing across the target command."""
+    before = _surface_present(artifacts.saved_before())
+    after = _surface_present(artifacts.saved_after())
+    return True if before is True and after is False else None
 
 
 def _free_surface_export(script: Script, workdir: Path) -> None:
@@ -181,8 +214,8 @@ _spec(
     build_target=_FREE_SURFACE,
     requires=Requires.SIM,
     save_state=True,
-    assert_effect=_state_moved,
-    effect_note="the saved simulation gains the free-surface mesh; a still file records unprobed",
+    assert_effect=_surface_created,
+    effect_note="the saved simulation gains a free-surface mesh; otherwise unprobed",
 )
 _spec(
     command="FREE_SURFACE_EXPORT_TYPE",
@@ -200,10 +233,10 @@ _spec(
     prelude=_FREE_SURFACE,
     preconditions=("CREATE_FREE_SURFACE_TFI_MESH",),
     save_state=True,
-    assert_effect=_state_moved,
+    assert_effect=_surface_deleted,
     effect_note=(
-        "the saved simulation moves when the free surface created before it is deleted; "
-        "a still file records unprobed"
+        "the saved simulation loses the free-surface mesh created before the command; "
+        "otherwise unprobed"
     ),
 )
 

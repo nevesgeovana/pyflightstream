@@ -426,7 +426,7 @@ def _write_sweep_script(job: _SweepJob) -> RunRecord | None:
 
     # PYFS-006: refuse every point's existing declared outputs before launching
     # the shared script. Collection checks existence and cannot distinguish
-    # stale exports from this solver's evidence (GEO-047-C03).
+    # stale exports from this solver's evidence.
     return None
 
 

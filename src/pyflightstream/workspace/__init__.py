@@ -1526,7 +1526,7 @@ class CampaignWorkspace:
             NEXT point of the same sweep never meets the previous
             point's files at all.
 
-            Both are pre-scans (PFS-2038.06, GEO-039-F07). A refusal must
+            Both are pre-scans (PFS-2038.06). A refusal must
             leave sources and destinations untouched rather than moving
             some outputs before discovering a later collision.
 
@@ -1618,7 +1618,7 @@ class CampaignWorkspace:
         # earlier run of this point collected.
         #
         # Asked over the whole destination set before the first move,
-        # because asking it per move is what GEO-039-F07 measured: a
+        # because asking it per move is what PFS-2038.06 measured: a
         # collision on the second file left the first already moved and
         # the second still at its source, split across two locations with
         # nothing written down. No collection that would have succeeded

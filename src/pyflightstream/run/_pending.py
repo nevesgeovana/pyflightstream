@@ -483,7 +483,25 @@ def _write_pending_files(
         digests[name] = digest
         written[name] = target
         held[name.casefold()] = (name, digest)
+    if case.fsi_external is not None and case.fsi_external.modal is not None:
+        _prepare_external_modal(work_dir, digests)
     return digests
+
+
+def _prepare_external_modal(work_dir: Path, digests: dict[str, str]) -> None:
+    """Validate the preparation and record the exact inputs to the first solver call."""
+    from pyflightstream.fsi._modal_interface import MANIFEST, PROVENANCE, prepare_modal
+    from pyflightstream.fsi.external import EXTERNAL_MANIFEST, ExternalStructure
+
+    try:
+        plan = ExternalStructure.model_validate_json((work_dir / EXTERNAL_MANIFEST).read_bytes())
+        prepare_modal(work_dir, plan)
+        for name in (PROVENANCE, MANIFEST):
+            digests[name] = file_sha256(work_dir / name)
+    except (OSError, ValueError) as error:
+        raise CampaignConfigError(
+            f"External modal program preparation failed in {work_dir}: {error}"
+        ) from error
 
 
 def _descriptor_of(executor: object, work_dir: Path) -> list[Path]:

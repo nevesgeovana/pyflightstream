@@ -304,7 +304,7 @@ LAST_ITERS_AVG_VARIABLE = (
     "LAST_ITERS_AVG"  #: The step the per-step exports BEGIN on, stated in revolutions of the
 )
 #: rotor or in time iterations (PFS-2031.18,
-#: GeoversePlan design 67). A row states at most one. From that step to
+#: the unsteady-action design). A row states at most one. From that step to
 #: the end of the run the solver exports every per-step kind of the row's
 #: output set after each time step, each file stamped ``_iteration=N`` by
 #: the solver itself (RPT-041 finding 3). Revolutions need a rotor clock,
@@ -759,7 +759,7 @@ ROTORLESS_REFUSED_KEYS: tuple[str, ...] = (
 
 # --- PFS-2031.18: exports that begin after a threshold the row states --------
 #
-# GeoversePlan design 67. The solver hands an unsteady action nothing
+# Unsteady actions: the solver hands an unsteady action nothing
 # about where it is in the run (RPT-041 finding 4), so the run type
 # registers TWO actions, in this order: a COMMAND_LINE running a Python
 # program the run layer writes, which counts its own invocations in a

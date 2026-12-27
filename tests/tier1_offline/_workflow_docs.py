@@ -3,7 +3,7 @@
 Until 0.32.0 the whole workspace and workflow guide was one page,
 ``docs/workspace-and-workflows.md``. The site is organized by task now: that
 page is the index of the workflows section and each run type and topic it held
-has a page of its own (GEO-066 2.1). A test that guards a sentence of the guide
+has a page of its own. A test that guards a sentence of the guide
 guards it wherever the sentence lives, so it reads :data:`WORKFLOW_DOCS`, which
 stands where the single page stood: ``read_text`` returns every page of the
 section, joined, and ``is_file`` is true only when every page exists.

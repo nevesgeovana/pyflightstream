@@ -165,9 +165,7 @@ from tests.tier1_offline.test_trailing_edges import (
 )
 from tests.tier1_offline.test_workspace import make_record as _workspace_1_init__make_record
 
-_INTEGFIX_SETUP_EVIDENCE__REPORT = (
-    "GEO-106-PYFLIGHTSTREAM-INTERNAL-REPORTS/reports/compat/CMP-2026-09-27-setup-parser.md"
-)
+_INTEGFIX_SETUP_EVIDENCE__REPORT = "internal-reports/reports/compat/CMP-2026-09-27-setup-parser.md"
 
 
 _INTEGFIX_SETUP_EVIDENCE__COMMANDS = {

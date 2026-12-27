@@ -19,7 +19,7 @@ post and collect reading ``--runs``, code against the same signatures):
   ``sims/`` when no archive holds them. It is not a restore and every record
   it makes says so in its ``warnings``.
 
-The two operations carry two names on purpose (GEO-066, R2): a reader must
+The two operations carry two names on purpose: a reader must
 never trust a rebuilt record as the one written when the point ran.
 
 **How a record is rebuilt, and what proves it.** The matrix row is run again
