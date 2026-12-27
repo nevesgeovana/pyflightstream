@@ -2890,7 +2890,7 @@
       "parent": "",
       "area": "DEXP",
       "hid": "DEXP-1",
-      "status": "implemented"
+      "status": "pending"
     },
     {
       "id": "FR-3006",
@@ -2988,7 +2988,7 @@
       "parent": "",
       "area": "SPCM",
       "hid": "SPCM-11",
-      "status": "implemented"
+      "status": "pending"
     },
     {
       "id": "FR-3029",
@@ -3989,6 +3989,20 @@
       "parent": "FR-3094",
       "area": "DRED",
       "hid": "DRED-1.7",
+      "status": "pending"
+    },
+    {
+      "id": "FR-3842",
+      "parent": "FR-3028",
+      "area": "SPCM",
+      "hid": "SPCM-11.6",
+      "status": "pending"
+    },
+    {
+      "id": "FR-3843",
+      "parent": "FR-3005",
+      "area": "DEXP",
+      "hid": "DEXP-1.7",
       "status": "pending"
     },
     {
