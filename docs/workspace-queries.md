@@ -29,8 +29,14 @@ not a failure, counted apart from `CONVERGED`; `show` prints the limit and the
 iterations reached, from its `residual_note`, and its record carries
 `iterations` and `iterations_requested`. `COMPLETED_MAX_ITER` stays the status
 of an unsteady run that ended its time loop and of a steady point whose
-evidence does not show both the counter at the limit and the unsettled
-residual.
+flow log leaves the stopping reason uncertain.
+
+A steady coupled point can also finish with `COMPLETED_MAX_ITER` when the
+flow converged. If the last structural call reaches the coupling limit and
+its residual exceeds the threshold you set, `show` gives the residual and
+threshold in `residual_note`. The flow iteration count and residual still
+describe the flow solve.
+
 `status --additional` lists the additional runs register with its recorded
 fields and no derived one.
 

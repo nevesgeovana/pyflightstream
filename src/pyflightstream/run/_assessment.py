@@ -44,6 +44,7 @@ from pyflightstream.results import (
 )
 from pyflightstream.results.conditions import ConditionBinding, bind_conditions
 from pyflightstream.results.core import RESIDUAL_PAGE, delimited_table, parse_count, parse_number
+from pyflightstream.run._coupling import with_coupling
 from pyflightstream.run._executors import (
     ExecutionResult,
 )
@@ -375,9 +376,8 @@ class LoadsAssessor:
             return assessment
         if (assessment := _find_assessment_log(judgment)) is not None:
             return assessment
-        if (assessment := _judge_assessment_log(judgment)) is not None:
-            return assessment
-        return _judge_assessment_iterations(judgment)
+        assessment = _judge_assessment_log(judgment) or _judge_assessment_iterations(judgment)
+        return with_coupling(case, judgment.mode, judgment.log_path, assessment)
 
 
 @dataclass(kw_only=True)
