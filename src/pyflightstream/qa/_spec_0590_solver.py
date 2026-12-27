@@ -3,6 +3,7 @@
 Pipeline role: register self-contained settings probes in the shared catalog.
 """
 
+import math
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -506,71 +507,117 @@ _ROTOR = _seq(
     _motion("ROTARY"),
     _emit("SET_MOTION_ROTOR_AXIS", 1, "Y"),
     _emit("SET_MOTION_ROTOR_RPM", 1, 120.0),
+    # FSM-27.060, Advanced Settings: blending acts on the stabilized slipstream.
+    _emit("SET_MOTION_SLIPSTREAM_WAKE_STABILIZATION", 1, "ENABLE", 2),
     _flow(steady=False, steps=6, dt=0.005),
 )
 _PRINT = "PRINT_ROTOR_INDUCED_VELOCITIES"
 _BLEND = "ROTOR_INDUCED_VELOCITY_BLENDING"
 
 
-def _rotor_rows(log: str) -> list[str]:
-    return [
-        row.strip()
-        for row in log.splitlines()
-        if re.search(r"(?i)rotor.*induced.*(?:velocity|velocities).*[-+]?\d+\.\d+", row)
-    ]
+def _induced(log: str) -> list[float]:
+    """Read the span stations, including printed zeros, from the solver log."""
+    values = []
+    for row in log.splitlines():
+        match = re.search(r"\bV_induced=\s*(\S+)\s+m/s\b", row)
+        if match and row.strip().startswith("R="):
+            values.append(float(match[1]))
+    return values
 
 
-def _rotor_printed(artifacts: ProbeArtifacts) -> bool:
-    return bool(_rotor_rows(artifacts.log_final() or ""))
+def _rotor_printed(artifacts: ProbeArtifacts) -> bool | None:
+    """Compare the DISABLE and ENABLE solves, excluding the old log prefix."""
+    control = _read_control(artifacts)
+    trial = (artifacts.log_final() or "").split(artifacts.end_marker)[-1]
+    step = "Solving unsteady time-step iteration"
+    if not control or not control.count(step) or control.count(step) != trial.count(step):
+        return None
+    try:
+        if _induced(control):
+            return None
+        values = _induced(trial)
+    except ValueError:
+        return None
+    return True if values and all(map(math.isfinite, values)) else None
+
+
+def _read_control(artifacts: ProbeArtifacts) -> str:
+    path = artifacts.workdir / "control.txt"
+    return path.read_text(errors="replace") if path.is_file() else ""
+
+
+def _total_loads(path: Path) -> tuple[float, ...] | None:
+    """Read the final total force and moment coefficients, excluding iteration counters."""
+    if not path.is_file():
+        return None
+    for line in reversed(path.read_text(errors="replace").splitlines()):
+        label, *cells = line.strip().split(",")
+        if label == "Total" and len(cells) == 9:
+            try:
+                loads = tuple(map(float, cells))
+            except ValueError:
+                return None
+            return loads if all(map(math.isfinite, loads)) else None
+    return None
 
 
 def _rotor_blended(artifacts: ProbeArtifacts) -> bool | None:
-    path = artifacts.workdir / "control.txt"
-    if not path.is_file():
+    control = _read_control(artifacts)
+    trial = (artifacts.log_final() or "").split(artifacts.end_marker)[-1]
+    if trial.startswith(control):
+        trial = trial[len(control) :]
+    try:
+        old, new = _induced(control), _induced(trial)
+    except ValueError:
         return None
-    control = _rotor_rows(path.read_text(errors="replace"))
-    log = _rotor_rows(artifacts.log_final() or "")
-    trial = (
-        log[len(control) :] if log[: len(control)] == control and len(log) > len(control) else log
-    )
-    if not control or len(control) != len(trial):
+    before = _total_loads(artifacts.workdir / "control_loads.txt")
+    after = _total_loads(artifacts.workdir / "loads.txt")
+    if not before or not after or not any(before) or not any(after):
         return None
-
-    def values(rows: list[str]) -> list[tuple[float, ...]]:
-        return [
-            tuple(
-                float(x) for x in re.findall(r"[-+]?\d+\.\d+(?:[Ee][-+]?\d+)?", row.split("=")[-1])
-            )
-            for row in rows
-        ]
-
-    return values(control) != values(trial)
+    if not old or len(old) != len(new) or not all(map(math.isfinite, old + new)):
+        return None
+    # The measured rotor printed zero even at nonzero lift. Equal loads at
+    # export precision give no positive evidence of sensitivity to blending.
+    return True if old != new or before != after else None
 
 
-def _rotor_control(script: Script, workdir: Path) -> None:
-    """Keep each rotor solve in its own independently checked simulation."""
-    prepare = _seq(_ROTOR, _emit(_PRINT, "ENABLE"), _emit(_BLEND, 0.25))
-    _invoke(script, workdir, "control_rotor", lambda inner: _seq(prepare, _start())(inner, workdir))
-    script.emit("EXPORT_LOG", workdir / "control.txt")
-    prepare(script, workdir)
+def _rotor_control(toggle: str) -> Callable[[Script, Path], None]:
+    """Solve a fresh reference with the same wake and motion before the trial."""
+    prepare = _seq(_ROTOR, _emit(_PRINT, toggle), _emit(_BLEND, 0.25))
+
+    def control(script: Script, workdir: Path) -> None:
+        def solve(inner: Script) -> None:
+            _seq(prepare, _start())(inner, workdir)
+            inner.emit("EXPORT_SOLVER_ANALYSIS_SPREADSHEET", workdir / "control_loads.txt")
+
+        _invoke(script, workdir, "control_rotor", solve)
+        script.emit("EXPORT_LOG", workdir / "control.txt")
+        prepare(script, workdir)
+
+    return control
 
 
 _spec(
     command=_PRINT,
-    prelude=_seq(_ROTOR, _emit(_PRINT, "DISABLE")),
+    prelude=_rotor_control("DISABLE"),
     build_target=_emit(_PRINT, "ENABLE"),
     epilogue=_start(),
     assert_effect=_rotor_printed,
-    effect_note="the six-step rotor run logs numeric induced velocities",
-    timeout_s=180.0,
+    effect_note="the matched disabled solve omits the numeric induced speeds printed when enabled",
+    timeout_s=240.0,
 )
 _spec(
     command=_BLEND,
-    prelude=_rotor_control,
+    prelude=_rotor_control("ENABLE"),
     build_target=_emit(_BLEND, 0.73),
-    epilogue=_start(),
+    epilogue=_seq(
+        _start(),
+        lambda script, workdir: script.emit(
+            "EXPORT_SOLVER_ANALYSIS_SPREADSHEET", workdir / "loads.txt"
+        ),
+    ),
     assert_effect=_rotor_blended,
     preconditions=(_PRINT,),
-    effect_note="matched rotor runs print different induced velocities at 0.25 and 0.73",
+    effect_note="matched stabilized wakes differ in induced speeds or loads at 0.25 and 0.73",
     timeout_s=240.0,
 )

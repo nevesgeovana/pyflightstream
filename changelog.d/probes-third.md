@@ -2,3 +2,6 @@
 
 
 - Check leading-edge wakes on a wing, trip deletion against an imported trip and stability derivatives against measured lift.
+
+
+- Compare rotor logs with printing disabled and enabled, and loads with two wake blending factors.

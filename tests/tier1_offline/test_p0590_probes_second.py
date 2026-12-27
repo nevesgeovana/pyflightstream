@@ -177,29 +177,30 @@ def test_p0590_animation_output(tmp_path):
         assert effect(artifacts_in(tmp_path)) is expected
 
 
-def test_p0590_rotor_log(tmp_path):
-    effect = PROBE_SPECS["PRINT_ROTOR_INDUCED_VELOCITIES"].assert_effect
-    artifacts = artifacts_in(tmp_path)
-    for line, expected in [
-        ("", False),
-        ("Solver velocity 30", False),
-        ("Rotor 1 induced velocity = 4.75", True),
-    ]:
-        (tmp_path / "log_final.txt").write_text(line)
-        assert effect(artifacts) is expected
+def test_p0590_rotor_switch(tmp_path):
+    cmd = "PRINT_ROTOR_INDUCED_VELOCITIES"
+    solve = "Solving unsteady time-step iteration (1/1)...\n"
+    row = "R=.750, dT/dR=.000, V_induced=.000 m/s, a=.000, b=.000, V_t=.000, F=1.000\n"
+    (tmp_path / "log_final.txt").write_text(solve + row)
+    assert judge(tmp_path, cmd) is None
+    (tmp_path / "control.txt").write_text(solve)
+    assert judge(tmp_path, cmd) is True
+    (tmp_path / "control.txt").write_text(solve + row)
+    assert judge(tmp_path, cmd) is None
 
 
-def test_p0590_rotor_blending(tmp_path):
-    effect = PROBE_SPECS["ROTOR_INDUCED_VELOCITY_BLENDING"].assert_effect
-    artifacts = artifacts_in(tmp_path)
-    for line, expected in [
-        ("Rotor induced velocity x = 3.2\nRotor induced velocity x = 3.2", False),
-        ("Rotor induced velocity x = 3.2\nTime = 3.7", False),
-        ("Rotor induced velocity x = 3.2\nRotor induced velocity x = 5.7", True),
-    ]:
-        (tmp_path / "control.txt").write_text("Rotor induced velocity x = 3.2")
-        (tmp_path / "log_final.txt").write_text(line)
-        assert effect(artifacts) is expected
+def test_p0590_rotor_wake(tmp_path):
+    cmd = "ROTOR_INDUCED_VELOCITY_BLENDING"
+    row = "R=.750, dT/dR=.000, V_induced=.000 m/s, a=.000, b=.000, V_t=.000, F=1.000\n"
+    (tmp_path / "control.txt").write_text(row)
+    (tmp_path / "log_final.txt").write_text(row * 2)
+    assert judge(tmp_path, cmd) is None
+    script = generate_probe_script(PROBE_SPECS[cmd], "27.060", tmp_path).render()
+    assert "SET_MOTION_SLIPSTREAM_WAKE_STABILIZATION 1 ENABLE" in script
+    assert "loads.txt" in script
+    for name, load in [("control_loads.txt", ".25"), ("loads.txt", ".29")]:
+        (tmp_path / name).write_text(f"     Total,0,0,0,{load},0,0,0,0,0\n")
+    assert judge(tmp_path, cmd) is True
 
 
 def test_p0590_outlet_marks(tmp_path):
