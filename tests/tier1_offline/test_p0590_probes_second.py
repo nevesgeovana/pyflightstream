@@ -213,3 +213,37 @@ def test_p0590_outlet_marks(tmp_path):
 
         a = replace(a, log_after=f"{a.begin_marker}\n{line}\n{a.end_marker}")
         assert effect(a) is expected
+
+
+MARKING = """CREATE_NEW_BASE_REGION
+SET_BASE_REGION_CP
+SET_BASE_REGION_TRAILING_EDGES
+AUTO_DETECT_WAKE_TERMINATION_NODES
+MARK_WAKE_TERMINATION_NODES
+IMPORT_WAKE_EDGES_FROM_FILE
+SURFACE_COMBINE
+SURFACE_RENAME""".split()
+GRAMMAR = """CREATE_AXIAL_VORTEX_SEPARATION
+DELETE_SEPARATION
+CREATE_STRATFORD_BULK_SEPARATION
+CAD_CREATE_CROSS_SECTION""".split()
+
+
+@pytest.mark.parametrize("version", ["26.127", "27.060"])
+@pytest.mark.parametrize("command", MARKING + GRAMMAR)
+def test_p0590_build_forms(command, version, tmp_path):
+    text = generate_probe_script(PROBE_SPECS[command], version, tmp_path).render()
+    scripts = [text, *(path.read_text() for path in tmp_path.glob("*.txt"))]
+    lines = [line for script in scripts for line in script.splitlines()]
+    assert any(line.split()[:1] == [command] for line in lines)
+    if command == "CAD_CREATE_CROSS_SECTION":
+        cut = next(line for line in lines if line.startswith(command + " "))
+        assert cut.endswith(" 0 MESH" if version == "27.060" else " 0")
+    if command in GRAMMAR[:3]:
+        create = GRAMMAR[0] if command == "DELETE_SEPARATION" else command
+        index = next(i for i, line in enumerate(lines) if line.split()[:1] == [create])
+        args = " ".join(lines[index : index + 2]).split()
+        if create == GRAMMAR[0]:
+            assert ("DISABLE" in args) == (version == "27.060")
+        else:
+            assert ("-0.37" in args) == (version == "27.060")

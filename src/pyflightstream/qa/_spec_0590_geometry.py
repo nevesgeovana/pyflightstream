@@ -25,7 +25,7 @@ from pyflightstream.qa._spec_0400_gapkit import (
     iges_two_sheets_text,
 )
 from pyflightstream.qa._spec_0590_solver_kit import _saved_field
-from pyflightstream.qa._spec_kit import _emit, _named_frame, _seq, _spec
+from pyflightstream.qa._spec_kit import _emit, _emit_full, _named_frame, _seq, _spec
 from pyflightstream.qa.geometry import write_stl
 from pyflightstream.qa.probes import ProbeArtifacts, fsm_changed, fsm_gained
 from pyflightstream.script import Script
@@ -236,7 +236,9 @@ _spec(
         _emit("CAD_CREATE_CURVE_SELECT", -1),
         _export_ccs("reference.ccs"),
     ),
-    build_target=_emit("CAD_CREATE_CROSS_SECTION", 1, "YZ", 0.37, 1, 0),
+    build_target=_emit_full(
+        "CAD_CREATE_CROSS_SECTION", 1, "YZ", 0.37, 1, 0, tail=(("cad_mesh", "MESH"),)
+    ),
     epilogue=_export_curves,
     assert_effect=_section_coordinate_gained,
     effect_note="the cut adds exported points at x = 0.37",

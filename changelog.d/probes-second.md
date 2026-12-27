@@ -5,3 +5,4 @@
 - Transfer the wrapper result before export and measure the replacement median.
   Use a spindle for annular cuts, a rotary wing for both rotor trials, an outlet
   on the marked rim and a four-step animation run.
+- Render the marking trials on 27.060 and select separation and CAD arguments from the build grammar.

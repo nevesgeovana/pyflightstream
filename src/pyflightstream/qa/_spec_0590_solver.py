@@ -4,6 +4,7 @@ Pipeline role: register self-contained settings probes in the shared catalog.
 """
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 from pyflightstream.qa._spec_0400_gapkit import (
@@ -38,7 +39,7 @@ from pyflightstream.qa._spec_0590_solver_kit import (
     _wing_body,
     _wing_mark,
 )
-from pyflightstream.qa._spec_kit import _emit, _seq, _spec, _unobservable
+from pyflightstream.qa._spec_kit import _emit, _emit_full, _seq, _spec, _unobservable
 from pyflightstream.qa.probes import ProbeArtifacts, file_effect, fsm_changed, fsm_gained
 from pyflightstream.script import Script
 
@@ -254,6 +255,20 @@ for _kind in ("INLET", "OUTLET"):
 
 
 # Separation models carry a distinctive name into the saved simulation.
+def _axial(name: str) -> Callable[[Script, Path], None]:
+    """Place the edition-specific breakdown switch before the boundary list."""
+    return _emit_full(
+        "CREATE_AXIAL_VORTEX_SEPARATION",
+        name,
+        1,
+        1,
+        "X",
+        0.5,
+        "ENABLE",
+        tail=(("vortex_breakdown", "DISABLE"), ("boundary_indices", [2])),
+    )
+
+
 def _airfoil_separation(script: Script, workdir: Path) -> None:
     names = {
         arg.name
@@ -273,6 +288,8 @@ for _command, _args in (
         prelude=_geometry,
         build_target=_airfoil_separation
         if _command == "CREATE_AIRFOIL_SEPARATION"
+        else _axial(str(_args[0]))
+        if _command == "CREATE_AXIAL_VORTEX_SEPARATION"
         else _emit(_command, *_args),
         save_state=True,
         assert_effect=fsm_gained(_args[0], strict=False),
@@ -284,7 +301,12 @@ for _command, _args in (
 _spec(
     command="CREATE_STRATFORD_BULK_SEPARATION",
     prelude=_geometry,
-    build_target=_emit("CREATE_STRATFORD_BULK_SEPARATION", "PYFS_STRATFORD_SEP", 1, [2]),
+    build_target=_emit_full(
+        "CREATE_STRATFORD_BULK_SEPARATION",
+        "PYFS_STRATFORD_SEP",
+        1,
+        tail=(("pressure_coefficient", -0.37), ("boundary_indices", [2])),
+    ),
     save_state=True,
     assert_effect=fsm_gained("PYFS_STRATFORD_SEP", strict=False),
     effect_note="a changed saved-state line gains the separation model name",
@@ -293,7 +315,7 @@ _spec(
     command="DELETE_SEPARATION",
     prelude=_seq(
         _geometry,
-        _emit("CREATE_AXIAL_VORTEX_SEPARATION", "PYFS_DELETE_SEP", 1, 1, "X", 0.5, "ENABLE", [2]),
+        _axial("PYFS_DELETE_SEP"),
     ),
     preconditions=("CREATE_AXIAL_VORTEX_SEPARATION",),
     build_target=_emit("DELETE_SEPARATION", 1),
