@@ -622,7 +622,7 @@ and `WheelResult`, `merge_objs` and `MergedMesh`, `sector_remesh`,
 the secant slope of `CN_<ALIAS>` against `ALPHA` between the two rows of lowest
 distinct `|ALPHA|`. Since 0.58.0 the post writes no slope table: it warns and names
 the skip under `polars/<sim>#rotor_cn_slope` in `products.json`, until PFS-2241 reads
-the slope from the rotor group RCOEF files (FR-3502 to FR-3504).
+the slope from the rotor group RCOEF files (FR-3839, FR-3502, FR-3503).
 
 FlightStream 26.100: `geometry mark-boundaries` marks a file entry by one
 vertex file and one `TRAILING_EDGES_IMPORT` per rim, all before the first base
