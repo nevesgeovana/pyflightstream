@@ -57,7 +57,13 @@
       "tests/tier1_offline/test_p0410_fx6_calibration.py",
       "tests/tier1_offline/test_p0410_fx6_torsion.py",
       "tests/tier1_offline/test_p0410_ph_b1_fsi_plan.py",
-      "tests/tier1_offline/test_p0520_norefusal_direct.py"
+      "tests/tier1_offline/test_p0520_norefusal_direct.py",
+      "tests/tier1_offline/test_p0590_modal_exchange.py",
+      "tests/tier1_offline/test_p0590_modal_inputs.py",
+      "tests/tier1_offline/test_p0590_modal_loads.py",
+      "tests/tier1_offline/test_p0590_modal_point.py",
+      "tests/tier1_offline/test_p0590_modal_registry.py",
+      "tests/tier1_offline/test_p0590_modal_verdict.py"
     ],
     "cases": [
       "tests/tier1_offline/test_base_region_setup.py",
