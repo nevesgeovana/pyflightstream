@@ -190,6 +190,7 @@ module, which is stated rather than left to be discovered:
   (the run block row of each point of a simulation),
   :mod:`pyflightstream.post._product_columns` (units and signs of product columns),
   :mod:`pyflightstream.post._file_kinds` (the ordered schema of each written table),
+  :mod:`pyflightstream.post._template_examples` (the example files of the input template),
   :mod:`pyflightstream.post._family_columns` (the column registry of the family, group,
   sections and Cp files), :mod:`pyflightstream.post._family_polar` (the polar files by
   family and by group, FAM-DIM, FAM-ACOEF and FAM-RCOEF),
