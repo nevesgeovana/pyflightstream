@@ -443,6 +443,14 @@ class TestG67CommandCoverage:
         """P0400-G67 (FR-151, FR-152): every setup/BC command has a route or a reason."""
         report = build_coverage()
         assert report["rows"]
+        ports = {row["command"] for row in report["rows"] if row["reachable"] == "sidecar: ports"}
+        assert ports == {
+            "CREATE_NEW_INLET",
+            "CREATE_NEW_OUTLET",
+            "REMESH_INLET",
+            "REMESH_OUTLET",
+            "SET_INLET_CUSTOM_PROFILE",
+        }
         assert {row["chapter"] for row in report["rows"]} == set(CHAPTERS)
         assert len({row["command"] for row in report["rows"]}) == len(report["rows"])
         for row in report["rows"]:
