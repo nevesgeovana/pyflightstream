@@ -4849,8 +4849,13 @@ def test_p0590_new_commands(command, args, expected):
     script = Script("27.060")
     script.emit(command, *args)
     assert script.render().rstrip("\n") == expected
-    with pytest.raises(CommandNotInVersionError):
-        Script("26.127").emit(command, *args)
+    if command == "FREE_SURFACE_WAVE_PROFILE_EXPORT":
+        older = Script("26.127")
+        older.emit(command, *args)
+        assert older.render() == script.render()
+    else:
+        with pytest.raises(CommandNotInVersionError):
+            Script("26.127").emit(command, *args)
 
 
 @pytest.mark.parametrize(

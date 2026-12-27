@@ -90,6 +90,7 @@ FREE_SURFACE_WAVE_PROFILE_EXPORT:
       own_line: true
   manual_ref: "FSM-27.060 p.340"
   versions:
+    "26.127": {status: documented, note: "FSM-26.127 p.338 omits the output path. The following file line is inferred from the measurement on 27.060."}
     "27.060": {status: documented, note: "FSM-27.060 p.340 omits the output path. Measured on 27.060: the next line becomes the file name."}
   notes: >
     Writes a wave profile on a plane displaced from the reference origin.

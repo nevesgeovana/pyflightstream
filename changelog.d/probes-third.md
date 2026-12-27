@@ -14,3 +14,6 @@
 
 
 - Leave Boolean union unobserved when OpenVSP is missing and use the all-body form when it is available.
+
+
+- The 26.127 wave profile command takes the same output path by inference from 27.060.
