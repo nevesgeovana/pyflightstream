@@ -35,7 +35,9 @@ neither `ADVANCE_RATIO` nor `RPM` still refuses the missing rotor speed.
 The matrix header has no `MESH_ROUTE` column. An absent variable states no route.
 The column insertion step of `pyfs-workspace migrate` and the
 `matrix.layout-0.56.0` retirement are removed; the nineteen-column header reads
-without a layout warning. The former column is an unknown column under the ordinary reader: a 0.58.0 matrix that still carries it is refused with a `MatrixError` naming the 19-column header and `'MESH_ROUTE' is not a known column`.
+without a layout warning. For a 0.58.0 matrix, copy each stated route into that row's `VAR_NAMES_VALUES`
+as `MESH_ROUTE: <route>`, then remove the `MESH_ROUTE` column and its cells.
+The reader refuses a matrix that still has that column and names the 19-column header.
 The former `upgrade_layout_bytes` helper in `cases.matrix` and
 `upgrade_matrix_layout` in `cases._matrix_upgrade` are removed with that step.
 

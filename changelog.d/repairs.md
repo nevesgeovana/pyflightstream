@@ -2,3 +2,4 @@
 - Every group ACOEF file includes the far-field targets before `MESH_FACES`, including the `TOTAL` group.
 - `pyfs-workspace` and `pyfs-matrix` now read their command lists from the same registry.
 - `[names]` applies to plotted quantities in reduction tables. Plot histories and family and group polars keep their catalogue names.
+- When a run matrix has a `MESH_ROUTE` column, the reader explains how to move each value into `VAR_NAMES_VALUES` and remove the column.

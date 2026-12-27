@@ -1046,9 +1046,6 @@ def _matrix_data_rows(path: str | Path) -> list[tuple[int, list[str]]]:
     _refuse_an_earlier_layout(header, path)
     layout = _COLUMNS
     if header != _COLUMNS:
-        # Exact tuple equality recognises legacy layouts above. A partially
-        # edited header can match neither those nor the current layout; name
-        # the converter in the refusal so the user has a supported way forward.
         first_difference = next(
             (
                 f"the first difference is column {index + 1}: expected "
@@ -1062,16 +1059,7 @@ def _matrix_data_rows(path: str | Path) -> list[tuple[int, list[str]]]:
             f"the columns agree as far as they go, and the file has {len(header)} "
             f"of them where {len(_COLUMNS)} are expected",
         )
-        # WHETHER TO NAME THE CONVERTER IS DECIDED PER FILE, and the
-        # distinction is deliberate rather than a hedge. A file that is
-        # simply not a run matrix must NOT be sent to a converter that
-        # cannot help it: a migration and a break read differently, which
-        # `test_the_legacy_refusal_is_a_different_message_from_the_foreign_one`
-        # pins. But a file that shares most of its column names with a
-        # layout this package knows is a half-done hand edit, and that
-        # reader needs exactly the sentence the foreign reader must not
-        # get. Overlap against the current layout and both frozen legacy
-        # ones, majority of the expected width, decides which they are.
+        # Only offer layout recovery for a recognisable matrix.
         known = (
             set(_COLUMNS)
             | set(_LEGACY_COLUMNS_15)
@@ -1081,13 +1069,17 @@ def _matrix_data_rows(path: str | Path) -> list[tuple[int, list[str]]]:
             | set(_LAYOUT_0_15_0)
         )
         looks_half_edited = len(known & set(header)) * 2 > len(_COLUMNS)
-        remedy = (
-            " If this file was written at an earlier layout AND has since been edited "
-            "by hand, restore the original. Use an older package to reach 0.38.0, "
-            "then pyfs-workspace migrate. See docs/upgrading.md."
-            if looks_half_edited
-            else ""
-        )
+        remedy = ""
+        if "MESH_ROUTE" in header:
+            remedy = (
+                " Move each stated route into VAR_NAMES_VALUES as MESH_ROUTE: <route>, "
+                "then remove the MESH_ROUTE column and its cells. See docs/upgrading.md."
+            )
+        elif looks_half_edited:
+            remedy = (
+                " If the header was edited by hand, restore the original and compare "
+                "it with MATRIX_COLUMNS. See docs/upgrading.md for earlier layouts."
+            )
         raise MatrixError(
             f"{path} header does not match the verified {len(_COLUMNS)}-column layout; "
             f"expected {', '.join(_COLUMNS)} and found {', '.join(header)}. "
