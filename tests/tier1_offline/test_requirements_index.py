@@ -408,9 +408,10 @@ def test_p0420_l1_rows_follow_the_approved_feature_statements():
     # restored FR-3152 (R-INST-32), the two widened refinement features (R-INST-34),
     # FR-3241 (R-INST-35), FR-3242 (NL-TRST-7-ROW), and the authorized PFS-2184.03
     # retirement of FR-3020 in favor of retained connectivity FR-3310, and the four 0.58.0
-    # post-output features FR-3771, FR-3780, FR-3786 and FR-3790.
+    # post-output features FR-3771, FR-3780, FR-3786 and FR-3790. In 0.59.0 the accepted
+    # wording of FR-3771 adds the quasi-steady rotor point.
     assert hashlib.sha256("\n".join(r["statement"] for r in features).encode()).hexdigest() == (
-        "ebbf16187ecf39062096a93ebe26d6d1fb3f6ab988066120700adf797add4c60"
+        "747a8f9520829b0a0f289f5abe4821f2c1eac71faf8a7bbd91697beed6a67c95"
     )
     for feature in features:
         members = [
