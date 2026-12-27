@@ -3985,6 +3985,13 @@
       "status": "pending"
     },
     {
+      "id": "FR-3841",
+      "parent": "FR-3094",
+      "area": "DRED",
+      "hid": "DRED-1.7",
+      "status": "pending"
+    },
+    {
       "id": "NFR-02",
       "parent": "FR-3146",
       "area": "QMNT",
