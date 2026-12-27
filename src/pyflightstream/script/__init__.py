@@ -1457,9 +1457,10 @@ class Script(_ScriptRendering):
         from pyflightstream.script._build_forms import _wake_argument_alias
 
         specs = entry.args
-        # Existing section lofts import a new curve. FSM-27.060 p.301
-        # spells that operation with -1 before the separate file line.
-        if entry.name == "CAD_CREATE_IMPORT_CURVE_TXT" and self.version.canonical == "27.060":
+        # Section lofts create a curve by default (FSM-26.127 p.299, FSM-27.060 p.301).
+        if entry.name == "CAD_CREATE_IMPORT_CURVE_TXT" and any(
+            spec.name == "replace_curve_index" for spec in specs
+        ):
             if len(args) == 5 and "file" not in kwargs:
                 args = (*args[:4], -1, args[4])
             elif len(args) <= 4 and "replace_curve_index" not in kwargs:
@@ -1498,6 +1499,13 @@ class Script(_ScriptRendering):
                 checked[spec.name] = _check_list(entry, spec, value)
             else:
                 checked[spec.name] = _check_scalar(entry, spec, value)
+        # The inline form counts seeds, including both ends (FSM-26.127 p.380).
+        if entry.name == "NEW_STREAMLINE_DISTRIBUTION" and "num_streamlines" in checked:
+            count = checked["num_streamlines"]
+            if isinstance(count, int) and count < 2:
+                raise CommandArgumentError(
+                    f"{entry.name} requires at least two streamlines ({entry.citation})"
+                )
         self._check_counts(entry, checked)
         from pyflightstream.script._build_forms import _check_bound_form
 

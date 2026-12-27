@@ -532,10 +532,7 @@ PER_VERSION_OPTIONAL.update(
     }
 )
 
-# 26.127 (FR-3406): its own edition, FSM-26.127, is read, and every command whose
-# grammar it changes is carried with the 26.126 override until that difference is
-# read (the row's note names it). So each 26.126 delta and optionality line is a
-# 26.127 line too, derived rather than retyped for the reason given above.
+# FSM-26.127 inherits the 26.126 forms except for the readings below.
 for _command, _rows in PER_VERSION_GRAMMAR.items():
     if "26.126" in _rows:
         _rows["26.127"] = _rows["26.126"]
@@ -643,10 +640,35 @@ for _command, _rows in PER_VERSION_GRAMMAR.items():
     if _command.startswith("SET_SCENE_COLORMAP_"):
         _rows["27.060"] = {**_rows["27.060"], "enum:colormap": ("PRIMARY", "FREE_SURFACE")}
 
+# FSM-26.127 pp.299-301, 338, 346-347, 353, 363-364 and 380. These changes
+# already appear in this edition. The two new separation commands above
+# belong to 27.060 alone (FSM-27.060 p.356).
+for _command, _rows in PER_VERSION_GRAMMAR.items():
+    if _command.startswith("SET_SCENE_COLORMAP_") or _command in {
+        "CAD_CREATE_IMPORT_CURVE_TXT",
+        "CAD_CREATE_CROSS_SECTION",
+        "CREATE_AIRFOIL_SEPARATION",
+        "CREATE_FREE_SURFACE_TFI_MESH",
+        "CREATE_NEW_6DOF_EXTERNAL_FORCE",
+        "NEW_OFF_BODY_STREAMLINE",
+        "NEW_STREAMLINE_DISTRIBUTION",
+    }:
+        _rows["26.127"] = _rows["27.060"]
+PER_VERSION_GRAMMAR["CAD_CREATE_AUTO_CROSS_SECTIONS"]["26.127"] = {"enum:cad_mesh": ("CAD", "MESH")}
+PER_VERSION_GRAMMAR["NEW_OFF_BODY_STREAMTUBE"]["26.127"] = {
+    "enum:axis": ("X", "Y", "Z", "1", "2", "3")
+}
+
 
 def _layout_delta(command: str, version: str, arg: str, field: str) -> bool:
     """Say whether a delta table names this field of this argument (the 26.125 forms)."""
     delta = PER_VERSION_GRAMMAR.get(command, {}).get(version, {})
+    if field == "type":
+        return (
+            command == "CAD_CREATE_AUTO_CROSS_SECTIONS"
+            and version == "26.127"
+            and arg == "cad_mesh"
+        )
     if field == "all_sentinel":
         return f"sentinel:{arg}" in delta
     if field == "on_command_line":
@@ -964,6 +986,8 @@ def test_an_override_differs_from_its_base_only_where_a_delta_table_says_so():
                     if field in _FIELDS_A_DELTA_MAY_TOUCH:
                         continue
                     if _layout_delta(command, version, arg.name, field):
+                        if field == "type":
+                            assert arg.type.value == "enum" and inherited.type.value == "str"
                         continue
                     compared += 1
                     assert getattr(arg, field) == getattr(inherited, field), (
