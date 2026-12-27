@@ -52,6 +52,10 @@ def test_p0590_frame_probe_builds_and_observes_change(tmp_path, command, after):
 
 def test_p0590_geometry_catalog_completeness():
     commands = {
+        "SURFACE_INVERT",
+        "SURFACE_MIRROR",
+        "SURFACE_SCALE",
+        "TRANSLATE_SURFACE_IN_FRAME",
         "DELETE_COORDINATE_SYSTEM",
         "DUPLICATE_COORDINATE_SYSTEM",
         "MIRROR_COORDINATE_SYSTEM",
@@ -77,6 +81,51 @@ def test_p0590_geometry_catalog_completeness():
         "CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS",
     }
     assert commands <= PROBE_SPECS.keys()
+
+
+@pytest.mark.parametrize(
+    ("command", "after"),
+    [
+        ("SURFACE_INVERT", "inverted"),
+        ("SURFACE_MIRROR", "-1"),
+        ("SURFACE_SCALE", "2.371"),
+        ("TRANSLATE_SURFACE_IN_FRAME", "1.5511"),
+    ],
+)
+def test_p0590_surface_operations(tmp_path, command, after):
+    assert command in PROBE_SPECS
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_BEGIN_{command}" in line)
+    end = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_END_{command}" in line)
+    assert (
+        sum(line == command or line.startswith(command + " ") for line in lines[begin + 1 : end])
+        == 1
+    )
+    before = tmp_path / "state_before.fsm"
+    target = tmp_path / "state_after.fsm"
+    before.write_text("original state\n", encoding="utf-8")
+    target.write_text("original state\n", encoding="utf-8")
+    artifacts = ProbeArtifacts(
+        workdir=tmp_path,
+        log_before="",
+        log_after="",
+        begin_marker="B",
+        end_marker="E",
+        execution=ExecutionResult(
+            return_code=0, wall_time_s=0.0, timed_out=False, log_text=None, stdout="", stderr=""
+        ),
+    )
+    assert spec.assert_effect is not None
+    (tmp_path / "reference.obj").write_text("v 1 0 0\nf 1 1 1\n", encoding="utf-8")
+    mesh = tmp_path / "transformed.obj"
+    mesh.write_text("v 1 0 0\nf 1 1 1\n", encoding="utf-8")
+    assert spec.assert_effect(artifacts) is False
+    target.write_text(after + "\n", encoding="utf-8")
+    mesh.write_text(
+        f"v {after if command != 'SURFACE_INVERT' else '1'} 0 0\nf 1 1 1\n", encoding="utf-8"
+    )
+    assert spec.assert_effect(artifacts) is True
 
 
 @pytest.mark.parametrize(

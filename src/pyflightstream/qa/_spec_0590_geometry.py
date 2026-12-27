@@ -340,3 +340,61 @@ _spec(
     effect_note="the exported curve count increases after the annular cuts",
     timeout_s=30.0,
 )
+
+
+def _mesh_x_transform(factor: float, offset: float) -> Callable[[ProbeArtifacts], bool | None]:
+    def check(artifacts: ProbeArtifacts) -> bool | None:
+        before = _obj(artifacts.workdir / "reference.obj")
+        after = _obj(artifacts.workdir / "transformed.obj")
+        if before is None or after is None or not before[0] or not after[0]:
+            return None
+        old = sorted(p[0] * factor + offset for p in before[0])
+        new = sorted(p[0] for p in after[0])
+        return len(old) == len(new) and all(
+            abs(a - b) < 1e-5 for a, b in zip(old, new, strict=True)
+        )
+
+    return check
+
+
+for _command, _target, _prelude, _factor, _offset in (
+    (
+        "SURFACE_MIRROR",
+        _emit("SURFACE_MIRROR", 1, 1, "1", "FALSE", "TRUE"),
+        _import_wing("PYFS_SURFACE"),
+        -1.0,
+        0.0,
+    ),
+    (
+        "SURFACE_SCALE",
+        _emit("SURFACE_SCALE", 1, 2.371, 1.0, 1.0, 1),
+        _import_wing("PYFS_SURFACE"),
+        2.371,
+        0.0,
+    ),
+    (
+        "TRANSLATE_SURFACE_IN_FRAME",
+        _emit("TRANSLATE_SURFACE_IN_FRAME", 1, 0.5511, 0.0, 0.0, "METER", 1, "DISABLE"),
+        _import_wing("PYFS_SURFACE"),
+        1.0,
+        0.5511,
+    ),
+):
+    _spec(
+        command=_command,
+        prelude=_seq(_prelude, _export(1, "reference.obj")),
+        build_target=_target,
+        epilogue=_export(1, "transformed.obj"),
+        assert_effect=_mesh_x_transform(_factor, _offset),
+        effect_note="the exported mesh x coordinates undergo the requested transform",
+        timeout_s=30.0,
+    )
+
+_spec(
+    command="SURFACE_INVERT",
+    prelude=_import_wing("PYFS_SURFACE"),
+    build_target=_emit("SURFACE_INVERT", 1),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved state changes after the surface normals are inverted",
+)
