@@ -211,3 +211,19 @@ for _kind in ("INLET", "OUTLET"):
         assert_effect=fsm_changed(strict=False),
         effect_note="the saved simulation changes after unmarking the boundary",
     )
+
+
+# Separation models carry a distinctive name into the saved simulation.
+for _command, _args in (
+    ("CREATE_AIRFOIL_SEPARATION", ("PYFS_AIRFOIL_SEP", 1, "SHARP", [2])),
+    ("CREATE_AXIAL_VORTEX_SEPARATION", ("PYFS_AXIAL_SEP", 1, 1, "X", 0.5, "ENABLE", [2])),
+    ("CREATE_CYLINDRICAL_BULK_SEPARATION", ("PYFS_BULK_SEP", 1, 0.5, [2])),
+):
+    _spec(
+        command=_command,
+        prelude=_geometry,
+        build_target=_emit(_command, *_args),
+        save_state=True,
+        assert_effect=fsm_gained(_args[0], strict=False),
+        effect_note="a changed saved-state line gains the separation model name",
+    )

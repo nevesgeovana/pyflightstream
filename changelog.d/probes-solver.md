@@ -2,3 +2,4 @@ Added offline-buildable probe specifications for advanced solver settings.
 Added offline-buildable probes for aeroelastic coupling commands.
 Added offline-buildable probes for base-region commands.
 Added offline-buildable probes for inlet and outlet marking.
+Added offline-buildable probes for separation model creation.
