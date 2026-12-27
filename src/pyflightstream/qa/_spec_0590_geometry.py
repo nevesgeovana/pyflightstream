@@ -7,7 +7,9 @@ from pathlib import Path
 
 from pyflightstream.qa._spec_0400_gapbase import _ccs_sections
 from pyflightstream.qa._spec_0400_gapkit import (
+    _ROOT_3D,
     _SECTION_TXT,
+    _TIP_3D,
     _cad_session_ccs,
     _export_ccs,
     _wing_file,
@@ -110,3 +112,52 @@ for _command, _args in (
         effect_note="the exported curves gain a point at the distinctive x coordinate 4.25",
         timeout_s=30.0,
     )
+
+
+def _one_curve_after(artifacts: ProbeArtifacts) -> bool | None:
+    before = _ccs_sections(artifacts.workdir / "reference.ccs")
+    after = _ccs_sections(artifacts.workdir / "curve.ccs")
+    if not before or not after or not all(before) or not all(after):
+        return None
+    return len(before) == 2 and len(after) == 1
+
+
+_two_sections = _seq(_cad_session_ccs(_ROOT_3D, _TIP_3D), _export_ccs("reference.ccs"))
+_export_curves = _seq(_emit("CAD_CREATE_CURVE_SELECT", -1), _export_ccs("curve.ccs"))
+for _command in ("CAD_CREATE_CURVE_DELETE_SELECTED", "CAD_CREATE_CURVE_DELETE_UNSELECTED"):
+    _spec(
+        command=_command,
+        prelude=_seq(_two_sections, _emit("CAD_CREATE_CURVE_UNSELECT", 2)),
+        build_target=_emit(_command),
+        epilogue=_export_curves,
+        assert_effect=_one_curve_after,
+        effect_note="the exported curve count falls from two to one",
+        timeout_s=30.0,
+    )
+
+_spec(
+    command="CAD_CREATE_CURVE_DELETE_ALL",
+    prelude=_two_sections,
+    build_target=_emit("CAD_CREATE_CURVE_DELETE_ALL"),
+    epilogue=_seq(_emit("CAD_CREATE_CURVE_LINE", 7.0, 0.0, 0.0, 8.0, 0.0, 0.0), _export_curves),
+    assert_effect=_one_curve_after,
+    effect_note="only the control curve added after deletion remains in the export",
+    timeout_s=30.0,
+)
+
+_spec(
+    command="CAD_CREATE_CONNECT_CURVES",
+    prelude=_seq(
+        _emit("NEW_SIMULATION"),
+        _emit("CAD_CREATE_INITIALIZE"),
+        _emit("CAD_CREATE_CURVE_LINE", 0.0, 0.0, 0.0, 1.0, 0.0, 0.0),
+        _emit("CAD_CREATE_CURVE_LINE", 1.0, 0.0, 0.0, 2.0, 0.0, 0.0),
+        _emit("CAD_CREATE_CURVE_SELECT", -1),
+        _export_ccs("reference.ccs"),
+    ),
+    build_target=_emit("CAD_CREATE_CONNECT_CURVES"),
+    epilogue=_export_curves,
+    assert_effect=_one_curve_after,
+    effect_note="two connected curves become one exported curve",
+    timeout_s=30.0,
+)

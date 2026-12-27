@@ -1,3 +1,4 @@
 - Add offline-tested probes for coordinate system operations.
 - Add a synthetic mesh import probe.
 - Add probes for point, line and arc creation.
+- Add probes for curve deletion and connection.

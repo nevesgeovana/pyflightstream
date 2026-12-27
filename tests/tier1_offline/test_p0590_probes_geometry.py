@@ -63,6 +63,10 @@ def test_p0590_geometry_catalog_completeness():
         "CAD_CREATE_CURVE_POINT",
         "CAD_CREATE_CURVE_LINE",
         "CAD_CREATE_CURVE_ARC",
+        "CAD_CREATE_CURVE_DELETE_ALL",
+        "CAD_CREATE_CURVE_DELETE_SELECTED",
+        "CAD_CREATE_CURVE_DELETE_UNSELECTED",
+        "CAD_CREATE_CONNECT_CURVES",
     }
     assert commands <= PROBE_SPECS.keys()
 
@@ -96,4 +100,42 @@ def test_p0590_created_curve_gains_coordinate(tmp_path, command):
     assert spec.assert_effect is not None
     assert spec.assert_effect(artifacts) is False
     after.write_text("CrossSection; 0; 0; 0\nCrossSection; 4.25; 0; 0\n", encoding="utf-8")
+    assert spec.assert_effect(artifacts) is True
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "CAD_CREATE_CURVE_DELETE_ALL",
+        "CAD_CREATE_CURVE_DELETE_SELECTED",
+        "CAD_CREATE_CURVE_DELETE_UNSELECTED",
+        "CAD_CREATE_CONNECT_CURVES",
+    ],
+)
+def test_p0590_curve_count_changes(tmp_path, command):
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_BEGIN_{command}" in line)
+    end = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_END_{command}" in line)
+    assert (
+        sum(line == command or line.startswith(command + " ") for line in lines[begin + 1 : end])
+        == 1
+    )
+    before = tmp_path / "reference.ccs"
+    after = tmp_path / "curve.ccs"
+    before.write_text("CrossSection; 0; 0; 0\nCrossSection; 1; 0; 0\n", encoding="utf-8")
+    after.write_text(before.read_text(encoding="utf-8"), encoding="utf-8")
+    artifacts = ProbeArtifacts(
+        workdir=tmp_path,
+        log_before="",
+        log_after="",
+        begin_marker="B",
+        end_marker="E",
+        execution=ExecutionResult(
+            return_code=0, wall_time_s=0.0, timed_out=False, log_text=None, stdout="", stderr=""
+        ),
+    )
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts) is False
+    after.write_text("CrossSection; 1; 0; 0\n", encoding="utf-8")
     assert spec.assert_effect(artifacts) is True
