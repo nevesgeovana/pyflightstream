@@ -224,6 +224,13 @@
     "settings"
    ]
   },
+  "reports": {
+   "holds": "versioned JSON measurement reports",
+   "kinds": [
+    "superfile",
+    "sections"
+   ]
+  },
   "provenance": {
    "holds": "what produced the post",
    "kinds": [
