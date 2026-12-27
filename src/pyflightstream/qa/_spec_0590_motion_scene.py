@@ -158,6 +158,14 @@ _spec(
     effect_note="the saved state changes after deleting the synthetic surface section",
     timeout_s=120.0,
 )
+_spec(
+    command="SWEEPER_SET_MACH_SWEEP",
+    prelude=_seq(_geometry, _emit("SWEEPER_SET_MACH_SWEEP", "CUSTOM", [0.11, 0.22])),
+    build_target=_emit("SWEEPER_SET_MACH_SWEEP", "CUSTOM", [0.37, 0.63]),
+    save_state=True,
+    assert_effect=fsm_gained("0.37"),
+    effect_note="the saved state gains the requested Mach sweep value 0.37",
+)
 
 for _command in (
     "CHANGE_SCENE_TO_CAD",

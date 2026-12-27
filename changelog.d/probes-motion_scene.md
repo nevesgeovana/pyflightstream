@@ -8,3 +8,4 @@
 - Add stability coefficient definition, deletion and export probes.
 - Add a stability toolbox settings probe.
 - Add a surface-section deletion probe.
+- Add a Mach sweep settings probe.
