@@ -79,7 +79,7 @@ def test_f5_a_modal_refusal_names_the_row(tmp_path):
         sim_id="7001", geometry="w.obj", inventory=("Wing",), fluid=object(), variables={}
     )
     with pytest.raises(CampaignConfigError, match="7001"):
-        _validate_modal(case, Script("26.127"), "steady")
+        _validate_modal(case, Script("26.125"), "steady")
 
 
 def test_f7_bound_ports_survive_a_round_trip():

@@ -49,7 +49,7 @@ are written without it.
 | <a id="j-clock"></a>`J_CLOCK` | - | the advance ratio the clock rotor ran at (below) |
 | <a id="rpm-clock"></a>`RPM_CLOCK` | rev/min | the clock rotor's speed, with its hand (below) |
 | <a id="thrust"></a>`THRUST` | N | the thrust condition the row states (`ACTUATOR_THRUST` of an actuator disc row); `NA` otherwise |
-| <a id="alt"></a>`ALT` | m | the altitude of the resolved atmosphere |
+| <a id="alt"></a>`ALT` | ft | the altitude the row states; `NA` where it states none |
 | <a id="rho"></a>`RHO` | kg/m^3 | the density of the point |
 | <a id="temp"></a>`TEMP` | K | the temperature of the point |
 | <a id="mu"></a>`MU` | Pa s | the dynamic viscosity, written in scientific notation as text |

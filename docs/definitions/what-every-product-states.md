@@ -15,15 +15,11 @@ carries `POLAR`.
 Every other column keeps its name and its order after them. The solver's own
 files under `datapoints/DP-<point>/` are never rewritten, and the fixed-width
 custom polar (`.dat`) keeps the title lines its format specifies; a super file
-written in the fixed-width `legacy_polar` format opens with `POL` too. Two
-families of tables open without `POL`: the acoustic tables under `acoustics/`
-(each observer's `_pressure.csv` and `_spectrum.csv`, and the point's
-`_acoustics_summary.csv`, `_acoustics_bpf.csv` and `_acoustics_directivity.csv`),
-which are tables of one point's observers and open with their own columns, as
-[the acoustic signals product](the-acoustic-signals-product.md#the-acoustic-signals-product)
-lists them; and `structure/<point>_history.csv`, a copy, byte for byte, of the
-coupled run's convergence log. The structure's `_deflection.csv` opens with
-`POL` and the condition block.
+written in the fixed-width `legacy_polar` format opens with `POL` too. One
+file opens without `POL`: `structure/<point>_history.csv`, a copy, byte for byte, of the
+coupled run's convergence log. The acoustic tables under `acoustics/`, the plots table,
+`structure/<point>_deflection.csv` and `structure/<point>_placement_check.csv` open with
+[the run block](the-run-block.md#the-run-block) of their point, then their own columns.
 
 **No cell holds a comma or a double quote, and no cell is quoted**, so a reader that splits each line on `,`, as `numpy.genfromtxt` does,
 reads the header and every row to the same count. A text cell that would hold a
@@ -35,13 +31,11 @@ break as a space
 **The columns a row states as `IDENTIFIERS` follow `POL`.** A row of the run
 matrix writes `IDENTIFIERS: {FLAP:0,TESTE:10}` in its `VAR_NAMES_VALUES` cell, and
 every table the post writes for that row's polar holds a column of each name with
-the value as text, read from the current matrix at each post. They stand right after
-`POL`, and after `ROTOR` on a table that has it right after `POL`, so every other
-column keeps its order and `MESH_FACES` stays last. A table whose rows mix polars
+the value as text, read from the current matrix at each post. In a table
+that opens with the run block they stand after `POINT`. In the settings table they stand
+right after `POL`. `MESH_FACES` stays last. A table whose rows mix polars
 takes the union of their names, and a row stating none reads `NA`: all the super files
-of a matrix hold one header, and the campaign sweep table carries each row's own. A
-table that opens without `POL`, the acoustic tables, holds its simulation's as its last
-columns. A name a table already holds as its own column (`ALPHA`, `POL`) keeps the table's
+of a matrix hold one header, and the campaign sweep table carries each row's own. A name a table already holds as its own column (`ALPHA`, `POL`) keeps the table's
 value in that table and is warned once; another table takes the column. A post limited to some
 simulations leaves the others' super files as they are, so they keep what they state until they
 are posted. Its own hold the others' columns too, reading `NA` for what its row does not state, and
@@ -58,12 +52,13 @@ These files carry no identifier, for the reason given:
 | the custom polar (`.dat`) | fixed-width, with the title lines and the columns its format specifies |
 | a super file in the `legacy_polar` format | fixed-width; a reader splits it by position |
 | `<point>.inflow.dat` and its `_installed` copy | six columns and no header, read back by the solver |
-| the VTK and Tecplot files under `fields/` and `streamlines/` | geometry and fields a viewer reads, in their own formats |
+| the native VTK and Tecplot exports | the solver's own; the package's field files carry the names in [the run block of the dataset](the-run-block.md#tecplot-and-vtk) |
 | `products.json`, `post.log`, `post.log.json`, `provenance/*.prov.json`, the settings legend and the reports | records of the post, not tables |
 | `plan.json`, the scripts, `inflow_harmonics.csv` and `inflow_harmonics_J.csv` | written by the plan, which reads no identifier |
 
-Every table the post stage composes states the condition it is a table OF, in
-one block, in this order:
+Every table the post stage composes states the condition it is a table OF. The full list and
+order of the columns, `FLUID` included, is [the run block](the-run-block.md#the-run-block).
+The columns below are the part of it that states the flow, the clock and the reference:
 
 <!-- condition-columns: ALPHA, BETA, MACH, RE, VINF, VREF, ALT, RHO, TEMP, MU, J, J_CLOCK, RPM_CLOCK, SREF, CREF, BREF -->
 
@@ -124,9 +119,8 @@ table does not establish agreement. See the single
 
 The steady polar already carries `ALPHA`, `BETA`, `MACH` and `RE` among its
 twenty-four, so it states the rest of the block beside them. The plots table
-`time_history/<point>_plots.csv` states NO condition, on purpose: after `POL` and any `IDENTIFIERS`
-columns it is the export's own header, and the reductions read every one of those columns back
-as a plotted quantity.
+`time_history/<point>_plots.csv` opens with the run block. The columns of the solver's export
+follow it, and the reductions read those as the plotted quantities.
 
 **The settings table opens with `POL`, what the row states as `IDENTIFIERS`, and the run id, and its other columns are codes.**
 `settings/<matrix>_settings.csv` is the solver settings of every recorded point as one

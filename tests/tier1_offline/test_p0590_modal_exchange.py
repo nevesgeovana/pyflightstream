@@ -133,3 +133,10 @@ def test_p0590_no_call(tmp_path, monkeypatch):
     assert facts["tool_version"] == "1.2" and facts["content_hash"] == "beam"
     assert facts["counts"] == {"n_aero": 3}
     assert str(tmp_path) not in json.dumps(facts)
+
+
+@pytest.mark.requirement("FR-3908")
+def test_p0590_manifest_count(tmp_path, monkeypatch):
+    work, structure, modal = point(tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match="n_aero"):
+        modal.prepare_modal(work, structure.model_copy(update={"node_count": 4}))

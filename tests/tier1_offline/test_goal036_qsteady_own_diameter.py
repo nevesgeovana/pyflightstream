@@ -103,6 +103,7 @@ def test_f1321_a_blade_present_under_another_letter_case_gets_its_frame(tmp_path
         assert f"NAME {name}" in lines
 
 
+@pytest.mark.requirement("FR-3847")
 def test_pfs2130_002_a_qsteady_sector_derives_its_copies_from_the_isolated_rotor(tmp_path):
     from tests.tier1_offline.test_goal035_qsteady_rotor import (
         _blade_obj,

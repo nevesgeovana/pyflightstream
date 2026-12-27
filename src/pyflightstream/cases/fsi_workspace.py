@@ -213,21 +213,22 @@ DIRECT_MORPHING_NODES = "RIGID"
 DIRECT_MORPHING_WORKFLOWS: tuple[str, ...] = (QUASI_STEADY_WORKFLOW, "unsteady_rotor")
 
 
-def _warn_of_an_rbf_blade_on_26_127(case: SimCase, version: str | FsVersion) -> None:
-    """Warn that on 26.127 an RBF-morphed turning blade is placed at its import azimuth.
+def _warn_of_an_rbf_blade(case: SimCase, version: str | FsVersion) -> None:
+    """Warn that an RBF-morphed turning blade is placed at its import azimuth.
 
     The default route (RBF mesh morphing of the mapped structural nodes) on an
-    ``unsteady_rotor`` row is emitted as always. On 26.127 the solver places the morphed
+    ``unsteady_rotor`` row is emitted as always. On 26.127 and 27.060 the solver places the morphed
     blade at its import azimuth once a non-zero field is written, and Direct DEFLECTED with
     the solver-frame compensation (FR-3415, named by its setting) is the
     route that keeps the blade in place deformed by the beam. A warning, never a refusal.
     """
     if case.fsi is None or case.fsi.morphing != MAPPED_MORPHING:
         return
-    if resolve_version(version).canonical != "26.127":
+    build = resolve_version(version).canonical
+    if build not in ("26.127", "27.060"):
         return
     warn(
-        f"case {case.sim_id!r}: the aeroelastic RBF morphing of a turning blade on 26.127 "
+        f"case {case.sim_id!r}: the aeroelastic RBF morphing of a turning blade on {build} "
         "places the morphed blade at its import azimuth once a non-zero field is written; "
         'Direct DEFLECTED (morphing = "direct_deflected") with the solver-frame compensation '
         f"({FRAME_COMPENSATION_SETTING} = true in [config] of the FSI input) is "
@@ -1073,6 +1074,7 @@ def _check_output_attachment(case: SimCase) -> None:
         )
 
 
+# No pair works: the solver loses the coupling when it reopens the saved run (RPT-085).
 _MEASURED_CONTINUATIONS: frozenset[tuple[str, str]] = frozenset()
 
 
@@ -1080,8 +1082,10 @@ def _check_continuation_route(build: str, route: str, *, licensed_probe: bool = 
     """Reserve the unmeasured route for the licensed comparison harness."""
     if not licensed_probe and (build, route) not in _MEASURED_CONTINUATIONS:
         raise CampaignConfigError(
-            f"Coupled continuation is not measured on {build} with {route}. "
-            "Use a measured pair or remove RESTART and run from the start."
+            f"Coupled continuation is refused on {build} with {route}: when FlightStream reopens "
+            "a coupled simulation it loses the coupling data. Measured on 26.127 and 27.060: with "
+            "a Direct route the mesh points become zero and the run aborts; with RBF the run "
+            "marches but the structure receives no load. Remove RESTART and run from the start."
         )
 
 
@@ -1305,7 +1309,7 @@ def _refuse_the_workflow(case: SimCase, workflow: str, version: str | FsVersion)
             PyflightstreamWarning,
             stacklevel=3,
         )
-        _warn_of_an_rbf_blade_on_26_127(case, version)
+        _warn_of_an_rbf_blade(case, version)
     elif case.fsi is not None and case.fsi.export_surface_before_call:
         # FR-3408: the export before each call is the unsteady rotor's; skipped elsewhere.
         warn(

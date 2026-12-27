@@ -61,8 +61,14 @@ An `unsteady_rotor` row with `FSI` uses the same requests as an uncoupled row.
 Use `RESTART: {FINISH_PENDING}` to finish the steps owed after a wall clock stop,
 `RESTART: {ADDITIONAL_REVS=2}` to add two turns or `RESTART: {ADDITIONAL_ITERS=12}`
 to add twelve steps. The eligibility table below applies to all three forms.
-Coupled continuation still awaits a measured comparison on each build and
-morphing route. **Every pair is refused at present.** A fixed wing, an external
+**Every build and morphing route is refused at present**, because FlightStream
+loses the coupling data when it reopens a saved coupled simulation
+(`reports/RPT-085_reopened-coupled-simulations_2026-12-27.md`). On 26.127 and
+27.060 a Direct route aborts with every mesh point at zero, and the RBF route
+marches while the structure receives no load. The same files continue normally
+without the coupling. Run a coupled row from the start, with a wall clock that
+holds the whole march. The rest of this section says what the package will do on
+a build that keeps the coupling. A fixed wing, an external
 structural program and a failed or killed run require a fresh run.
 
 The recorded solver step counts from the start of the first march. The plan

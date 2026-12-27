@@ -8,5 +8,5 @@ and MESH. Off-body streamtubes accept axis indices 1, 2 and 3 alongside X,
 Y and Z (FSM-27.060 pp.302, 382).
 
 The automatic section probe checks nine spanwise locations on the QA wing.
-It also recognises a centre section split into six skin fragments and the
+It also recognizes a centre section split into six skin fragments and the
 trailing edge when the saved coordinates account for all seven parts.

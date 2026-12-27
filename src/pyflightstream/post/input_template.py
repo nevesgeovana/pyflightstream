@@ -1218,10 +1218,9 @@ _TEMPLATE_SECTIONS: tuple[TemplateSection, ...] = (
                         "wake_termination",
                         "base_regions",
                     ),
-                    "optional; shown on the mesh reference page": (
-                        "thin_boundaries",
-                        "transition_trips",
-                    ),
+                    "optional; shown on the mesh reference page": ("thin_boundaries",),
+                    "optional, on 27.060; see Transition trips from edge files, "
+                    "docs/mesh-inputs.md": ("transition_trips",),
                 },
                 "`[base_regions]`": {
                     "retired autodetection; use a named family declaration": ("detect",)

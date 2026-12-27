@@ -33,8 +33,8 @@ profiles.
   plan's `time_iterations`. No value is averaged over time. An entry that states
   no `kind` uses this last-step route.
 
-Each row opens with `POL`, then `PROBE`, `X`, `Y`, `Z`, `FRAME`, `STEP` and the
-condition block, then the export's own columns (steady, normal) or the sampled
+Each row opens with [the run block](the-run-block.md#the-run-block), then `PROBE`, `X`, `Y`,
+`Z`, `FRAME` and `STEP`, then the export's own columns (steady, normal) or the sampled
 parameters (unsteady).
 
 An unsteady row may mix the two kinds in separate `[[probes]]` entries.

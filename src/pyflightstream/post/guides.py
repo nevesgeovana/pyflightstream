@@ -158,7 +158,8 @@ VARIABLE_DEFINITIONS: dict[str, str] = {
     ),
     "ALPHA": "deg. The angle of attack the solver reports it ran at, as the row wrote it",
     "BETA": "deg. The sideslip angle the solver reports it ran at, as the row wrote it",
-    "MACH": "-. The Mach number of that point",
+    "FLUID": "-. The solver's fluid preset; AIR where the row and the setup name none",
+    "MACH": "-. The Mach number of that point; NA in water",
     "RE": "millions. The Reynolds number the solver reports",
     "VINF": "m/s. The free-stream velocity the solver reports",
     "VREF": "m/s. The solver's reference velocity, which it normalises a coefficient by",
@@ -292,10 +293,11 @@ def _variables_page(glossary: Sequence[tuple[str, str]]) -> str:
         _defined(POLAR_ID_COLUMN),
         "",
         "The condition block accompanies derived products, not only polars.",
-        "The raw history `probes/<point>_plots.csv` states no condition: after",
-        "`POL` it preserves the solver's plotted columns.",
+        "`time_history/<point>_plots.csv` opens with the same block. The solver's plotted",
+        "columns follow it.",
         "",
     ]
+    lines += [_defined("FLUID")]
     lines += [_defined(name) for name in CONTEXT_COLUMNS]
     lines += [
         "",
@@ -320,11 +322,10 @@ def _variables_page(glossary: Sequence[tuple[str, str]]) -> str:
         "",
         "## The unsteady polar adds these",
         "",
-        "`polars/P<sim>_<name>_uns_avg.csv` opens with `POL` and the window, then the block",
-        "above and the moment point, then EVERY PLOTTED COLUMN under the name the",
-        "solver's export prints, `<parameter>_<group>`, averaged over the window;",
-        "then the axis coefficients below, then your `[equations]` as",
-        "`<NAME>_<alias>`, then the setup of the row.",
+        "An unsteady row is the average over its window. Its files are the FAM and group files",
+        "of a steady polar, `polars/FAM-<KIND>-P<POL>.csv` and `polars/P<POL>-<GROUP>-<KIND>.csv`,",
+        "KIND one of DIM, ACOEF and RCOEF. The window columns are in the run block. Your",
+        "`[equations]` add `<NAME>_<alias>` to the RCOEF file of one rotor or to TOTAL ACOEF.",
         "",
     ]
     lines += [_defined(name) for name in ("FIRST_STEP", "LAST_STEP", "STEPS")]

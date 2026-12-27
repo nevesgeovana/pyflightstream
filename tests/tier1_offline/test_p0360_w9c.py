@@ -93,6 +93,9 @@ def test_resolve_matrix_matches_before_the_cut(tmp_path, fixture):
         # leave the solver settings; these fixtures state none of them.
         for key in REMOVED_SOLVER_FIELDS:
             assert case["solver"].pop(key) is None
+        # 0.59.0 (FR-3842): the boundaries file declares the ports, so a record of the
+        # solver settings no longer writes them; these fixtures declare none.
+        assert case["solver"].pop("ports") == []
         if case.get("pproc") is not None:
             assert case["pproc"].pop("base_regions") == []
     # PFS-2252 (0.58.0): a pproc declares no base region; these fixtures declared none.
@@ -101,6 +104,9 @@ def test_resolve_matrix_matches_before_the_cut(tmp_path, fixture):
     # PFS-2170 records rejected default pins; these fixtures reject none.
     for condition in expected[fixture]["conditions"].values():
         condition["dropped_defaults"] = {}
+        condition["fluid"] = None  # 0.59.0 (FR-3848): no row here names a fluid
+    for setup in expected[fixture]["setups"].values():
+        setup["notes"] = None  # 0.59.0 (FR-3854): no setup here holds notes
     # PFS-2214 (0.57.0) records the rows whose generated geometry failed; these
     # fixtures generate none, so the one new field is empty and nothing else moved.
     assert "geometry_failures" not in expected[fixture]

@@ -497,7 +497,7 @@ def _compensated_run(run_dir: Path, morphing: str, compensation: bool):
 def _drive_through_the_solver_map(tmp_path: Path, morphing: str):
     """Drive four calls; return per call (X0, psi, u, where the solver map puts each vertex).
 
-    The solver maps measured on 26.127 for a blade turning about +X at psi = N steps:
+    The solver maps measured on 26.127 and 27.060 for a blade turning about +X at psi = N steps:
     RIGID lists X0 turned by -psi and places a vertex at X0 + R(-psi) d; DEFLECTED lists
     X0 and places it at R(psi) X0 + R(-psi) d (d the written row). A reference run, its
     compensation off and its vertices listed at X0, gives the field u the beam computes.
@@ -707,3 +707,10 @@ def test_p0590_comp27060_unmeasured_build_warns_and_stages_off(tmp_path):
     assert all(build in warnings[0] for build in ("26.127", "27.060", "26.125"))
     assert "solver_frame_compensation" not in config
     assert provenance["frame_compensation"]["effective"] is False
+
+
+@pytest.mark.requirement("FR-3413")
+@pytest.mark.parametrize("build", ["26.127", "27.060"])
+def test_p0590_an_rbf_blade_is_warned_on_each_measured_build(tmp_path, build):
+    said = _said(tmp_path, build, "mapped")
+    assert len(said) == 1 and build in said[0]

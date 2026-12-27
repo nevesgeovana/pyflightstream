@@ -1016,5 +1016,7 @@ def test_p0590_offset(tmp_path, step, target):
     state = load_state(work / driver.STATE_FILE)
     assert state.call_count == state.step_count == state.last_solver_iteration == target
     assert all(row.step <= target for row in state.load_history)
+    if target >= step:  # no log row is invented for the calls that the solver never made
+        assert (work / driver.LOG_FILE).read_text() == (archive / driver.LOG_FILE).read_text()
     assert _call(work, target + 1).step == target + 1
     assert (archive / driver.STATE_FILE).read_bytes() != (work / driver.STATE_FILE).read_bytes()

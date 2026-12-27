@@ -13,7 +13,8 @@ the customary split and not a vendor statement. The unit of the position is not 
 the file and is read as metres.
 
 `<n>` is the observer's place in the export, from 01, and `<observer>` its name
-made safe for a file name.
+made safe for a file name. Every table opens with [the run block](the-run-block.md#the-run-block) of its
+point. The columns listed below follow it.
 
 - **Pressure against time**, `<point>_<n>_<observer>_pressure.csv`: `TIME_S`,
   `PRESSURE_PA`, the `PO` column.

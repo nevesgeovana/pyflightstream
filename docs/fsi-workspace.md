@@ -256,17 +256,17 @@ With compensation, both
 Direct routes left the blade at its prescribed azimuth and their largest
 displacements agreed within 0.002 mm. At step 12, thrust on RIGID was 0.8%
 below the rigid twin with compensation and 10.5% above without it. On DEFLECTED
-it was 0.8% below with compensation and 0.9% below without it. The measurements
-come from `aero_measure.py` and `aero_compensated.py`.
+it was 0.8% below with compensation and 0.9% below without it. The thrust of
+each step is in `reports/RPT-083_27060-solver-frame-compensation_2026-12-27.md`.
 
 With the same beam on one sixth of the rotor, including spinner and nacelle,
 RIGID without compensation diverged at step 4 and ended at step 5. With
 compensation all 12 steps ran, with thrust 0.03% to 1.11% below the rigid twin.
-A full revolution, the opposite rotation and the RBF route were not measured
-on 27.060.
+A full revolution and the opposite rotation were not measured with the
+compensation on 27.060.
 
 The RBF route (the default, through the structural nodes) of an
-`unsteady_rotor` row on 26.127 is emitted with one warning: the solver places
+`unsteady_rotor` row on 26.127 or 27.060 is emitted with one warning: the solver places
 the morphed blade at its import azimuth once a non-zero field is written, and
 Direct DEFLECTED with this compensation (`solver_frame_compensation = true` in
 the FSI input's `[config]`) is the route that keeps the blade in place, deformed

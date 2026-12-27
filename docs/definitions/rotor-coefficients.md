@@ -16,6 +16,8 @@ Use `ROTOR_ID` to choose the row's speed and diameter.
 
 **GROUP header** `GROUP`, `GROUP_ID`, `ROTOR_ID`, `T`, `Q`, `P`, `CT`, `CQ`, `CP`, `CFZ`, `CFY`, `CMZ`, `CMY`, `ETA`, `TC`, `YC`, `ZC`, `QC`, `NC`, `MC`, `TCA`, `YCA`, `ZCA`, `QCA`, `NCA`, `MCA`, `CTW`, `CQW`, `ETAW`, `CTS`, `CQS`, `ETAS`, `CTB`, `CQB`, `ETAB`, `CTR0`, `CQR0`, `ETAR0`, `MESH_FACES`.
 
+<a id="where-an-unsteady-points-numbers-come-from"></a>
+
 In an unsteady run the post averages each family's six load components over
 the recorded window before forming the coefficients. A quasi-steady point
 uses the mean loads over its clockings. The companion
@@ -115,6 +117,8 @@ CQ  = Q / (RHO n^2 D^5)
 CP  = 2 pi CQ sign(n)
 ETA = J CT / CP
 ```
+
+<a id="the-in-plane-coefficients"></a>
 
 <a id="in-plane-coefficients-in-r"></a>
 

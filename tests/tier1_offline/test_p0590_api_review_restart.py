@@ -27,9 +27,9 @@ def test_f6_an_unmeasured_route_never_asks_to_restore_files(tmp_path, monkeypatc
         root=tmp_path, sim_dir=lambda sim: tmp_path, read_manifest=lambda: [prior]
     )
     monkeypatch.setattr(_continuation, "refuse_what_cannot_continue", lambda *args: prior)
-    with pytest.raises(ValueError, match="not measured") as refused:
+    with pytest.raises(ValueError, match="loses the coupling") as refused:
         _continuation.resolve_continuation(
             workspace, case, case.point, run_id="probe", expand=False
         )
     assert "Restore" not in str(refused.value)
-    assert str(refused.value).count("remove RESTART") == 1
+    assert str(refused.value).lower().count("remove restart") == 1

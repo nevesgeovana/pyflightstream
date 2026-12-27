@@ -86,6 +86,7 @@ from pyflightstream.versions import known_versions
 PRESSURE_DRAG_BUILDS = ("26.125", "26.126", "26.127", "27.060")
 
 PHYSICS_SCHEMA = "pyflightstream-physics-report/1"
+# `internal-reports/` in a source marks a report in the private archive of the maintainer.
 REFERENCE_SCHEMA = "pyflightstream-physics-reference/1"
 
 __all__ = [

@@ -7,7 +7,7 @@ The text below is the report as dated, kept unchanged. Three of its statements a
 - The table holds nine rows measured on 2026-08-19 (through 26.123) and two later additions, 26.124 (2026-09-14)
   and 26.125 (2026-10-05), each dated in its own paragraph; neither addition belongs to the original measurement.
   A third addition, 26.126 (2026-10-30), followed this erratum and is dated in its own paragraph as well, as is
-  a fourth, 26.127 (2026-10-30).
+  a fourth, 26.127 (2026-10-30), and a fifth, 27.060 (2026-12-27).
   Where the text says "the eleven rows" as the executables in hand on the title date, read the nine original rows.
 - The digests are withheld from the public tree (NFR-31), so a row's public build identifies a build, not the
   executable bytes. Build agreement does not establish byte identity.

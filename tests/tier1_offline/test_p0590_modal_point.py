@@ -31,7 +31,7 @@ def wing(tmp_path):
     )
 
 
-@pytest.mark.parametrize("build", ["26.127", "27.060", "26.125"])
+@pytest.mark.parametrize("build", ["26.125", "26.126"])
 def test_p0590_build(tmp_path, build):
     case = wing(tmp_path)
     script = Script(build)

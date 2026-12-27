@@ -35,9 +35,9 @@ Supply node coordinates in the reference frame.
 
 ## External modal program for a steady wing
 
-**Availability.** Planning refuses this route on every build until a licensed
-run verifies the complete exchange. The two candidates are 26.127 and 27.060.
-Both need a separate measurement. You must hold a licence for your own
+**Availability.** Use 26.127 or 27.060. Planning refuses every other build. The
+complete exchange was measured on both with a straight wing
+(`reports/RPT-086_external-modal-program-wing_2026-12-27.md`). You must hold a licence for your own
 external modal program. Install it outside the workspace, which you may share.
 
 Use one straight fixed wing in steady flow, one family, one section distribution, an OBJ mesh
@@ -49,9 +49,10 @@ Swept wings have no validation here.
 
 ### Half wing with a mirror at the root
 
-The mirror needs a separate licensed measurement on each build. Planning
-refuses it until the vertex count, first force sum and root motion have
-been measured on that build.
+The mirror was measured on 26.127 and 27.060. The solver writes twice the share
+of the panel force at the vertices on the mirror plane. On the measured wing
+this raised the total vertical force by 0.3 percent, at the clamped root. The
+package passes the solver's forces on unchanged.
 
 Mesh one half with an open root in the XZ plane at `y = 0`. Keep sideslip
 at zero. The package treats a vertex within 0.000001 m of the plane as
@@ -94,11 +95,11 @@ mode = "external"
 
 [external]
 program = "modal"
-inputs = ["wing.pch", "wing_nodes.csv"]
+inputs = ["wing_modes.dat", "wing_nodes.csv"]
 timeout_s = 120
 
 [external.settings.structural]
-punch = "wing.pch"
+punch = "wing_modes.dat"
 coords = "wing_nodes.csv"
 units = "mm-N-t-s"
 

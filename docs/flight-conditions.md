@@ -53,9 +53,9 @@ solver_model = "INCOMPRESSIBLE"
 | `TASmps:sweep, ALPHA:0, BETA:0` | `4,8` |
 
 Both speeds use the same sea water. FlightStream selects the preset with
-`SET_FLUID` (FSM-27.060 p.342). The package reads the state measured for
-that build and preset in `options-27060-measured.md`, M1. A build without
-a measurement for the selected water preset fails at plan.
+`SET_FLUID` (FSM-27.060 p.342). The package holds the state
+measured for each preset on that build (`reports/RPT-084_27060-fluid-presets_2026-12-27.md`),
+listed below. A build without a measurement for the selected water preset fails at plan.
 
 | Preset | Density (kg/m³) | Temperature (K) | Pressure (Pa) |
 | --- | ---: | ---: | ---: |
@@ -63,7 +63,7 @@ a measurement for the selected water preset fails at plan.
 | `WATER-LIQUID-PURE` | 1000 | 283 | 101000 |
 | `WATER-GAS-VAPOR` | 1.27 | 283 | 101000 |
 
-The two liquids have a dynamic viscosity of about 0.001 Pa s. The vapour has
+The two liquids have a dynamic viscosity of about 0.001 Pa s. The vapor has
 about 0.000013 Pa s. The Reynolds number follows from density times speed
 times reference length divided by viscosity. The run block identifies
 the fluid and reports the point's density, temperature and viscosity.

@@ -51,9 +51,9 @@ __all__ = [
 ]
 
 
-# Only a licensed measurement of this complete route admits a build.
-_MEASURED_MODAL: frozenset[str] = frozenset()
-_MEASURED_MODAL_MIRROR: frozenset[str] = frozenset()
+# Only a licensed measurement of this complete route admits a build. RPT-086 holds both.
+_MEASURED_MODAL: frozenset[str] = frozenset({"26.127", "27.060"})
+_MEASURED_MODAL_MIRROR: frozenset[str] = frozenset({"26.127", "27.060"})
 
 
 def _symmetry(case: SimCase) -> str:

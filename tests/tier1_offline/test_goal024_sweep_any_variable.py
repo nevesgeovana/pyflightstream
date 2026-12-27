@@ -488,7 +488,14 @@ def test_p0590_pinned_water(tmp_path):
     )
     text = _fluid_script(case)
     assert text.index("SET_FLUID") < text.index("FLUID_PROPERTIES")
-    assert float(_every_value(text, "DENSITY")[0]) == 990
+    for name, value in (
+        ("DENSITY", 990),
+        ("PRESSURE", 99000),
+        ("TEMPERATURE", 270),
+        ("VISCOSITY", 0.003),
+        ("SPECIFIC_HEAT_RATIO", 1.4),
+    ):
+        assert [float(v) for v in _every_value(text, name)] == [value], name
     assert case.fluid.temperature_k == 270
     assert case.fluid.pressure_pa == 99000
     assert case.fluid.viscosity_pa_s == 0.003

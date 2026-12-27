@@ -626,8 +626,9 @@ FLOW-FIELD SAMPLES of a point under `probes/`, whatever the run type was
 `time_history/<point>_plots.csv`, the unsteady plots export re-tabled
 with its coefficient columns brought from the solver's reference
 velocity to the free stream, and `probes/<point>_probes.csv`, the probe
-table of a row of any kind. That table opens with `POL` and then the same six
-columns whichever run type filled it, `PROBE, X, Y, Z, FRAME, STEP`, and
+table of a row of any kind. That table opens with
+[the run block](definitions/the-run-block.md#the-run-block) and then the same
+six columns whichever run type filled it, `PROBE, X, Y, Z, FRAME, STEP`, and
 then carries its own export's fluid quantities in their own names and
 units: a steady row brings Mach, Cp, the velocity components and the
 boundary-layer columns; an unsteady row brings the parameters its probe

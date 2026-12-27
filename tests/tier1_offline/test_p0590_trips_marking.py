@@ -341,3 +341,18 @@ def test_p0590_trips_plan_warning(tmp_path, layer):
     )
     with pytest.warns(UserWarning, match=rf"{layer}.*trip"):
         _warn_matrix_inputs(resolved)
+
+
+@pytest.mark.requirement("FR-3890")
+def test_p0590_trips_refuse_a_raw_import_on_another_build(monkeypatch):
+    from types import SimpleNamespace
+
+    from pyflightstream.workspace import _mark_boundaries as marking
+
+    declared = SimpleNamespace(transition_trips={"t": object()}, fs_build="27.060", ports={})
+    inputs = ("w.obj", "w.toml", declared, None, (), None)
+    monkeypatch.setattr(marking, "_marking_inputs", lambda geometry: inputs)
+    monkeypatch.setattr(marking, "_node_routes", lambda *args: None)
+    case = SimpleNamespace(geometry="w.obj", fs_build="26.127")
+    with pytest.raises(Exception, match="transition_trips requires FlightStream 27.060"):
+        marking._bind_fsi_marking(case)

@@ -368,6 +368,11 @@ def workspace_data(root):
             ws + ".sixdof_setup:resolve_row_sixdof",
         ),
         ("costs", "Per-machine cost model files c<id>.toml.", ws + ".costs:resolve_cost_file"),
+        (
+            "notes",
+            "Text files that a setup's [notes] table adds to the simulation.",
+            ws + ".inputs:resolve_setup",
+        ),
     ]:
         add(
             "inputs-" + kind,
@@ -418,6 +423,20 @@ def workspace_data(root):
             "Machine-local executable registrations and local build acceptance.",
             "",
             ws + ".builds:resolve_build",
+        ),
+        (
+            "structural-programs",
+            "structural_programs.toml",
+            "Shared registry of external structural programs.",
+            "",
+            ws + ".structural_programs:resolve_program",
+        ),
+        (
+            "structural-programs-local",
+            "structural_programs.local.toml",
+            "Machine-local paths of the external structural programs.",
+            "",
+            ws + ".structural_programs:resolve_program",
         ),
         (
             "reference-points",

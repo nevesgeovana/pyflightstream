@@ -2,7 +2,7 @@
 
 | UID | Parent | HID | Level | Status | Verification method | Statement | Rationale | Derives from | Code | Test |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| FR-3005 | - | DEXP-1 | L1 | pending | analysis | pyflightstream shall resolve active matrix rows into cases under the declared matrix grammar. | - | NL-DEXP NL-DEXP-1 | - | - |
+| FR-3005 | - | DEXP-1 | L1 | implemented | analysis | pyflightstream shall resolve active matrix rows into cases under the declared matrix grammar. | - | NL-DEXP NL-DEXP-1 | - | - |
 | FR-1616 | FR-3005 | DEXP-1.1 | L2 | implemented | test | pyflightstream shall refuse a sweep axis with no values before planning or executing the campaign. | PFS-2130.022: An empty sweep axis must fail before producing an apparently valid zero-point campaign. Planned verification: test: Plan and run an empty-axis case and verify refusal before staging.. | NL-DEXP | pyflightstream.cases:SweepAxis | tests/tier1_offline/test_cases.py::test_p0430_fr1616_a_sweep_axis_with_no_values_is_refused_at_construction |
 | FR-09 | FR-3005 | DEXP-1.2 | L2 | implemented | test | pyflightstream shall represent a campaign as typed simulation cases with explicit simulation identifiers, solver build and executable path. | - | NL-DEXP | pyflightstream.cases:Campaign | tests/tier1_offline/test_cases.py::test_unregistered_fs_version_fails_at_load |
 | FR-35 | FR-3005 | DEXP-1.3 | L2 | implemented | test | pyflightstream shall resolve file-managed matrix workspace references into the canonical campaign model before planning or execution. | - | NL-DEXP | pyflightstream.workspace.matrix:resolve_matrix | tests/tier1_offline/test_matrix_run.py::test_a_reference_code_refusal_never_prescribes_a_file_that_cannot_resolve |

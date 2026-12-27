@@ -89,3 +89,15 @@ def test_a_plot_that_only_ends_in_the_rotor_name_is_not_its_plot():
     rotor = SimpleNamespace(alias="PUSHER", members=("B",))
     owners = plot_owners(ctx, [rotor], {"FX_NO_PUSHER", "FX_PUSHER"})
     assert owners == {"FX_PUSHER": {"PUSHER"}}
+
+
+def test_the_run_block_states_the_unit_of_the_altitude_it_carries():
+    from pyflightstream._tokens import CONTEXT_COLUMNS
+    from pyflightstream.post._run_block import RUN_BLOCK_SPEC, run_block_row
+    from pyflightstream.post._tables import context_row
+
+    values = context_row({"ALTFT": 10000.0}, {})
+    stated = dict(zip(CONTEXT_COLUMNS, values, strict=True))
+    row = run_block_row(pol="1", point_id=1, point="AL+000", run_type="steady", condition=stated)
+    assert row["ALT"] == 10000.0
+    assert next(c.unit for c in RUN_BLOCK_SPEC if c.name == "ALT") == "ft"

@@ -41,7 +41,9 @@ def test_p0430_f1833_variables_include_per_revolution(tmp_path):
 def test_p0430_f1834_variables_name_raw_plots_exception(tmp_path):
     variables, _ = write_pproc_guides(tmp_path)
     text = variables.read_text(encoding="utf-8")
-    assert "`probes/<point>_plots.csv` states no condition" in text
+    assert "states no condition" not in text
+    assert "uns_avg" not in text
+    assert "`FLUID`" in text
 
 
 def test_p0430_f1835_template_points_to_inputs_root_glossary():

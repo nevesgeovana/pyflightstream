@@ -2,6 +2,20 @@
 
 ## 0.59.0
 
+Read every table by column name. The run block has a new column, `FLUID`, between `BETA` and
+`MACH`, so `MACH` and all later columns move one place to the right, in air as well. `FLUID`
+reads `AIR` unless the row or the setup names a preset. In water, `MACH`, `MTIP<id>` and
+`MHEL<id>` read `NA`. `products.json` now gives `ALT` in ft, the unit it always had.
+
+On 27.060 you can [run in water](flight-conditions.md#a-sweep-in-sea-water),
+[keep notes in the simulation](workflow-input-library.md#reading-saved-notes) and
+[mark transition trips from a file](mesh-inputs.md#transition-trips-from-edge-files).
+
+A local run stopped by its wall clock now collects the exports of the stop step. When all
+required outputs are present and the run passes its checks, the record reads
+`WALLTIME_REACHED` and [`RESTART`](continuation-recovery.md#what-a-restart-row-continues)
+can continue it.
+
 In [products.json](pproc/products-json.md), look up the file's `column_kind`
 when present, otherwise its `kind`. The entry in `kinds` now describes
 the exact column order, including separate layouts within one campaign.
@@ -25,7 +39,10 @@ Remove `polar_axes` from `[products]` in the pproc file before planning.
 Read the frame suffix in ACOEF, for example `CLW` for wind and `CLS` for
 stability. Each file carries W, S, B and each declared rotor frame R<id>.
 
-Move each setup `[[ports]]` to `[ports.<name>]` in the OBJ boundaries file, replace `port` with the table name, set `boundary` to its surface, keep the row variable names and remesh there, then rerun `pyfs-mesh mark-boundaries` before planning.
+Move each setup `[[ports]]` table to `[ports.<name>]` in the OBJ boundaries file. The table
+name replaces `port`. Set `boundary` to the surface. Keep `kind`, the row variable names and
+`remesh` there. Then run `pyfs-mesh mark-boundaries` again before planning. See the
+[duct example](setup-standards.md#uniform-inlet-and-outlet-boundaries).
 
 The opt-in solver-frame compensation now applies to Direct routes on 27.060
 as well as 26.127. It remains off by default; existing configurations that
