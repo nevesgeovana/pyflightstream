@@ -200,7 +200,7 @@ class FramePlacement(BaseModel):
     unit is recorded (no SET_SIMULATION_LENGTH_UNITS and no decoded saved
     head) an origin stated in METER is kept as written and one stated in any
     other unit is forgotten rather than converted, because nothing in the
-    command says what the native unit is (GEO-060 A1a). Physical
+    command says what the native unit is. Physical
     interpretation requires a measured native unit contract; this ledger does
     not establish it. Unfollowed placement commands clear affected values.
     """
@@ -266,7 +266,7 @@ def _placed_by_origin(
 ) -> None:
     """``SET_COORDINATE_SYSTEM_ORIGIN`` states the origin in the reference (FSM-26.123 p.334).
 
-    UNKNOWN UNIT, FORGOTTEN (GOAL-034 Q4, GEO-060 A1a, CX-1): the command's
+    UNKNOWN UNIT, FORGOTTEN (GOAL-034 Q4, CX-1): the command's
     explicit unit is converted through the one length table into the native
     unit of the placement ledger only when the script knows the simulation's
     length unit (set by the script or read from the opened save). While that

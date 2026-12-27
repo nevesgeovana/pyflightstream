@@ -50,7 +50,7 @@ REPO = readers.REPO
 BASELINES = REPO / "tests" / "tier1_offline" / "architecture_baselines.json"
 PKG = readers.PKG
 
-# The lens (GEO-072 lens C1 and C3; GOAL-038 "The lens").
+# The lens (C1 and C3; GOAL-038 "The lens").
 SOFT_LINES, HARD_LINES = 1000, 2000
 DEEP_MIN_LINES, DEEP_MIN_DEFS = 60, 2
 DEEP_REVIEW_LINES = 150  # AD-08 "Deep modules": listed for the reviewer, not refused

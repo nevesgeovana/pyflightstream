@@ -47,7 +47,7 @@ The manifest is read only through the public API of
 :mod:`pyflightstream.workspace`, and this module imports that layer
 NOWHERE at runtime: :func:`parse_run_loads` and :func:`sweep_table` take
 a :class:`~pyflightstream.workspace.CampaignWorkspace` the caller has
-already constructed. (GEO-060 B1) the module does not name
+already constructed. The module does not name
 the workspace layer even for the type checker: the annotations read two
 structural protocols defined HERE, :class:`_ManifestRecord` and
 :class:`_ManifestWorkspace`, which state the handful of attributes this
@@ -342,7 +342,7 @@ class _ManifestRecord(Protocol):
 
     :class:`pyflightstream.workspace.RunRecord` satisfies it structurally;
     naming that class here would record the results layer depending on the
-    workspace layer above it (GEO-060 B1). Read-only properties, so a
+    workspace layer above it. Read-only properties, so a
     record whose fields are narrower (``dict`` for ``Mapping``, the status
     enum for ``object``) still matches.
     """

@@ -197,7 +197,7 @@ where = ["src"]
 "pyflightstream.qa" = ["references/*.yaml", "references/pressure-drag/*.yaml"]
 
 # NEVER SHIPPED, whatever a package-data pattern or a stray file says
-# (GEO-060 M6). The retired workbook macro left MatrixSync.bas/.bin and
+# The retired workbook macro left MatrixSync.bas/.bin and
 # their sidecars in a working copy's workspace package, and a run leaves
 # activity logs; an exclusion here wins over every inclusion above.
 [tool.setuptools.exclude-package-data]
