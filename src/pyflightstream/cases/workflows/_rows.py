@@ -63,6 +63,7 @@ from ._conventions import (
     _workflow_cell,
     declared_run_type,
 )
+from ._row_cells import _DERIVED_RPM_DECIMALS as _DERIVED_RPM_DECIMALS
 from ._row_cells import _POINT_ADVANCE_RATIO as _POINT_ADVANCE_RATIO
 from ._row_cells import (
     _required_float as _required_float,
@@ -335,11 +336,6 @@ def _rpm_sign(case: SimCase) -> int:
             "of a rotor speed is 1 or -1."
         )
     return sign
-
-
-#: The decimals a rotor speed derived from an advance ratio is emitted at:
-#: the reference tooling wrote four, and the recorded runs turned at that value.
-_DERIVED_RPM_DECIMALS = 4
 
 
 def _the_cell_states_both(case: SimCase) -> bool:

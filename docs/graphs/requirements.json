@@ -384,7 +384,7 @@
       "parent": "FR-3048",
       "area": "PROC",
       "hid": "PROC-4.2",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-86",
@@ -3016,7 +3016,7 @@
       "parent": "",
       "area": "PHYS",
       "hid": "PHYS-1",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3038",
@@ -3058,7 +3058,7 @@
       "parent": "",
       "area": "PROC",
       "hid": "PROC-4",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3049",
@@ -3905,7 +3905,7 @@
       "parent": "",
       "area": "SPCM",
       "hid": "SPCM-16",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3791",
@@ -3919,7 +3919,7 @@
       "parent": "FR-3790",
       "area": "SPCM",
       "hid": "SPCM-16.2",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3793",
@@ -4010,21 +4010,21 @@
       "parent": "FR-3032",
       "area": "PHYS",
       "hid": "PHYS-1.8",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3845",
       "parent": "FR-3005",
       "area": "DEXP",
       "hid": "DEXP-1.8",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3847",
       "parent": "FR-3032",
       "area": "PHYS",
       "hid": "PHYS-1.9",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "NFR-02",

@@ -116,3 +116,16 @@ def test_pfs2130_002_a_qsteady_sector_derives_its_copies_from_the_isolated_rotor
     )
     lines, _script = _lines(case)
     assert any("PERIODIC" in line and line.split()[-1] == "3" for line in lines), lines[-40:]
+
+
+@pytest.mark.requirement("FR-3847")
+def test_p0590_sector_refuses_a_fractional_copy_count(tmp_path):
+    from tests.tier1_offline.test_goal035_qsteady_rotor import _blade_obj, _case, _lines, _with_obj
+
+    case = _with_obj(
+        _case(SYMMETRY="PERIODIC"),
+        _blade_obj(tmp_path / "two.obj", blades=2),
+        ("Blade1", "Blade2"),
+    )
+    with pytest.raises(CampaignConfigError, match="3 is not a whole number of 2"):
+        _lines(case)

@@ -165,26 +165,33 @@ def test_p0580_l4_the_words_are_case_insensitive(tmp_path):
     assert read_mesh_frame(sidecar) == ("forward", "left", "up")
 
 
-def _declared_obj(tmp_path):
-    obj = tmp_path / "wing.obj"
-    obj.write_text("v 0 0 0\nv 1 0 0\nv 0 1 0\ng Wing\nf 1 2 3\n", encoding="utf-8")
-    (tmp_path / "wing.obj.boundaries.toml").write_text(
-        'mesh_frame = ["forward", "left", "up"]\n', encoding="utf-8"
-    )
-    return obj
-
-
-def test_p0580_l4_mark_boundaries_refuses_a_declared_frame_by_name(tmp_path):
-    from pyflightstream._errors import InputArtifactError
+@pytest.mark.requirement("FR-3792")
+@pytest.mark.parametrize("nodes", ["METER\n1,0,0\n", "1\n0\n1,0,0\n"])
+def test_p0590_mark_boundaries_places_the_mesh_edges_and_nodes_together(tmp_path, nodes):
     from pyflightstream.workspace import plan_mark_boundaries
+    from tests.tier1_offline.test_raw_mesh_conditions import _p0460_marking_input
 
-    with pytest.raises(InputArtifactError) as refused:
-        plan_mark_boundaries(_declared_obj(tmp_path))
-    text = str(refused.value)
-    assert "mesh_frame = ['forward', 'left', 'up']" in text and "['aft', 'right', 'up']" in text
-    # The FSI route reads the same inputs first, so this is also its plan-time message.
-    assert "the FSI route and mark-boundaries do not convert a mesh to the expected" in text
-    assert "staged FSI mesh differs" not in text
+    mesh = _p0460_marking_input(
+        tmp_path,
+        extra='[trailing_edges.edge]\nfile="edge.txt"\ntype="STANDARD"\n'
+        'wake_termination_nodes="nodes.txt"\n',
+    )
+    sidecar = mesh.with_suffix(".obj.boundaries.toml")
+    sidecar.write_text('mesh_frame = ["forward", "left", "up"]\n' + sidecar.read_text())
+    edge = tmp_path / "edge.txt"
+    edge.write_text("METER\n0.5,0,0\n")
+    node = tmp_path / "nodes.txt"
+    node.write_text(nodes)
+    originals = {path: path.read_bytes() for path in (mesh, sidecar, edge, node)}
+    plan = plan_mark_boundaries(mesh)
+    assert not plan.work.exists()
+    assert plan.sets[0]["points_m"] == ((-0.5, 0.0, 0.0),)
+    assert plan.nodes == {"edge": (2,)}
+    converted = plan.work / mesh.name
+    assert str(converted) in plan.script
+    assert b"v -1 " in plan.pending[str(converted)]
+    assert all(path.read_bytes() == body for path, body in originals.items())
+    assert all(str(path) in plan.inputs for path in originals)
 
 
 @pytest.mark.parametrize("name", ["wing.obj", "wing.fsm"])

@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 import re
 
+from pyflightstream._errors import PyflightstreamWarning, warn
 from pyflightstream.cases import (
     CampaignConfigError,
     SimCase,
@@ -33,6 +34,11 @@ from ._vocabulary import (
 )
 
 _POINT_ADVANCE_RATIO = "advance_ratio"
+
+
+#: The decimals a rotor speed derived from an advance ratio is emitted at:
+#: the reference tooling wrote four, and the recorded runs turned at that value.
+_DERIVED_RPM_DECIMALS = 4
 
 
 def _stated_rpm(case: SimCase) -> str | None:
@@ -91,12 +97,20 @@ def reference_clock_values(
             f"case {case.sim_id!r}: J_CLOCK * rotor_diameter_m underflows to zero. "
             "State a ratio and diameter that yield a positive finite clock speed."
         )
-    rpm = 60.0 * velocity / denominator
+    rpm = round(60.0 * velocity / denominator, _DERIVED_RPM_DECIMALS)
     if not math.isfinite(rpm) or rpm <= 0:
         raise CampaignConfigError(
             f"case {case.sim_id!r}: J_CLOCK resolves no positive finite clock speed. "
             "State a ratio and reference diameter that yield a finite speed."
         )
+    for alias, rotor in case.rotors.items():
+        if rotor.diameter_m is not None and rotor.diameter_m != diameter:
+            warn(
+                f"case {case.sim_id!r}: rotor {alias} has diameter_m = {rotor.diameter_m} m. "
+                f"J_CLOCK uses rotor_diameter_m = {diameter} m from REFERENCE.",
+                PyflightstreamWarning,
+                stacklevel=2,
+            )
     return ratio, rpm, diameter
 
 
