@@ -26,10 +26,26 @@ Both need a separate measurement. You must hold a licence for your own
 external modal program. Install it outside the workspace, which you may share.
 
 Use one straight fixed wing in steady flow, one family, one section distribution, an OBJ mesh
-in metres and the full span without symmetry. Specify the fluid density
+in metres. Use the full span with `SYMMETRY` set to `NONE` or follow the
+half-wing instructions below. Specify the fluid density
 in kg per cubic metre. Rotor and unsteady rows are refused. Check the program's validity
 for your structure, supports, units, interpolation and deflection range.
 Swept wings have no validation here.
+
+### Half wing with a mirror at the root
+
+The mirror needs a separate licensed measurement on each build. Planning
+refuses it until the vertex count, first force sum and root motion have
+been measured on that build.
+
+Mesh one half with an open root in the XZ plane at `y = 0`. Keep sideslip
+at zero. In the run matrix set `SYMMETRY` to `MIRROR` and `SYMMETRY_LOADS`
+to `false` so the program receives the forces on the meshed half alone.
+Use the half-wing planform area to report half-wing coefficients. The
+package passes the reference area you specify to the solver and reads
+the area in `FSInodes.txt` for force conversion. If you use the full
+wing area, the coefficients for the same half-wing force are half as
+large. The package applies no factor of two.
 
 ### Example for a wing
 

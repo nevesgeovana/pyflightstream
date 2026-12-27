@@ -48,9 +48,19 @@ __all__ = [
 
 # Only a licensed measurement of this complete route admits a build.
 _MEASURED_MODAL: frozenset[str] = frozenset()
+_MEASURED_MODAL_MIRROR: frozenset[str] = frozenset()
+
+
+def _mirrored(case: SimCase) -> bool:
+    return str(case.variables.get("SYMMETRY", "")).strip().upper() == "MIRROR"
 
 
 def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
+    symmetry = str(case.variables.get("SYMMETRY", "NONE")).strip().upper()
+    if symmetry not in {"NONE", "MIRROR"}:
+        raise CampaignConfigError(
+            f"Use NONE or MIRROR for modal symmetry. This row states {symmetry}."
+        )
     if workflow != "steady":
         raise CampaignConfigError(f"Use steady for a fixed wing. This row runs {workflow}.")
     if PurePath(str(case.geometry)).suffix.lower() != ".obj":
@@ -60,6 +70,19 @@ def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
     if case.fluid is None:
         raise CampaignConfigError("Specify the steady row density in kg/m^3 for nodal forces.")
     build = script.version.canonical
+    if _mirrored(case):
+        from pyflightstream.cases.workflows import row_symmetry_loads
+
+        if row_symmetry_loads(case) is not False:
+            raise CampaignConfigError(
+                "For MIRROR set SYMMETRY_LOADS to false so only the meshed half supplies loads."
+            )
+        if build not in _MEASURED_MODAL_MIRROR:
+            raise CampaignConfigError(
+                f"MIRROR on {build}: the half-wing vertex count, first force sum and root "
+                "motion have not been measured with the external modal program."
+            )
+        return
     if build not in {"26.127", "27.060"} or build not in _MEASURED_MODAL:
         raise CampaignConfigError(
             f"The external modal program requires licensed proof for Direct RIGID on {build}. "
@@ -122,13 +145,13 @@ def validate_external_fsi(
             f"case {case.sim_id!r}: an external FSI row cannot prove its section and frame "
             "order with raw commands or custom flags."
         )
-    if str(case.variables.get("SYMMETRY", "NONE")).upper() != "NONE":
+    if case.fsi_external.modal is not None:
+        _validate_modal(case, script, workflow)
+    elif str(case.variables.get("SYMMETRY", "NONE")).upper() != "NONE":
         raise CampaignConfigError(
             f"case {case.sim_id!r}: an external FSI row couples the whole wing, without "
             "symmetry copies."
         )
-    if case.fsi_external.modal is not None:
-        _validate_modal(case, script, workflow)
     if case.pproc is None:
         raise CampaignConfigError(
             f"case {case.sim_id!r}: an external FSI row needs a pproc whose one section "

@@ -95,3 +95,61 @@ def test_p0590_staging_prevents_launch(tmp_path, monkeypatch):
     )
     with pytest.raises(CampaignConfigError, match="prep diagnostic"):
         _pending._write_pending_files(script, folder, case=case, recorded={})
+
+
+BUILDS = ("26.127", "27.060")
+
+
+def half(tmp_path, build, loads="false"):
+    case = wing(tmp_path)
+    boundaries = Path(case.boundaries_file)
+    boundaries.write_text(boundaries.read_text().replace("26.124", build))
+    variables = {**case.variables, "SYMMETRY": "MIRROR"}
+    if loads is not None:
+        variables["SYMMETRY_LOADS"] = loads
+    return case.model_copy(update={"variables": variables})
+
+
+def validate(case, build, workflow="steady"):
+    script = Script(build)
+    script._simulation_length_unit = "METER"
+    wiring.validate_external_fsi(case, script, workflow=workflow, continuation=False)
+
+
+@pytest.mark.parametrize("build", BUILDS)
+def test_p0590_mirror_gate(tmp_path, monkeypatch, build):
+    case = half(tmp_path, build)
+    monkeypatch.setattr(wiring, "_MEASURED_MODAL", frozenset(BUILDS))
+    other = frozenset(BUILDS) - {build}
+    monkeypatch.setattr(wiring, "_MEASURED_MODAL_MIRROR", other, raising=False)
+    with pytest.raises(CampaignConfigError, match=rf"MIRROR.*{build}.*measured"):
+        validate(case, build)
+    monkeypatch.setattr(wiring, "_MEASURED_MODAL_MIRROR", frozenset({build}))
+    monkeypatch.setattr(wiring, "_MEASURED_MODAL", other)
+    lines, _ = _lines(case, build)
+    assert "SYMMETRY MIRROR" in lines
+    assert "SET_ANALYSIS_SYMMETRY_LOADS DISABLE" in lines
+    assert "SET_DIRECT_AEROELASTIC_MESH_MORPHING 2 RIGID" in lines
+
+
+@pytest.mark.parametrize("loads", ["true", "ENABLE", None])
+def test_p0590_mirror_loads(tmp_path, loads):
+    with pytest.raises(CampaignConfigError, match="SYMMETRY_LOADS.*false"):
+        validate(half(tmp_path, BUILDS[0], loads), BUILDS[0])
+
+
+def test_p0590_mirror_scope(tmp_path, monkeypatch):
+    monkeypatch.setattr(wiring, "_MEASURED_MODAL_MIRROR", frozenset(BUILDS), raising=False)
+    case = half(tmp_path, BUILDS[0])
+    periodic = {**case.variables, "SYMMETRY": "PERIODIC"}
+    with pytest.raises(CampaignConfigError, match="symmetry"):
+        validate(case.model_copy(update={"variables": periodic}), BUILDS[0])
+    with pytest.raises(CampaignConfigError, match="steady"):
+        validate(case, BUILDS[0], "unsteady")
+    with pytest.raises(CampaignConfigError, match="family"):
+        validate(case.model_copy(update={"inventory": ["Wing", "Tail"]}), BUILDS[0])
+    structural = case.fsi_external.model_copy(
+        update={"modal": None, "executable": "beam.exe", "structural_nodes": "beam.csv"}
+    )
+    with pytest.raises(CampaignConfigError, match="symmetry"):
+        validate(case.model_copy(update={"fsi_external": structural}), BUILDS[0])
