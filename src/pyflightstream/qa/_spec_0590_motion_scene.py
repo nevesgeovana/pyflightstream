@@ -4,11 +4,46 @@ Pipeline role: provide continuation-only probes where the hidden view cannot
 be inspected by the current instruments. Continuation does not verify a view.
 """
 
+from pathlib import Path
+
+from pyflightstream._textio import write_text
 from pyflightstream.qa._spec_0460_marking import _geometry
 from pyflightstream.qa._spec_kit import _emit, _seq, _spec, _unobservable
-from pyflightstream.qa.probes import file_effect, fsm_gained
+from pyflightstream.qa.probes import file_effect, fsm_changed, fsm_gained
+from pyflightstream.script import Script
 
 __all__: list[str] = []
+
+_ACTUATOR = _seq(
+    _geometry,
+    _emit("CREATE_NEW_COORDINATE_SYSTEM"),
+    _emit("CREATE_NEW_ACTUATOR", "PROPELLER", subtype="ELLIPTICAL", name="PYFS_ACT_BASE"),
+)
+
+
+def _profile(script: Script, workdir: Path) -> None:
+    path = workdir / "profile.txt"
+    write_text(path, "0.2,12.345\n0.8,23.456", encoding="ascii")
+    script.emit("SET_PROP_ACTUATOR_PROFILE", 1, "NEWTONS", 3, path)
+
+
+_spec(
+    command="SET_ACTUATOR_WAKE_TYPE",
+    prelude=_seq(_ACTUATOR, _emit("SET_ACTUATOR_WAKE_TYPE", 1, "RIGID")),
+    build_target=_emit("SET_ACTUATOR_WAKE_TYPE", 1, "RELAXED"),
+    save_state=True,
+    assert_effect=fsm_changed(),
+    effect_note="the saved state changes when the wake mode changes",
+)
+_spec(
+    command="SET_PROP_ACTUATOR_PROFILE",
+    prelude=_ACTUATOR,
+    build_target=_profile,
+    save_state=True,
+    assert_effect=fsm_changed(),
+    effect_note="the saved state changes after binding the synthetic profile",
+    timeout_s=30.0,
+)
 
 for _command in (
     "CHANGE_SCENE_TO_CAD",

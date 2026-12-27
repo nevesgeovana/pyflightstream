@@ -39,6 +39,27 @@ CONTROLS = {
     "SET_VERTEX_MERGE_TOLERANCE": "0.004567",
 }
 
+ACTUATORS = ("SET_ACTUATOR_WAKE_TYPE", "SET_PROP_ACTUATOR_PROFILE")
+
+
+@pytest.mark.requirement("FR-49")
+@pytest.mark.parametrize("command", ACTUATORS)
+def test_p0590_actuator_state_change(command: str, tmp_path: Path):
+    assert command in PROBE_SPECS
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
+    end = lines.index(f"PRINT PYFS_PROBE_END_{command}")
+    assert sum(line.split()[:1] == [command] for line in lines[begin + 1 : end]) == 1
+    before = tmp_path / "state_before.fsm"
+    after = tmp_path / "state_after.fsm"
+    before.write_text("control\n", encoding="utf-8")
+    after.write_text("control\n", encoding="utf-8")
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts_in(tmp_path)) is False
+    after.write_text("changed\n", encoding="utf-8")
+    assert spec.assert_effect(artifacts_in(tmp_path)) is True
+
 
 @pytest.mark.requirement("FR-49")
 @pytest.mark.parametrize("command,value", CONTROLS.items())
