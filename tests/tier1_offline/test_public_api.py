@@ -335,6 +335,7 @@ PUBLIC_MODULES = [
     # the storage/sync functions a script calls directly, the same reason
     # `matrix` and `excel_sync` are public.
     "pyflightstream.workspace.storage",
+    "pyflightstream.workspace.structural_programs",
     "pyflightstream.workspace.trailing_edges",
     "pyflightstream.workspace.wake_edges",
 ]

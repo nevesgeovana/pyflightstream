@@ -54,8 +54,8 @@ import pytest  # noqa: E402
 
 from pyflightstream.fsi import external  # noqa: E402
 from pyflightstream.workspace.fsi_external_setup import resolve_external_fsi  # noqa: E402
-from tests.test_p0590_modal_inputs import modal_input  # noqa: E402
-from tests.test_p0590_modal_loads import NODES, OBJ  # noqa: E402
+from tests.tier1_offline.test_p0590_modal_inputs import modal_input  # noqa: E402
+from tests.tier1_offline.test_p0590_modal_loads import NODES, OBJ  # noqa: E402
 
 
 def point(tmp_path, monkeypatch):

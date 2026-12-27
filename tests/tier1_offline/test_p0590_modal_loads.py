@@ -4,7 +4,7 @@ import pytest
 
 from pyflightstream.fsi.errors import FsiInputError
 from pyflightstream.workspace.fsi_external_setup import resolve_external_fsi
-from tests.test_p0590_modal_inputs import modal_input
+from tests.tier1_offline.test_p0590_modal_inputs import modal_input
 
 OBJ = "o Wing\nv 0 0 0\nv 1 0 0\nv 2 0 0\nf 1 2 3\n"
 NODES = """Reference velocity (m/s): 10

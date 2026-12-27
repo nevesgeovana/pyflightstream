@@ -9,12 +9,12 @@ from pyflightstream.cases import _fsi_external as wiring
 from pyflightstream.run import _pending
 from pyflightstream.script import Script
 from pyflightstream.workspace.fsi_external_setup import resolve_external_fsi
-from tests.test_p0590_modal_inputs import modal_input
 from tests.tier1_offline.test_aeroelastic_typed_setup import (
     verified_marking_registry as verified_marking_registry,
 )
 from tests.tier1_offline.test_fsig_fixed_wing import steady_wing_case
 from tests.tier1_offline.test_g06_actuator_disc import _lines
+from tests.tier1_offline.test_p0590_modal_inputs import modal_input
 from tests.tier1_offline.test_workflows import _golden_fluid
 
 
