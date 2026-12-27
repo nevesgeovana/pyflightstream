@@ -5,8 +5,8 @@ be inspected by the current instruments. Continuation does not verify a view.
 """
 
 from pyflightstream.qa._spec_0460_marking import _geometry
-from pyflightstream.qa._spec_kit import _emit, _spec, _unobservable
-from pyflightstream.qa.probes import file_effect
+from pyflightstream.qa._spec_kit import _emit, _seq, _spec, _unobservable
+from pyflightstream.qa.probes import file_effect, fsm_gained
 
 __all__: list[str] = []
 
@@ -49,6 +49,21 @@ _spec(
     assert_effect=file_effect("indices.txt"),
     effect_note="the surface index file exists and has content",
 )
+
+for _command, _control, _value in (
+    ("SET_GEOMETRIC_EDGE_BLUNTNESS_ANGLE", 51.25, 137.625),
+    ("SET_SIGNIFICANT_DIGITS", 3, 7),
+    ("SET_TRAILING_EDGE_SWEEP_ANGLE", 12.5, 63.75),
+    ("SET_VERTEX_MERGE_TOLERANCE", 0.00123, 0.004567),
+):
+    _spec(
+        command=_command,
+        prelude=_seq(_geometry, _emit(_command, _control)),
+        build_target=_emit(_command, _value),
+        save_state=True,
+        assert_effect=fsm_gained(str(_value)),
+        effect_note=f"the saved state gains the requested setting {_value}",
+    )
 
 for _command, _args in (
     ("SET_SCENE_COLORMAP_CUSTOM_MODE", ("PRIMARY", "ENABLE")),
