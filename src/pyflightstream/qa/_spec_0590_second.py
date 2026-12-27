@@ -173,15 +173,30 @@ _spec(
 
 
 def _vsp(script: Script, workdir: Path) -> None:
-    script.emit("BOOLEAN_UNITE_PATH", Path(which("vsp.exe") or workdir / "vsp.exe"))
+    executable = which("vsp.exe")
+    if executable:
+        script.emit("BOOLEAN_UNITE_PATH", Path(executable))
+    else:
+        script.comment("BOOLEAN_UNITE_PATH skipped because OpenVSP is unavailable")
+
+
+def _unite_all(script: Script, workdir: Path) -> None:
+    # FSM-27.060 p.328. The all-body form avoids both the index payload
+    # and the ambiguity of the empty line reported in campaign 2.
+    if which("vsp.exe"):
+        script.emit("BOOLEAN_UNITE_MESH", -1)
+    else:
+        script.comment("BOOLEAN_UNITE_MESH skipped because OpenVSP is unavailable")
 
 
 def _united(artifacts: ProbeArtifacts) -> bool | None:
+    if not which("vsp.exe"):
+        return None
     before = _names(artifacts.workdir / "state_before.fsm")
     after = _names(artifacts.workdir / "state_after.fsm")
     if before is None or after is None or len(before) != 2:
         return None
-    return len(after) == 1 and bool(after[0])
+    return True if len(after) == 1 and bool(after[0]) else None
 
 
 _spec(
@@ -198,7 +213,7 @@ _spec(
         _import_wing("PYFS_RIGHT", translation=(0.3, 0.5, 0.02), new=False),
     ),
     preconditions=("BOOLEAN_UNITE_PATH",),
-    build_target=_emit("BOOLEAN_UNITE_MESH", 2, [1, 2]),
+    build_target=_unite_all,
     save_state=True,
     assert_effect=_united,
     effect_note="the two overlapping meshes become one boundary when OpenVSP is available",

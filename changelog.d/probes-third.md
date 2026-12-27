@@ -11,3 +11,6 @@
 
 
 - Pass the output path to `FREE_SURFACE_WAVE_PROFILE_EXPORT` after the plane and offset. Scripts now put the path on the following line.
+
+
+- Leave Boolean union unobserved when OpenVSP is missing and use the all-body form when it is available.

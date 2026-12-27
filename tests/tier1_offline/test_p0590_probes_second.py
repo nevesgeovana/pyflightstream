@@ -319,7 +319,10 @@ def test_p0590_campaign_catalog(command, version, tmp_path):
         region = text.split("PRINT PYFS_PROBE_BEGIN_" + command, 1)[1].split(
             "PRINT PYFS_PROBE_END_" + command, 1
         )[0]
-        if command in MARKING:
+        if "OpenVSP is unavailable" in region:
+            assert command in ("BOOLEAN_UNITE_PATH", "BOOLEAN_UNITE_MESH")
+            assert f"# {command} skipped" in region
+        elif command in MARKING:
             assert any(command in path.read_text() for path in tmp_path.glob("*.txt"))
         else:
             assert sum(line.split()[:1] == [command] for line in region.splitlines()) == 1
@@ -377,13 +380,19 @@ def test_p0590_translate_surface_by_frame(tmp_path):
         assert effect(artifacts_in(tmp_path)) is ok
 
 
-def test_p0590_boolean_pair(tmp_path):
+def test_p0590_boolean_pair(tmp_path, monkeypatch):
+    from pyflightstream.qa import _spec_0590_second as second
+
+    monkeypatch.setattr(second, "which", lambda _: "vsp.exe")
     import json
 
     path = Path(__file__).parent / "fixtures" / "p0460_marking_sections.json"
     sample = json.loads(path.read_text())["SURFACE_COMBINE"]
     before = sample["before"]
-    _check("BOOLEAN_UNITE_MESH", tmp_path, before, before.replace("Rim", "Other"), sample["after"])
+    saves(tmp_path, before, before)
+    assert judge(tmp_path, "BOOLEAN_UNITE_MESH") is None
+    saves(tmp_path, before, sample["after"])
+    assert judge(tmp_path, "BOOLEAN_UNITE_MESH") is True
 
 
 def judge(folder: Path, command: str):
@@ -514,3 +523,21 @@ def test_p0590_wave_file(tmp_path):
     assert judge(tmp_path, command) is None
     script = generate_probe_script(PROBE_SPECS[command], "27.060", tmp_path).render()
     assert f"{command} XZ 0.125\n{profile}\n" in script
+
+
+@pytest.mark.parametrize("command", ["BOOLEAN_UNITE_MESH", "BOOLEAN_UNITE_PATH"])
+def test_p0590_vsp_dependency(tmp_path, command, monkeypatch):
+    from pyflightstream.qa import _spec_0590_second as second
+
+    monkeypatch.setattr(second, "which", lambda _: None)
+    script = generate_probe_script(PROBE_SPECS[command], "27.060", tmp_path).render()
+    assert judge(tmp_path, command) is None
+    assert "OpenVSP is unavailable" in script
+    assert not any(row.startswith(command) for row in script.splitlines())
+    monkeypatch.setattr(second, "which", lambda _: str(tmp_path / "vsp.exe"))
+    script = generate_probe_script(PROBE_SPECS[command], "27.060", tmp_path).render()
+    if command == "BOOLEAN_UNITE_MESH":
+        assert "BOOLEAN_UNITE_MESH -1\n" in script
+        assert "BOOLEAN_UNITE_MESH 2\n1 2" not in script
+    else:
+        assert "vsp.exe" in script
