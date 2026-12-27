@@ -702,7 +702,8 @@ def test_p0590_command_evidence_starts_over_on_27060():
         if old is not None and str(old.status) != "removed" and name not in changed:
             assert after[name].args == before[name].args, name
             assert after[name].layout == before[name].layout, name
-    assert sum("26.127" in entry.versions for entry in registry.commands.values()) == 382
+    # FREE_SURFACE_WAVE_PROFILE_EXPORT (FSM-26.127 p.338) also has a 26.127 row.
+    assert sum("26.127" in entry.versions for entry in registry.commands.values()) == 383
 
 
 def test_p0590_latest_build_of_each_release_has_no_unread_differences():
