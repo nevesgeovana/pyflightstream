@@ -524,3 +524,10 @@ Note the one asymmetry, because it is easy to expect the other
 behaviour: a registry entry never overrules the default version for a row
 that names NO build. A silent row falls back to the campaign default, as
 it always has.
+
+### Reading saved notes
+
+FlightStream 27.060 can keep notes and the output switch in a saved simulation.
+The readers stop at the first line `Begin user notes:` in a text export,
+including a file from a single time step. The software footer must still
+precede the notes. Two exports joined before the notes still fail the checks.

@@ -27,6 +27,7 @@ from pyflightstream.results.core import (
     FieldNotInExportError,
     IncompleteOutputError,
     MalformedOutputError,
+    _without_user_notes,
     cross_check_version,
     delimited_table,
     labeled_value,
@@ -260,6 +261,7 @@ def parse_loads(text: str, requested_version: str | FsVersion | None = None) -> 
     >>> report.total['CL']
     0.43
     """
+    text = _without_user_notes(text)
     software = SOFTWARE_LINE.search(text)
     if software is None:
         raise IncompleteOutputError(
@@ -553,7 +555,7 @@ def parse_probe_points(text: str, requested_version=None) -> ProbePointsReport:
         If the table holds MORE rows than the file declares (it holds rows
         it did not declare), or a row does not match the header.
     """
-    text = text.replace("\x00", "")
+    text = _without_user_notes(text.replace("\x00", ""))
     software = SOFTWARE_LINE.search(text)
     if software is None:
         raise IncompleteOutputError(
@@ -835,7 +837,7 @@ def parse_unsteady_plots(
     >>> float(report.series("CL")[-1])
     0.0021
     """
-    text = text.replace("\x00", "")
+    text = _without_user_notes(text.replace("\x00", ""))
     # MEASURED, not anticipated: the committed probe fixture parsed
     # cleanly here and returned twelve "time steps" that are twelve
     # probe POSITIONS, because that export is also a comma table of

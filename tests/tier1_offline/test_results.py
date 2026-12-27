@@ -31,6 +31,7 @@ from pyflightstream.results import (
     parse_solver_analysis_csv,
     parse_surface_sections,
     parse_sweep_spreadsheet,
+    parse_unsteady_plots,
     reject_duplicate_columns,
 )
 
@@ -2311,3 +2312,49 @@ def test_x_f_1223_a_family_split_that_disagrees_with_the_geometry_is_an_fsi_inpu
         split(("a", [0.0, 2.0, 1.0]))
     with pytest.raises(FsiInputError, match="continue smoothly"):
         split(("a", [0.0, 1.0, 2.0]), ("b", [3.0, 4.0, 5.0]))
+
+
+FOOTER = "Software : Flightstream version 26.1, build #7012026\n"
+PLOT = "Time, CL\n0, 1.2,\n1, 2.4,\n" + "-" * 60 + "\n" + FOOTER
+NOTES = "\nBegin user notes:\n"
+END = "\nEnd user notes.\n"
+
+
+@pytest.mark.requirement("FR-3856")
+@pytest.mark.parametrize(
+    "reader,filename",
+    [
+        (parse_loads, "loads_steady_26.120.txt"),
+        (parse_probe_points, "probe_points_26.120.txt"),
+        (parse_force_distributions, "force_distributions_26.123.txt"),
+        (parse_surface_sections, "surface_sections_26.120.txt"),
+        (parse_off_body_streamlines, "off_body_streamlines_26.123.txt"),
+        (parse_sweep_spreadsheet, "sweeper_spreadsheet_26.123.txt"),
+        (parse_unsteady_plots, None),
+    ],
+)
+def test_p0590_saved_notes(reader, filename):
+    clean = read_fixture(filename) if filename else PLOT
+    expected = repr(reader(clean))
+    for body in ("", "trial", "1,2,3", "Aerodynamic loads", FOOTER, END + NOTES + FOOTER):
+        assert repr(reader(clean + NOTES + body + END)) == expected
+
+
+@pytest.mark.requirement("FR-3856")
+def test_p0590_step_plots():
+    assert parse_unsteady_plots(PLOT + NOTES + "2, 9,\n" + END).values.tolist() == [
+        [0, 1.2],
+        [1, 2.4],
+    ]
+
+
+@pytest.mark.requirement("FR-3856")
+@pytest.mark.parametrize("body", ["", "End user notes.\nBegin user notes:\n" + FOOTER])
+def test_p0590_footer_guards(body):
+    clean = read_fixture("loads_steady_26.120.txt")
+    tail = NOTES + body + END
+    with pytest.raises(IncompleteOutputError):
+        parse_loads("Surface, CL\nTotal, 1.0\n" + NOTES + FOOTER + END)
+    for second in (clean, "Angle of attack (Deg) 3\n"):
+        with pytest.raises(MalformedOutputError):
+            parse_loads(clean + "\n" + second + tail)
