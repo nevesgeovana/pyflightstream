@@ -876,7 +876,19 @@ def _boundaries_text(work: _Work, stem: str) -> str | None:
     if read is None:
         return None
     side, data = read
-    text = side.read_bytes().decode("utf-8")
+    if "transition_trips" in data:
+        from pyflightstream.workspace._geometry_sidecar import toml_key, toml_value
+
+        data.pop("transition_trips")
+        text = "".join(f"{toml_key(k)} = {toml_value(v)}\n" for k, v in data.items())
+        warn(
+            f"{side}: refinement drops transition_trips because it changes mesh edges. "
+            "Declare the trip points on each refined mesh.",
+            PyflightstreamWarning,
+            stacklevel=3,
+        )
+    else:
+        text = side.read_bytes().decode("utf-8")
     owner = {m: c for c, members in work.request.components.items() for m in members}
     listed = data.get("boundaries")
     if owner and isinstance(listed, list) and all(isinstance(n, str) for n in listed):

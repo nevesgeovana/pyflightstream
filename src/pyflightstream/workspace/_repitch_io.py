@@ -226,7 +226,15 @@ def attachments(
     sidecar = read_sidecar(source)
     if sidecar is None:
         return {}
-    _, data = sidecar
+    side, data = sidecar
+    if "transition_trips" in data:
+        data.pop("transition_trips")
+        warn(
+            f"{side}: dropped transition_trips because the mesh nodes move. "
+            "Locate the trip edges on the output mesh and declare them again.",
+            NotApplicableWarning,
+            stacklevel=3,
+        )
     rw = rewrite or Rewrite()
     if rw.edit is not None:
         rw.edit(data)

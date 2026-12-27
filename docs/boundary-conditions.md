@@ -17,6 +17,7 @@ condition at another home is refused by name, and the refusal names the home.
 | Loads of a symmetric model, the meshed half or sector or the whole | the run matrix row's `SYMMETRY_LOADS` column (true or false) | setup `symmetry_loads`, also on a row |
 | Base regions: which boundary is a base, its pressure model and its rim | the boundaries file, `[base_regions.<family>]`; the row's `BASE_REGIONS` column for a per-row choice; the setup's `base_region_operations` on an opened simulation | pproc `base_regions` |
 | Thin boundaries | the boundaries file beside the geometry: `thin_boundaries = ["Wing"]` (`[]` clears a saved selection) | setup `thin_boundaries` |
+| Transition trip positions | [Named edge files](mesh-inputs.md#transition-trips-from-edge-files) in the OBJ boundaries file | A saved mesh already contains the trips. Use one marked mesh per position. |
 
 Declare each surface, its inlet or outlet role, its MATRIX variable names and
 any radial mesh in the OBJ boundaries file. See the [duct example](setup-standards.md#uniform-inlet-and-outlet-boundaries).

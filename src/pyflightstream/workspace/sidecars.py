@@ -45,7 +45,7 @@ from pyflightstream.cases import (
 )
 from pyflightstream.cases._ccs import CCS_FORMATS
 from pyflightstream.cases._geometry_instruction import BUILD_RECORD_SUFFIX, INSTRUCTION_SUFFIX
-from pyflightstream.cases.mesh import PortBoundary, declared_ports
+from pyflightstream.cases.mesh import PortBoundary, TransitionTrip, declared_ports
 from pyflightstream.cases.workflows._vocabulary import (
     CAD_FORMATS,
     RAW_MESH_FORMATS,
@@ -1291,6 +1291,11 @@ DETECT_EVERYWHERE = "auto"
 #: tables' own keys are in the registries below, which are the ones their
 #: readers read, so a key a reader gains is a key the glossary states.
 GEOMETRY_SIDECAR_KEYS: Mapping[str, InputKey] = {
+    "transition_trips": InputKey(
+        "Each [transition_trips.<label>] names a file of edge midpoints or corner pairs "
+        "and an optional tolerance in metres for marking on FlightStream 27.060.",
+        'for example [transition_trips.upper] with file = "wing.trip.txt"',
+    ),
     "ports": InputKey(
         "Each [ports.<name>] states boundary, kind (inlet or outlet), velocity_variable, "
         "optional inlet profile_variable and optional [ports.<name>.remesh]. MATRIX "
@@ -1461,6 +1466,49 @@ _TRAILING_EDGE_ROUTES = (
 )
 
 
+def _declared_trips(
+    path: Path, data: dict[str, Any], build: str | None
+) -> tuple[TransitionTrip, ...]:
+    """Read ordered trip files before either marking route prepares a script."""
+    if "transition_trips" not in data:
+        return ()
+    tables = data["transition_trips"]
+    if not isinstance(tables, dict) or not tables:
+        raise InputValueError("Write one [transition_trips.<label>] table per trip.")
+    if build != "27.060":
+        raise InputValueError(
+            f"transition_trips requires IMPORT_TRIP_EDGES_FROM_FILE. FlightStream {build} "
+            "cannot import these edges. Set fs_build to 27.060 or remove the table."
+        )
+    trips = []
+    for label, table in tables.items():
+        where = f"transition_trips.{label}"
+        if (
+            not label.strip()
+            or "/" in label
+            or "\\" in label
+            or not isinstance(table, dict)
+            or not {"file"} <= table.keys() <= {"file", "tolerance"}
+        ):
+            raise InputValueError(
+                f"Write [{where}] with file and optional tolerance, one named table per trip."
+            )
+        tolerance = table.get("tolerance", 0.0001)
+        if type(tolerance) not in (float, int):
+            raise InputValueError(f"{where} needs a positive finite tolerance in metres.")
+        try:
+            trips.append(
+                TransitionTrip(
+                    label=label,
+                    points_file=_points_path(path, where, table["file"]),
+                    tolerance=_as_float(where, "tolerance", tolerance),
+                )
+            )
+        except ValueError as error:
+            raise InputValueError(f"{where}: {error}") from error
+    return tuple(trips)
+
+
 def read_boundary_declarations(sidecar: str | Path):
     """Load named marking declarations, refusing obsolete forms with their translation.
 
@@ -1486,7 +1534,7 @@ def read_boundary_declarations(sidecar: str | Path):
     data = _sidecar_data(path)
     trailing, bases, none = _named_boundary_tables(path, data)
     build = data.get("fs_build")
-    if (trailing or bases) and not build:
+    if (trailing or bases) and not build and "transition_trips" not in data:
         raise InputArtifactError(f'{path}: declarations require fs_build = "26.125"')
     try:
         if build is not None:
@@ -1516,6 +1564,7 @@ def read_boundary_declarations(sidecar: str | Path):
             base_regions=regions,
             no_trailing_edges=none,
             ports=declared_ports(data, families),
+            transition_trips=_declared_trips(path, data, build),
         )
     except (ValueError, TypeError) as error:
         raise InputArtifactError(f"{path}: invalid boundary declarations: {error}") from error
@@ -1653,7 +1702,23 @@ def _trailing_edge_file_fields(
     path: Path, where: str, table: Mapping[str, Any], tolerance: float
 ) -> dict[str, Any]:
     """Read the ``file`` route of ``[trailing_edges]``: a points file beside the sidecar."""
-    written = table["file"]
+    points_file = _points_path(path, where, table["file"])
+    if "type" not in table:
+        raise InputArtifactError(
+            f"{where} states file = {table['file']!r} and no type, and the edge type has no "
+            "default: VORTEX_SHEDDING and STANDARD mark different edges. Add "
+            'type = "VORTEX_SHEDDING" or type = "STANDARD" beside file.'
+        )
+    return {
+        "route": "file",
+        "edge_type": table["type"],
+        "tolerance": tolerance,
+        "points_file": points_file,
+    }
+
+
+def _points_path(path: Path, where: str, written: Any) -> str:
+    """Resolve an edge file within the boundaries folder."""
     if not isinstance(written, str) or not written.strip():
         raise InputArtifactError(
             f"{where} states file = {written!r}; write the name of the points file, "
@@ -1665,18 +1730,7 @@ def _trailing_edge_file_fields(
             f"{where} states file = {written!r}, which is not beside the sidecar; write the "
             'name of a points file in the sidecar\'s folder, as file = "wing.te.txt".'
         )
-    if "type" not in table:
-        raise InputArtifactError(
-            f"{where} states file = {written!r} and no type, and the edge type has no "
-            "default: VORTEX_SHEDDING and STANDARD mark different edges. Add "
-            'type = "VORTEX_SHEDDING" or type = "STANDARD" beside file.'
-        )
-    return {
-        "route": "file",
-        "edge_type": table["type"],
-        "tolerance": tolerance,
-        "points_file": str(path.parent / named),
-    }
+    return str(path.parent / named)
 
 
 def read_trailing_edges(path: Path, table: Mapping[str, Any]) -> TrailingEdgeMarking:

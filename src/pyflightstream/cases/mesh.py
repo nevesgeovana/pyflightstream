@@ -479,6 +479,16 @@ class BoundaryBaseRegion(BaseModel):
     wake_termination_nodes: str | None = None
 
 
+class TransitionTrip(BaseModel):
+    """One transition trip, with its source file and matching tolerance in metres."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
+    label: str
+    points_file: str
+    tolerance: float = Field(default=0.0001, gt=0)
+    points_m: tuple[tuple[float, float, float], ...] = Field(default=(), exclude=True)
+
+
 class BoundaryDeclarations(BaseModel):
     """Ordered declarations consumed only by pyfs-mesh mark-boundaries."""
 
@@ -488,6 +498,7 @@ class BoundaryDeclarations(BaseModel):
     base_regions: tuple[BoundaryBaseRegion, ...] = ()
     no_trailing_edges: bool = False
     ports: tuple[PortBoundary, ...] = ()
+    transition_trips: tuple[TransitionTrip, ...] = ()
 
 
 class RadialBoundaryMesh(BaseModel):
