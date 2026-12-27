@@ -1105,10 +1105,11 @@ def _collect_point_outputs(job: _PointJob) -> RunRecord | None:
     """Collect point outputs."""
     stopped = job.base.get("stopped_at")
     if stopped:
-        # The translators and the log reader both need the plain names.
-        adopt_stop_exports(
-            (job.work_dir / name for name in job.point_case.outputs), stopped["step"]
-        )
+        # Restore the solver's sources before translation. A translated surface
+        # is produced here and cannot stand in for a missing solver export.
+        translated = {item["dat"] for item in job.script.surface_translations}
+        paths = (job.work_dir / name for name in job.point_case.outputs if name not in translated)
+        adopt_stop_exports(paths, stopped["step"])
     if job.base.get("surface_translations"):
         job.base["surface_translations"] = translate_surface_exports(
             job.work_dir,
