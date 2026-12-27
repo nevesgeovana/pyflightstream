@@ -4024,7 +4024,7 @@
       "parent": "FR-3032",
       "area": "PHYS",
       "hid": "PHYS-1.9",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "NFR-02",

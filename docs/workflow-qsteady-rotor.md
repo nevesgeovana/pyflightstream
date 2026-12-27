@@ -21,8 +21,14 @@ The row's `SYMMETRY` decides which of two cases it is:
 
 | case | the row states | what is solved |
 |---|---|---|
-| SECTOR | `SYMMETRY PERIODIC` and `PERIODIC_COPIES` | the meshed blade, once, steady |
+| SECTOR | `SYMMETRY PERIODIC` with a stated or derived copy count | the meshed blade, once, steady |
 | WHEEL | no symmetry | every blade, once per clocking, each clocking steady |
+
+You may omit `PERIODIC_COPIES` when one rotor block lists the full wheel
+and the mesh carries a proper subset of its blades. Divide the number of
+blade families in the block by the number present in the mesh. The result
+must be a whole number. For example, one blade of three gives three copies.
+If the row cannot establish that count, state `PERIODIC_COPIES` explicitly.
 
 A `MIRROR` symmetry is refused: a turning rotor is not its own mirror image.
 

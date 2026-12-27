@@ -1,0 +1,1 @@
+- A periodic sector can omit `PERIODIC_COPIES` when the full rotor blade count divided by the meshed blade count gives a whole number of copies greater than one.
