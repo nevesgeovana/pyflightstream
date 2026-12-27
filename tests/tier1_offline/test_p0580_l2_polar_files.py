@@ -307,3 +307,31 @@ def test_p0590_farfield_targets_in_each_group_coefficient_file(group, kind, expe
         assert result.rows == [("alpha", 0.45, 0.03, 100)]
     else:
         assert result == polar
+
+
+@pytest.mark.parametrize((), [pytest.param(id="P0590-PRODUCTS-2246")])
+def test_p0590_rotor_equations(tmp_path):
+    rules = """
+[equations.DOUBLE]
+meshes_alias = "PUSHER"
+expression = "FZ_MRP_B * 2"
+[equations.HALF]
+meshes_alias = "TOTAL"
+expression = "DOUBLE / 2"
+[equations.SUM]
+meshes_alias = "TOTAL"
+expression = "DOUBLE + FZ_MRP_W"
+"""
+    folder, _, _ = _posted(tmp_path, rotors=(("PUSHER", 1, "B"), ("LIFT", 2, "W")), groups=rules)
+    (own,) = _rows(folder / "P6002-PUSHER-RCOEF.csv")
+    (total,) = _rows(folder / "P6002-TOTAL-ACOEF.csv")
+    assert float(own["DOUBLE_PUSHER"]) == pytest.approx(40.0)
+    assert float(own["HALF_TOTAL"]) == pytest.approx(20.0)
+    assert float(total["SUM_TOTAL"]) == pytest.approx(140.0)
+    import json
+
+    manifest = json.loads((folder.parent / "products.json").read_text(encoding="utf-8"))
+    sources = manifest["products"]["polars/P6002-PUSHER-RCOEF.csv#equations"]["resolved_columns"]
+    assert sources == {"DOUBLE": {"FZ_MRP_B": "FZ_MRP_B"}, "HALF": {"DOUBLE": "DOUBLE_PUSHER"}}
+    assert "DOUBLE_PUSHER" not in total and "SUM_TOTAL" not in own
+    assert "DOUBLE_PUSHER" not in _rows(folder / "P6002-LIFT-RCOEF.csv")[0]

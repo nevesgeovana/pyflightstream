@@ -1,25 +1,16 @@
-"""The unsteady polar with its rotor tables and ROTATE angles on one row (FR-3511, FR-3512).
-
-``[products] merged_polar`` writes ``P<sim>_<name>_merge.csv`` beside the unsteady polar. It
-reads the tables the post has just written, so no solver run is added, and the definition is
-on ``docs/definitions/the-unsteady-polar.md`` ("The merged polar"). A private module below
-:mod:`pyflightstream.post._sim`, which calls it.
-
-A rotor row joins a polar row by the run both came from. The flight condition cannot be the
-key: a simulation that sweeps incidence at one advance ratio holds several rows of one ``J``.
-"""
+"""Join each group's ACOEF rows to the rotor groups by point (FR-3511, FR-3512)."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from pyflightstream._errors import NotApplicableWarning, warn
+from pyflightstream._identifier_columns import stated_identifiers
 from pyflightstream._tokens import POLAR_ID_COLUMN, ROTOR_ID_COLUMN
 from pyflightstream.post._stage import POLARS_DIR
-from pyflightstream.post._tables import ROTOR_TABLE_SUFFIX, read_csv_table, write_csv_table
+from pyflightstream.post._tables import read_group_table, write_csv_table
 
 if TYPE_CHECKING:
     from pyflightstream.post._sim import SimContext
@@ -28,7 +19,7 @@ __all__ = ["MERGED_POLAR_SUFFIX", "RotorRows", "merged_polar_products", "merged_
 
 #: The file suffix of the merged polar, replacing the unsteady polar's.
 MERGED_POLAR_SUFFIX = "_merge.csv"
-_UNSTEADY_POLAR_SUFFIX = "_uns_avg.csv"
+_GROUP_SUFFIX = "-ACOEF.csv"
 _RUN_COLUMN = "run_id"
 
 
@@ -87,7 +78,7 @@ def merged_polar_rows(
     header = list(columns)
     notes: list[str] = []
     added = _added_columns(header, rotor_tables)
-    states_rotor = bool(rotor_tables) and ROTOR_ID_COLUMN not in header
+    states_rotor = bool(rotor_tables) and ROTOR_ID_COLUMN not in header and "POINT_ID" not in header
     header.extend([ROTOR_ID_COLUMN] if states_rotor else [])
     header.extend(added)
     declared = rules or {}
@@ -109,7 +100,9 @@ def merged_polar_rows(
     body: list[list[object]] = []
     for row in rows:
         cells: dict[str, object] = {**row, **angles}
-        present = _take_rotor_rows(cells, row.get(_RUN_COLUMN, ""), by_run, set(added), notes)
+        present = _take_rotor_rows(
+            cells, row.get("POINT_ID", row.get(_RUN_COLUMN, "")), by_run, set(added), notes
+        )
         if states_rotor:
             cells[ROTOR_ID_COLUMN] = "+".join(present) or None
         body.append([cells.get(column) for column in header])
@@ -158,13 +151,7 @@ def _runs_match(table: RotorRows, notes: list[str]) -> bool:
 
 
 def merged_polar_products(ctx: SimContext) -> None:
-    """Write the merged polar beside the simulation's unsteady polar, when the pproc asks.
-
-    It runs last, so it reads the polar and the rotor tables as every other step left them.
-    What it cannot fill is named under ``skipped`` for the file and warned once, and the
-    table is still written. A simulation with no unsteady polar has nothing to merge, which
-    is said the same way.
-    """
+    """Write one merged table per group, using only this polar's recorded files."""
     products = ctx.pproc.products
     if not products.merged_polar:
         if products.rotate_columns:
@@ -177,29 +164,45 @@ def merged_polar_products(ctx: SimContext) -> None:
     polars = [
         name
         for name in ctx.written_names
-        if name.startswith(f"{POLARS_DIR}/") and name.endswith(_UNSTEADY_POLAR_SUFFIX)
+        if name.startswith(f"{POLARS_DIR}/P{ctx.sim_id}-") and name.endswith(_GROUP_SUFFIX)
     ]
     if not polars:
         _say(
             ctx,
             f"{POLARS_DIR}/{ctx.sim_id}#merged_polar",
-            "the merged polar is not written: the unsteady polar and the rotor tables it "
-            "joined are replaced by the FAM and group files, and the join of a group ACOEF "
-            "file with the rotor groups' RCOEF files is not yet defined",
+            "the merged polar is not written: no group ACOEF file",
         )
         return
-    for name in polars:
-        _write_merged_polar(ctx, name)
+    # These tables already carry their identifiers in the point block.
+    with stated_identifiers({}):
+        tables = [
+            (str(entry["rotor"]), *read_group_table(ctx.out / name))
+            for name, entry in ctx.written_names.items()
+            if name.startswith(f"{POLARS_DIR}/P{ctx.sim_id}-")
+            and name.endswith("-RCOEF.csv")
+            and "rotor" in entry
+        ]
+        for name in polars:
+            _write_merged_polar(ctx, name, tables)
 
 
-def _write_merged_polar(ctx: SimContext, name: str) -> None:
-    """Write the merged polar of the unsteady polar the manifest names ``name``."""
-    columns, rows = read_csv_table(ctx.out / name)
-    tables = [
-        RotorRows(str(entry["rotor"]), *read_csv_table(ctx.out / other), _runs_of(entry))
-        for other, entry in ctx.written_names.items()
-        if other.endswith(ROTOR_TABLE_SUFFIX) and "rotor" in entry
-    ]
+def _write_merged_polar(
+    ctx: SimContext, name: str, sources: Sequence[tuple[str, tuple[str, ...], list[dict[str, str]]]]
+) -> None:
+    """Match by POINT_ID within POL, even when a rotor omitted an earlier point."""
+    source = ctx.out / name
+    columns, rows = read_group_table(source)
+    tables = []
+    for alias, names, records in sources:
+        added = {column: f"{column}_{alias}" for column in names if column not in columns}
+        tables.append(
+            RotorRows(
+                alias,
+                tuple(added.values()),
+                [{target: row[key] for key, target in added.items()} for row in records],
+                [row["POINT_ID"] for row in records],
+            )
+        )
     row = ctx.matrix_row
     header, body, notes = merged_polar_rows(
         columns,
@@ -208,32 +211,19 @@ def _write_merged_polar(ctx: SimContext, name: str) -> None:
         ctx.pproc.products.rotate_columns,
         None if row is None else row.rotations,
     )
-    source = ctx.out / name
-    target = ctx.target(source.with_name(_merged_name(source)))
+    target = ctx.target(source.with_name(source.stem + MERGED_POLAR_SUFFIX))
     write_csv_table(target, header, body)
-    relative = target.relative_to(ctx.out).as_posix()
     ctx.add(
         target,
         {
+            **ctx.written_names[name],
             "kind": "merged_polar",
-            "runs": ctx.written_names[name].get("runs", []),
             "source": name,
             "rotors": [table.alias for table in tables],
         },
     )
     if notes:
-        _say(ctx, relative, "; ".join(dict.fromkeys(notes)))
-
-
-def _merged_name(source: Path) -> str:
-    """Return the merged polar's file name beside the unsteady polar ``source``."""
-    return source.name.removesuffix(_UNSTEADY_POLAR_SUFFIX) + MERGED_POLAR_SUFFIX
-
-
-def _runs_of(entry: Mapping[str, object]) -> list[str]:
-    """Return the runs a rotor table's manifest entry states, one per row in row order."""
-    runs = entry.get("runs")
-    return [str(run) for run in runs] if isinstance(runs, list) else []
+        _say(ctx, target.relative_to(ctx.out).as_posix(), "; ".join(dict.fromkeys(notes)))
 
 
 def _say(ctx: SimContext, key: str, text: str) -> None:

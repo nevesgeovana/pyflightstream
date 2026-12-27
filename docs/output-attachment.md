@@ -11,9 +11,12 @@ the declared sampling locations and does not claim to track material stations.
 Surface taps on FSI rows warn that their declared locations do not follow the
 deforming material.
 
+## Blade tips
+
 Mapped and direct coupled results also append `tip_deflection_m_blade_1` and
-`tip_twist_deg_blade_1` (and subsequent blade numbers) to ordinary polar and
-rotor tables. These describe the last recorded displacement, even when the
+`tip_twist_deg_blade_1` (and subsequent blade numbers) to each group's DIM and ACOEF files, including TOTAL and the rotor groups.
+The blade frame takes deflection positive along local +Y and twist positive nose up.
+Read the units and signs under `kinds.DIM` and `kinds.ACOEF` in `products.json`. These describe the last recorded displacement, even when the
 aerodynamic coefficients are window averages. A row without structural data
 gets `NA`; ambiguous row-to-run attribution is reported instead of guessed.
 

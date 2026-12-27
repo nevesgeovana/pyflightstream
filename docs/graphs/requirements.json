@@ -3702,7 +3702,7 @@
       "parent": "",
       "area": "DRED",
       "hid": "DRED-2",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3242",
@@ -3772,7 +3772,7 @@
       "parent": "",
       "area": "DRED",
       "hid": "DRED-19",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3772",
@@ -3807,7 +3807,7 @@
       "parent": "FR-3771",
       "area": "DRED",
       "hid": "DRED-19.5",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3777",
@@ -3835,7 +3835,7 @@
       "parent": "",
       "area": "DRED",
       "hid": "DRED-20",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3781",
@@ -3968,28 +3968,28 @@
       "parent": "FR-3780",
       "area": "DRED",
       "hid": "DRED-20.4",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3839",
       "parent": "FR-3780",
       "area": "DRED",
       "hid": "DRED-20.5",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3840",
       "parent": "FR-3241",
       "area": "DRED",
       "hid": "DRED-2.4",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3841",
       "parent": "FR-3094",
       "area": "DRED",
       "hid": "DRED-1.7",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3842",

@@ -684,15 +684,6 @@ def _entry(ctx: SimContext, gathered: _Gathered, *, instant: bool) -> dict[str, 
 
 def _say_keys_not_applied(ctx: SimContext) -> None:
     """Name and warn the [products] keys the polar files do not apply (yet)."""
-    if ctx.pproc.products.rotor_cn_slope:
-        # SAID, NEVER SILENT: the slope read the rotor table, which is retired.
-        reason = (
-            "the rotor normal-force slope is not written: it read the rotor table, which the "
-            "rotor groups' RCOEF files replace, and its reading of those files is not yet "
-            "defined"
-        )
-        ctx.skipped[f"{POLARS_DIR}/{ctx.sim_id}#rotor_cn_slope"] = reason
-        warn(reason, PyflightstreamWarning, stacklevel=2)
     if ctx.pproc.products.polar_axes is not None:
         # WARN AND SKIP: the key appended selected-axis columns to the 0.57.0 polar
         # table; the ACOEF files state every frame (W, S, B), and the key's reading
@@ -745,7 +736,7 @@ def family_polar_products(ctx: SimContext) -> None:
     )
     entry = _entry(ctx, gathered, instant=instant)
     if unsteady:
-        _equations(ctx, files, gathered.plotted)
+        _equations(ctx, files, gathered.plotted, rotors)
     files = [_with_the_farfield_cells(ctx, polar) for polar in files]
     rotor_groups = {group.name for group in groups if group.origin == "rotor"}
     # THE RUN BLOCK STATES THE IDENTIFIERS, after POINT, so the post's stamping of
@@ -761,6 +752,10 @@ def family_polar_products(ctx: SimContext) -> None:
             ctx.add(target, own)
             if polar.kind == "RCOEF" and polar.group in rotor_groups:
                 _say_eta_above_one(polar, own)
+                if ctx.pproc.products.rotor_cn_slope and polar.group is not None:
+                    from pyflightstream.post._cn_slope import rotor_cn_slope_product
+
+                    rotor_cn_slope_product(ctx, target, polar.group, own)
             if polar.group is not None and polar.kind == "ACOEF":
                 _derived_polars(ctx, target, polar, own, groups)
 
@@ -1028,15 +1023,19 @@ def _write(ctx: SimContext, polar: PolarFile) -> Path:
 
 
 def _equations(
-    ctx: SimContext, files: list[PolarFile], plotted: Sequence[Mapping[str, float]]
+    ctx: SimContext,
+    files: list[PolarFile],
+    plotted: Sequence[Mapping[str, float]],
+    rotors: Sequence[PolarRotor],
 ) -> None:
-    """Evaluate the pproc's ``[equations]`` into trailing columns of the TOTAL ACOEF file."""
+    """Evaluate equations together so dependencies can cross group files (FR-3840)."""
     from pyflightstream.post.equations import apply_equations
 
     equations = getattr(ctx.pproc, "equations", None)
     total = next((f for f in files if f.group == "TOTAL" and f.kind == "ACOEF"), None)
     if not equations or total is None or len(total.rows) != len(plotted):
         return
+    order = list(ctx.pproc.equation_order())
     rows = []
     for cells, values in zip(total.rows, plotted, strict=True):
         row: dict[str, object] = dict(values)
@@ -1048,7 +1047,7 @@ def _equations(
     where = f"{POLARS_DIR}/{total.name}"
     try:
         added, derived = apply_equations(
-            rows, equations, list(ctx.pproc.equation_order()), columns=columns, where=where,
+            rows, equations, order, columns=columns, where=where,
             notes=notes, resolved_columns=resolved,
         )  # fmt: skip
     except ProductError as refused:
@@ -1059,17 +1058,85 @@ def _equations(
         warn(f"{where}: " + "; ".join(notes), PyflightstreamWarning, stacklevel=2)
     if not added:
         return
+    owners = _plot_owners(ctx, rotors, set().union(*(values.keys() for values in plotted)))
+    targets: dict[str, dict[str, str]] = {}
+    reads: dict[str, set[str]] = {}
+    for name, column in zip(order, added, strict=True):
+        shafts = set()
+        for source in resolved[name].values():
+            shafts.update(reads.get(source, owners.get(source, set())))
+        reads[column] = shafts
+        destination = next(iter(shafts)) if len(shafts) == 1 else "TOTAL"
+        targets.setdefault(destination, {})[name] = column
+
+    for group, outputs in targets.items():
+        names = list(outputs.values())
+        kind = "ACOEF" if group == "TOTAL" else "RCOEF"
+        table = next((f for f in files if f.group == group and f.kind == kind), None)
+        if table is None:
+            ctx.skipped[f"{where}#equations:{group}"] = (
+                f"{', '.join(names)} require the missing {group} {kind} file"
+            )
+            continue
+        details = {key: resolved[key] for key in outputs}
+        _append_equations(ctx, files, table, names, total, derived, details)
+
+
+def _plot_owners(
+    ctx: SimContext, rotors: Sequence[PolarRotor], columns: set[str]
+) -> dict[str, set[str]]:
+    """Associate plotted components with the shafts their plot groups measure."""
+    from pyflightstream.post._rotor_plan import rotor_plot_source
+
+    owners: dict[str, set[str]] = {}
+    inventory = list(
+        dict.fromkeys(name for point in ctx.points if point.loads for name in point.loads.surfaces)
+    )
+    for rotor in rotors:
+        groups, _ = rotor_plot_source(
+            ctx.pproc,
+            rotor.alias,
+            rotor_families=rotor.members,
+            inventory=inventory,
+            aliases=ctx.aliases,
+        )
+        groups.extend(FAMILY_PLOT_GROUP.format(family=member) for member in rotor.members)
+        groups.append(rotor.alias)
+        for column in columns:
+            if any(column.endswith(f"_{group}") for group in groups) or any(
+                column.endswith(f"_{rotor.alias}_{frame}") for frame in ("SMRP", "RMRP", "MRP")
+            ):
+                owners.setdefault(column, set()).add(rotor.alias)
+    return owners
+
+
+def _append_equations(
+    ctx: SimContext,
+    files: list[PolarFile],
+    table: PolarFile,
+    added: list[str],
+    total: PolarFile,
+    derived: Sequence[Mapping[str, object]],
+    resolved: dict[str, dict[str, str]],
+) -> None:
+    """Write the destination's own points, retaining their source identities."""
+    by_point = {
+        cells[total.columns.index("POINT_ID")]: value
+        for cells, value in zip(total.rows, derived, strict=True)
+    }
+    point = table.columns.index("POINT_ID")
+    where = f"{POLARS_DIR}/{table.name}"
     # TRAILING VALUES, BEFORE MESH_FACES, which stays last for positional readers.
-    at = len(total.columns) - 1
+    at = len(table.columns) - 1
     rebuilt = replace(
-        total,
-        columns=(*total.columns[:at], *added, *total.columns[at:]),
+        table,
+        columns=(*table.columns[:at], *added, *table.columns[at:]),
         rows=[
-            (*cells[:at], *(value.get(name) for name in added), *cells[at:])
-            for cells, value in zip(total.rows, derived, strict=True)
+            (*cells[:at], *(by_point[cells[point]].get(name) for name in added), *cells[at:])
+            for cells in table.rows
         ],
     )
-    files[files.index(total)] = rebuilt
+    files[files.index(table)] = rebuilt
     ctx.written_names[f"{where}#equations"] = {"resolved_columns": resolved}
 
 

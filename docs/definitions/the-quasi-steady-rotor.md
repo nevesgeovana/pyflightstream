@@ -1,27 +1,25 @@
 ## The quasi-steady rotor
 
-A `qsteady_rotor` point is steady, and every product a steady point writes
-(the polar, the rotor table, the sections, the probes) is written for it as
-for any steady point: the instant of its own solve, which on a wheel is
-clocking 0, except that a wheel's sections hold every clocking and a wheel's
-row of the rotor table is the mean of its clockings (both below). The rotor table's speed, `RPM_<alias>`, is the row's, the speed
-the free stream turns at, read from the point's quasi-steady record
-(`<point>_qsteady.json`), as an unsteady rotor's is read from its plan. The same speed is
-the point's clock in every product that states one (`RPM_CLOCK`, `J_CLOCK`), and its super-file
-row states it as `RPM_<alias>` beside `DIAMETER_<alias>`. Where the row states `ADVANCE_RATIO`, the speed is n = V / (J D) with D the rotor block's own `diameter_m`, never the reference's top-level `rotor_diameter_m`. A
+A `qsteady_rotor` point writes the steady family and group files. Read the
+rotor's mean loads and coefficients in `polars/P<POL>-<alias>-RCOEF.csv`.
+The run block gives the shaft speed in `RPM<id>` and diameter in `D<id>`.
+The post reads the speed from the point's record (`<point>_qsteady.json`).
+The same speed determines `RPM_CLOCK` and `J_CLOCK` in the clocking files.
+
+Where the row states `ADVANCE_RATIO`, the speed is n = V / (J D) with D the rotor block's own `diameter_m`, never the reference's top-level `rotor_diameter_m`. A
 sector's table is its one solve's export as it stands, with no factor for
 the periodic copies (the export carries the whole rotor where the row enables
 symmetry loads and the sector alone where it does not).
 
-**The rotor table of a wheel is the mean of its clockings**. The rotor's force and its moment about
+**The rotor group row of a wheel uses the mean over its clockings**. The rotor's force and its moment about
 the hub are averaged over the `k` clockings, each clocking's own loads export
 as the point's record names it: every surface's six components, each taken
 from its export's reference velocity to the point's, averaged over the
 clockings by the same average the average table takes, and then the rotor's
 statics as for any steady point. Because the sum over the rotor's surfaces
 and the transfer of the moment to the hub are linear, that is the mean of the
-rotor's force and moment, and `CT`, `CQ`, `CP`, `ETA`, `ETAW`, `CN`, `CS`,
-`CMN` and `CMS` are then computed from those mean loads:
+rotor's force and moment, and `CT`, `CQ`, `CP`, `ETA`, `ETAW`, `CFZ`, `CFY`,
+`CMZ` and `CMY` are then computed from those mean loads:
 
 ```text
 F_mean = (1/k) sum_i F_i M_hub,mean = (1/k) sum_i M_hub,i
@@ -228,10 +226,12 @@ point under `skipped` as `runs/<run>#qsteady_validity`. The file lies outside
 the products folder, in the datapoint folder. `products.json` names each point's file under the clockings and average
 tables' entries (`validity_files`, relative to the products folder).
 
-The steady polar table and the rotor table of a quasi-steady point do not
-carry the validity columns: their columns are a fixed contract a reader's
-scripts index, and no line precedes a CSV header, so a reader of those two
-finds the point's values in its super-file row and in its validity file.
+A quasi-steady point writes `FAM-DIM-P<POL>.csv`, `FAM-ACOEF-P<POL>.csv` and
+`FAM-RCOEF-P<POL>.csv` in `polars/`, plus the group files. A wheel uses the mean
+over clockings. Read its rotor coefficients in `P<POL>-<alias>-RCOEF.csv` and its
+speed in `RPM<id>`. The post warns about an earlier `P<POL>-<alias>_rotor.csv`
+and leaves it in place. The clocking and average tables keep their own names.
+Read the validity columns in the validity file.
 
 **A point whose quasi-steady record cannot be read** (missing, not JSON, of a
 schema other than the one the package writes, or holding a key it does not
