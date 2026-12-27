@@ -70,7 +70,17 @@ def with_coupling(
     count = str(calls) if calls is not None else "unknown"
     reading = str(residual) if residual is not None else "unknown"
     target = str(threshold) if threshold is not None else "not specified"
-    note = f"coupling calls {count} of {limit}, coupling residual {reading}, threshold {target}"
+    status = assessment.status
+    # FR-3912. Only the last structural call at the cap can overturn flow convergence.
+    comparison = ","
+    if calls == limit and residual is not None and threshold is not None and residual > threshold:
+        comparison = " above"
+        if status is RunStatus.CONVERGED:
+            status = RunStatus.COMPLETED_MAX_ITER
+    note = (
+        f"coupling calls {count} of {limit}, coupling residual {reading}"
+        f"{comparison} threshold {target}"
+    )
     if assessment.residual_note:
         note = f"{assessment.residual_note}; {note}"
-    return replace(assessment, residual_note=note)
+    return replace(assessment, status=status, residual_note=note)

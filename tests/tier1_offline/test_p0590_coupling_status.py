@@ -74,3 +74,25 @@ def test_p0590_coupling_failed(tmp_path):
     result = _assess(tmp_path, case, _calls(30), flow=_log(ends_at=312, final_velocity="NaN"))
     assert result.status is RunStatus.FAILED_DIVERGED
     assert result.residual_note is None and not result.warnings
+
+
+@pytest.mark.requirement("FR-3912")
+@pytest.mark.parametrize(("make", "limit"), [(steady_wing_case, 50), (wing, 30)])
+def test_p0590_coupling_limit(tmp_path, make, limit):
+    result = _assess(tmp_path, _threshold(make(tmp_path), 0.001), _calls(limit))
+    assert result.status is RunStatus.COMPLETED_MAX_ITER, result.error
+    assert "0.0031398" in result.residual_note and "0.001" in result.residual_note
+    assert "above" in result.residual_note and not result.warnings
+
+
+@pytest.mark.parametrize("boundary", ["", RESTART_MARKER + "\n"])
+def test_p0590_coupling_last_run(tmp_path, boundary):
+    result = _assess(tmp_path, _threshold(wing(tmp_path), 0.001), _calls(30) + boundary + _calls(2))
+    assert result.status is RunStatus.CONVERGED
+    assert "2 of 30" in (result.residual_note or "") and not result.warnings
+
+
+def test_p0590_coupling_at_threshold(tmp_path):
+    result = _assess(tmp_path, _threshold(wing(tmp_path), 0.0031398), _calls(30))
+    assert result.status is RunStatus.CONVERGED and not result.warnings
+    assert "30 of 30" in (result.residual_note or "")
