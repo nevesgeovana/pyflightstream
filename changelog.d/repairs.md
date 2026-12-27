@@ -4,3 +4,4 @@
 - `[names]` applies to plotted quantities in reduction tables. Plot histories and family and group polars keep their catalogue names.
 - When a run matrix has a `MESH_ROUTE` column, the reader explains how to move each value into `VAR_NAMES_VALUES` and remove the column.
 - Grouped runs now cite the requirements and offline log fixtures for the action and restart rules.
+- The run block now gives the `J_CLOCK` input rules, reference diameter and worked example together.
