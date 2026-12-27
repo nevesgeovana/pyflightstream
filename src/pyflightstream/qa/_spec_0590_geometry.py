@@ -398,3 +398,103 @@ _spec(
     assert_effect=fsm_changed(strict=False),
     effect_note="the saved state changes after the surface normals are inverted",
 )
+
+_wrapper_wing = _import_wing("PYFS_WRAP")
+_local_control = _seq(_wrapper_wing, _emit("WRAPPER_CREATE_LOCAL_CONTROL"))
+_volume_control = _emit(
+    "WRAPPER_NEW_VOLUME_CONTROL", 1, -1.0, -1.0, -1.0, 2.0, 2.0, 2.0, 0.2371, "PYFS_VOLUME"
+)
+_spec(
+    command="WRAPPER_CREATE_LOCAL_CONTROL",
+    prelude=_wrapper_wing,
+    build_target=_emit("WRAPPER_CREATE_LOCAL_CONTROL"),
+    epilogue=_seq(_emit("WRAPPER_EDIT_LOCAL_CONTROL", 1, 1, [1], 0.2371), _save("state_after.fsm")),
+    save_state=True,
+    assert_effect=fsm_gained("0.2371", strict=False),
+    effect_note="the created control can be configured with the distinctive target size",
+    timeout_s=30.0,
+)
+for _command, _prelude, _target, _effect, _note in (
+    (
+        "WRAPPER_DELETE_ALL_LOCAL_CONTROLS",
+        _local_control,
+        _emit("WRAPPER_DELETE_ALL_LOCAL_CONTROLS"),
+        fsm_changed(strict=False),
+        "the saved state changes when the local controls are deleted",
+    ),
+    (
+        "WRAPPER_DELETE_ALL_VOLUME_CONTROLS",
+        _seq(_wrapper_wing, _volume_control),
+        _emit("WRAPPER_DELETE_ALL_VOLUME_CONTROLS"),
+        fsm_changed(strict=False),
+        "the saved state changes when the volume controls are deleted",
+    ),
+    (
+        "WRAPPER_NEW_VOLUME_CONTROL",
+        _wrapper_wing,
+        _volume_control,
+        fsm_gained("PYFS_VOLUME", strict=False),
+        "the saved state gains the volume control name",
+    ),
+    (
+        "WRAPPER_EDIT_LOCAL_CONTROL",
+        _seq(_local_control, _emit("WRAPPER_EDIT_LOCAL_CONTROL", 1, 1, [1], 0.4)),
+        _emit("WRAPPER_EDIT_LOCAL_CONTROL", 1, 1, [1], 0.2371),
+        fsm_gained("0.2371", strict=False),
+        "the saved state gains the local target size",
+    ),
+    (
+        "WRAPPER_SET_ANISOTROPY",
+        _seq(_wrapper_wing, _emit("WRAPPER_SET_ANISOTROPY", 1.0, 1.0, 1.0)),
+        _emit("WRAPPER_SET_ANISOTROPY", 2.371, 1.0, 1.0),
+        fsm_gained("2.371", strict=False),
+        "the saved state gains the anisotropy ratio",
+    ),
+    (
+        "WRAPPER_SET_GLOBAL_SIZE",
+        _seq(_wrapper_wing, _emit("WRAPPER_SET_GLOBAL_SIZE", 0.4)),
+        _emit("WRAPPER_SET_GLOBAL_SIZE", 0.2371),
+        fsm_gained("0.2371", strict=False),
+        "the saved state gains the global target size",
+    ),
+    (
+        "WRAPPER_SET_INPUT",
+        _seq(_wrapper_wing, _add_control_wing, _emit("WRAPPER_SET_INPUT", 1, [1])),
+        _emit("WRAPPER_SET_INPUT", 1, [2]),
+        fsm_changed(strict=False),
+        "the saved state changes when the input binding changes",
+    ),
+):
+    _spec(
+        command=_command,
+        prelude=_prelude,
+        build_target=_target,
+        save_state=True,
+        assert_effect=_effect,
+        effect_note=_note,
+        timeout_s=30.0,
+    )
+
+
+def _wrapper_faces_changed(artifacts: ProbeArtifacts) -> bool | None:
+    before = _obj(artifacts.workdir / "reference.obj")
+    after = _obj(artifacts.workdir / "wrapped.obj")
+    if before is None or after is None:
+        return None
+    return before[1] != after[1]
+
+
+_spec(
+    command="WRAPPER_EXECUTE",
+    prelude=_seq(
+        _wrapper_wing,
+        _emit("WRAPPER_SET_INPUT", 1, [1]),
+        _emit("WRAPPER_SET_GLOBAL_SIZE", 0.2371),
+        _export(1, "reference.obj"),
+    ),
+    build_target=_emit("WRAPPER_EXECUTE"),
+    epilogue=_export(1, "wrapped.obj"),
+    assert_effect=_wrapper_faces_changed,
+    effect_note="the wrap changes the exported mesh face count",
+    timeout_s=30.0,
+)

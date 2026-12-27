@@ -6,3 +6,4 @@
 - Add CAD import and conversion boundary probes.
 - Add projection, median and annular section probes.
 - Add probes for mesh surface transformations.
+- Add probes for mesh wrapper settings, controls and execution.

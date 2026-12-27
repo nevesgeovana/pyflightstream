@@ -56,6 +56,15 @@ def test_p0590_geometry_catalog_completeness():
         "SURFACE_MIRROR",
         "SURFACE_SCALE",
         "TRANSLATE_SURFACE_IN_FRAME",
+        "WRAPPER_DELETE_ALL_LOCAL_CONTROLS",
+        "WRAPPER_CREATE_LOCAL_CONTROL",
+        "WRAPPER_DELETE_ALL_VOLUME_CONTROLS",
+        "WRAPPER_NEW_VOLUME_CONTROL",
+        "WRAPPER_EDIT_LOCAL_CONTROL",
+        "WRAPPER_SET_ANISOTROPY",
+        "WRAPPER_SET_GLOBAL_SIZE",
+        "WRAPPER_SET_INPUT",
+        "WRAPPER_EXECUTE",
         "DELETE_COORDINATE_SYSTEM",
         "DUPLICATE_COORDINATE_SYSTEM",
         "MIRROR_COORDINATE_SYSTEM",
@@ -81,6 +90,54 @@ def test_p0590_geometry_catalog_completeness():
         "CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS",
     }
     assert commands <= PROBE_SPECS.keys()
+
+
+@pytest.mark.parametrize(
+    ("command", "after"),
+    [
+        ("WRAPPER_CREATE_LOCAL_CONTROL", "0.2371"),
+        ("WRAPPER_DELETE_ALL_LOCAL_CONTROLS", "deleted local"),
+        ("WRAPPER_DELETE_ALL_VOLUME_CONTROLS", "deleted volume"),
+        ("WRAPPER_NEW_VOLUME_CONTROL", "PYFS_VOLUME"),
+        ("WRAPPER_EDIT_LOCAL_CONTROL", "0.2371"),
+        ("WRAPPER_SET_ANISOTROPY", "2.371"),
+        ("WRAPPER_SET_GLOBAL_SIZE", "0.2371"),
+        ("WRAPPER_SET_INPUT", "input changed"),
+        ("WRAPPER_EXECUTE", "wrapped"),
+    ],
+)
+def test_p0590_wrapper_probe(tmp_path, command, after):
+    assert command in PROBE_SPECS
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_BEGIN_{command}" in line)
+    end = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_END_{command}" in line)
+    assert (
+        sum(line == command or line.startswith(command + " ") for line in lines[begin + 1 : end])
+        == 1
+    )
+    (tmp_path / "state_before.fsm").write_text("original state\n", encoding="utf-8")
+    target = tmp_path / "state_after.fsm"
+    target.write_text("original state\n", encoding="utf-8")
+    before_mesh = "v 1 0 0\nf 1 1 1\n"
+    (tmp_path / "reference.obj").write_text(before_mesh, encoding="utf-8")
+    mesh = tmp_path / "wrapped.obj"
+    mesh.write_text(before_mesh, encoding="utf-8")
+    artifacts = ProbeArtifacts(
+        workdir=tmp_path,
+        log_before="",
+        log_after="",
+        begin_marker="B",
+        end_marker="E",
+        execution=ExecutionResult(
+            return_code=0, wall_time_s=0.0, timed_out=False, log_text=None, stdout="", stderr=""
+        ),
+    )
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts) is False
+    target.write_text(after + "\n", encoding="utf-8")
+    mesh.write_text(before_mesh + "f 1 1 1\n", encoding="utf-8")
+    assert spec.assert_effect(artifacts) is True
 
 
 @pytest.mark.parametrize(
