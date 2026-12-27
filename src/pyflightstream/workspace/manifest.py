@@ -650,6 +650,9 @@ class RunRecord(BaseModel):
     continues: str | None = None
     #: FR-96: the RESTART request a continuation answered, form and value.
     restart: dict[str, Any] | None = None
+    #: Structural evidence at the end of a coupled run, absent in older manifests.
+    fsi_step: int | None = Field(default=None, ge=0)
+    fsi_state_sha256: str | None = None
     #: FR-98: the wall clock the ROW stated, in seconds, and the margin the
     #: SETUP stated, on a run that registered the watchdog. Both are written
     #: because neither can be recovered afterwards: the row may have been
@@ -820,7 +823,7 @@ class RunRecord(BaseModel):
         """
         keys = (
             "inventory mesh_import mesh_frame wake_edge_sets rotor_mach clocking_verdicts"
-            " marked restart discarded_by"
+            " marked restart discarded_by fsi_step fsi_state_sha256"
             " iterations_requested skipped_names settings_sources farfield_layout"
             " probe_field_layout surface_probe_layout frame_motions custom_field_coverage"
             " freestream_units step_wall_timestamps_s step_wall_times_s"

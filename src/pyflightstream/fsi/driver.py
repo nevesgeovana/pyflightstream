@@ -64,6 +64,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import shutil
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -119,8 +120,10 @@ __all__ = [
     "STATE_FILE",
     "StepResult",
     "VERDICT_FILE",
+    "alignment_plan",
     "coupling_step",
     "relax_displacements",
+    "resume_structure",
     "revolutions_per_step",
 ]
 
@@ -1582,6 +1585,162 @@ def _refuse_direct_morphing_off_its_route(
         "to the structural node rows while the solver reads one row per vertex it lists. "
         f"Remove {FROZEN_FILE} to couple, or leave morphing out of config.json to replay"
     )
+
+
+def alignment_plan(folder: Path, cfg: FsiConfig, step: int) -> dict[str, Any]:
+    """Choose how to reach the saved solver step without writing files.
+
+    Parameters
+    ----------
+    folder : Path
+        Point folder of the earlier run.
+    cfg : FsiConfig
+        Effective rotor configuration of the continuation.
+    step : int
+        Absolute solver step from the run record.
+
+    Returns
+    -------
+    dict
+        Both steps, state digest, action, clock and any gaps in the history.
+
+    Raises
+    ------
+    FsiInputError
+        The structural configuration or convergence log is incompatible.
+    """
+    path = folder / STATE_FILE
+    state = load_state(path)
+    identity = config_sha256(cfg)
+    if state.config_sha256 != identity:
+        raise FsiInputError(
+            f"The state was made with configuration {state.config_sha256} and the row "
+            f"states {identity}. Restore the FSI input that the run used."
+        )
+    check_state_matches_config(
+        state, blade_count=cfg.blade_count, station_count=len(cfg.blade.station_radii_m)
+    )
+    log = folder / LOG_FILE
+    _refuse_a_log_this_run_cannot_append_to(log, path)
+    last = 0
+    turns_per_step = None
+    if log.is_file():
+        with log.open(encoding="utf-8") as rows:
+            for row in rows:
+                if row[0].isdigit():
+                    fields = row.split(",", 4)
+                    last = int(fields[1])
+                    if last:
+                        turns_per_step = float(fields[3]) / last
+    n = state.step_count
+    notices = []
+    if last < n:
+        notices.append(f"The log lacks the row of call {n}. The structural history has a gap.")
+    action = "keep"
+    if n > step:
+        action = "trim"
+    if n < step:
+        action = "advance"
+        loads = folder / LOADS_FILE
+        if n == step - 1 and loads.is_file():
+            try:
+                report = parse_sectional_loads(loads.read_text(encoding="utf-8"))
+            except ValueError:
+                pass  # A partial export cannot supply the missing call.
+            else:
+                if report.current_iteration == step and (
+                    state.last_solver_iteration is None
+                    or report.current_iteration > state.last_solver_iteration
+                ):
+                    action = "replay"
+        if action == "advance":
+            notices.append(
+                f"No structural call for steps {n + 1} to {step}. The log has a gap. "
+                "An averaging window in phase 2 or 3 crossing the gap holds fewer samples."
+            )
+    return {
+        "structural_step": n,
+        "turns_per_step": turns_per_step,
+        "solver_step": step,
+        "action": action,
+        "source_sha256": file_sha256(path),
+        "warnings": notices,
+    }
+
+
+def _move_counters_to_solver(
+    state: FsiState, cfg: FsiConfig, step: int, turns_per_step: float | None
+) -> None:
+    """Retain the relaxation field but discard samples beyond the saved azimuth."""
+    state.call_count = state.step_count = step
+    state.last_solver_iteration = step
+    state.load_history = [sample for sample in state.load_history if sample.step <= step]
+    state.recorded_twist = [twist for twist in state.recorded_twist if twist.step <= step]
+    if state.phase4_start_step is not None and state.phase4_start_step > step + 1:
+        state.phase4_start_step = None
+        state.phase = 3
+    if cfg.time_increment_s is not None:
+        turns_per_step = revolutions_per_step(cfg.omega_rad_per_s, cfg.time_increment_s)
+    if turns_per_step is not None:
+        turns = step * turns_per_step
+        state.revolution_history = [
+            row for row in state.revolution_history if row.revolution <= math.floor(turns + 1e-9)
+        ]
+        state.phase = _schedule_phase(cfg, state, turns)
+
+
+def resume_structure(archive: Path, work: Path, plan: dict[str, Any]) -> None:
+    """Stage structural history before launch, replaying at most one real export.
+
+    Parameters
+    ----------
+    archive : Path
+        Archived point folder with the original history and solver exports.
+    work : Path
+        New point folder with the regenerated inputs.
+    plan : dict
+        Solver step and structural action returned by alignment_plan.
+
+    Raises
+    ------
+    FsiInputError
+        The archive changed after planning or the callback refused its inputs.
+    """
+    cfg = load_config(work / CONFIG_FILE)
+    step = plan["solver_step"]
+    verified = alignment_plan(archive, cfg, step)
+    if any(plan.get(key) != value for key, value in verified.items() if key != "warnings"):
+        raise FsiInputError("Archived structural inputs changed. Restore the stopped run.")
+    state = load_state(archive / STATE_FILE)
+    log = archive / LOG_FILE
+    if log.exists() and state.step_count <= step:
+        shutil.copyfile(log, work / LOG_FILE)
+    elif log.exists():
+        with (
+            log.open(encoding="utf-8", newline="") as rows,
+            _textio.atomic_text(work / LOG_FILE) as out,
+        ):
+            for row in rows:
+                if not row[0].isdigit() or int(row.split(",", 2)[1]) <= min(step, state.step_count):
+                    out.write(row)
+    if plan["action"] in {"advance", "trim"}:
+        _move_counters_to_solver(state, cfg, step, plan["turns_per_step"])
+    if plan["action"] == "keep":
+        shutil.copyfile(archive / STATE_FILE, work / STATE_FILE)
+    else:
+        write_state_atomic(state, work / STATE_FILE)
+    if plan["action"] == "replay":
+        transient = [LOADS_FILE, DISPLACEMENT_FILE]
+        if cfg.morphing in DIRECT_NODE_TYPES:
+            transient.append(_direct_morphing.AERO_NODES_FILE)
+        try:
+            for name in transient:
+                if name != DISPLACEMENT_FILE:
+                    shutil.copyfile(archive / name, work / name)
+            coupling_step(work)
+        finally:
+            for name in transient:
+                (work / name).unlink(missing_ok=True)
 
 
 def coupling_step(run_dir: str | Path) -> StepResult:

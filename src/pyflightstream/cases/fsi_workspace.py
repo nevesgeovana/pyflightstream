@@ -99,6 +99,8 @@ __all__ = [
     "patch_structural_node_frame",
     "quasi_steady_fsi_config",
     "refuse_lines_after_steady_analysis",
+    "reopen_coupling",
+    "saved_callback_command",
     "steady_aeroelastic_finished",
     "structural_node_layout",
     "validate_workspace_fsi",
@@ -1071,6 +1073,94 @@ def _check_output_attachment(case: SimCase) -> None:
         )
 
 
+_MEASURED_CONTINUATIONS: frozenset[tuple[str, str]] = frozenset()
+
+
+def _check_continuation_route(build: str, route: str, *, licensed_probe: bool = False) -> None:
+    """Reserve the unmeasured route for the licensed comparison harness."""
+    if not licensed_probe and (build, route) not in _MEASURED_CONTINUATIONS:
+        raise CampaignConfigError(
+            f"Coupled continuation is not measured on {build} with {route}. "
+            "Use a measured pair or remove RESTART and run from the start."
+        )
+
+
+def saved_callback_command(case: SimCase, saved: str) -> str:
+    """Check the inherited mapping before opening a saved rotor simulation.
+
+    Parameters
+    ----------
+    case : SimCase
+        Rotor row with its structural configuration.
+    saved : str
+        Path of the simulation collected at the end of the previous march.
+
+    Returns
+    -------
+    str
+        Structural command stored by the stopped solver.
+
+    Raises
+    ------
+    CampaignConfigError
+        The coupling is inactive, the mapping or units differ, or the step
+        counter names an absent interpreter.
+    """
+    from pyflightstream._fsm import saved_coupling, saved_length_unit, saved_solver_actions
+
+    from ._unsteady_actions import UNSTEADY_COUNTER_ACTION
+
+    assert case.fsi is not None
+    block = saved_coupling(saved)
+    if not block or not block.enabled or not block.mapped:
+        raise CampaignConfigError(
+            "The saved simulation holds no active coupling. Run from the start."
+        )
+    if block.route != case.fsi.morphing:
+        raise CampaignConfigError(
+            f"The saved simulation uses {block.route} and the row uses {case.fsi.morphing}. "
+            "Restore the original morphing route or run from the start."
+        )
+    if saved_length_unit(saved) != "METER":
+        raise CampaignConfigError("FSI requires METER. Restore the original saved simulation.")
+    for name, command, kind in saved_solver_actions(saved) or ():
+        if name == UNSTEADY_COUNTER_ACTION and kind == "COMMAND_LINE":
+            command = command.strip()
+            if not command:
+                raise CampaignConfigError("Restore the saved step counter command.")
+            executable = Path(
+                command.split('"', 2)[1] if command.startswith('"') else command.split()[0]
+            )
+            if executable.is_absolute() and not executable.is_file():
+                raise CampaignConfigError(
+                    f"The saved step counter needs {executable}. Restore that interpreter "
+                    "or remove RESTART and run from the start."
+                )
+    return block.command
+
+
+def reopen_coupling(case: SimCase, script: Script, saved: str, interpreter: str) -> None:
+    """Inherit the saved mapping and change only a stale callback command.
+
+    Parameters
+    ----------
+    case : SimCase
+        Rotor row with its structural configuration.
+    script : Script
+        Script that just reopened the simulation with solver state enabled.
+    saved : str
+        Path of the simulation just opened.
+    interpreter : str
+        Executable path for the structural program on this machine.
+    """
+    assert case.fsi is not None
+    _check_continuation_route(script.version.canonical, case.fsi.morphing)
+    original = saved_callback_command(case, saved)
+    command = f'"{interpreter}" "{CALLBACK_FILE}"'
+    if original != command:
+        script.emit("SET_AEROELASTIC_STRUCTURAL_EXECUTION_COMMAND", command)
+
+
 def validate_workspace_fsi(
     case: SimCase,
     script: Script,
@@ -1097,7 +1187,8 @@ def validate_workspace_fsi(
     Raises
     ------
     CampaignConfigError
-        If the workflow is refused for FSI, the point is a continuation, the script carries raw
+        If the workflow is refused for FSI, the continuation lacks a measured
+        build and morphing route, the script carries raw
         commands or custom flags, the mesh is not freshly imported (a saved simulation couples
         on ``unsteady_rotor``, FR-3408), the sections include symmetry copies, the blades rely on
         symmetry copies off ``unsteady_rotor`` and ``qsteady_rotor`` (an ``unsteady_rotor`` row
@@ -1109,11 +1200,13 @@ def validate_workspace_fsi(
     _check_output_attachment(case)
     _refuse_the_workflow(case, workflow, script.version)
     _refuse_a_wing_mismatch(case, workflow)
-    if continuation:
+    if continuation and workflow != "unsteady_rotor":
         raise CampaignConfigError(
-            "FSI continuation requires proved compatible structural state and section order; "
-            "automatic recovery is not yet supported."
+            "Fixed-wing and quasi-steady FSI continuation requires proved compatible "
+            "structural state and section order. Remove RESTART and run from the start."
         )
+    if continuation:
+        _check_continuation_route(script.version.canonical, case.fsi.morphing)
     if workflow == "unsteady_rotor" and case.fsi.omega_rad_per_s <= 0:
         raise CampaignConfigError(
             "Workspace FSI requires positive omega; zero-speed coupling is unsupported."

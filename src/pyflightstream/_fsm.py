@@ -48,7 +48,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import TextIO
+from typing import NamedTuple, TextIO
 
 from pyflightstream._errors import PyflightstreamError
 
@@ -70,6 +70,7 @@ __all__ = [
     "saved_termination_count",
     "saved_trailing_edge_groups",
     "saved_solver_actions",
+    "saved_coupling",
     "saved_length_unit",
     "saved_mesh_coordinate_unit",
     "saved_surface_section_count",
@@ -212,6 +213,36 @@ _METRE_HEAD = (1.0, "5")
 #: Reused RPT-070 evidence, not a new measurement. Report SHA-256:
 #: 15397a2cc44faa2422c44cbce0b1fb572b29148f21ec13d72043c3a77f528bfd.
 _MEASURED_LENGTH_HEADS = {_METRE_HEAD: "METER", (0.001, "2"): "MILLIMETER"}
+
+
+class _Coupling(NamedTuple):
+    enabled: bool
+    mapped: int
+    route: str
+    command: str
+
+
+def saved_coupling(path: str | Path) -> _Coupling | None:
+    """Read the callback, mapped vertex count and morphing route before a coupled OPEN."""
+    lines = _block(path, "AEROELASTIC")
+    if lines is None:
+        return None
+    try:
+        if len(lines) < 8 or lines[-3].strip() not in {"T", "F"}:
+            raise ValueError
+        _, mapped, _, iterations, _ = map(int, lines[0].split(","))
+        _, mode, kind, nodes, _ = map(int, lines[4].split(","))
+        route = {(0, 0): "mapped", (2, 1): "direct", (2, 2): "direct_deflected"}[mode, kind]
+        if iterations != 1 or mapped < 0 or (nodes > 0) != (route == "mapped"):
+            raise ValueError
+        if lines[2].strip() != "." or lines[-2].strip() != "fsi_post.txt" or not lines[3].strip():
+            raise ValueError
+    except (ValueError, KeyError) as error:
+        raise MeshReadError(
+            f"{Path(path).name}: missing or incompatible AEROELASTIC settings. "
+            "Restore the original simulation or run from the start."
+        ) from error
+    return _Coupling(lines[-3].strip() == "T", mapped, route, lines[3].strip())
 
 
 def saved_length_unit(path: str | Path) -> str | None:

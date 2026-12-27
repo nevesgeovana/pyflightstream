@@ -175,6 +175,22 @@ def _build_continuation(
     # initialisation flag is not the row's to choose: a continuation that
     # did not load the stored state would not be one.
     script.emit("OPEN", saved, "ENABLE")
+    if case.fsi is not None:
+        import sys
+
+        from pyflightstream._fsm import saved_length_unit
+        from pyflightstream.cases import CampaignConfigError
+
+        from .._unsteady_actions import action_interpreter
+        from ..fsi_workspace import reopen_coupling
+
+        unit = saved_length_unit(saved)
+        if unit != "METER":
+            raise CampaignConfigError(
+                "FSI continuation needs a saved length unit in METER. Restore the original file."
+            )
+        script.record_opened_length_unit(unit)
+        reopen_coupling(case, script, saved, action_interpreter(sys.executable))
     # THE TIME STEP IS THE ROW'S OWN AND IS UNCHANGED. It is the SAME row:
     # only the count of steps still owed differs, and a continuation that
     # marched the remainder at a different step would change the character

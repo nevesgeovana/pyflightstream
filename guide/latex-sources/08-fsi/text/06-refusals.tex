@@ -27,8 +27,9 @@ is a \code{qsteady\_rotor} wheel & several clockings averaged are not the state
 names a wing input on a rotor workflow, or a blade input on \code{steady} or
   \code{unsteady} & a fixed wing (\code{[config.wing]}) couples on
   \code{steady} and \code{unsteady}; a blade on the rotor route \\
-continues a stopped run & the structural state and the section order of a
-  continuation are not proved \\
+continues a coupled run & the build and morphing route need a measured
+  rotor continuation. No pair has passed yet. Fixed wings and external
+  structural programs require a fresh run. Remove \code{RESTART} \\
 \bottomrule
 \end{tabularx}}
 \fsisource{\code{cases/fsi\_workspace.py}, \code{validate\_workspace\_fsi},

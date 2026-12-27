@@ -1146,6 +1146,15 @@ def _resolve_campaign_continuation(state: _CampaignState) -> bool:
         }
         state.run_id = _unused_continuation_run_id(state.run_id, stamp, state.recorded)
         state.continues = str(state.continuation["continues"])
+        alignment = state.continuation.get("structure")
+        if isinstance(alignment, dict):
+            state.continuation["saved"] = str(source.resolve())
+            alignment["source"] = (source.parent / "state.json").resolve().as_posix()
+            _say(
+                f"  -> structure at step {alignment['structural_step']}, "
+                f"solver at {alignment['solver_step']}: {alignment['action']}",
+                quiet=state.quiet,
+            )
         _say(
             f"  -> continuing {state.continuation['continues']} for "
             f"{state.continuation['iterations']} more step(s)",
@@ -1208,9 +1217,22 @@ def _execute_campaign_point(state: _CampaignState) -> None:
     # point refused before the solver started replaced nothing.
     if (
         state.archived is not None
-        and record.status == RunStatus.FAILED_SCRIPT
+        and (
+            record.status == RunStatus.FAILED_SCRIPT
+            or (
+                state.continuation
+                and state.continuation.get("structure")
+                and not progress.solver_started
+            )
+        )
         and record.executor is None
     ):
+        if state.continuation and "structure" in state.continuation:
+            from pyflightstream.fsi.driver import LOG_FILE, STATE_FILE
+
+            folder = state.archived.parent.parent
+            for name in (STATE_FILE, LOG_FILE):
+                (folder / name).unlink(missing_ok=True)
         _restore_archived_outputs(state.archived)
     # And as it ENDS, with the status, so the two lines bracket the
     # wait and a reader can see which point a warning between them

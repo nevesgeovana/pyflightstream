@@ -984,6 +984,21 @@ def _run_point_solver(job: _PointJob) -> RunRecord | None:
     bind_submission_values(job.executor, job.case, job.point_case)
     # F-612: a write that fails here fails BEFORE the solver is launched.
     start_the_wall_clock(job)
+    plan = (job.recovered_continuation or {}).get("structure")
+    if isinstance(plan, dict) and job.recovered_continuation is not None:
+        from pyflightstream.fsi import driver
+
+        archive = Path(str(job.recovered_continuation["saved"])).parent
+        try:
+            driver.resume_structure(archive, job.work_dir, plan)
+        except (OSError, ValueError, RuntimeError) as exc:
+            for name in (driver.STATE_FILE, driver.LOG_FILE):
+                (job.work_dir / name).unlink(missing_ok=True)
+            return RunRecord(
+                **job.base,
+                status=RunStatus.FAILED_SCRIPT,
+                error=f"Cannot align the structure: {exc}. Restore the stopped run's files.",
+            )
     if job.progress is not None:
         job.progress.solver_started = True
     try:
@@ -1162,6 +1177,28 @@ def _collect_point_outputs(job: _PointJob) -> RunRecord | None:
     return None
 
 
+def _structural_record(work_dir: Path) -> dict[str, Any]:
+    """Identify the final callback state without adding it to the solver outputs."""
+    from pyflightstream.fsi.state import load_state
+
+    path = work_dir / "state.json"
+    try:
+        return {"fsi_step": load_state(path).step_count, "fsi_state_sha256": file_sha256(path)}
+    except (OSError, ValueError):
+        return {}
+
+
+def _missing_structural_calls(expected: int, actual: int | None) -> str | None:
+    """Name a solver advance that the structural callbacks did not complete."""
+    if actual is not None and actual >= expected:
+        return None
+    missing = "unknown" if actual is None else str(expected - actual)
+    return (
+        f"FSI reached structural step {actual} at solver step {expected} "
+        f"({missing} missing calls). Check the callback log and run from the start."
+    )
+
+
 def _assess_point_record(job: _PointJob) -> RunRecord:
     """Assess point record."""
     assessment = job.assess(job.point_case, job.result, job.sim_dir)
@@ -1194,6 +1231,8 @@ def _assess_point_record(job: _PointJob) -> RunRecord:
     )
     log_text = _run_log_text(job.sim_dir, job.collected, named_log, job.result) or (printed or None)
     error = assessment.error
+    if job.case.fsi is not None:
+        job.base.update(_structural_record(job.work_dir))
     # G06. A run whose log says the solver could not use its actuator disc's
     # profile file went on to the end with a loading that is not the file's, and
     # its outputs look like any other run's; the line is the one statement of it.
@@ -1223,6 +1262,26 @@ def _assess_point_record(job: _PointJob) -> RunRecord:
         warnings.warn(
             f"{point_name(job.case, job.point)}: {line}", PyflightstreamWarning, stacklevel=2
         )
+    structure = (job.recovered_continuation or {}).get("structure")
+    if isinstance(structure, dict):
+        job.post_warnings.extend(structure["warnings"])
+        local_steps = (job.base.get("stopped_at") or {}).get("step")
+        if local_steps is None:
+            local_steps = job.base.get("action_count")
+        if local_steps is None and status in {
+            RunStatus.CONVERGED,
+            RunStatus.COMPLETED_MAX_ITER,
+            RunStatus.MAX_ITER_REACHED,
+        }:
+            local_steps = (job.base.get("export_window") or {}).get("time_iterations")
+        if local_steps is None:
+            local_steps = assessment.time_steps
+        if local_steps is not None:
+            expected = structure["solver_step"] + local_steps
+            failure = _missing_structural_calls(expected, job.base.get("fsi_step"))
+            if failure:
+                status = RunStatus.FAILED_EXECUTION
+                error = " ".join(filter(None, (error, failure)))
     return RunRecord(
         **job.base,
         status=status,
