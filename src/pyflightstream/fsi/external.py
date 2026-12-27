@@ -291,16 +291,19 @@ def _append_log(directory: Path, row: dict[str, object]) -> None:
 
 def _verify_digests(directory: Path, structure: ExternalStructure) -> str | None:
     """Return why a digest differs from the plan's, or None."""
-    nodes = directory / EXTERNAL_NODES_FILE
-    if not nodes.is_file():
-        return f"the structural node file {EXTERNAL_NODES_FILE} is missing"
-    if _sha256(nodes) != structure.structural_nodes_sha256:
-        return f"the structural node file {EXTERNAL_NODES_FILE} changed after the plan hashed it"
-    if not (directory / LOADS_FILE).is_file():
-        return (
-            f"the loads file {LOADS_FILE} is missing: the solver's sectional loads are the "
-            "aerodynamic half of the exchange, so a call without them would pass unchecked"
-        )
+    if structure.modal is None:
+        nodes = directory / EXTERNAL_NODES_FILE
+        if not nodes.is_file():
+            return f"the structural node file {EXTERNAL_NODES_FILE} is missing"
+        if _sha256(nodes) != structure.structural_nodes_sha256:
+            return (
+                f"the structural node file {EXTERNAL_NODES_FILE} changed after the plan hashed it"
+            )
+        if not (directory / LOADS_FILE).is_file():
+            return (
+                f"the loads file {LOADS_FILE} is missing: the solver's sectional loads are the "
+                "aerodynamic half of the exchange, so a call without them would pass unchecked"
+            )
     executable = Path(structure.executable)
     if not executable.is_file():
         return f"the executable {executable} is missing"
@@ -431,20 +434,37 @@ def external_step(directory: str | Path) -> int:
     call = _next_call(folder)
     archive = folder / _ARCHIVE_DIR / f"call_{call:04d}"
     archive.mkdir(parents=True, exist_ok=True)
-    loads = folder / LOADS_FILE
+    if structure.modal is not None:
+        from pyflightstream.fsi._modal_interface import MANIFEST, PROVENANCE
+        from pyflightstream.fsi._nodal_exchange import AERO_NODES_FILE, LOADS, write_loads
+
+        loads = folder / AERO_NODES_FILE
+    else:
+        loads = folder / LOADS_FILE
     read = _input_digests(folder, structure)
     nodes = folder / EXTERNAL_NODES_FILE
     if nodes.is_file():
         read[nodes.name] = _sha256(nodes)
     if loads.is_file():
-        shutil.copy2(loads, archive / LOADS_FILE)
-        read[LOADS_FILE] = _sha256(loads)
+        shutil.copy2(loads, archive / loads.name)
+        read[loads.name] = _sha256(loads)
     stale = folder / DISPLACEMENT_FILE
     if stale.is_file():
         # The previous call's answer is archived there; a program that writes
         # nothing this call must not pass on it.
         stale.unlink()
     reason = _verify_digests(folder, structure)
+    terms: dict[str, float] = {}
+    if structure.modal is not None and reason is None:
+        try:
+            proof = json.loads((folder / PROVENANCE).read_bytes())
+            if _sha256(folder / MANIFEST) != proof["manifest_sha256"]:
+                raise ValueError("The preparation manifest changed. Prepare the point again.")
+            terms = write_loads(folder, structure, call)
+            shutil.copy2(folder / LOADS, archive / LOADS)
+            read[LOADS] = _sha256(folder / LOADS)
+        except (ValueError, KeyError, TypeError, OSError) as error:
+            reason = str(error)
     code: int | None = None
     seconds = 0.0
     rows = 0
@@ -453,6 +473,8 @@ def external_step(directory: str | Path) -> int:
         code, seconds, reason = _run_program(folder, structure)
         if reason is None and code != 0:
             reason = f"the program returned {code}"
+            if structure.modal is not None:
+                reason += ": " + (folder / _STDOUT).read_text(encoding="utf-8").strip()
         if reason is None:
             rows, reason = _judge_displacements(folder, structure)
     written = (
@@ -477,6 +499,12 @@ def external_step(directory: str | Path) -> int:
         "verdict": verdict,
         "reason": reason or "",
     }
+    if structure.modal is not None:
+        record["command"] = ["modal", *structure.arguments]
+        record["loads_file_present"] = loads.name in read
+        record["conversion"] = terms
+        if reason is not None and stale.is_file():
+            stale.unlink()
     _textio.write_text(archive / ARCHIVE_RECORD, json.dumps(record, indent=2) + "\n")
     _append_log(folder, record)
     if reason is None:
