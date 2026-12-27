@@ -345,6 +345,13 @@
     "settings"
    ]
   },
+  "reports": {
+   "holds": "versioned JSON measurement reports",
+   "kinds": [
+    "superfile",
+    "sections"
+   ]
+  },
   "provenance": {
    "holds": "what produced the post",
    "kinds": [
@@ -1447,11 +1454,111 @@
  "polars": {
   "6001": {
    "description": "CRUISE_wing_body_alpha_sweep",
-   "run_type": "steady"
+   "run_type": "steady",
+   "families": [
+    {
+     "FAMILY_ID": 1,
+     "FAMILY": "W",
+     "ROTOR_ID": null
+    },
+    {
+     "FAMILY_ID": 2,
+     "FAMILY": "B",
+     "ROTOR_ID": null
+    }
+   ],
+   "groups": [
+    {
+     "GROUP_ID": 0,
+     "GROUP": "TOTAL",
+     "origin": "default",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 1,
+     "GROUP": "AIRFRAME",
+     "origin": "default",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 101,
+     "GROUP": "PUSHER",
+     "origin": "declared",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 102,
+     "GROUP": "WING",
+     "origin": "declared",
+     "members": [
+      1
+     ]
+    }
+   ],
+   "rotors": []
   },
   "6002": {
    "description": "ROTOR_sector_periodic_J_sweep",
-   "run_type": "unsteady_rotor"
+   "run_type": "unsteady_rotor",
+   "families": [
+    {
+     "FAMILY_ID": 1,
+     "FAMILY": "W",
+     "ROTOR_ID": null
+    },
+    {
+     "FAMILY_ID": 2,
+     "FAMILY": "B",
+     "ROTOR_ID": null
+    }
+   ],
+   "groups": [
+    {
+     "GROUP_ID": 0,
+     "GROUP": "TOTAL",
+     "origin": "default",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 1,
+     "GROUP": "AIRFRAME",
+     "origin": "default",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 101,
+     "GROUP": "PUSHER",
+     "origin": "declared",
+     "members": [
+      1,
+      2
+     ]
+    },
+    {
+     "GROUP_ID": 102,
+     "GROUP": "WING",
+     "origin": "declared",
+     "members": [
+      1
+     ]
+    }
+   ],
+   "rotors": []
   }
  }
 }

@@ -253,6 +253,13 @@
     "settings"
    ]
   },
+  "reports": {
+   "holds": "versioned JSON measurement reports",
+   "kinds": [
+    "superfile",
+    "sections"
+   ]
+  },
   "provenance": {
    "holds": "what produced the post",
    "kinds": [
@@ -1339,7 +1346,41 @@
  "polars": {
   "0001": {
    "description": "ROTOR_SWEEP",
-   "run_type": "steady"
+   "run_type": "steady",
+   "families": [
+    {
+     "FAMILY_ID": 1,
+     "FAMILY": "Wing",
+     "ROTOR_ID": null
+    }
+   ],
+   "groups": [
+    {
+     "GROUP_ID": 0,
+     "GROUP": "TOTAL",
+     "origin": "default",
+     "members": [
+      1
+     ]
+    },
+    {
+     "GROUP_ID": 1,
+     "GROUP": "AIRFRAME",
+     "origin": "default",
+     "members": [
+      1
+     ]
+    },
+    {
+     "GROUP_ID": 101,
+     "GROUP": "g01",
+     "origin": "declared",
+     "members": [
+      1
+     ]
+    }
+   ],
+   "rotors": []
   }
  }
 }

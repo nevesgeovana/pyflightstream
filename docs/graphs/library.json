@@ -1291,6 +1291,31 @@
       "path": "qa/_spec_0560_export_detect.py"
     },
     {
+      "id": "pyflightstream.qa._spec_0590_geometry",
+      "layer": 0,
+      "path": "qa/_spec_0590_geometry.py"
+    },
+    {
+      "id": "pyflightstream.qa._spec_0590_motion_scene",
+      "layer": 0,
+      "path": "qa/_spec_0590_motion_scene.py"
+    },
+    {
+      "id": "pyflightstream.qa._spec_0590_second",
+      "layer": 0,
+      "path": "qa/_spec_0590_second.py"
+    },
+    {
+      "id": "pyflightstream.qa._spec_0590_solver",
+      "layer": 0,
+      "path": "qa/_spec_0590_solver.py"
+    },
+    {
+      "id": "pyflightstream.qa._spec_0590_solver_kit",
+      "layer": 0,
+      "path": "qa/_spec_0590_solver_kit.py"
+    },
+    {
       "id": "pyflightstream.qa._spec_26125",
       "layer": 0,
       "path": "qa/_spec_26125.py"
@@ -4964,6 +4989,11 @@
     },
     {
       "source": "pyflightstream.cases.workflows._row_cells",
+      "target": "pyflightstream._errors",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.cases.workflows._row_cells",
       "target": "pyflightstream.cases",
       "kind": "module"
     },
@@ -7844,6 +7874,11 @@
     },
     {
       "source": "pyflightstream.post._merged_polar",
+      "target": "pyflightstream._identifier_columns",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.post._merged_polar",
       "target": "pyflightstream._tokens",
       "kind": "module"
     },
@@ -8026,6 +8061,11 @@
       "source": "pyflightstream.post._polar_stage",
       "target": "pyflightstream.post._block_scope",
       "kind": "module"
+    },
+    {
+      "source": "pyflightstream.post._polar_stage",
+      "target": "pyflightstream.post._cn_slope",
+      "kind": "deferred"
     },
     {
       "source": "pyflightstream.post._polar_stage",
@@ -8901,6 +8941,11 @@
       "source": "pyflightstream.post._structure",
       "target": "pyflightstream.post._condition",
       "kind": "deferred"
+    },
+    {
+      "source": "pyflightstream.post._structure",
+      "target": "pyflightstream.post._manifest_schema",
+      "kind": "module"
     },
     {
       "source": "pyflightstream.post._structure",
@@ -10919,6 +10964,11 @@
     },
     {
       "source": "pyflightstream.qa._spec_0400_gapkit",
+      "target": "pyflightstream.commands",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0400_gapkit",
       "target": "pyflightstream.qa._spec_0400_gapbase",
       "kind": "module"
     },
@@ -11063,6 +11113,211 @@
       "kind": "module"
     },
     {
+      "source": "pyflightstream.qa._spec_0590_geometry",
+      "target": "pyflightstream.qa._spec_0400_gapbase",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_geometry",
+      "target": "pyflightstream.qa._spec_0400_gapkit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_geometry",
+      "target": "pyflightstream.qa._spec_0590_solver_kit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_geometry",
+      "target": "pyflightstream.qa._spec_kit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_geometry",
+      "target": "pyflightstream.qa.geometry",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_geometry",
+      "target": "pyflightstream.qa.probes",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_geometry",
+      "target": "pyflightstream.script",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_motion_scene",
+      "target": "pyflightstream._textio",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_motion_scene",
+      "target": "pyflightstream.qa._spec_0400_gapkit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_motion_scene",
+      "target": "pyflightstream.qa._spec_0460_marking",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_motion_scene",
+      "target": "pyflightstream.qa._spec_0590_solver_kit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_motion_scene",
+      "target": "pyflightstream.qa._spec_catalog_b",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_motion_scene",
+      "target": "pyflightstream.qa._spec_kit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_motion_scene",
+      "target": "pyflightstream.qa.probes",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_motion_scene",
+      "target": "pyflightstream.script",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_motion_scene",
+      "target": "pyflightstream.script.helpers",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_second",
+      "target": "pyflightstream._fsm",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_second",
+      "target": "pyflightstream._textio",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_second",
+      "target": "pyflightstream.qa._spec_0400_gapbase",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_second",
+      "target": "pyflightstream.qa._spec_0400_gapkit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_second",
+      "target": "pyflightstream.qa._spec_0460_marking",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_second",
+      "target": "pyflightstream.qa._spec_0590_geometry",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_second",
+      "target": "pyflightstream.qa._spec_0590_motion_scene",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_second",
+      "target": "pyflightstream.qa._spec_kit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_second",
+      "target": "pyflightstream.qa.probes",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_second",
+      "target": "pyflightstream.script",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_second",
+      "target": "pyflightstream.script.helpers",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver",
+      "target": "pyflightstream.qa._spec_0400_gapkit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver",
+      "target": "pyflightstream.qa._spec_0460_marking",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver",
+      "target": "pyflightstream.qa._spec_0590_solver_kit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver",
+      "target": "pyflightstream.qa._spec_kit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver",
+      "target": "pyflightstream.qa.probes",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver",
+      "target": "pyflightstream.script",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver_kit",
+      "target": "pyflightstream._textio",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver_kit",
+      "target": "pyflightstream.qa._spec_0400_gapbase",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver_kit",
+      "target": "pyflightstream.qa._spec_0400_gapkit",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver_kit",
+      "target": "pyflightstream.qa._spec_0460_marking",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver_kit",
+      "target": "pyflightstream.qa.geometry",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver_kit",
+      "target": "pyflightstream.qa.probes",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver_kit",
+      "target": "pyflightstream.script",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver_kit",
+      "target": "pyflightstream.script.helpers",
+      "kind": "module"
+    },
+    {
       "source": "pyflightstream.qa._spec_26125",
       "target": "pyflightstream.qa._spec_catalog_b",
       "kind": "module"
@@ -11090,6 +11345,11 @@
     {
       "source": "pyflightstream.qa._spec_catalog_b",
       "target": "pyflightstream._textio",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_catalog_b",
+      "target": "pyflightstream.commands",
       "kind": "module"
     },
     {
@@ -11665,6 +11925,26 @@
     {
       "source": "pyflightstream.qa.specs",
       "target": "pyflightstream.qa._spec_0560_export_detect",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa.specs",
+      "target": "pyflightstream.qa._spec_0590_geometry",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa.specs",
+      "target": "pyflightstream.qa._spec_0590_motion_scene",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa.specs",
+      "target": "pyflightstream.qa._spec_0590_second",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa.specs",
+      "target": "pyflightstream.qa._spec_0590_solver",
       "kind": "module"
     },
     {
@@ -19955,6 +20235,11 @@
     {
       "source": "pyflightstream.workspace.wake_edges",
       "target": "pyflightstream.script.helpers",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.workspace.wake_edges",
+      "target": "pyflightstream.workspace._mesh_frame",
       "kind": "module"
     },
     {
