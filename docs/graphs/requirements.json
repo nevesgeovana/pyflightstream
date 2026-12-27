@@ -384,7 +384,7 @@
       "parent": "FR-3048",
       "area": "PROC",
       "hid": "PROC-4.2",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-86",
@@ -3058,7 +3058,7 @@
       "parent": "",
       "area": "PROC",
       "hid": "PROC-4",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3049",

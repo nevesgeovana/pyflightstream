@@ -20,6 +20,12 @@ A `J_CLOCK` row warns when a rotor block gives a different diameter. The clock s
 
 A table in `MOTIONS` accepts `FRAME` to select a coordinate system. Omit it to keep the previous script. The solver's default frame has not been measured.
 
+Scripts change when a `[[sections.distributions]]` entry selects several
+families on the opened mesh in the same frame. Each family gets its own
+cuts and `FAMILY` label. Regenerate those scripts and their section exports.
+Rows with no section cuts or one family per resolved distribution and frame
+keep the same script bytes.
+
 ## 0.58.2
 
 Power-off rows can now use `J_CLOCK` in `VAR_NAMES_VALUES` to set the time step

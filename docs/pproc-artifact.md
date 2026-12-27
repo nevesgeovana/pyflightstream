@@ -82,7 +82,7 @@ csv = true # opt in to CSV surface export
 force_distributions = true # opt in to the per-panel force distribution, at run end
 plot_loads = false # a steady point saves the solver's plots; switch one off
 
-[sections] # NEW_SURFACE_SECTION_DISTRIBUTION per entry and plane
+[sections] # NEW_SURFACE_SECTION_DISTRIBUTION per selected family and plane
 count = 50
 plot_direction = 1
 include_symmetry = false

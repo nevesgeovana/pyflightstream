@@ -10,6 +10,8 @@ module (or of ``_probes`` for a probe kind).
 from __future__ import annotations
 
 from collections.abc import (
+    Iterable,
+    Iterator,
     Sequence,
 )
 from typing import Any
@@ -589,8 +591,30 @@ def _pproc_sections(case: SimCase, script: Script, frames: Frames) -> None:
     farfield_blade_sections(case, script, frames)
 
 
+def _section_targets(
+    script: Script, inventory: Sequence[str], placed: Iterable[tuple[str, list[str], str]]
+) -> Iterator[tuple[str, list[str], int | None]]:
+    """Keep each frame and declaration in order, splitting only its selected boundaries."""
+    for frame, families, _label in placed:
+        if families:
+            for family in families:
+                yield frame, [family], script.resolve_boundary(family, context="pproc section")
+        else:
+            # The all selector includes duplicate labels omitted by the name inventory.
+            surviving = script.entities.boundary_indices()
+            by_index = {
+                number: name for name, number in script.entities.labels("boundaries").items()
+            }
+            indices = surviving if surviving is not None else range(1, len(inventory) + 1)
+            if not indices:
+                # No inventory is available to expand the original all-surfaces command.
+                yield frame, [], None
+            for index in indices:
+                yield frame, [by_index[index]] if index in by_index else [], index
+
+
 def _declared_sections(case: SimCase, script: Script, frames: Frames) -> None:
-    """Emit one NEW_SURFACE_SECTION_DISTRIBUTION per pproc entry and plane.
+    """Emit one NEW_SURFACE_SECTION_DISTRIBUTION per family and plane.
 
     An entry's families are resolved through the opened inventory in the
     order the entry lists them, families the geometry does not carry
@@ -608,10 +632,8 @@ def _declared_sections(case: SimCase, script: Script, frames: Frames) -> None:
     sections = pproc.sections
     for position, entry in enumerate(sections.distributions, start=1):
         what = f"section distribution {position}"
-        # THE SAME RULE AS THE PLOTS (FR-65): a distribution measured in a
-        # blade's own axes is one per blade, and one measured in a rotor's
-        # is one per rotor. The reference `p010.toml` writes exactly that, over
-        # `["lifters", "PUSHER"]`, and means nine distributions.
+        # Resolve the frame and mesh selection first. Even in a shared frame,
+        # the solver must cut each family separately (FR-83).
         emissions = pproc_emissions(
             case,
             entry.frame,
@@ -622,16 +644,9 @@ def _declared_sections(case: SimCase, script: Script, frames: Frames) -> None:
             frames,
             blades_only=True,  # FR-75
         )
-        for frame_name, families, _label in _emissions_the_row_places(
-            case, frames, what, emissions
-        ):
+        placed = _emissions_the_row_places(case, frames, what, emissions)
+        for frame_name, families, index in _section_targets(script, inventory, placed):
             frame = _pproc_frame(case, frames, frame_name, "a section distribution", families)
-            indices = [script.resolve_boundary(f, context="pproc section") for f in families]
-            if not indices:
-                # EVERY BOUNDARY, THE DUPLICATE-NAMED ONES INCLUDED: the label inventory leaves
-                # out a name two boundaries share, so its length is not the file's count.
-                survivors = script.entities.boundary_indices()
-                indices = list(survivors if survivors is not None else range(1, len(inventory) + 1))
             # THE SYMMETRY SWITCH IS WRITTEN ONLY WHERE THE BUILD HAS IT.
             # The builds before 26.120 take no INCLUDE_SYMMETRY, and writing
             # `DISABLE` there refused every section distribution on them even
@@ -686,8 +701,8 @@ def _declared_sections(case: SimCase, script: Script, frames: Frames) -> None:
                         else sections.plot_direction
                     ),
                     **symmetry,
-                    surfaces=len(indices),
-                    surface_indices=indices,
+                    surfaces=int(index is not None),
+                    surface_indices=[index] if index is not None else [],
                 )
 
 

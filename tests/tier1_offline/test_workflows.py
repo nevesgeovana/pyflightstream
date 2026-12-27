@@ -4542,6 +4542,38 @@ def _with_pproc(case: SimCase, geometry: Path, pproc=None) -> SimCase:
     )
 
 
+@pytest.mark.requirement("FR-83")
+def test_p0590_sections_cut_each_family_in_the_same_frame(tmp_path):
+    from pyflightstream.cases import PprocSpec
+
+    def script_for(groups):
+        spec = PprocSpec.model_validate(
+            {
+                "sections": {
+                    "distributions": [
+                        {"families": group, "frame": "MRP", "planes": ["XZ", "YZ"]}
+                        for group in groups
+                    ]
+                }
+            }
+        )
+        return rendered(_with_pproc(unsteady_case(), mesh, spec)).encode()
+
+    mesh = _wb_geometry(tmp_path)
+    # A single surviving family keeps the original command bytes in each plane.
+    wing = script_for([["W"]])
+    for plane in (b"XZ", b"YZ"):
+        assert (
+            b"NEW_SURFACE_SECTION_DISTRIBUTION\nFRAME 2\nPLANE "
+            + plane
+            + b"\nNUM_SECTIONS 50\nPLOT_DIRECTION 1\nINCLUDE_SYMMETRY DISABLE\nSURFACES 1\n1\n"
+        ) in wing
+    assert script_for([["W", "N"]]) == wing
+    grouped = script_for([["W", "B"]])
+    assert grouped.count(b"NEW_SURFACE_SECTION_DISTRIBUTION") == 4
+    assert grouped == script_for([["W"], ["B"]])
+
+
 def test_pproc_sections_emit_one_distribution_per_family_and_plane(tmp_path):
     """W in XZ, B in XZ and YZ; N, S, P and the blades are not in a wing-body and are left out."""
     case = _with_pproc(unsteady_case(), _wb_geometry(tmp_path))
