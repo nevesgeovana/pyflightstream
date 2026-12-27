@@ -4819,8 +4819,8 @@ def test_p0430_x_f1236_a_payload_lines_string_scalar_must_be_one_token():
     [
         (
             "FREE_SURFACE_WAVE_PROFILE_EXPORT",
-            ("XZ", 0.17),
-            "FREE_SURFACE_WAVE_PROFILE_EXPORT XZ 0.17",
+            ("XZ", 0.17, "wave.txt"),
+            "FREE_SURFACE_WAVE_PROFILE_EXPORT XZ 0.17\nwave.txt",
         ),
         (
             "DETECT_LEADING_EDGE_WAKES_BY_SURFACE",

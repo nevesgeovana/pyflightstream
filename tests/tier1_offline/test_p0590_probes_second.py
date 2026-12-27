@@ -503,3 +503,14 @@ def test_p0590_annular_body(tmp_path):
     assert "CAD_CREATE_INITIALIZE" in script
     assert "CAD_CREATE_AUTO_CROSS_SECTIONS" in script
     assert "CAD_CREATE_CURVE_UNSELECT" in script
+
+
+def test_p0590_wave_file(tmp_path):
+    command = "FREE_SURFACE_WAVE_PROFILE_EXPORT"
+    profile = tmp_path / "wave.txt"
+    profile.write_text(" Number of edges: 0\n L, X, Y, Z, wave_elevation\n")
+    assert judge(tmp_path, command) is True
+    profile.write_text(" Number of edges: 0\n")
+    assert judge(tmp_path, command) is None
+    script = generate_probe_script(PROBE_SPECS[command], "27.060", tmp_path).render()
+    assert f"{command} XZ 0.125\n{profile}\n" in script

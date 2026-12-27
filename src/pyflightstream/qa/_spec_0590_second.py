@@ -125,12 +125,34 @@ _spec(
     effect_note="a fresh log export retains the end and resumption markers and loses the start",
 )
 
+
+def _wave_profile(artifacts: ProbeArtifacts) -> bool | None:
+    """Recognize the measured empty cut as an export on dry geometry."""
+    profile = _read_log(artifacts.workdir / "wave.txt") or ""
+    count = re.search(r"(?m)^\s*Number of edges:\s*(\d+)\s*$", profile)
+    header = re.search(r"(?m)^\s*L, X, Y, Z, wave_elevation\s*$", profile)
+    if not count or not header or count.end() > header.start():
+        return None
+    if int(count[1]) == 0:
+        return True
+    for line in profile[header.end() :].splitlines():
+        cells = line.split(",")
+        if len(cells) == 5:
+            try:
+                return True if all(math.isfinite(float(v)) for v in cells) else None
+            except ValueError:
+                return None
+    return None
+
+
 _spec(
     command="FREE_SURFACE_WAVE_PROFILE_EXPORT",
     prelude=_geometry,
-    build_target=_emit("FREE_SURFACE_WAVE_PROFILE_EXPORT", "XZ", 0.125),
-    assert_effect=_unobservable,
-    effect_note="the wave export needs a free surface with assigned perimeter curves",
+    build_target=lambda script, workdir: script.emit(
+        "FREE_SURFACE_WAVE_PROFILE_EXPORT", "XZ", 0.125, workdir / "wave.txt"
+    ),
+    assert_effect=_wave_profile,
+    effect_note="the requested wave file contains an edge count and wave elevation columns",
 )
 
 

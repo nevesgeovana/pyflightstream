@@ -76,7 +76,7 @@ DELETE_FREE_SURFACE:
     edition.
 
 FREE_SURFACE_WAVE_PROFILE_EXPORT:
-  layout: inline
+  layout: mixed_inline
   phase: export
   args:
     - name: plane
@@ -85,8 +85,14 @@ FREE_SURFACE_WAVE_PROFILE_EXPORT:
     - name: offset
       type: float
       unit: "simulation length units"
+    - name: file
+      type: path
+      own_line: true
   manual_ref: "FSM-27.060 p.340"
   versions:
-    "27.060": {status: documented, note: "FSM-27.060 p.340, read from the command heading and example."}
+    "27.060": {status: documented, note: "FSM-27.060 p.340 omits the output path. Measured on 27.060: the next line becomes the file name."}
   notes: >
     Writes a wave profile on a plane displaced from the reference origin.
+    Supply the output path on the next line. The manual omits that line
+    (FSM-27.060 p.340). On 27.060 the export consumed the next command as
+    its file name when the path was missing.

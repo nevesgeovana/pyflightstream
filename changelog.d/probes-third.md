@@ -8,3 +8,6 @@
 
 
 - Check annular cuts on a hollow duct with a planar section control.
+
+
+- Pass the output path to `FREE_SURFACE_WAVE_PROFILE_EXPORT` after the plane and offset. Scripts now put the path on the following line.
