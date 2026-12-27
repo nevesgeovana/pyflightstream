@@ -25,9 +25,12 @@ from pyflightstream._digest import one_file_key
 from pyflightstream.cases import CampaignConfigError, SimCase
 from pyflightstream.cases.fsi_workspace import (
     CALLBACK_FILE,
+    DIRECT_MORPHING_COMMAND,
+    DIRECT_MORPHING_NODES,
     FIXED_WING_WORKFLOWS,
     POST_FILE,
     STEADY_AEROELASTIC_ITERATIONS,
+    _refuse_a_frame_other_than_the_reference,
     aeroelastic_post,
     aeroelastic_surface_ids,
     emit_aeroelastic_rbf_type,
@@ -41,6 +44,27 @@ __all__ = [
     "validate_external_fsi",
     "wire_external_fsi",
 ]
+
+
+# Only a licensed measurement of this complete route admits a build.
+_MEASURED_MODAL: frozenset[str] = frozenset()
+
+
+def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
+    if workflow != "steady":
+        raise CampaignConfigError(f"Use steady for a fixed wing. This row runs {workflow}.")
+    if PurePath(str(case.geometry)).suffix.lower() != ".obj":
+        raise CampaignConfigError("Use a fresh fixed wing OBJ mesh in metres for modal coupling.")
+    if case.inventory is None or len(case.inventory) != 1:
+        raise CampaignConfigError("Use one fixed wing family in the OBJ inventory.")
+    if case.fluid is None:
+        raise CampaignConfigError("Specify the steady row density in kg/m^3 for nodal forces.")
+    build = script.version.canonical
+    if build not in {"26.127", "27.060"} or build not in _MEASURED_MODAL:
+        raise CampaignConfigError(
+            f"The external modal program requires licensed proof for Direct RIGID on {build}. "
+            "Only 26.127 and 27.060 are candidates. Use the package beam until verified."
+        )
 
 
 def validate_external_fsi(
@@ -70,6 +94,8 @@ def validate_external_fsi(
         return
     if case.fsi is not None:
         raise CampaignConfigError(f"case {case.sim_id!r} states two structures; state one.")
+    if case.fsi_external.modal is not None and workflow != "steady":
+        raise CampaignConfigError(f"Use a steady fixed wing for modal coupling. Row: {workflow}.")
     if workflow not in FIXED_WING_WORKFLOWS:
         raise CampaignConfigError(
             f'case {case.sim_id!r}: FSI mode "external" couples a fixed wing on '
@@ -101,6 +127,8 @@ def validate_external_fsi(
             f"case {case.sim_id!r}: an external FSI row couples the whole wing, without "
             "symmetry copies."
         )
+    if case.fsi_external.modal is not None:
+        _validate_modal(case, script, workflow)
     if case.pproc is None:
         raise CampaignConfigError(
             f"case {case.sim_id!r}: an external FSI row needs a pproc whose one section "
@@ -152,6 +180,16 @@ def wire_external_fsi(
     # The step's own names (its point files and its archive record) and the
     # files the plan stages beside them.
     reserved = set(STEP_NAMES) | {POST_FILE, CALLBACK_FILE, "fsi-provenance.json"}
+    modal_files: dict[str, bytes] = {}
+    if structure.modal is not None:
+        from pyflightstream.fsi._modal_interface import RESERVED, stage_modal
+
+        _validate_modal(case, script, workflow)
+        assert case.fluid is not None
+        reserved.update(RESERVED)
+        structure, modal_files = stage_modal(
+            structure, Path(str(case.geometry)), case.fluid.density_kg_m3
+        )
     source_name = Path(structure.source).name
     held = {one_file_key(name) for name in reserved | {source_name}}
     collisions = {name for name in structure.inputs if one_file_key(name) in held}
@@ -164,16 +202,18 @@ def wire_external_fsi(
             f"case {case.sim_id!r}: external FSI reserved-name collision: "
             f"{', '.join(sorted(collisions))}; choose separate input and output names"
         )
-    try:
-        node_bytes = Path(structure.structural_nodes).read_bytes()
-    except OSError as error:
-        raise CampaignConfigError(
-            f"case {case.sim_id!r}: cannot read the structural node file: {error}"
-        ) from error
-    if hashlib.sha256(node_bytes).hexdigest() != structure.structural_nodes_sha256:
-        raise CampaignConfigError(
-            f"case {case.sim_id!r}: structural node file changed after the plan hashed it"
-        )
+    if structure.modal is None:
+        try:
+            node_bytes = Path(structure.structural_nodes).read_bytes()
+        except OSError as error:
+            raise CampaignConfigError(
+                f"case {case.sim_id!r}: cannot read the structural node file: {error}"
+            ) from error
+        if hashlib.sha256(node_bytes).hexdigest() != structure.structural_nodes_sha256:
+            raise CampaignConfigError(
+                f"case {case.sim_id!r}: structural node file changed after the plan hashed it"
+            )
+        modal_files[EXTERNAL_NODES_FILE] = node_bytes
     family = structure.families[0]
     blocks = [block for block in script.section_blocks if block.get("families") == [family]]
     if len(script.section_blocks) != 1 or len(blocks) != 1:
@@ -194,7 +234,7 @@ def wire_external_fsi(
     post = aeroelastic_post(script.version, exports=exports, updates=updates)
     manifest = structure.model_dump_json(indent=2) + "\n"
     payloads: dict[str, str | bytes] = {
-        EXTERNAL_NODES_FILE: node_bytes,
+        **modal_files,
         EXTERNAL_MANIFEST: manifest,
         POST_FILE: post.render(),
         CALLBACK_FILE: (
@@ -206,15 +246,26 @@ def wire_external_fsi(
         # (the run refuses a source changed after the plan).
         Path(structure.source).name: Path(structure.source).read_bytes(),
     }
+    if structure.modal is not None:
+        # Preparation completes the portable record with the basis identity.
+        payloads.pop("fsi-provenance.json")
     for name, source in structure.inputs.items():
         payloads[name] = Path(source).read_bytes()
     for name, content in payloads.items():
         script.park_input_file(name, content)
-    emit_aeroelastic_rbf_type(case, script)
+    if structure.modal is None:
+        emit_aeroelastic_rbf_type(case, script)
+    else:
+        _refuse_a_frame_other_than_the_reference(
+            case, script, frame, what="the modal wing sections", origin=(0.0, 0.0, 0.0)
+        )
     script.emit("DELETE_AEROELASTIC_STRUCTURAL_NODES")
     script.emit("ASSIGN_AEROELASTIC_SURFACES", len(boundaries), list(boundaries))
     script.emit("ASSIGN_AEROELASTIC_COORDINATE_SYSTEMS", 1, [frame])
-    script.emit("IMPORT_AEROELASTIC_STRUCTURAL_NODES", frame, "DISABLE", EXTERNAL_NODES_FILE)
+    if structure.modal is not None:
+        script.emit(DIRECT_MORPHING_COMMAND, frame, DIRECT_MORPHING_NODES)
+    else:
+        script.emit("IMPORT_AEROELASTIC_STRUCTURAL_NODES", frame, "DISABLE", EXTERNAL_NODES_FILE)
     script.emit("SET_AEROELASTIC_WORKING_DIRECTORY", ".")
     script.emit("SET_AEROELASTIC_POST_PROCESSING_SCRIPT", POST_FILE)
     script.emit(
