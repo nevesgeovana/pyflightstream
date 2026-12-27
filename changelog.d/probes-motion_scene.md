@@ -4,3 +4,4 @@
 - Add saved-state probes for simulation controls.
 - Add actuator wake and profile probes.
 - Add a custom motion table probe.
+- Add plot selection and export probes.

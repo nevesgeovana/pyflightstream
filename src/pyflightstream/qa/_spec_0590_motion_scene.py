@@ -9,8 +9,15 @@ from pathlib import Path
 from pyflightstream._textio import write_text
 from pyflightstream.qa._spec_0460_marking import _geometry
 from pyflightstream.qa._spec_kit import _emit, _seq, _spec, _unobservable
-from pyflightstream.qa.probes import file_effect, fsm_changed, fsm_gained
+from pyflightstream.qa.probes import (
+    ProbeArtifacts,
+    emit_solver_setup,
+    file_effect,
+    fsm_changed,
+    fsm_gained,
+)
 from pyflightstream.script import Script
+from pyflightstream.script.helpers import initialize_solver
 
 __all__: list[str] = []
 
@@ -60,6 +67,39 @@ _spec(
     assert_effect=fsm_changed(),
     effect_note="the saved state changes after binding the synthetic motion table",
     timeout_s=30.0,
+)
+
+
+def _solved(script: Script, workdir: Path) -> None:
+    _geometry(script, workdir)
+    emit_solver_setup(script)
+    initialize_solver(script)
+    script.emit("START_SOLVER")
+
+
+def _residual_plot(artifacts: ProbeArtifacts) -> bool:
+    path = artifacts.workdir / "plot.txt"
+    return path.is_file() and "Residual Velocity_X" in path.read_text(
+        encoding="utf-8", errors="replace"
+    )
+
+
+_spec(
+    command="SET_PLOT_TYPE",
+    prelude=_seq(_solved, _emit("SET_PLOT_TYPE", "LOADS")),
+    build_target=_emit("SET_PLOT_TYPE", "RESIDUALS"),
+    epilogue=lambda script, workdir: script.emit("SAVE_PLOT_TO_FILE", workdir / "plot.txt"),
+    assert_effect=_residual_plot,
+    effect_note="the exported plot has the residual velocity column, rather than loads",
+    timeout_s=120.0,
+)
+_spec(
+    command="SAVE_PLOT_TO_FILE",
+    prelude=_seq(_solved, _emit("SET_PLOT_TYPE", "RESIDUALS")),
+    build_target=lambda script, workdir: script.emit("SAVE_PLOT_TO_FILE", workdir / "plot.txt"),
+    assert_effect=file_effect("plot.txt"),
+    effect_note="the plot file exists and has content after the solve",
+    timeout_s=120.0,
 )
 
 for _command in (

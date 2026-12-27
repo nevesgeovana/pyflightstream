@@ -44,6 +44,24 @@ MOTIONS = ("SET_MOTION_CUSTOM_TABLE",)
 
 
 @pytest.mark.requirement("FR-49")
+@pytest.mark.parametrize("command", ("SET_PLOT_TYPE", "SAVE_PLOT_TO_FILE"))
+def test_p0590_plot_file(command: str, tmp_path: Path):
+    assert command in PROBE_SPECS
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
+    end = lines.index(f"PRINT PYFS_PROBE_END_{command}")
+    assert sum(line.split()[:1] == [command] for line in lines[begin + 1 : end]) == 1
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts_in(tmp_path)) is False
+    if command == "SET_PLOT_TYPE":
+        (tmp_path / "plot.txt").write_text("Lift coefficient_X", encoding="utf-8")
+        assert spec.assert_effect(artifacts_in(tmp_path)) is False
+    (tmp_path / "plot.txt").write_text("Residual Velocity_X", encoding="utf-8")
+    assert spec.assert_effect(artifacts_in(tmp_path)) is True
+
+
+@pytest.mark.requirement("FR-49")
 @pytest.mark.parametrize("command", ACTUATORS + MOTIONS)
 def test_p0590_actuator_state_change(command: str, tmp_path: Path):
     assert command in PROBE_SPECS
