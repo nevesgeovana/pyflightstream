@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
+from pyflightstream.commands import Layout
 from pyflightstream.qa.probes import (
     ProbeArtifacts,
     Requires,
@@ -117,8 +118,8 @@ def _streamline_epilogue(script: Script, workdir: Path) -> None:
 
 
 def _single_seed(script: Script, workdir: Path) -> None:
-    """Seed in the reference frame, downstream (FSM-27.060 p.382)."""
-    if script.version.canonical == "27.060":
+    """Seed downstream in the reference frame (FSM-26.127 p.380, FSM-27.060 p.382)."""
+    if script.entry("NEW_OFF_BODY_STREAMLINE").layout is Layout.INLINE:
         script.emit("NEW_OFF_BODY_STREAMLINE", 1, 0.5, 0.3, 0.2, "DOWNSTREAM")
     else:
         script.emit(
@@ -131,8 +132,12 @@ def _single_seed(script: Script, workdir: Path) -> None:
 
 
 def _seed_streamlines(script: Script, workdir: Path) -> None:
-    """Use the actual seed count on 27.060 and subdivisions on earlier builds."""
-    if script.version.canonical == "27.060":
+    """Use the seed count for the inline form and subdivisions for the keyword form."""
+    if script.entry("NEW_STREAMLINE_DISTRIBUTION").layout is Layout.INLINE:
+        script.allow_broken(
+            "NEW_STREAMLINE_DISTRIBUTION",
+            reason="The probe uses the inline seeds. Its recorded failure used the keyword form.",
+        )
         script.emit("NEW_STREAMLINE_DISTRIBUTION", 1, 0.4, 0.2, 0.1, 0.6, 0.4, 0.1, 3)
     else:
         script.emit(

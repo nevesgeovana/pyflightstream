@@ -591,10 +591,8 @@ def test_p0520_26127_is_registered_with_the_build_its_banner_prints():
 
 
 def test_p0520_every_26126_command_has_a_26127_row_read_or_carried_with_its_grammar():
-    """FR-3406: each command with a 26.126 row has a 26.127 row with the same grammar (until a
-    reading of FSM-26.127 moves it); a row no 26.127 run judged either cites FSM-26.127 as
-    unchanged from FSM-26.125 or says it was carried from 26.126, and cites no report; a run
-    on 26.127 is the only report a 26.127 row cites.
+    """FR-3406: retain the previous form unless the new edition states a change.
+    Each reading cites its own page and every run cites its own build.
 
     Control: no command gains a 26.127 row without a 26.126 one, and the commands FSM-26.127
     stops printing keep a row (an edition is not a run).
@@ -611,14 +609,19 @@ def test_p0520_every_26126_command_has_a_26127_row_read_or_carried_with_its_gram
         if new is None:
             continue
         if name in on126 and name in on127:
-            assert on126[name].args == on127[name].args, name
-            assert on126[name].layout == on127[name].layout, name
+            before, after = on126[name], on127[name]
+            if before.args != after.args or before.layout != after.layout:
+                assert new.note.startswith("FSM-26.127 p."), name
+                assert "unchanged from" not in new.note and "Wording only" not in new.note, name
         if new.report is not None:
             assert new.report.startswith("reports/compat/CMP-26127_"), name
             assert "no run on 26.127" not in new.note, name
             judged += 1
         elif new.note.startswith("FSM-26.127 p."):
-            assert "unchanged from FSM-26.125" in new.note and str(new.status) == "documented"
+            assert str(new.status) == "documented", name
+            assert any(
+                text in new.note for text in ("unchanged from FSM-26.125", "No run on 26.127 yet")
+            ), name
             read += 1
         else:
             assert new.note.startswith("Carried from 26.126"), name
@@ -680,21 +683,11 @@ def test_p0590_command_evidence_starts_over_on_27060():
     before = registry.for_version(resolve("26.127"))
     after = registry.for_version(resolve("27.060"))
     changed = {
-        "CAD_CREATE_CROSS_SECTION",
-        "CAD_CREATE_IMPORT_CURVE_TXT",
+        "CAD_CREATE_AUTO_CROSS_SECTIONS",
+        "NEW_OFF_BODY_STREAMTUBE",
         "CREATE_AIRFOIL_SEPARATION",
         "CREATE_AXIAL_VORTEX_SEPARATION",
-        "CREATE_FREE_SURFACE_TFI_MESH",
-        "CREATE_NEW_6DOF_EXTERNAL_FORCE",
         "CREATE_STRATFORD_BULK_SEPARATION",
-        "NEW_OFF_BODY_STREAMLINE",
-        "NEW_STREAMLINE_DISTRIBUTION",
-        "SET_SCENE_COLORMAP_CUSTOM_MODE",
-        "SET_SCENE_COLORMAP_CUSTOM_RANGE",
-        "SET_SCENE_COLORMAP_POSITION",
-        "SET_SCENE_COLORMAP_SHADING",
-        "SET_SCENE_COLORMAP_SIZE",
-        "SET_SCENE_COLORMAP_TYPE",
     }
     for name, entry in registry.commands.items():
         old, new = entry.versions.get("26.127"), entry.versions.get("27.060")
@@ -706,7 +699,23 @@ def test_p0590_command_evidence_starts_over_on_27060():
         expected = "removed" if name == "SET_OUTFLOW_TRAILING_EDGES" else "documented"
         assert str(new.status) == expected, name
         assert new.note and new.note.startswith(("FSM-27.060 p.", "Carried from 26.127")), name
-        if old is not None and str(old.status) not in {"broken", "removed"} and name not in changed:
+        if old is not None and str(old.status) != "removed" and name not in changed:
             assert after[name].args == before[name].args, name
             assert after[name].layout == before[name].layout, name
     assert sum("26.127" in entry.versions for entry in registry.commands.values()) == 382
+
+
+def test_p0590_latest_build_of_each_release_has_no_unread_differences():
+    """The registry orders builds within each release, including repeated aliases."""
+    from pyflightstream.commands import CommandRegistry
+
+    latest = {version.alias: version.canonical for version in known_versions()}
+    registry = CommandRegistry.load()
+    unread = [
+        (build, name)
+        for build in latest.values()
+        for name, entry in registry.commands.items()
+        if (row := entry.versions.get(build))
+        and ("until that difference is read" in (row.note or "") or "unread" in (row.note or ""))
+    ]
+    assert not unread, unread
