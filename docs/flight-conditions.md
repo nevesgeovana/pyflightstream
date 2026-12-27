@@ -37,6 +37,56 @@ axes absent from the report; `unbound` identifies requested axes the helper
 cannot compare. Check these alongside `compared` and `mismatch_free` before
 claiming that all requested conditions were verified.
 
+## A sweep in sea water
+
+Set `FS_BUILD` to `27.060` and put the following keys above the first
+table in `inputs/setups/s002.toml`. A row may also state `fluid` in
+`VAR_NAMES_VALUES`. The two declarations must agree. The value ignores case.
+
+```toml
+fluid = "WATER-LIQUID-SEA"
+solver_model = "INCOMPRESSIBLE"
+```
+
+| FLIGHT_CONDITION | SWEEP_VALUES |
+| --- | --- |
+| `TASmps:sweep, ALPHA:0, BETA:0` | `4,8` |
+
+Both speeds use the same sea water. FlightStream selects the preset with
+`SET_FLUID` (FSM-27.060 p.342). The package reads the state measured for
+that build and preset in `options-27060-measured.md`, M1. A build without
+a measurement for the selected water preset fails at plan.
+
+| Preset | Density (kg/m³) | Temperature (K) | Pressure (Pa) |
+| --- | ---: | ---: | ---: |
+| `WATER-LIQUID-SEA` | 1022 | 283 | 101000 |
+| `WATER-LIQUID-PURE` | 1000 | 283 | 101000 |
+| `WATER-GAS-VAPOR` | 1.27 | 283 | 101000 |
+
+The two liquids have a dynamic viscosity of about 0.001 Pa s. The vapour has
+about 0.000013 Pa s. The Reynolds number follows from density times speed
+times reference length divided by viscosity. The run block identifies
+the fluid and reports the point's density, temperature and viscosity.
+Every Mach cell is `NA` in water. The solver uses the gas constant of air
+to calculate its speed of sound even in water. The speed sweep therefore
+needs `TASmps` in m/s.
+
+Use `RHOkgm3`, `MUPas`, `TK` and `PPA`
+to change properties in the row or in the setup's `[flight_condition]`.
+A temperature needs both density and viscosity. Any pin writes the full
+set of properties after the preset, with the measured ratio of specific
+heats. A setup with pins for water must name its fluid above the table.
+
+Remove `MACH`, `REmi`, `ALTFT`, `dISA`, `ASMPS` from a water row.
+Keep `freestream_input = "velocity"` and omit `reference_mach`.
+Use air for noise, compressible models and coupled runs.
+The fluid key models neither cavitation nor a free surface.
+
+The absence of `fluid` keeps the existing air script. A saved water
+simulation can then retain the water label even after its numerical state
+changes to air. On 27.060, `fluid = "AIR"` resets the label first.
+Earlier builds accept explicit air and write the same properties as before.
+
 ## Declare the flow state
 
 A run states the flow condition it wants, and the package resolves the

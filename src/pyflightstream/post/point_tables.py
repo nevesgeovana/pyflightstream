@@ -719,7 +719,12 @@ def write_probes_table(
                     context=context,
                     pol=pol,
                 ),
-                *(float(row[columns.index(name)]) for name in rest),
+                *(
+                    None
+                    if name.upper() == "MACH" and (condition or {}).get("FLUID", "AIR") != "AIR"
+                    else float(row[columns.index(name)])
+                    for name in rest
+                ),
             )
         )
     heading = tuple("MACH_LOCAL" if name.upper() == "MACH" else name for name in rest)
@@ -860,7 +865,16 @@ def write_unsteady_probes_table(
                     *_exact_position(
                         _probe_spine(vertex, positions, step, context=context, pol=pol)
                     ),
-                    *(_plotted_value(row[name]) if name in present else None for name in names),
+                    *(
+                        _plotted_value(row[name])
+                        if name in present
+                        and (
+                            not name.upper().startswith("MACH")
+                            or (condition or {}).get("FLUID", "AIR") == "AIR"
+                        )
+                        else None
+                        for name in names
+                    ),
                 )
             )
     heading = tuple("MACH_LOCAL" if name.upper() == "MACH" else name for name in parameters)

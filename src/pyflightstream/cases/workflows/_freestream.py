@@ -648,6 +648,20 @@ def _fluid(case: SimCase, script: Script) -> None:
     sets no fluid leaves the solver's fluid state untouched.
     """
     fluid = case.fluid
+    name = case.solver.fluid
+    if name is not None and (name != "AIR" or script.version.canonical == "27.060"):
+        if name != "AIR" and (
+            fluid is None
+            or fluid.fluid_name != name
+            or case.solver.solver_model not in (None, "INCOMPRESSIBLE")
+        ):
+            raise CampaignConfigError(
+                f"POL {case.sim_id}: {name} needs its measured state and INCOMPRESSIBLE. "
+                "Resolve the row on 27.060."
+            )
+        script.emit("SET_FLUID", name)
+        if fluid is not None and not fluid.emit_properties:
+            return
     if fluid is None:
         return
     # WHICH FIFTH PROPERTY depends on the build, and the emitter refuses

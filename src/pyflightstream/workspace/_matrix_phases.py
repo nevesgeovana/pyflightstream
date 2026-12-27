@@ -5,7 +5,7 @@ from __future__ import annotations
 import warnings
 from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from pyflightstream._errors import (
     InputArtifactError,
@@ -22,6 +22,7 @@ from pyflightstream.cases import (
     RawCommand,
     ReferenceData,
     SimCase,
+    SolverSettings,
     case_at_point,
     point_state_key,
 )
@@ -1048,6 +1049,8 @@ def _states_per_point(
     defaults: Mapping[str, float] | None,
     defaults_origin: str | None,
     diameter_m: float | None = None,
+    fluid: str | None = None,
+    build: str = "",
 ) -> dict[str, PointState]:
     """Resolve the flow state of every point of a row whose points differ in it.
 
@@ -1071,6 +1074,8 @@ def _states_per_point(
             reference_length_m=reference_length_m,
             defaults=defaults,
             defaults_origin=defaults_origin,
+            fluid=fluid,
+            build=build,
         )
         mismatches.append(pinned_state_mismatch(resolved, pol=row.pol))
         states[point_state_key(point)] = PointState(
@@ -1086,6 +1091,8 @@ def _states_per_point(
                 sonic_velocity_m_per_s=resolved.sonic_velocity_m_per_s,
                 heat_capacity_ratio=resolved.heat_capacity_ratio,
                 source=resolved.density_source,
+                fluid_name=fluid,
+                emit_properties=fluid in (None, "AIR") or bool(resolved.pinned),
                 reference_length_m=resolved.reference_length_m,
             ),
             flight_condition=stated,
@@ -1538,7 +1545,36 @@ def _bind_row_variables(
         update["variables"] = {**base, IGNORE_MISSING_FAMILIES_VARIABLE: "false"}
 
 
-def _bind_states(binding: _Binding, row: MatrixRow, update: dict[str, object]) -> None:
+def _validate_medium(binding: _Binding, row: MatrixRow, update: dict[str, object]) -> None:
+    """Refuse air-only inputs before resolving a water sweep."""
+    solver = cast(SolverSettings, update["solver"])
+    fluid = solver.fluid
+    if fluid is None or fluid == "AIR":
+        return
+    where = f"POL {row.pol} states fluid = {fluid}"
+    if binding.solvers[row.set_code].fluid is None and binding.setup_pins[row.set_code]:
+        keys = ", ".join(binding.setup_pins[row.set_code])
+        raise InputArtifactError(
+            f"{where} over air pins {keys}. Set fluid in the setup or remove the pins."
+        )
+    for key in ("solver_model", "legacy_solver_model"):
+        model = getattr(solver, key)
+        if model and model.upper() != "INCOMPRESSIBLE":
+            raise InputArtifactError(f"{where}. Set {key} to INCOMPRESSIBLE.")
+    if solver.freestream_input != "velocity" or solver.reference_mach is not None:
+        raise InputArtifactError(
+            f"{where}. Set freestream_input to velocity, remove reference_mach and state TASmps."
+        )
+    pproc = binding.pprocs.get(row.pproc_code)
+    if (pproc is not None and pproc.noise is not None) or update.get("acoustic_observers_file"):
+        raise InputArtifactError(f"{where}. Remove noise products or select AIR for noise.")
+    if update.get("fsi") or update.get("fsi_external"):
+        raise InputArtifactError(f"{where}. Select AIR for FSI or remove the coupling.")
+
+
+def _bind_states(
+    binding: _Binding, row: MatrixRow, update: dict[str, object], version: str
+) -> None:
     """Resolve the row and each swept point against the bound reference length."""
     reference = binding.references[row.ref_code]
     # PFS-2027.02 and .04. THE POSITION IS LOAD-BEARING and it is not
@@ -1551,7 +1587,8 @@ def _bind_states(binding: _Binding, row: MatrixRow, update: dict[str, object]) -
     # the failure `.04` exists to prevent, and which
     # `tests/tier1_offline/test_flight_condition_resolution.py` fails on rather
     # than describing.
-    if row.flight_condition or _derives_its_velocity(row):
+    fluid = cast(SolverSettings, update["solver"]).fluid
+    if fluid is not None or row.flight_condition or _derives_its_velocity(row):
         # A SWEPT FLOW VARIABLE IS RESOLVED PER POINT. The row's
         # own cell holds every value but the swept one, so on such a row
         # the row-level state is the FIRST point's and each point's own
@@ -1565,9 +1602,13 @@ def _bind_states(binding: _Binding, row: MatrixRow, update: dict[str, object]) -
             defaults=binding.setup_pins[row.set_code],
             defaults_origin=condition_defaults_origin(row.set_code),
             diameter_m=diameter_m,
+            fluid=fluid,
+            build=version,
         )
         resolved = resolve_flight_condition(
             _stated_at(row, next(row.sweep.points(), {}), diameter_m=diameter_m),
+            fluid=fluid,
+            build=version,
             pol=row.pol,
             reference_length_m=reference.chord_m,
             # PFS-2030.08: the fluid constants of the campaign live in
@@ -1619,18 +1660,38 @@ def _bind_states(binding: _Binding, row: MatrixRow, update: dict[str, object]) -
             sonic_velocity_m_per_s=resolved.sonic_velocity_m_per_s,
             heat_capacity_ratio=resolved.heat_capacity_ratio,
             source=resolved.density_source,
+            fluid_name=fluid,
+            emit_properties=fluid in (None, "AIR") or bool(resolved.pinned),
             reference_length_m=resolved.reference_length_m,
         )
 
 
 def _bind_rows(binding: _Binding) -> None:
     """Apply the row phases in order and bind geometry ports after all row values."""
-    for case, row in zip(binding.campaign.sims, binding.rows, strict=True):
+    for case, row, code in zip(
+        binding.campaign.sims, binding.rows, binding.row_builds, strict=True
+    ):
         update = _row_update(binding, case, row)
         _bind_geometry(binding, case, row, update)
         _bind_profiles(binding, case, row, update)
         _bind_row_variables(binding, case, row, update)
-        _bind_states(binding, row, update)
+        notes = binding.setups[row.set_code].notes
+        build = binding.builds.get(code) if code else None
+        version = (
+            (build.fs_version if build else None)
+            or binding.fs_version
+            or code
+            or binding.campaign_version
+        )
+        if notes is not None:
+            if version != "27.060":
+                raise InputArtifactError(
+                    f"POL {row.pol}: setup {row.set_code} states [notes]. FlightStream "
+                    f"{version} lacks ADD_USER_NOTE. Set FS_BUILD to 27.060 or remove [notes]."
+                )
+            update["notes"] = notes
+        _validate_medium(binding, row, update)
+        _bind_states(binding, row, update, version)
         binding.sims.append(case.model_copy(update=update))
     for index, (case, row) in enumerate(zip(binding.sims, binding.rows, strict=True)):
         if row.workflow != LEGACY_WORKFLOW:

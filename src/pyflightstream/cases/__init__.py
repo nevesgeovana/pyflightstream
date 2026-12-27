@@ -120,7 +120,7 @@ from pyflightstream.cases._setup_keys import RAW_PHASES as RAW_PHASES
 
 # The setup keys' command table and the tables FR-319 added; its module imports
 # only pydantic and the command database, so the package may import it while it loads.
-from pyflightstream.cases._setup_keys import SOLVER_SETTING_COMMANDS
+from pyflightstream.cases._setup_keys import SOLVER_SETTING_COMMANDS, UserNotes
 from pyflightstream.cases._setup_keys import (
     TEMPLATE_SETTINGS_LEFT_OUT as TEMPLATE_SETTINGS_LEFT_OUT,
 )
@@ -794,6 +794,7 @@ class SimCase(BaseModel):
     sim_id: str
     aircraft: str
     description: str = ""
+    notes: UserNotes | None = Field(default=None, exclude=True)
     reynolds: float | None = None
     mach: float | None = None
     velocity: float | None = None

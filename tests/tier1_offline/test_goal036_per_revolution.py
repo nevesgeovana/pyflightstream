@@ -517,12 +517,16 @@ def test_the_table_bytes_are_those_of_the_relative_rule(tmp_path):
     # historical digest. No mean, drift, bound or other byte is normalized.
     lines = written.decode("utf-8").splitlines()
     header = lines[0].split(",")
+    # FR-3848: verify the new air cell before comparing all prior bytes.
+    medium = header.index("FLUID")
+    header.pop(medium)
     at = header.index("WINDOW_REVS")
     assert "WINDOW_PASSAGES" not in header
     header.insert(at + 1, "WINDOW_PASSAGES")
     restored = [",".join(header)]
     for line in lines[1:]:
         cells = line.split(",")
+        assert cells.pop(medium) == "AIR"
         assert float(cells[at]) == 1
         cells[at] = "3.00000"  # twelve steps at four steps per turn
         cells.insert(at + 1, "NA")  # the fixture declares no reference rotor

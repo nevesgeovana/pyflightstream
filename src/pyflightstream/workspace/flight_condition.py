@@ -133,6 +133,7 @@ from pyflightstream._atmosphere import (
 from pyflightstream._atmosphere import density as ideal_gas_density
 from pyflightstream._errors import PyflightstreamError
 from pyflightstream.cases.matrix import VELOCITY_KEYS
+from pyflightstream.workspace._fluids import MEASURED
 
 __all__ = [
     "DENSITY_KEY",
@@ -303,7 +304,7 @@ class ResolvedCondition:
     #: would let the two drift the moment the floor constant moved, and
     #: the two builds would then solve different gases from one case.
     heat_capacity_ratio: float
-    mach: float
+    mach: float | None
     altitude_ft: float
     delta_isa_c: float
     #: Which branch produced the density, and it is not decoration: it is
@@ -311,6 +312,7 @@ class ResolvedCondition:
     density_source: str
     #: Absolute Reynolds number. None when nothing determined it, which
     #: happens when no REmi was stated and the row names no reference.
+    fluid: str | None = None
     reynolds: float | None = None
     #: The length the Reynolds number is against, in metres. Recorded
     #: because the state cannot be checked without it.
@@ -393,6 +395,8 @@ def pinned_state_mismatch(resolved: ResolvedCondition, *, pol: str) -> str | Non
     # A density solved from a Reynolds number is derived from the speed, the viscosity and the
     # length, not from the pressure, so a pinned pressure can disagree with it as a pinned
     # density can: the pressure pin alone makes that state checkable.
+    if resolved.fluid not in (None, "AIR"):
+        return None
     solved = resolved.density_source == "solved-from-reynolds"
     if not all(key in resolved.pinned for key in (("PPA",) if solved else _STATE_PINS)):
         return None
@@ -547,6 +551,69 @@ def _density_and_pressure(
     return reynolds, density, density_source, pressure
 
 
+def _water(
+    stated: dict[str, float],
+    defaults: Mapping[str, float],
+    *,
+    fluid: str,
+    build: str,
+    pol: str,
+    length: float | None,
+    origin: str | None,
+) -> ResolvedCondition:
+    """Resolve a measured preset directly, without visiting the air atmosphere."""
+    measured = MEASURED.get((build, fluid))
+    where = f"POL {pol} states fluid = {fluid}"
+    if measured is None:
+        raise FlightConditionError(
+            f"{where}. FlightStream {build} has no measured state for this fluid. "
+            "Set FS_BUILD to 27.060 or remove fluid to run in air."
+        )
+    defaulted = {key: value for key, value in defaults.items() if key not in stated}
+    values = {**defaulted, **stated}
+    forbidden = sorted(values.keys() & {"MACH", DENSITY_KEY, "ALTFT", "dISA", "ASMPS"})
+    if forbidden:
+        raise FlightConditionError(
+            f"{where}. Remove {', '.join(forbidden)} and state TASmps. "
+            "Water accepts TASmps, RHOkgm3, MUPas, TK and PPA. Reynolds follows from the state."
+        )
+    if "TASmps" not in stated:
+        raise FlightConditionError(f"{where}. State TASmps in FLIGHT_CONDITION.")
+    if "TK" in values and not {"RHOkgm3", "MUPas"} <= values.keys():
+        raise FlightConditionError(
+            f"{where} with TK. State RHOkgm3 and MUPas at that temperature or drop TK."
+        )
+    _refuse_a_bad_reference_length(length, pol)
+    _refuse_signs(values, "TASmps", pol)
+    pinned = tuple(key for key in PINNED_KEYS if key in values)
+    for key in pinned:
+        if not math.isfinite(values[key]) or values[key] <= 0:
+            raise FlightConditionError(f"{where}. State a finite positive {key}.")
+    speed = values["TASmps"]
+    density = values.get("RHOkgm3", measured.density)
+    viscosity = values.get("MUPas", measured.viscosity)
+    return ResolvedCondition(
+        fluid=fluid,
+        velocity_m_per_s=speed,
+        density_kg_m3=density,
+        temperature_k=values.get("TK", measured.temperature),
+        pressure_pa=values.get("PPA", measured.pressure),
+        viscosity_pa_s=viscosity,
+        sonic_velocity_m_per_s=measured.sound,
+        heat_capacity_ratio=measured.heat_ratio,
+        mach=None,
+        altitude_ft=0.0,
+        delta_isa_c=0.0,
+        density_source="pinned" if "RHOkgm3" in values else "measured",
+        reynolds=None if length is None else density * speed * length / viscosity,
+        reference_length_m=length,
+        stated=dict(stated),
+        pinned=pinned,
+        defaulted=defaulted,
+        defaults_origin=origin,
+    )
+
+
 def resolve_flight_condition(
     stated: dict[str, float],
     *,
@@ -554,11 +621,17 @@ def resolve_flight_condition(
     reference_length_m: float | None = None,
     defaults: Mapping[str, float] | None = None,
     defaults_origin: str | None = None,
+    fluid: str | None = None,
+    build: str = "",
 ) -> ResolvedCondition:
     """Resolve a parsed flight condition into one flow state.
 
     Parameters
     ----------
+    fluid : str, optional
+        The selected solver preset. Omission resolves air.
+    build : str, optional
+        Canonical solver version for the measured preset.
     stated : dict
         The parsed condition, canonical key to value, in the units the
         keys name. An empty mapping is not resolvable and is refused;
@@ -628,7 +701,7 @@ def resolve_flight_condition(
     >>> point.density_source
     'atmosphere'
     """
-    if not stated:
+    if not stated and fluid in (None, "AIR"):
         raise FlightConditionError(
             f"POL {pol} states no flight condition, so there is no flow state to "
             f"resolve. State one in FLIGHT_CONDITION, for example "
@@ -644,6 +717,16 @@ def resolve_flight_condition(
     # workspace judges the FILE once per setup, and this judges whatever
     # a direct caller passed. Both reach the same list.
     supplied = canonical_condition_defaults(defaults, defaults_origin or "the defaults")
+    if fluid and fluid != "AIR":
+        return _water(
+            stated,
+            supplied,
+            fluid=fluid,
+            build=build,
+            pol=pol,
+            length=reference_length_m,
+            origin=defaults_origin,
+        )
     superseded = (
         set(PINNED_KEYS)
         if "ALTFT" in stated or "dISA" in stated
@@ -773,6 +856,7 @@ def resolve_flight_condition(
     )
 
     return ResolvedCondition(
+        fluid=fluid,
         velocity_m_per_s=velocity,
         density_kg_m3=density,
         temperature_k=temperature,

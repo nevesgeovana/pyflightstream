@@ -25,6 +25,7 @@ from pyflightstream.results.core import (
     FieldNotInExportError,
     IncompleteOutputError,
     MalformedOutputError,
+    _without_user_notes,
     cross_check_version,
     labeled_value,
     optional_labeled_value,
@@ -570,7 +571,7 @@ def parse_force_distributions(
         When the footer, the closing rule or part of a row is missing.
     """
     what = "force distribution export"
-    text = text.replace("\x00", "")
+    text = _without_user_notes(text.replace("\x00", ""))
     software = _export_footer(text, what=what)
     header, body = _table_region(text, "Boundary,", what=what)
     columns = _pinned_columns(header, FORCE_DISTRIBUTION_COLUMNS, what=what)
@@ -747,7 +748,7 @@ def parse_off_body_streamlines(
         is not the number declared.
     """
     what = "off-body streamline export"
-    text = text.replace("\x00", "")
+    text = _without_user_notes(text.replace("\x00", ""))
     software = _export_footer(text, what=what)
     declared = parse_count(
         labeled_value(text, "Number of Off-body Streamlines:"),
@@ -998,7 +999,7 @@ def parse_surface_sections(
         of sections written is not the number declared.
     """
     what = "surface section export"
-    text = text.replace("\x00", "")
+    text = _without_user_notes(text.replace("\x00", ""))
     software = _export_footer(text, what=what)
     declared = parse_count(
         labeled_value(text, "Number of Surface Sections:"),
@@ -1202,7 +1203,7 @@ def parse_sweep_spreadsheet(
         holds no point at all.
     """
     what = "sweeper spreadsheet"
-    text = text.replace("\x00", "")
+    text = _without_user_notes(text.replace("\x00", ""))
     software = _export_footer(text, what=what)
     header, body = _table_region(text, "AOA (deg),", what=what)
     columns = sweep_columns(header, what=what)
@@ -1360,7 +1361,7 @@ def parse_solver_analysis_csv(text: str, *, field: str | None = None) -> SolverA
     -0.141
     """
     what = "solver analysis csv"
-    text = text.replace("\x00", "")
+    text = _without_user_notes(text.replace("\x00", ""))
     if field is None:
         declared = SOLVER_ANALYSIS_CSV_FIELD_UNSTATED
     else:

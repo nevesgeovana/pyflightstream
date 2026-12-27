@@ -372,6 +372,7 @@ _MEANINGS: dict[str, str] = {
     "Check the command's normalization and jet applicability before comparing geometries.",
     "adverse_gradient_boundary_layer": "Legacy adverse-pressure-gradient boundary-layer "
     "control; it does not make the potential-flow outer solution a resolved separated flow.",
+    "fluid": "Select AIR or a water preset. Water needs TASmps and INCOMPRESSIBLE.",
     "solver_model": "INCOMPRESSIBLE neglects compressibility; SUBSONIC_PRANDTL_GLAUERT "
     "is a subsonic correction; TRANSONIC_FIELD_PANEL requires its own field resolution and "
     "convergence study. Select from the flow regime, not a universal accuracy ranking.",

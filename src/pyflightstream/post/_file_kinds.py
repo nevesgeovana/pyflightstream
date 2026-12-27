@@ -114,7 +114,10 @@ def _own_block(header: list[str], base: list[dict[str, Any]]) -> list[dict[str, 
         return [by_name[name] for name in header]
     ids = [int(key[3:]) for key in header if re.fullmatch(r"RPM\d+", key)]
     names = header[3 : header.index("RUN_TYPE")] if "RUN_TYPE" in header else []
-    return run_block_section(names, ids)[: len(header)]
+    # Read a saved older block too. FLUID precedes MACH only on new tables.
+    by_column = {item["name"]: item for item in run_block_section(names, ids)}
+    by_column.update(by_name)
+    return [by_column[key] for key in header if key in by_column]
 
 
 def _posted_headers(

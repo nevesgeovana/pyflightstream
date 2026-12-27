@@ -54,6 +54,7 @@ from pyflightstream.cases.acoustics import (
 )
 from pyflightstream.post._stage import _a_name_a_file_may_carry
 from pyflightstream.post._tables import _one_refusal, write_csv_table
+from pyflightstream.results.core import _without_user_notes
 
 __all__ = [
     "ACOUSTICS_DIR",
@@ -149,7 +150,7 @@ def read_acoustic_signals(path: str | Path) -> tuple[AcousticSignal, ...]:
             raise _refuse(path, head, f"observer {name!r} has no samples")
         signals.append(AcousticSignal(name, *position, tuple(times), tuple(pressures)))
 
-    for number, line in enumerate(text.splitlines(), start=1):
+    for number, line in enumerate(_without_user_notes(text).splitlines(), start=1):
         if not line.strip():
             continue
         if (found := _OBSERVER.match(line)) is not None:

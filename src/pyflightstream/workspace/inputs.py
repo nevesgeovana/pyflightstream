@@ -119,6 +119,7 @@ from pyflightstream.cases import (
     RawCommand,
     RotorBlock,
     SolverSettings,
+    UserNotes,
 )
 from pyflightstream.cases import InputKey as InputKey
 from pyflightstream.cases import MeshImport as MeshImport
@@ -663,6 +664,7 @@ class SetupArtifact(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     settings: dict[str, Any]
+    notes: UserNotes | None = None
     #: The custom coordinate systems the ``[[frames]]`` table defines
     #: (PFS-2034.01), in the order written; consumed out of ``settings``
     #: by :func:`resolve_setup` so the solver-setting loop never sees them.
@@ -1381,6 +1383,31 @@ def resolve_setup(inputs_dir: Path, artifact_id: str) -> SetupArtifact:
     # THE FRAMES TABLE IS NOT A SOLVER SETTING (PFS-2034.01): it leaves the
     # raw table here, so the loop that refuses a key naming no setting never
     # meets it, and it is validated as the list of records it is.
+    notes = data.pop("notes", None)
+    if notes is not None:
+        try:
+            notes = UserNotes.model_validate(notes)
+        except ValidationError as error:
+            raise InputArtifactError(f"setup {artifact_id!r} [notes]: {error}") from error
+        if notes.file is not None:
+            root = (Path(inputs_dir) / "notes").resolve()
+            name = notes.file
+            path_in_notes = (root / name).resolve()
+            if (
+                not name
+                or "/" in name
+                or "\\" in name
+                or ":" in name
+                or path_in_notes.parent != root
+                or root.parent != Path(inputs_dir).resolve()
+                or path_in_notes.suffix.lower() not in {".txt", ".csv", ".json", ".dat"}
+                or not path_in_notes.is_file()
+            ):
+                raise InputArtifactError(
+                    f"setup {artifact_id!r} [notes] file {name!r}: name a .txt, .csv, "
+                    ".json or .dat file in inputs/notes/."
+                )
+            notes = notes.model_copy(update={"file": str(path_in_notes)})
     frames = data.pop(FRAMES_TABLE, [])
     if not isinstance(frames, list) or not all(isinstance(entry, dict) for entry in frames):
         raise InputArtifactError(
@@ -1450,6 +1477,7 @@ def resolve_setup(inputs_dir: Path, artifact_id: str) -> SetupArtifact:
         SetupArtifact,
         {
             "settings": data,
+            "notes": notes,
             "frames": frames,
             "raw_commands": raw,
             "flags": flags,

@@ -1126,7 +1126,7 @@ def _point_series(
         ReferenceValues.from_mapping(record.reference).as_lengths() if record.reference else None
     )
     live = _live_reference(workspace, matrix_row)
-    if point is not None and record.mach is not None:
+    if point is not None and (record.mach is not None or getattr(record, "fluid", None)):
         # Use the shared condition columns so this family carries the same
         # clock information as the polar, rotor table and per-step series.
         condition = point_condition(

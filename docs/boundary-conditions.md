@@ -12,6 +12,9 @@ condition at another home is refused by name, and the refusal names the home.
 
 | Condition | Its home | Refused elsewhere |
 | --- | --- | --- |
+| Fluid preset | the setup's `fluid` key or the same key on a row | a conflicting choice on the row |
+| Fluid properties | `[flight_condition]` in the setup and the row's pins | a speed of sound or altitude on a water row |
+| Simulation notes | the setup's `[notes]` table | the matrix cell for variables |
 | Automatic trailing-edge and wake-termination detection | the boundaries file: `[trailing_edges] detect = "auto"` and `[wake_termination] detect = "auto"` (`wake_termination_nodes = "auto"` on a named entry) | setup `physics_auto_trailing_edges`, `physics_auto_wake_nodes` |
 | Speed of sound of the free stream | the air state of the flight-condition columns (temperature and specific-heat ratio) | setup `sonic_velocity_m_per_s` |
 | Loads of a symmetric model, the meshed half or sector or the whole | the run matrix row's `SYMMETRY_LOADS` column (true or false) | setup `symmetry_loads`, also on a row |

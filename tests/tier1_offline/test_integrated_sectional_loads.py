@@ -177,7 +177,12 @@ def test_off_is_byte_identical(tmp_path, monkeypatch, option):
     workspace = _case(tmp_path, monkeypatch, option=option, validate=True)
     path, columns, _ = _table(workspace)
     assert tuple(columns[-7:]) == BASE
-    assert path.read_bytes() == (FIXTURES / "sloads_unintegrated.csv").read_bytes()
+    # FR-3848: preserve the full captured byte sequence except the preset field.
+    labelled = path.read_bytes()
+    assert b",FLUID,MACH," in labelled
+    assert labelled.count(b",AIR,") == len(labelled.splitlines()) - 1
+    original = labelled.replace(b",FLUID,MACH,", b",MACH,").replace(b",AIR,", b",")
+    assert original == (FIXTURES / "sloads_unintegrated.csv").read_bytes()
 
 
 def test_uneven_midpoint_lengths(tmp_path, monkeypatch):

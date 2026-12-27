@@ -399,6 +399,8 @@ def _resolve(
     points = admitted.points
     points.sort(key=lambda point: point.alpha_deg)
     mach = first.mach
+    if mach is None and first.fluid not in (None, "AIR"):
+        mach = float("nan")
     reference_block = first.reference
     if mach is None:
         raise ProductError(
