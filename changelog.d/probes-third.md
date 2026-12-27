@@ -5,3 +5,6 @@
 
 
 - Compare rotor logs with printing disabled and enabled, and loads with two wake blending factors.
+
+
+- Check annular cuts on a hollow duct with a planar section control.

@@ -491,3 +491,15 @@ def test_p0590_leading_wing(tmp_path):
     assert "wing.stl" in script and "DETECT_TRAILING_EDGES_BY_SURFACE" in script
     saves(tmp_path, "$MESH_START$\nWing\nBody\n$MESH_END$", "$MESH_START$\nWing\nBody\n$MESH_END$")
     assert judge(tmp_path, cmd) is None
+
+
+def test_p0590_annular_body(tmp_path):
+    cmd = "CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS"
+    line = "CrossSection;2;0;0;2.5;0;0;3;0;0\n"
+    for path in ("reference.ccs", "curve.ccs"):
+        (tmp_path / path).write_text(line)
+    assert judge(tmp_path, cmd) is None
+    script = generate_probe_script(PROBE_SPECS[cmd], "27.060", tmp_path).render()
+    assert "CAD_CREATE_INITIALIZE" in script
+    assert "CAD_CREATE_AUTO_CROSS_SECTIONS" in script
+    assert "CAD_CREATE_CURVE_UNSELECT" in script
