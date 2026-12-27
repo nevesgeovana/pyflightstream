@@ -1,0 +1,1 @@
+- `products.json` now lists `reports/` and its versioned JSON files in the post tree.

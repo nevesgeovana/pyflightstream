@@ -58,6 +58,7 @@ post/<matrix>/
   series/        <point>_loads_series.csv  <point>_sections_series.csv  <point>_probes_series.csv
   farfield/      <group>_trefftz.csv  <group>_ledgers.csv  <group>_rotor_sections_<ROTOR>.csv
   fields/  surfaces/  streamlines/  settings/  provenance/
+  reports/       superfile-<version>.json  sections-<version>.json
   products.json  post.log  post.log.json
 ```
 

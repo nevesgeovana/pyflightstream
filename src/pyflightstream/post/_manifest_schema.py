@@ -94,6 +94,7 @@ TREE: dict[str, dict[str, Any]] = {
     "surfaces": {"holds": "window-averaged surface", "kinds": ["averaged_surface"]},
     "streamlines": {"holds": "off-body streamlines", "kinds": ["off_body_streamlines"]},
     "settings": {"holds": "solver-settings codes and codebook", "kinds": ["settings"]},
+    "reports": {"holds": "versioned JSON measurement reports", "kinds": ["superfile", "sections"]},
     "provenance": {"holds": "what produced the post", "kinds": ["provenance"]},
 }
 
