@@ -1957,8 +1957,8 @@ _REPORT_WITHOUT_THE_LINES = "CMP-26124_2026-09-24_wake-edge-import.yaml"
 def test_a_verified_wake_edge_import_report_carries_lines_the_exact_judge_passes(tmp_path):
     """What a committed compat report of the import establishes, and what it cannot.
 
-    A report the probe writes now carries, in its detail, the import lines the
-    judge read between the sentinels. Each verified row of such a report is
+    The marking campaigns record saved edges, groups and a control in observation.
+    The log probe records the import lines between sentinels. Each verified log row is
     re-judged here, from those lines, by the exact judge: exactly one import, of
     16 edges, on boundary Wing.
 
@@ -1969,8 +1969,8 @@ def test_a_verified_wake_edge_import_report_carries_lines_the_exact_judge_passes
     day. So what it records is a verdict, verified with effect true, by that
     judge; it cannot show that the solver printed exactly one import of 16 on Wing,
     and this test does not claim it did. The exact criterion is established by a
-    re-run of the probe, whose report carries its lines. That report is the one
-    allowed to carry none; any other verified row without them fails here.
+    re-run of the probe, whose report carries its lines. Only this historical
+    log report may lack those lines.
     """
     import json
 
@@ -1989,6 +1989,7 @@ def test_a_verified_wake_edge_import_report_carries_lines_the_exact_judge_passes
             "CMP-26124_2026-10-26_marking.yaml",
             "CMP-26125_2026-10-26_marking.yaml",
             "CMP-26127_2026-11-06_marking.yaml",
+            "CMP-27060_2026-12-27_campaign-2.yaml",
         }:
             # PFS-2170 measures saved-state accumulation, not a log-count claim.
             observation = json.loads(entry["observation"])
