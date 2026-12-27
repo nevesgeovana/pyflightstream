@@ -27,7 +27,6 @@ measured marker, idempotent), FR-369 (a point the job never started) and FR-370
 
 from __future__ import annotations
 
-import shutil
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -43,6 +42,7 @@ from pyflightstream.cases.workflows._batch_script import REFRESH_VERB, point_tra
 from pyflightstream.results.log import point_log_text, split_job_log
 from pyflightstream.run._collect_logs import _profile_glob
 from pyflightstream.run._pending import _walltime_stop
+from pyflightstream.run._stop_exports import adopt_stop_exports
 from pyflightstream.workspace import (
     CampaignWorkspace,
     RunRecord,
@@ -409,10 +409,7 @@ def _adopt_stop_exports(point: _Point, source: Path | None) -> None:
     step = (stopped or {}).get("step")
     if step is None:
         return
-    for path in _waited(point, source):
-        stamped = path.with_name(f"{path.stem}_iteration={step}{path.suffix}")
-        if not path.exists() and stamped.is_file():
-            shutil.copy2(stamped, path)
+    adopt_stop_exports(_waited(point, source), step)
 
 
 def _source_unless_absent(point: _Point, source: Path | None) -> tuple[Path | None, bool]:
