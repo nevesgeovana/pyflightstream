@@ -9,6 +9,7 @@ far-field tables of a simulation (one row per point and entry).
 
 from __future__ import annotations
 
+import csv
 from pathlib import Path
 
 import pytest
@@ -30,6 +31,19 @@ LAST = RUN_BLOCK_SPEC[-1].name
 def _opens_with_the_block(columns) -> None:
     assert tuple(columns[:3]) == HEAD, columns[:6]
     assert LAST in columns, columns
+
+
+def test_p0590_observer_tables_start_with_the_whole_condition(monkeypatch):
+    from pyflightstream.post._run_block import run_block_columns
+    from tests.tier1_offline.test_products_snapshot import regenerate
+
+    written = regenerate("noise", monkeypatch)
+    tables = [path for path in written if "/acoustics/" in path and path.endswith(".csv")]
+    assert tables
+    for path in tables:
+        header, *rows = csv.reader(written[path].decode().splitlines())
+        assert header[: len(run_block_columns())] == list(run_block_columns()), path
+        assert all(row[header.index("POINT")] == "AL+000" for row in rows), path
 
 
 def test_p0580_every_series_table_opens_with_its_point_s_run_block(tmp_path):

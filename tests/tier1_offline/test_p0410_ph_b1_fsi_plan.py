@@ -554,6 +554,8 @@ def test_p0410_workspace_post_reports_structure(tmp_path, morphing, polar_glob_o
 
     with products["POLAR-3207_M20AL-020BE+000_deflection.csv"].open() as handle:
         rows = list(csv.DictReader(handle))
+    assert list(rows[0])[:3] == ["POL", "POINT_ID", "POINT"]
+    assert {row["POINT"] for row in rows} == {"POLAR-3207_M20AL-020BE+000"}
     assert float(rows[-1]["deflection_m"]) == pytest.approx(0.008)
     assert float(rows[-1]["twist_deg"]) == pytest.approx(math.degrees(0.016))
     polars = {path.name: path for path in workspace.root.glob("post/**/polars/*.csv")}

@@ -2,6 +2,16 @@
 
 ## 0.59.0
 
+Read columns by name in `structure/*_deflection.csv`, `structure/*_placement_check.csv`,
+`acoustics/*.csv`, `noise/*.csv`, `tables/*_force_distributions.csv` and
+`tables/*_surface_values.csv`. Their [run block](definitions/the-run-block.md)
+precedes the data. The same order applies to `polars/GCI-*.csv` and
+interpolated `polars/*_at_*.csv`.
+
+Look for the condition in the dataset annotations of `fields/*.dat` and
+`surfaces/*_time_average.dat`, and in the field data of `fields/*.vtk`,
+`surfaces/*_time_average.vtk` and `streamlines/*_off_body.vtk`.
+
 The `*_cn_slope.csv` file now keeps `ALPHA` in the run block and writes
 `NA` where the incidences differ. Read `ALPHA_LOW` and `ALPHA_HIGH` by name.
 The [rotor column guide](definitions/rotor-coefficients.md) lists the

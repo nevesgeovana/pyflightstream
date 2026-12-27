@@ -34,6 +34,7 @@ import pyflightstream._textio as _textio
 from pyflightstream._deprecations import removed_names_hook
 from pyflightstream._errors import InputValueError, PyflightstreamWarning, warn
 from pyflightstream._tokens import NOT_APPLICABLE, POLAR_ID_COLUMN, plain_cell
+from pyflightstream.post._block_scope import after_run_block
 from pyflightstream.post._condition import (
     PointState,
     _on_the_vorticity_list,
@@ -531,7 +532,11 @@ def write_interpolated_polar(
             f"{polar.name}: axis {axis!r} is not an available numeric polar column; "
             "choose a numeric column present in this table"
         )
-    ordered = list(dict.fromkeys([POLAR_ID_COLUMN, axis, *columns]))
+    ordered = (
+        list(columns)
+        if after_run_block(columns)
+        else list(dict.fromkeys([POLAR_ID_COLUMN, axis, *columns]))
+    )
     identity = source[0].get(POLAR_ID_COLUMN) if source else None
     if any(row.get(POLAR_ID_COLUMN) != identity for row in source):
         identity = None

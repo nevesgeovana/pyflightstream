@@ -1685,7 +1685,9 @@ class ProductsSpec(_SuggestsKeys):
     #: omits the settings codebook.
     settings_codebook: bool = True
     # Keep the absent key's serialized default for existing matrix bindings.
-    polar_axes: None = None
+    polar_axes: None = Field(
+        default=None, description="Retired. Remove polar_axes and read the labelled ACOEF frames."
+    )
     #: FR-420: the families whose tables are also written mirrored through y = 0.
     #: The accepted names are :data:`INSTALLED_FRAME_FAMILIES`, refused where the
     #: pproc is read.

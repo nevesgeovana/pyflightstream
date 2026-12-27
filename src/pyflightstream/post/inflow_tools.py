@@ -57,6 +57,7 @@ from pyflightstream.cases.qsteady import (
     suggested_passage_positions,
 )
 from pyflightstream.cases.workflows import qsteady_inflow_map_inputs
+from pyflightstream.post._block_scope import after_run_block
 from pyflightstream.workspace import register_plan_product_writer
 
 __all__ = [
@@ -291,7 +292,7 @@ def to_installed_frame(
     if target.exists():
         raise ProductExistsError(f"refused to overwrite {target}; nothing is overwritten.")
     # FR-3564: an identifier is a label whatever its name says, and no mirror turns it.
-    labels = stamped_names(source)
+    labels = {*stamped_names(source), *header[: after_run_block(header)]}
     negate = {i for i, c in enumerate(header) if c in classes.flipped and c not in labels}
     mirror = {i for i, c in enumerate(header) if c in classes.mapped and c not in labels}
     buffer = io.StringIO()

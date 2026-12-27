@@ -20,6 +20,7 @@ from pyflightstream._identifier_columns import stated_identifiers as stated_iden
 from pyflightstream._identifier_columns import tables_of_polar as tables_of_polar
 from pyflightstream._tokens import MESH_FACES_COLUMN
 from pyflightstream.cases import classify_outputs
+from pyflightstream.post._block_scope import after_run_block, apply_row_blocks
 from pyflightstream.post._condition import warn_pinned_states
 from pyflightstream.post._installed_copies import INSTALLED_KIND as INSTALLED_KIND
 from pyflightstream.post._retired_polars import is_retired_layout
@@ -607,7 +608,12 @@ def _write_refinement_study(
     target = refuse_an_existing_product(
         ctx.out / name, archive=ctx.archive, stamp=ctx.archive_stamp
     )
-    ctx.written.append(write_csv_table(target, REFINEMENT_COLUMNS, table))
+    head = read[0][0][: after_run_block(read[0][0])]
+    blocks = [{column: point[0].get(column) for column in head} for point in points for _ in shared]
+    columns, rows_out = apply_row_blocks(
+        REFINEMENT_COLUMNS, table, blocks if head else [None] * len(table)
+    )
+    ctx.written.append(write_csv_table(target, columns, rows_out))
     ctx.products_index[name] = {
         "sim_id": study.levels[0],
         "kind": REFINEMENT_KIND,
