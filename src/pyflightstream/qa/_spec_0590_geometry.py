@@ -3,6 +3,7 @@
 Pipeline role: registers self-contained geometry evidence instruments.
 """
 
+from collections.abc import Callable
 from pathlib import Path
 
 from pyflightstream.qa._spec_0400_gapbase import _ccs_sections, _names, _obj
@@ -130,14 +131,31 @@ def _one_curve_after(artifacts: ProbeArtifacts) -> bool | None:
 
 _two_sections = _seq(_cad_session_ccs(_ROOT_3D, _TIP_3D), _export_ccs("reference.ccs"))
 _export_curves = _seq(_emit("CAD_CREATE_CURVE_SELECT", -1), _export_ccs("curve.ccs"))
+
+
+def _only_curve_at_y(expected: float) -> Callable[[ProbeArtifacts], bool | None]:
+    def check(artifacts: ProbeArtifacts) -> bool | None:
+        before = _ccs_sections(artifacts.workdir / "reference.ccs")
+        after = _ccs_sections(artifacts.workdir / "curve.ccs")
+        if not before or not after or not all(before) or not all(after):
+            return None
+        return (
+            len(before) == 2
+            and len(after) == 1
+            and all(abs(point[1] - expected) < 1e-6 for point in after[0])
+        )
+
+    return check
+
+
 for _command in ("CAD_CREATE_CURVE_DELETE_SELECTED", "CAD_CREATE_CURVE_DELETE_UNSELECTED"):
     _spec(
         command=_command,
         prelude=_seq(_two_sections, _emit("CAD_CREATE_CURVE_UNSELECT", 2)),
         build_target=_emit(_command),
         epilogue=_export_curves,
-        assert_effect=_one_curve_after,
-        effect_note="the exported curve count falls from two to one",
+        assert_effect=_only_curve_at_y(2.0 if _command.endswith("_SELECTED") else 0.0),
+        effect_note="only the intended root or tip curve remains in the export",
         timeout_s=30.0,
     )
 

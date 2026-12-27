@@ -214,7 +214,8 @@ def test_p0590_curve_count_changes(tmp_path, command):
     )
     assert spec.assert_effect is not None
     assert spec.assert_effect(artifacts) is False
-    after.write_text("CrossSection; 1; 0; 0\n", encoding="utf-8")
+    y = 2 if command == "CAD_CREATE_CURVE_DELETE_SELECTED" else 0
+    after.write_text(f"CrossSection; 1; {y}; 0\n", encoding="utf-8")
     assert spec.assert_effect(artifacts) is True
 
 
