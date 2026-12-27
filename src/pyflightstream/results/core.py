@@ -31,6 +31,7 @@ from dataclasses import dataclass
 
 from pyflightstream._errors import PyflightstreamError, PyflightstreamWarning, warn
 from pyflightstream.versions import (
+    BUILD_TOKEN,
     AmbiguousVersionAliasError,
     FsVersion,
     UnknownVersionError,
@@ -88,7 +89,7 @@ RESIDUAL_PAGE = re.compile(r"^[ \t]*Iteration", re.MULTILINE)
 #: verbatim; :func:`cross_check_version` reads it against the registry.
 SOFTWARE_LINE = re.compile(
     r"Software\s*:\s*(?:Simcenter\s+)?Flightstream version\s+(?P<version>\S+),"
-    r"\s*build\s*#(?P<build>\d+)",
+    rf"\s*build\s*#(?P<build>{BUILD_TOKEN})",
     re.IGNORECASE,
 )
 
@@ -804,6 +805,13 @@ EXPORT_CONVERSIONS: dict[str, ExportConversion] = {
     ),
     "EXPORT_SOLVER_ANALYSIS_PLOAD_BDF": ExportConversion(
         EXPORT_EXCLUDED, None, "nastran", "a Nastran bulk-data deck, read by the solver it feeds"
+    ),
+    "FREE_SURFACE_WAVE_PROFILE_EXPORT": ExportConversion(
+        EXPORT_OWED,
+        None,
+        None,
+        "FSM-27.060 p.340 defines the section and offset. Reading the file needs an "
+        "observed wave profile from a licensed run.",
     ),
     "FREE_SURFACE_EXPORT_TYPE": ExportConversion(
         EXPORT_EXCLUDED,

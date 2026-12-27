@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import os
-import re
 import sys
 import tempfile
 from importlib.metadata import PackageNotFoundError, version
@@ -38,7 +37,7 @@ from pyflightstream.run._executors import (
     export_surface_mesh,
 )
 from pyflightstream.script import BrokenCommandError, Script
-from pyflightstream.versions import resolve
+from pyflightstream.versions import PRINTED_BUILD, resolve
 from pyflightstream.workspace import (
     BoundaryMarkingError,
     apply_mark_boundaries,
@@ -944,7 +943,7 @@ def _check_marking_executable(executable: Path, build: str, parent: Path) -> Non
         path = work / "identity.txt"
         write_text(path, script.render())
         outcome = _runner(executable)(path, work)
-        found = re.search(r"\bbuild\s*#\s*(\d+)", outcome.log, re.IGNORECASE)
+        found = PRINTED_BUILD.search(outcome.log)
         expected = resolve(build).build
         if outcome.failed or found is None or found.group(1) != expected:
             actual = found.group(1) if found else "unreadable"

@@ -1922,3 +1922,36 @@ def test_last_a_separation_model_refuses_a_diameter_that_is_not_positive(diamete
         AxialVortexSeparation(name="F", diameter=diameter, frame=1, body_axis="X")
     with pytest.raises(ValidationError, match="greater than 0"):
         BulkSeparation(name="B", separation_type="CYLINDRICAL", diameter=diameter)
+
+
+def test_p0590_settings_select_separation_grammar():
+    """FSM-27.060 p.356 adds one inline token to each of two models."""
+    script = Script("27.060")
+    helpers.solver_settings(
+        script,
+        axial_vortex_separation=[{"name": "Core", "diameter": 0.17, "vortex_breakdown": True}],
+        stratford_bulk_separation=[
+            {"name": "Tail", "pressure_coefficient": -0.43, "boundaries": [3]}
+        ],
+        cylindrical_bulk_separation=[{"name": "Base", "diameter": 0.21}],
+    )
+    assert "CREATE_AXIAL_VORTEX_SEPARATION Core -1 1 X 0.17 DISABLE ENABLE\n" in script.render()
+    assert "CREATE_STRATFORD_BULK_SEPARATION Tail 1 -0.43\n3\n" in script.render()
+    assert "CREATE_CYLINDRICAL_BULK_SEPARATION Base -1 0.21\n" in script.render()
+    with pytest.raises(CommandArgumentError):
+        helpers.solver_settings(
+            Script("26.127"),
+            stratford_bulk_separation=[{"name": "Tail", "pressure_coefficient": 0.0}],
+        )
+
+
+def test_p0590_settings_require_an_explicit_breakdown_choice():
+    """The switch has no stated default on FSM-27.060 p.356."""
+    script = Script("27.060")
+    with pytest.raises(CommandArgumentError, match="vortex_breakdown"):
+        helpers.solver_settings(
+            script, axial_vortex_separation=[{"name": "Core", "diameter": 0.17}]
+        )
+    assert script.render() == "\n"
+    helpers.solver_settings(script, stratford_bulk_separation=[{"name": "Tail"}])
+    assert "CREATE_STRATFORD_BULK_SEPARATION Tail -1 0.0\n" in script.render()

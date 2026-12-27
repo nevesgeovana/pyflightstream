@@ -94,6 +94,11 @@ by named separation models: `airfoil_separation`, `bulk_separation`,
 per-mechanism key is accepted only on a build whose command database row carries its
 command; on a later build it is refused at plan, naming the named-model keys.
 
+For 27.060, set `vortex_breakdown` to `true` or `false` on each axial vortex model.
+The Stratford model accepts `pressure_coefficient` (default 0.0). Omit both fields
+on 26.127 and earlier. The cylindrical model keeps its diameter argument
+(FSM-27.060 p.356 and FSM-26.127 p.354).
+
 The existing command database still refuses unsupported or broken emissions.
 Documented syntax, successful parsing, usable native operation and validated
 aerodynamics are different evidence claims. The generator executes no solver.

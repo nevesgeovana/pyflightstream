@@ -128,6 +128,7 @@ def test_known_versions_ordered_by_list_position():
         "26.125",
         "26.126",
         "26.127",
+        "27.060",
     ]
     assert [v.index for v in versions] == list(range(len(versions)))
     # strict=False on purpose: this zips the list against itself
@@ -669,3 +670,43 @@ def test_p0520_the_commands_26127_refuses_are_recorded_by_name():
         assert record.report.startswith("reports/compat/CMP-26127_"), name
     for name in ("SOLVER_SET_AOA", "ACOUSTIC_SOURCES"):
         assert str(commands[name].status_in(v127).status) == "verified", name
+
+
+def test_p0590_command_evidence_starts_over_on_27060():
+    """FR-3837: retain the previous scope and grammar except for reviewed edition differences."""
+    from pyflightstream.commands import CommandRegistry
+
+    registry = CommandRegistry.load()
+    before = registry.for_version(resolve("26.127"))
+    after = registry.for_version(resolve("27.060"))
+    changed = {
+        "CAD_CREATE_CROSS_SECTION",
+        "CAD_CREATE_IMPORT_CURVE_TXT",
+        "CREATE_AIRFOIL_SEPARATION",
+        "CREATE_AXIAL_VORTEX_SEPARATION",
+        "CREATE_FREE_SURFACE_TFI_MESH",
+        "CREATE_NEW_6DOF_EXTERNAL_FORCE",
+        "CREATE_STRATFORD_BULK_SEPARATION",
+        "NEW_OFF_BODY_STREAMLINE",
+        "NEW_STREAMLINE_DISTRIBUTION",
+        "SET_SCENE_COLORMAP_CUSTOM_MODE",
+        "SET_SCENE_COLORMAP_CUSTOM_RANGE",
+        "SET_SCENE_COLORMAP_POSITION",
+        "SET_SCENE_COLORMAP_SHADING",
+        "SET_SCENE_COLORMAP_SIZE",
+        "SET_SCENE_COLORMAP_TYPE",
+    }
+    for name, entry in registry.commands.items():
+        old, new = entry.versions.get("26.127"), entry.versions.get("27.060")
+        if old is not None:
+            assert new is not None, name
+        if new is None:
+            continue
+        assert new.report is None and new.probe_ref is None, name
+        expected = "removed" if name == "SET_OUTFLOW_TRAILING_EDGES" else "documented"
+        assert str(new.status) == expected, name
+        assert new.note and new.note.startswith(("FSM-27.060 p.", "Carried from 26.127")), name
+        if old is not None and str(old.status) not in {"broken", "removed"} and name not in changed:
+            assert after[name].args == before[name].args, name
+            assert after[name].layout == before[name].layout, name
+    assert sum("26.127" in entry.versions for entry in registry.commands.values()) == 382

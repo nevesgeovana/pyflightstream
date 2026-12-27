@@ -275,6 +275,13 @@ versions:
     prints: "2612"
     inherits_base: false
 
+  - canonical: "27.060"
+    alias: "27.06"
+    # RPT-032: the executable keeps its 2612 filename across the release boundary.
+    build: "20261216-093b8967"
+    prints: "2706"
+    inherits_base: false
+
 # Each edition states two inclusive ranges: pages carrying scripting
 # signature headings, and the contiguous Script Index pages parsed for
 # command lines. test_command_db checks that citations lie within the
@@ -552,3 +559,11 @@ manual_editions:
     dropped command keeps its FSM-26.125 reading on 26.127, since an edition
     that stops printing a command is not a run that refuses it. The loads
     chapter keeps the CDp and CDv columns (FSM-26.127 pp.230 and 232).
+  "27.060": >
+    FSM-27.060: FlightStream user guide dated 2026-12-16, 426 pages,
+    scripting reference pp.289-391 and Script Index pp.392-398.
+    Some sections still identify the release as 2612 (FSM-27.060 pp.173 and 198).
+    Against FSM-26.127 the reference keeps all 369 headings and adds six.
+    On p.356 the axial vortex model gains a breakdown switch and the Stratford
+    bulk model gains a pressure coefficient. The cylindrical form is unchanged.
+    The loads tables retain CDp and CDv (FSM-27.060 pp.232 and 234).

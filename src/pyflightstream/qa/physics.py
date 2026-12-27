@@ -82,7 +82,8 @@ from pyflightstream.versions import known_versions
 #: the earlier builds print CDi and CDo; 26.126 prints the 26.125 header (its own run of
 #: 2026-10-30), so it reads and writes the same pressure-drag references; 26.127 is carried
 #: from 26.126, its manual keeping the CDp and CDv columns (FSM-26.127 pp.230 and 232).
-PRESSURE_DRAG_BUILDS = ("26.125", "26.126", "26.127")
+#: FSM-27.060 pp.232 and 234 retain the same pair of columns.
+PRESSURE_DRAG_BUILDS = ("26.125", "26.126", "26.127", "27.060")
 
 PHYSICS_SCHEMA = "pyflightstream-physics-report/1"
 REFERENCE_SCHEMA = "pyflightstream-physics-reference/1"

@@ -1,5 +1,17 @@
 # Upgrading
 
+## 0.59.0
+
+Select FlightStream 27.060 with `--fs-version 27.060` or set `FS_BUILD` to
+`27.060` in your matrix. The banner prints `2706` and build `20261216-093b8967`.
+The program filename still contains 2612. Check the banner when choosing
+the executable. This release has manual evidence only.
+
+On 27.060, specify `vortex_breakdown` as a boolean in each `axial_vortex_separation`
+assignment. Each `stratford_bulk_separation` assignment accepts `pressure_coefficient`
+with a default of 0.0. Both values precede the boundary list in the script. Leave
+both keys out on 26.127 and earlier (FSM-27.060 p.356, FSM-26.127 p.354).
+
 ## 0.58.2
 
 Power-off rows can now use `J_CLOCK` in `VAR_NAMES_VALUES` to set the time step
@@ -617,7 +629,7 @@ and `WheelResult`, `merge_objs` and `MergedMesh`, `sector_remesh`,
 the secant slope of `CN_<ALIAS>` against `ALPHA` between the two rows of lowest
 distinct `|ALPHA|`. Since 0.58.0 the post writes no slope table: it warns and names
 the skip under `polars/<sim>#rotor_cn_slope` in `products.json`, until PFS-2241 reads
-the slope from the rotor group RCOEF files (FR-3502 to FR-3504).
+the slope from the rotor group RCOEF files (FR-3839, FR-3502, FR-3503).
 
 FlightStream 26.100: `geometry mark-boundaries` marks a file entry by one
 vertex file and one `TRAILING_EDGES_IMPORT` per rim, all before the first base

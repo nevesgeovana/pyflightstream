@@ -1001,7 +1001,7 @@ def test_p0460_marking_policy_refuses_unmeasured_builds(build):
     from pyflightstream.script import ScriptOrderError
 
     with pytest.raises(
-        ScriptOrderError, match=f"26.124, 26.125, 26.126 and 26.127.*targets {build}"
+        ScriptOrderError, match=f"26.124, 26.125, 26.126, 26.127 and 27.060.*targets {build}"
     ):
         Script.for_marking(build)
 

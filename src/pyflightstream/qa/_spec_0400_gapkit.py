@@ -852,6 +852,9 @@ def _solved_wing(aoa: float = 4.0) -> Build:
 
 def _seed_line(script: Script, workdir: Path) -> None:
     """Three seeds on a vertical line one chord ahead of the wing, off the span centre."""
+    if script.version.canonical == "27.060":
+        script.emit("NEW_STREAMLINE_DISTRIBUTION", 1, -1.0, 0.5, -0.2, -1.0, 0.5, 0.2, 3)
+        return
     script.emit(
         "NEW_STREAMLINE_DISTRIBUTION",
         position_1_x=-1.0,

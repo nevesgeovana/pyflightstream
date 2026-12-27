@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import math
-import re
 import shutil
 import tempfile
 from collections.abc import Callable
@@ -35,7 +34,7 @@ from pyflightstream.script.helpers import (
     VERTEX_IMPORT_ROUTE,
     mark_trailing_edge_vertices,
 )
-from pyflightstream.versions import resolve
+from pyflightstream.versions import PRINTED_BUILD, resolve
 from pyflightstream.workspace._mark_rims import (
     _ObjEdges,
     _placed_cross,
@@ -915,7 +914,7 @@ def apply_mark_boundaries(
         raise BoundaryMarkingError(
             f"mark-boundaries failed: {outcome.diagnosis}; inspect {plan.work}"
         )
-    found = re.search(r"\bbuild\s*#\s*(\d+)", outcome.log, re.IGNORECASE)
+    found = PRINTED_BUILD.search(outcome.log)
     if found is None or found.group(1) != resolve(plan.declarations.fs_build).build:
         raise BoundaryMarkingError(
             f"{outcome.executable}: saved pass did not report the requested build "

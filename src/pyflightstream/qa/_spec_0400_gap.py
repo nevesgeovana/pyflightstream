@@ -158,7 +158,7 @@ from pyflightstream.qa._spec_ccs_noise import (
     _mesh_read,
     _wing_loft,
 )
-from pyflightstream.qa._spec_kit import PROBE_SPECS, _emit, _seq, _spec
+from pyflightstream.qa._spec_kit import PROBE_SPECS, _emit, _emit_full, _seq, _spec
 from pyflightstream.qa.errors import QaEvidenceError
 from pyflightstream.qa.probes import ProbeSpec, Requires, fsm_changed
 from pyflightstream.script import Script
@@ -1331,8 +1331,18 @@ def _p4() -> list[GapProbe]:
             "P4-09 (the same body, no force)",
             primary=True,
             command="CREATE_NEW_6DOF_EXTERNAL_FORCE",
-            build_target=_emit(
-                "CREATE_NEW_6DOF_EXTERNAL_FORCE", 1, 0.25, 0.0, 0.0, 0.1, 0.1, 0.0, 0.0, 500.0
+            build_target=_emit_full(
+                "CREATE_NEW_6DOF_EXTERNAL_FORCE",
+                1,
+                0.25,
+                0.0,
+                0.0,
+                0.1,
+                0.1,
+                0.0,
+                0.0,
+                500.0,
+                tail=(("origin_frame", 1), ("force_frame", 1)),
             ),
             prelude=_sixdof_body(),
             epilogue=_march_then_trajectory(),
@@ -1347,8 +1357,18 @@ def _p4() -> list[GapProbe]:
             "reason it aborted",
             "P4-06, the stated pulse on the same body",
             command="CREATE_NEW_6DOF_EXTERNAL_FORCE",
-            build_target=_emit(
-                "CREATE_NEW_6DOF_EXTERNAL_FORCE", 1, 0.0, -0.2, 1.2, 0.0, 0.25, -3000.0, 0.0, 0.0
+            build_target=_emit_full(
+                "CREATE_NEW_6DOF_EXTERNAL_FORCE",
+                1,
+                0.0,
+                -0.2,
+                1.2,
+                0.0,
+                0.25,
+                -3000.0,
+                0.0,
+                0.0,
+                tail=(("origin_frame", 1), ("force_frame", 1)),
             ),
             prelude=_sixdof_body(),
             epilogue=_march_then_trajectory(),

@@ -43,7 +43,7 @@ from pyflightstream.qa._spec_ccs_noise import (
     _revolve_loft,
     _wing_loft,
 )
-from pyflightstream.qa._spec_kit import _emit, _saveas, _seq, _spec
+from pyflightstream.qa._spec_kit import _emit, _emit_full, _saveas, _seq, _spec
 from pyflightstream.qa.probes import ProbeArtifacts, Requires
 from pyflightstream.script import Script
 
@@ -60,7 +60,16 @@ _HANG_GUARD_S = 60.0
 #: The free surface every free-surface probe creates first: half a metre above
 #: the reference plane, two metres either side of the origin in X, two wide,
 #: and a coarse grid (FSM-26.125 p.338).
-_FREE_SURFACE = _emit("CREATE_FREE_SURFACE_TFI_MESH", 0.5, -1.0, 3.0, 2.0, 20, 10)
+_FREE_SURFACE = _emit_full(
+    "CREATE_FREE_SURFACE_TFI_MESH",
+    0.5,
+    -1.0,
+    3.0,
+    2.0,
+    20,
+    10,
+    tail=(("symmetry_faces", "ENABLE"),),
+)
 _FREE_SURFACE_VTK = "free_surface.vtk"
 
 

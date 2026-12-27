@@ -888,6 +888,11 @@ REFUSED_ON_26124: dict[str, type[Exception]] = {
             "DISABLE_SOLVER_TIME_AVERAGING",
             "ENABLE_SOLVER_TIME_AVERAGING",
             "SET_AEROELASTIC_CONVERGENCE_THRESHOLD",
+            # First entered for 27.060. The earlier plural spelling is a
+            # separate database entry (FSM-27.060 pp.331, 341 and 342).
+            "DETECT_LEADING_EDGE_WAKES_BY_SURFACE",
+            "IMPORT_TRIP_EDGES_FROM_FILE",
+            "SET_FLUID",
             # Recorded removed on 26.124 by the probe that found the build
             # refusing it (RPT-154); the quasi-steady sector's direct route
             # refuses it at plan on that build.

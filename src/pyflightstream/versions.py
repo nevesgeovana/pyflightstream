@@ -39,6 +39,12 @@ __all__ = [
     "resolve",
 ]
 
+# Earlier releases print a decimal number. 27.060 adds a hexadecimal
+# revision. Never accept the date alone from a damaged revision.
+BUILD_TOKEN = r"[0-9]+(?:-[0-9a-fA-F]+)?(?![\w-])"
+# QA also reconstructs log lines without the hash from recorded identities.
+PRINTED_BUILD = re.compile(rf"\bbuild\s*#?\s*({BUILD_TOKEN})", re.IGNORECASE)
+
 _CANONICAL_PATTERN = re.compile(r"[0-9]{2}\.[0-9]{3}")
 
 #: Setup-reset neighbours measured on 26.124 (build 8172026), recorded in
@@ -385,7 +391,7 @@ def _inherits_base(entry: Mapping[str, object]) -> bool:
     Returns
     -------
     bool
-        The stated flag, or True for a base release, where it is inert.
+        The stated flag. A base release defaults to True when the flag is omitted.
 
     Raises
     ------
@@ -398,9 +404,9 @@ def _inherits_base(entry: Mapping[str, object]) -> bool:
             f"canonical identifier {canonical!r} in commands/_meta.yaml must be a "
             'quoted string such as "26.120"; a YAML number loses trailing zeros.'
         )
-    if canonical.endswith("0"):
-        return True
     stated = entry.get("inherits_base")
+    if canonical.endswith("0") and "inherits_base" not in entry:
+        return True
     if not isinstance(stated, bool):
         raise UnknownVersionError(
             f"version {canonical} is a hotfix index (its last digit is not zero) and "

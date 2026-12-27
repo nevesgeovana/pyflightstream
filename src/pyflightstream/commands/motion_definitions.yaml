@@ -56,6 +56,7 @@ CREATE_NEW_MOTION:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_pfs2135-items.yaml", note: "FSM-26.125 p.344. Zero-boundary ROTARY motion measured 2026-10-29 in the cited report from rmrp-probe: RMRP turns about SMRP with geometry fixed."}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.344. Zero-boundary ROTARY motion measured 2026-10-29 in the cited report from rmrp-probe: RMRP turns about SMRP with geometry fixed."}
     "26.127": {status: documented, note: "FSM-26.127 p.344, unchanged from FSM-26.125 p.344"}
+    "27.060": {status: documented, note: "FSM-27.060 p.346, unchanged from FSM-26.127 p.344"}
   notes: >
     Rotary motion is the blade-resolved alternative to the actuator
     disc surrogate (FSM-26.120 p.234); it requires the unsteady solver.
@@ -103,6 +104,7 @@ SET_MOTION_BOUNDARIES:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_pfs2135-items.yaml", note: "FSM-26.125 p.344. Zero-boundary ROTARY motion measured 2026-10-29 in the cited report from rmrp-probe: RMRP turns about SMRP with geometry fixed."}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.344. Zero-boundary ROTARY motion measured 2026-10-29 in the cited report from rmrp-probe: RMRP turns about SMRP with geometry fixed."}
     "26.127": {status: documented, note: "FSM-26.127 p.344, unchanged from FSM-26.125 p.344"}
+    "27.060": {status: documented, note: "FSM-27.060 p.346, unchanged from FSM-26.127 p.344"}
   notes: >
     Assigns geometry boundaries to the motion; the comma-separated
     index line follows. NUM_BOUNDARIES -1 selects all boundaries and
@@ -138,6 +140,7 @@ SET_MOTION_MOVING_FRAMES:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_pfs2135-items.yaml", note: "FSM-26.125 p.344. Zero-boundary ROTARY motion measured 2026-10-29 in the cited report from rmrp-probe: RMRP turns about SMRP with geometry fixed."}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.344. Zero-boundary ROTARY motion measured 2026-10-29 in the cited report from rmrp-probe: RMRP turns about SMRP with geometry fixed."}
     "26.127": {status: documented, note: "FSM-26.127 p.344, unchanged from FSM-26.125 p.344"}
+    "27.060": {status: documented, note: "FSM-27.060 p.346, unchanged from FSM-26.127 p.344"}
   notes: >
     Attaches user-defined local frames to the motion; -1 selects all
     local coordinate systems and takes no index line.
@@ -167,6 +170,7 @@ SET_MOTION_COORDINATE_SYSTEM:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.344, unchanged from FSM-26.124 p.337. Zero-boundary ROTARY motion corroborated 2026-10-29 in reports/compat/CMP-26125_2026-10-12_pfs2135-items.yaml, rmrp-probe: the RMRP turns about the stated SMRP with geometry fixed."}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign-fsm.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign-fsm; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.344, unchanged from FSM-26.124 p.337. Zero-boundary ROTARY motion corroborated 2026-10-29 in reports/compat/CMP-26125_2026-10-12_pfs2135-items.yaml, rmrp-probe: the RMRP turns about the stated SMRP with geometry fixed."}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign-fsm.yaml", note: "FSM-26.127 p.344, unchanged from FSM-26.125 p.344"}
+    "27.060": {status: documented, note: "FSM-27.060 p.346, unchanged from FSM-26.127 p.344"}
 
 SET_MOTION_START_TIME:
   layout: inline
@@ -204,6 +208,7 @@ SET_MOTION_START_TIME:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_pfs2135-items.yaml", note: "FSM-26.125 p.344; measured 2026-10-12 on a 6DOF motion (RPT-166): the saved simulation changes across the command"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign-fsm.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign-fsm; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.344; measured 2026-10-12 on a 6DOF motion (RPT-166): the saved simulation changes across the command"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign-fsm.yaml", note: "FSM-26.127 p.344, unchanged from FSM-26.125 p.344"}
+    "27.060": {status: documented, note: "FSM-27.060 p.346, unchanged from FSM-26.127 p.344"}
   notes: >
     Start of the motion within the solver physical time; enables
     converging a steady base flow before the motion begins.
@@ -228,6 +233,7 @@ SET_MOTION_ROTOR_AXIS:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_pfs2135-items.yaml", note: "FSM-26.125 p.345. Zero-boundary ROTARY motion measured 2026-10-29 in the cited report from rmrp-probe: RMRP turns about SMRP with geometry fixed."}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.345. Zero-boundary ROTARY motion measured 2026-10-29 in the cited report from rmrp-probe: RMRP turns about SMRP with geometry fixed."}
     "26.127": {status: documented, note: "FSM-26.127 p.345, unchanged from FSM-26.125 p.345"}
+    "27.060": {status: documented, note: "FSM-27.060 p.347, unchanged from FSM-26.127 p.345"}
 
 SET_MOTION_ROTOR_RPM:
   layout: inline
@@ -249,6 +255,7 @@ SET_MOTION_ROTOR_RPM:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_pfs2135-items.yaml", note: "FSM-26.125 p.345. Zero-boundary ROTARY motion measured 2026-10-29 in the cited report from rmrp-probe: RMRP turns about SMRP with geometry fixed."}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.345. Zero-boundary ROTARY motion measured 2026-10-29 in the cited report from rmrp-probe: RMRP turns about SMRP with geometry fixed."}
     "26.127": {status: documented, note: "FSM-26.127 p.345, unchanged from FSM-26.125 p.345"}
+    "27.060": {status: documented, note: "FSM-27.060 p.347, unchanged from FSM-26.127 p.345"}
 
 SET_MOTION_SLIPSTREAM_WAKE_STABILIZATION:
   layout: inline
@@ -293,6 +300,7 @@ SET_MOTION_SLIPSTREAM_WAKE_STABILIZATION:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.345, unchanged from FSM-26.124 p.338"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign-fsm.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign-fsm; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.345, unchanged from FSM-26.124 p.338"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign-fsm.yaml", note: "FSM-26.127 p.345, unchanged from FSM-26.125 p.345"}
+    "27.060": {status: documented, note: "FSM-27.060 p.347, unchanged from FSM-26.127 p.345"}
   notes: >
     Stabilizes the slipstream wake of a rotor motion. NUM_BLADES is per
     PROPELLER rather than a total across the motion, which the manual
@@ -334,6 +342,7 @@ SET_MOTION_FSI_EXECUTABLE:
     "26.125": {status: removed, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.347 documents the command; MEASURED REMOVED 2026-10-12 by the registered probe P5-A2 (RPT-166): the solver refused the name as an unrecognised command, so the edition documents a command the build does not carry"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. Recorded removed on 26.125 by reports/compat/CMP-26125_2026-10-12_gap-probes.yaml; that run is not a run on this build and FSM-26.125 still documents the command, so the row is documented here until a 26.126 run judges it. FSM-26.125 p.347 documents the command; MEASURED REMOVED 2026-10-12 by the registered probe P5-A2 (RPT-166): the solver refused the name as an unrecognised command, so the edition documents a command the build does not carry"}
     "26.127": {"status": "removed", "report": "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", "note": "Measured 2026-10-30: the 26.127 solver refused SET_MOTION_FSI_EXECUTABLE as an unrecognised command, as 26.125 did. The package's edition of 2026-10-30 still printed it (p.346); FSM-26.127, the revised edition of 2026-11-02, no longer does, so the document now agrees with the run"}
+    "27.060": {status: documented, note: "Carried from 26.127: neither FSM-26.127 nor FSM-27.060 prints this heading. No run on 27.060."}
   notes: >
     FSI seam (FR-23): FlightStream calls the external structural
     executable per coupling step; the executable path follows on the
@@ -374,6 +383,7 @@ SET_MOTION_FSI_STRUCTURAL_NODES:
     "26.125": {status: removed, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.348 documents the command; MEASURED REMOVED 2026-10-12 by the registered probe P5-2 (RPT-166): the solver refused the name as an unrecognised command, so the edition documents a command the build does not carry"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. Recorded removed on 26.125 by reports/compat/CMP-26125_2026-10-12_gap-probes.yaml; that run is not a run on this build and FSM-26.125 still documents the command, so the row is documented here until a 26.126 run judges it. FSM-26.125 p.348 documents the command; MEASURED REMOVED 2026-10-12 by the registered probe P5-2 (RPT-166): the solver refused the name as an unrecognised command, so the edition documents a command the build does not carry"}
     "26.127": {"status": "removed", "report": "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", "note": "Measured 2026-10-30: the 26.127 solver refused SET_MOTION_FSI_STRUCTURAL_NODES as an unrecognised command, as 26.125 did. The package's edition of 2026-10-30 still printed it (p.347); FSM-26.127, the revised edition of 2026-11-02, no longer does, so the document now agrees with the run"}
+    "27.060": {status: documented, note: "Carried from 26.127: neither FSM-26.127 nor FSM-27.060 prints this heading. No run on 27.060."}
   notes: >
     Imports the structural displacement node set; the file path
     follows on the line after the motion index. Dry run finding
@@ -404,6 +414,7 @@ DELETE_MOTION:
     "26.125": {status: documented, note: "FSM-26.125 p.348, unchanged from FSM-26.124 p.341"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.348, unchanged from FSM-26.124 p.341"}
     "26.127": {status: documented, note: "FSM-26.127 p.347, unchanged from FSM-26.125 p.348"}
+    "27.060": {status: documented, note: "FSM-27.060 p.349, unchanged from FSM-26.127 p.347"}
 
 # --- the February 2026 kinematic family -------------------------------------
 #
@@ -615,6 +626,7 @@ SET_MOTION_MASS_PROPERTIES:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.345, unchanged from FSM-26.124 p.338"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.345, unchanged from FSM-26.124 p.338"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.345, unchanged from FSM-26.125 p.345"}
+    "27.060": {status: documented, note: "FSM-27.060 p.347, unchanged from FSM-26.127 p.345"}
   notes: >
     Mass and inertia tensor of a 6DOF body. MASS is in KILOGRAMS, which
     the manual states; the six inertia components are named as moments
@@ -653,6 +665,7 @@ SET_MOTION_GRAVITY:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.345, unchanged from FSM-26.124 p.338"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.345, unchanged from FSM-26.124 p.338"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.345, unchanged from FSM-26.125 p.345"}
+    "27.060": {status: documented, note: "FSM-27.060 p.347, unchanged from FSM-26.127 p.345"}
   notes: >
     Gravity vector for a 6DOF motion, in the REFERENCE coordinate
     system. Its neighbours SET_MOTION_6DOF_INITIAL_VELOCITY and
@@ -691,6 +704,7 @@ SET_MOTION_CUSTOM_TABLE:
     "26.125": {status: documented, note: "FSM-26.125 p.345, unchanged from FSM-26.124 p.338"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.345, unchanged from FSM-26.124 p.338"}
     "26.127": {status: documented, note: "FSM-26.127 p.345, unchanged from FSM-26.125 p.345"}
+    "27.060": {status: documented, note: "FSM-27.060 p.347, unchanged from FSM-26.127 p.345"}
   notes: >
     Reads a motion from a table in a text file, the path on the line
     after the command.
@@ -746,6 +760,7 @@ SET_MOTION_6DOF_INITIAL_VELOCITY:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.346, unchanged from FSM-26.124 p.339"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.346, unchanged from FSM-26.124 p.339"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.346, unchanged from FSM-26.125 p.346"}
+    "27.060": {status: documented, note: "FSM-27.060 p.348, unchanged from FSM-26.127 p.346"}
   notes: >
     Initial velocity of a 6DOF body, in the BODY coordinate system, not
     the reference one its gravity vector uses. No unit is stated.
@@ -777,6 +792,7 @@ SET_MOTION_6DOF_INITIAL_ANGULAR_VELOCITY:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.346, unchanged from FSM-26.124 p.339"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.346, unchanged from FSM-26.124 p.339"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.346, unchanged from FSM-26.125 p.346"}
+    "27.060": {status: documented, note: "FSM-27.060 p.348, unchanged from FSM-26.127 p.346"}
   notes: >
     Initial angular velocity of a 6DOF body, in the body coordinate
     system. The manual states no unit; the value is in radians per
@@ -809,6 +825,7 @@ SET_MOTION_6DOF_ACTIVE_VARIABLES:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.346, unchanged from FSM-26.124 p.339"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.346, unchanged from FSM-26.124 p.339"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "Carried from 26.126: FSM-26.127 describes it differently at p.346 (against FSM-26.125 p.346: parameters); the row keeps the FSM-26.125 reading until that difference is read; judged on 26.127 by CMP-26127_2026-10-30_probe-campaign. Recorded verified on 26.126 by reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml. The 26.126 note: Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.346, unchanged from FSM-26.124 p.339"}
+    "27.060": {status: documented, note: "FSM-27.060 p.348, unchanged from FSM-26.127 p.346"}
   notes: >
     Frees or locks each degree of freedom, one per line after the
     command: U, V and W are the velocity components and P, Q and R the
@@ -870,6 +887,7 @@ CREATE_NEW_6DOF_EXTERNAL_FORCE:
     "26.125": {status: broken, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.346, unchanged from FSM-26.124 p.339 Probe: script processing aborted at the command: the log exported before it exists, the one after it never appeared (END sentinel missing); the solver said: Error in script at line 51, CREATE_NEW_6DOF_EXTERNAL_FORCE 1 0.25 0.0 0.0 0.1 0.1 0.0 0.0 500.0"}
     "26.126": {status: broken, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: Recorded broken on 26.125 by reports/compat/CMP-26125_2026-10-12_gap-probes.yaml; that run is not a run on this build, so the row is documented here until a 26.126 run judges it. FSM-26.125 p.346, unchanged from FSM-26.124 p.339 Probe: script processing aborted at the command: the log exported before it exists, the one after it never appeared (END sentinel missing); the solver said: Error in script at line 51, CREATE_NEW_6DOF_EXTERNAL_FORCE 1 0.25 0.0 0.0 0.1 0.1 0.0 0.0 500.0 The 26.126 record (CMP-26126_2026-10-30_probe-campaign): script processing aborted at the command: the log exported before it exists, the one after it never appeared (END sentinel missing); the solver said: Error in script at line 51, CREATE_NEW_6DOF_EXTERNAL_FORCE 1 0.25 0.0 0.0 0.1 0.1 0.0 0.0 500.0"}
     "26.127": {status: broken, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "Carried from 26.126: FSM-26.127 describes it differently at p.346 (against FSM-26.125 p.346: args, sample, parameters, description); the row keeps the FSM-26.125 reading until that difference is read; judged on 26.127 by CMP-26127_2026-10-30_probe-campaign. Recorded broken on 26.126 by reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml. The 26.126 note: Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: Recorded broken on 26.125 by reports/compat/CMP-26125_2026-10-12_gap-probes.yaml; that run is not a run on this build, so the row is documented here until a 26.126 run judges it. FSM-26.125 p.346, unchanged from FSM-26.124 p.339 Probe: script processing aborted at the command: the log exported before it exists, the one after it never appeared (END sentinel missing); the solver said: Error in script at line 51, CREATE_NEW_6DOF_EXTERNAL_FORCE 1 0.25 0.0 0.0 0.1 0.1 0.0 0.0 500.0 The 26.126 record (CMP-26126_2026-10-30_probe-campaign): script processing aborted at the command: the log exported before it exists, the one after it never appeared (END sentinel missing); the solver said: Error in script at line 51, CREATE_NEW_6DOF_EXTERNAL_FORCE 1 0.25 0.0 0.0 0.1 0.1 0.0 0.0 500.0 The 26.127 record (CMP-26127_2026-10-30_probe-campaign): script processing aborted at the command: the log exported before it exists, the one after it never appeared (END sentinel missing); the solver said: Error in script at line 51, CREATE_NEW_6DOF_EXTERNAL_FORCE 1 0.25 0.0 0.0 0.1 0.1 0.0 0.0 500.0"}
+    "27.060": {status: documented, note: "FSM-27.060 p.348, origin and force frames follow the vector (example p.349). No run on 27.060.", args: [{name: motion_id}, {name: x}, {name: y}, {name: z}, {name: t_start}, {name: delta_t}, {name: fx}, {name: fy}, {name: fz}, {name: origin_frame, type: int, cites: frames}, {name: force_frame, type: int, cites: frames}]}
   notes: >
     A force applied at a point of the body for a window of time. Both
     the application point and the force vector are in the BODY frame.
@@ -906,6 +924,7 @@ CREATE_NEW_6DOF_CUSTOM_FORCE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.347, unchanged from FSM-26.124 p.340"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.347, unchanged from FSM-26.124 p.340"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.347, unchanged from FSM-26.125 p.347"}
+    "27.060": {status: documented, note: "FSM-27.060 p.349, unchanged from FSM-26.127 p.347"}
   notes: >
     A force profile read from a text file, the path on the following
     line. The two tokens use UNDERSCORES where the motion table's
@@ -954,6 +973,7 @@ CREATE_NEW_6DOF_SPRING_FORCE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.347, unchanged from FSM-26.124 p.340"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.347, unchanged from FSM-26.124 p.340"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.347, unchanged from FSM-26.125 p.347"}
+    "27.060": {status: documented, note: "FSM-27.060 p.349, unchanged from FSM-26.127 p.347"}
   notes: >
     A spring attached to the body. ELEVEN arguments, and the manual's
     heading WRAPS with SPRING_RATE alone on the second line, which is
@@ -994,6 +1014,7 @@ DELETE_6DOF_EXTERNAL_FORCE:
     "26.125": {status: documented, note: "FSM-26.125 p.347, unchanged from FSM-26.124 p.340"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.347, unchanged from FSM-26.124 p.340"}
     "26.127": {status: documented, note: "FSM-26.127 p.347, unchanged from FSM-26.125 p.347"}
+    "27.060": {status: documented, note: "FSM-27.060 p.349, unchanged from FSM-26.127 p.347"}
   notes: >
     Deletes one external force from a motion by index. The manual names
     no delete for the spring or the custom force, and this entry does
@@ -1023,6 +1044,7 @@ SET_6DOF_MOTION_SYMMETRY_LOADS:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.346, unchanged from FSM-26.124 p.339"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.346, unchanged from FSM-26.124 p.339"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.346, unchanged from FSM-26.125 p.346"}
+    "27.060": {status: documented, note: "FSM-27.060 p.348, unchanged from FSM-26.127 p.346"}
   notes: >
     Includes the loads on the symmetry boundary in a 6DOF motion, which
     the page's own sample comment describes as converting the motion
@@ -1062,6 +1084,7 @@ EXPORT_6DOF_TRAJECTORY:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_6dof-after-march.yaml", note: "FSM-26.125 p.347, unchanged from FSM-26.124 p.340"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.347, unchanged from FSM-26.124 p.340"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.347, unchanged from FSM-26.125 p.347"}
+    "27.060": {status: documented, note: "FSM-27.060 p.349, unchanged from FSM-26.127 p.347"}
   notes: >
     Writes a motion's trajectory tables to a file, the path on the
     following line.

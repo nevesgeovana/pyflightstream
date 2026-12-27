@@ -116,15 +116,40 @@ def _streamline_epilogue(script: Script, workdir: Path) -> None:
     script.emit("EXPORT_ALL_OFF_BODY_STREAMLINES", workdir / "streamlines.txt")
 
 
+def _single_seed(script: Script, workdir: Path) -> None:
+    """Seed in the reference frame, downstream (FSM-27.060 p.382)."""
+    if script.version.canonical == "27.060":
+        script.emit("NEW_OFF_BODY_STREAMLINE", 1, 0.5, 0.3, 0.2, "DOWNSTREAM")
+    else:
+        script.emit(
+            "NEW_OFF_BODY_STREAMLINE",
+            position_x=0.5,
+            position_y=0.3,
+            position_z=0.2,
+            upstream="DISABLE",
+        )
+
+
+def _seed_streamlines(script: Script, workdir: Path) -> None:
+    """Use the actual seed count on 27.060 and subdivisions on earlier builds."""
+    if script.version.canonical == "27.060":
+        script.emit("NEW_STREAMLINE_DISTRIBUTION", 1, 0.4, 0.2, 0.1, 0.6, 0.4, 0.1, 3)
+    else:
+        script.emit(
+            "NEW_STREAMLINE_DISTRIBUTION",
+            position_1_x=0.4,
+            position_1_y=0.2,
+            position_1_z=0.1,
+            position_2_x=0.6,
+            position_2_y=0.4,
+            position_2_z=0.1,
+            subdivisions=4,
+        )
+
+
 _spec(
     command="NEW_OFF_BODY_STREAMLINE",
-    build_target=_emit(
-        "NEW_OFF_BODY_STREAMLINE",
-        position_x=0.5,
-        position_y=0.3,
-        position_z=0.2,
-        upstream="DISABLE",
-    ),
+    build_target=_single_seed,
     requires=Requires.SOLUTION,
     epilogue=_streamline_epilogue,
     assert_effect=_file_lax("streamlines.txt", minimum_bytes=200),
@@ -134,16 +159,7 @@ _spec(
 )
 _spec(
     command="NEW_STREAMLINE_DISTRIBUTION",
-    build_target=_emit(
-        "NEW_STREAMLINE_DISTRIBUTION",
-        position_1_x=0.4,
-        position_1_y=0.2,
-        position_1_z=0.1,
-        position_2_x=0.6,
-        position_2_y=0.4,
-        position_2_z=0.1,
-        subdivisions=4,
-    ),
+    build_target=_seed_streamlines,
     requires=Requires.SOLUTION,
     epilogue=_streamline_epilogue,
     assert_effect=_file_lax("streamlines.txt", minimum_bytes=200),
@@ -155,22 +171,11 @@ _spec(
 # form: the first full sweep showed the single-streamline form aborts
 # the script (its own probe records that), so it cannot serve as a
 # support instrument.
-_SEED_STREAMLINES = _emit(
-    "NEW_STREAMLINE_DISTRIBUTION",
-    position_1_x=0.4,
-    position_1_y=0.2,
-    position_1_z=0.1,
-    position_2_x=0.6,
-    position_2_y=0.4,
-    position_2_z=0.1,
-    subdivisions=4,
-)
-
 _spec(
     command="GENERATE_ALL_OFF_BODY_STREAMLINES",
     build_target=_emit("GENERATE_ALL_OFF_BODY_STREAMLINES"),
     requires=Requires.SOLUTION,
-    prelude=_SEED_STREAMLINES,
+    prelude=_seed_streamlines,
     epilogue=lambda script, workdir: script.emit(
         "EXPORT_ALL_OFF_BODY_STREAMLINES", workdir / "streamlines.txt"
     ),
@@ -183,7 +188,7 @@ _spec(
         "EXPORT_ALL_OFF_BODY_STREAMLINES", workdir / "streamlines.txt"
     ),
     requires=Requires.SOLUTION,
-    prelude=_seq(_SEED_STREAMLINES, _emit("GENERATE_ALL_OFF_BODY_STREAMLINES")),
+    prelude=_seq(_seed_streamlines, _emit("GENERATE_ALL_OFF_BODY_STREAMLINES")),
     assert_effect=file_effect("streamlines.txt"),
     effect_note="the streamline export file the command names exists and is not empty",
 )

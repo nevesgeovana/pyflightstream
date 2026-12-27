@@ -14,7 +14,6 @@ import copy
 import importlib
 import inspect
 import os
-import re
 import shutil
 import subprocess
 import tempfile
@@ -53,7 +52,13 @@ from pyflightstream.run._executors import (
     _machine_exports_log,
 )
 from pyflightstream.script import Script
-from pyflightstream.versions import FsVersion, UnknownVersionError, known_versions, resolve
+from pyflightstream.versions import (
+    PRINTED_BUILD,
+    FsVersion,
+    UnknownVersionError,
+    known_versions,
+    resolve,
+)
 from pyflightstream.workspace import (
     KNOWN_MANIFEST_SCHEMAS,
     CampaignWorkspace,
@@ -459,12 +464,6 @@ def package_vcs_state() -> tuple[str | None, bool | None]:
 _IDENTITY_MARKER = "PYFS_PREFLIGHT"
 
 
-# UNANCHORED ON PURPOSE: 26.125 prints "Simcenter Flightstream 2612, build #10052026", not
-# "FlightStream version"; no line matching "build <digits>" precedes the banner in any startup
-# log of 26.120, 26.124 or 26.125 (L4, X-F-0403, namespace 63503b6a, X-F-0403/analysis.json).
-_BUILD_LINE = re.compile(r"build\s*#?\s*(?P<build>\d+)", re.IGNORECASE)
-
-
 #: The command-line flag that accepts an installed build other than the registered
 #: one, named once so the refusal, the warning and the parser agree.
 ACCEPT_UNREGISTERED_BUILD_FLAG = "--accept-unregistered-build"
@@ -575,7 +574,7 @@ def check_solver_identity(
         text = log_path.read_text(encoding="utf-8", errors="replace").replace("\x00", "")
     else:
         text = "" if exports_log else result.captured_output().replace("\x00", "")
-    found = _BUILD_LINE.search(text)
+    found = PRINTED_BUILD.search(text)
     if found is None and not exports_log:
         warnings.warn(
             "this machine's HPC profile (inputs/hpc/) states [log] export_log = false, so the "
@@ -618,7 +617,7 @@ def check_solver_identity(
             stacklevel=2,
         )
         return
-    installed = found.group("build")
+    installed = found.group(1)
     if installed != version.build:
         # A build that EXISTS and is
         # not the registered one may be accepted on request, and then its

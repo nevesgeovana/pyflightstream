@@ -1457,6 +1457,13 @@ class Script(_ScriptRendering):
         from pyflightstream.script._build_forms import _wake_argument_alias
 
         specs = entry.args
+        # Existing section lofts import a new curve. FSM-27.060 p.301
+        # spells that operation with -1 before the separate file line.
+        if entry.name == "CAD_CREATE_IMPORT_CURVE_TXT" and self.version.canonical == "27.060":
+            if len(args) == 5 and "file" not in kwargs:
+                args = (*args[:4], -1, args[4])
+            elif len(args) <= 4 and "replace_curve_index" not in kwargs:
+                kwargs = {**kwargs, "replace_curve_index": -1}
         if len(args) > len(specs):
             raise CommandArgumentError(
                 f"{entry.name} takes at most {len(specs)} arguments, got {len(args)} "

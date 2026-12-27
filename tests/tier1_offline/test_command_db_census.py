@@ -149,6 +149,8 @@ EMITTABLE = {
     # SET_MOTION_FSI_STRUCTURAL_NODES and SET_VORTICITY_LIFT_MODEL refused
     # (CMP-26127_2026-10-30_probe-campaign and -fsm): 378.
     "26.127": 378,
+    # Only the earlier documentary withdrawal stays removed on the new line.
+    "27.060": 389,  # 381 carried or read plus eight entries from this edition.
 }
 
 #: Rows recording `verified` per build, measured the same day. Pinned
@@ -262,6 +264,7 @@ VERIFIED = {
     # +1 on 2026-11-05: EXPORT_SURFACE_MESH by the 0.56.0 export probe
     # (CMP-26127_2026-11-05_export-surface): 183.
     "26.127": 191,  # +8: the marking commands, CMP-26127_2026-11-06_marking.yaml (0.56.0)
+    "27.060": 0,  # A new release line needs its own runs.
 }
 
 #: 388 at v0.5.0, then +16 on 2026-08-10 for the commands only the
@@ -283,7 +286,8 @@ VERIFIED = {
 #: +1 on 2026-10-05: SET_DIRECT_AEROELASTIC_MESH_MORPHING (route C), whose
 #: 26.124 row is `removed` on the probe that found the build refusing it; it
 #: raises no emittable count of a build registered before 26.125.
-ENTRIES = 428
+#: FR-3837: six new headings and two earlier headings missing from the database.
+ENTRIES = 436
 
 
 def _emittable(canonical: str) -> int:

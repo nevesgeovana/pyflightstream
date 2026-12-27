@@ -421,6 +421,8 @@ class AxialVortexSeparation(BaseModel):
         also documents the numeric spellings 1, 2 and 3 on the same
         page; the emitter uses the letters, as it does for the RBF
         types of AEROELASTIC_RBF_TYPE.
+    vortex_breakdown : bool, optional
+        On 27.060 specify whether to model vortex breakdown (FSM-27.060 p.356).
     sharp_nose_vortices : bool
         Apply the sharp-nose vortex treatment to this assignment.
     boundaries : list of int or str, or ``"all"``
@@ -442,6 +444,7 @@ class AxialVortexSeparation(BaseModel):
     frame: int | str = 1
     body_axis: Literal["X", "Y", "Z"] = "X"
     sharp_nose_vortices: bool = False
+    vortex_breakdown: bool | None = None
     boundaries: list[int | str] | Literal["all"] = "all"
 
 
@@ -480,6 +483,9 @@ class StratfordBulkSeparation(BaseModel):
     ----------
     name : str
         Display name of the assignment in the interface.
+    pressure_coefficient : float, optional
+        Separated pressure coefficient on 27.060. Defaults to 0.0 on that build
+        (FSM-27.060 p.356). Omit on older builds.
     boundaries : list of int or str, or ``"all"``
         Mesh boundaries carrying the model, as for
         :class:`AirfoilSeparation`.
@@ -488,6 +494,7 @@ class StratfordBulkSeparation(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     name: str
+    pressure_coefficient: float | None = None
     boundaries: list[int | str] | Literal["all"] = "all"
 
 

@@ -459,7 +459,7 @@ def saved_build(text: str) -> str | None:
     if len(lines) < 2 or not re.fullmatch(r"\d+,\d+", lines[0].strip()):
         return None
     build = lines[1].strip()
-    return build if build.isdigit() else None
+    return build if re.fullmatch(r"[0-9]+(?:-[0-9a-fA-F]+)?", build) else None
 
 
 def _block_spans(lines: Sequence[str]) -> dict[str, tuple[int, int]]:

@@ -1811,6 +1811,8 @@ def test_every_declared_sentinel_and_length_is_reachable_from_the_database():
         ("SELECT_GEOMETRY_BY_ID", "surface"),
         ("DELETE_SURFACES", "index"),
         ("EXPORT_SURFACE_MESH", "surface"),
+        # FSM-27.060 p.331, the all-surfaces example.
+        ("DETECT_LEADING_EDGE_WAKES_BY_SURFACE", "surface_indices"),
     }, (
         "every boundary index that states an all-form declares it, and no other does: "
         "absent means the page states none, so SURFACE_RENAME and SURFACE_MIRROR refuse "

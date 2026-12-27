@@ -37,7 +37,7 @@ GOLDENS = Path(__file__).resolve().parent / "goldens" / "workflows"
 #: (26.125, registered by 0.37.0, 26.126, carried from it, and 26.127, carried from 26.126,
 #: hold the two the 26.124 database holds).
 CENSUS = {
-    "ROTATE_SURFACE": ("26.122", "26.123", "26.124", "26.125", "26.126", "26.127"),
+    "ROTATE_SURFACE": ("26.122", "26.123", "26.124", "26.125", "26.126", "26.127", "27.060"),
     "SURFACE_ROTATE": ("25.000", "25.100", "26.000", "26.100", "26.101", "26.120", "26.121"),
     "SET_NEW_UNSTEADY_SOLVER_ACTION": (
         "26.122",
@@ -46,15 +46,32 @@ CENSUS = {
         "26.125",
         "26.126",
         "26.127",
+        "27.060",
     ),
 }
 ON_26124 = ("ROTATE_SURFACE", "SET_NEW_UNSTEADY_SOLVER_ACTION")
 #: Rendered by the goldens of builds before 26.101 and held by no database view of 26.120 or
 #: later, so no authorised run can judge them and they carry no entry.
 UNREACHABLE = ("SET_MOTION_ANGULAR_VELOCITY", "SET_MOTION_IS_ROTOR")
-#: Emitted before every START_SOLVER since 0.53.0 (FR-3442); no run has measured an observable
-#: effect of the scene switch beyond the solver speed, so it carries no probe entry yet.
-UNPROBED = ("CHANGE_SCENE_TO_PLOTS",)
+
+
+@pytest.mark.parametrize(
+    ("name", "line"),
+    [
+        ("CREATE_FREE_SURFACE_TFI_MESH", "0.5 -1.0 3.0 2.0 20 10 ENABLE"),
+        ("CREATE_NEW_6DOF_EXTERNAL_FORCE", "1 0.25 0.0 0.0 0.1 0.1 0.0 0.0 500.0 1 1"),
+        ("NEW_OFF_BODY_STREAMLINE", "1 0.5 0.3 0.2 DOWNSTREAM"),
+        ("NEW_STREAMLINE_DISTRIBUTION", "1 0.4 0.2 0.1 0.6 0.4 0.1 3"),
+    ],
+)
+def test_p0590_probe_arguments(tmp_path, name, line):
+    """Build the target offline with its 27.060 frame, count or switch."""
+    from pyflightstream.qa.probes import generate_probe_script
+
+    fsm = tmp_path / "x.fsm"
+    fsm.write_text("x", encoding="utf-8")
+    script = generate_probe_script(specs.PROBE_SPECS[name], "27.060", tmp_path, fsm=fsm)
+    assert f"{name} {line}" in script.render().splitlines()
 
 
 def emitted_by_the_goldens() -> dict[str, set[str]]:
@@ -93,7 +110,7 @@ def test_the_census_finds_no_emitted_command_without_an_entry_fr_342():
     The two commands of the builds no authorised run reaches are the only ones left, named.
     """
     missing = unspecified(emitted_by_the_goldens(), specs.PROBE_SPECS)
-    assert set(missing) == set(UNREACHABLE) | set(UNPROBED), missing
+    assert set(missing) == set(UNREACHABLE), missing
 
 
 def test_the_census_counts_the_commands_it_found_when_the_package_started_fr_342():

@@ -39,6 +39,7 @@ OPEN:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.291, unchanged from FSM-26.124 p.286"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.291, unchanged from FSM-26.124 p.286"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.290, unchanged from FSM-26.125 p.291"}
+    "27.060": {status: documented, note: "FSM-27.060 p.292, unchanged from FSM-26.127 p.290"}
   notes: >
     Opens an existing simulation (.fsm) file. The optional
     LOAD_SOLVER_INITIALIZATION ENABLE line loads the solver
@@ -65,6 +66,7 @@ SAVEAS:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.291, unchanged from FSM-26.124 p.286"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.291, unchanged from FSM-26.124 p.286"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.290, unchanged from FSM-26.125 p.291"}
+    "27.060": {status: documented, note: "FSM-27.060 p.292, unchanged from FSM-26.127 p.290"}
   notes: >
     Saves the current simulation to the given .fsm path.
 
@@ -87,6 +89,7 @@ NEW_SIMULATION:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.291, unchanged from FSM-26.124 p.286"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.291, unchanged from FSM-26.124 p.286"}
     "26.127": {status: documented, note: "FSM-26.127 p.290, unchanged from FSM-26.125 p.291"}
+    "27.060": {status: documented, note: "FSM-27.060 p.292, unchanged from FSM-26.127 p.290"}
 
 CLOSE_FLIGHTSTREAM:
   layout: bare
@@ -107,6 +110,7 @@ CLOSE_FLIGHTSTREAM:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.291, unchanged from FSM-26.124 p.286"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.291, unchanged from FSM-26.124 p.286"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.290, unchanged from FSM-26.125 p.291"}
+    "27.060": {status: documented, note: "FSM-27.060 p.292, unchanged from FSM-26.127 p.290"}
   notes: >
     Closes FlightStream and exits; the natural last command of a
     headless batch script.
@@ -132,6 +136,7 @@ EXPORT_LOG:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.292, unchanged from FSM-26.124 p.287"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.292, unchanged from FSM-26.124 p.287"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.291, unchanged from FSM-26.125 p.292"}
+    "27.060": {status: documented, note: "FSM-27.060 p.293, unchanged from FSM-26.127 p.291"}
   notes: >
     Exports the log window messages to a text file; the probe harness
     reads it for sentinel markers and error patterns.
@@ -156,6 +161,7 @@ OUTPUT_SETTINGS_AND_STATUS:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.292, unchanged from FSM-26.124 p.287"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.292, unchanged from FSM-26.124 p.287"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.291, unchanged from FSM-26.125 p.292"}
+    "27.060": {status: documented, note: "FSM-27.060 p.293, unchanged from FSM-26.127 p.291"}
   notes: >
     Writes the fluid properties and solver status to a file.
 
@@ -177,6 +183,7 @@ CLEAR_LOG:
     "26.125": {status: documented, note: "FSM-26.125 p.292, unchanged from FSM-26.124 p.287"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.292, unchanged from FSM-26.124 p.287"}
     "26.127": {status: documented, note: "FSM-26.127 p.291, unchanged from FSM-26.125 p.292"}
+    "27.060": {status: documented, note: "FSM-27.060 p.293, unchanged from FSM-26.127 p.291"}
   notes: >
     Empties the log window. Phase control, as EXPORT_LOG is: it acts on
     the application's output rather than on the simulation.
@@ -206,6 +213,7 @@ OUTPUT_SURFACE_INDICES:
     "26.125": {status: documented, note: "FSM-26.125 p.292, unchanged from FSM-26.124 p.287"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.292, unchanged from FSM-26.124 p.287"}
     "26.127": {status: documented, note: "FSM-26.127 p.291, unchanged from FSM-26.125 p.292"}
+    "27.060": {status: documented, note: "FSM-27.060 p.293, unchanged from FSM-26.127 p.291"}
   notes: >
     Writes the name and index of every mesh boundary, to a file if a
     path follows and to the log window if none does. The manual states

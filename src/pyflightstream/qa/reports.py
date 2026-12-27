@@ -18,7 +18,6 @@ the compatibility-report tests check both representations.
 from __future__ import annotations
 
 import datetime
-import re
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -26,7 +25,7 @@ from typing import Any
 import yaml
 
 from pyflightstream.qa.errors import QaEvidenceError
-from pyflightstream.versions import resolve
+from pyflightstream.versions import PRINTED_BUILD, resolve
 from pyflightstream.workspace.naming import is_portable_name
 
 __all__ = ["refuse_existing_report", "report_paths", "resolve_report_date"]
@@ -96,9 +95,6 @@ def _validated_date(date: str) -> str:
     return date
 
 
-_PRINTED_BUILD = re.compile(r"\bbuild\s*#\s*(\d+)", re.IGNORECASE)
-
-
 def public_executable_identity(
     digest: str | None, version: object, solver_identity: Sequence[str] = ()
 ) -> str | None:
@@ -118,7 +114,7 @@ def public_executable_identity(
         The version the run used; its registered build is stated unless
         the hashed binary printed another.
     solver_identity : sequence of str, optional
-        The identity lines the hashed binary printed. A ``build #<digits>``
+        The identity lines the hashed binary printed. A ``build #<identifier>``
         among them names the binary that was hashed and wins over the
         registered build of the requested version (F-536).
 
@@ -136,7 +132,7 @@ def public_executable_identity(
         return None
     registered = resolve(str(version)).build or "unregistered"
     for line in solver_identity:
-        printed = _PRINTED_BUILD.search(line)
+        printed = PRINTED_BUILD.search(line)
         if printed:
             return f"withheld; build {printed.group(1)}"
     return f"withheld; build {registered}"
