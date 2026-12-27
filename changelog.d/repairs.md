@@ -1,2 +1,3 @@
 - `products.json` now lists `reports/` and its versioned JSON files in the post tree.
 - Every group ACOEF file includes the far-field targets before `MESH_FACES`, including the `TOTAL` group.
+- `pyfs-workspace` and `pyfs-matrix` now read their command lists from the same registry.
