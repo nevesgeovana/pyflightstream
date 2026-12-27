@@ -202,7 +202,21 @@ PROFILE = "SET_INLET_CUSTOM_PROFILE"
 TRAILING = "DETECT_TRAILING_EDGES_BY_SURFACE"
 LEADING = "DETECT_LEADING_EDGES_WAKES_BY_SURFACE"
 TERMINATE = "DETECT_WAKE_TERMINATION_NODES_BY_SURFACE"
-REMAINING = REMESH | {SELECT, PROFILE, TRAILING, LEADING, TERMINATE}
+EXECUTE = "EXECUTE_AEROELASTIC_ANALYSIS"
+EXPORT = "EXPORT_BL_VELOCITY_PROFILE"
+DELETE = "DELETE_BL_VELOCITY_PROFILE"
+CONTOUR = "SET_SCENE_CONTOUR"
+REMAINING = REMESH | {
+    TRAILING,
+    LEADING,
+    TERMINATE,
+    SELECT,
+    PROFILE,
+    EXECUTE,
+    EXPORT,
+    DELETE,
+    CONTOUR,
+}
 
 
 def test_p0590_solver_fixture_catalog():
@@ -231,6 +245,30 @@ def test_p0590_solver_fixture_builds(command, tmp_path):
         assert "g Wing" in (tmp_path / "marking.obj").read_text()
         assert (TRAILING in pre.splitlines()) == (command == TERMINATE)
         assert spec.save_state
+    if command in {EXECUTE, EXPORT, DELETE}:
+        assert 0 < spec.timeout_s <= 120
+        assert "INITIALIZE_SOLVER" in pre
+    if command == EXECUTE:
+        assert "SET_SOLVER_STEADY" in pre and "SET_AEROELASTIC_ITERATIONS 1" in pre
+        assert "START_SOLVER" not in pre
+        assert "STOP" in post and "fsi_standin.py" in pre and "SET_SOLVER_UNSTEADY" not in pre
+    if command in {EXPORT, DELETE}:
+        assert "START_SOLVER" in pre and "wing.stl" in pre
+        exports = [line for line in text.splitlines() if line.startswith(EXPORT + " ")]
+        assert len(exports) == 1 and (exports[0] in pre) == (command == DELETE)
+        point = tuple(map(float, exports[0].split()[2:5]))
+        assert point[1] == 0.0 and point[2] > 0
+        vertices = {
+            tuple(map(float, row.split()[1:]))
+            for row in (tmp_path / "wing.stl").read_text().splitlines()
+            if row.strip().startswith("vertex ")
+        }
+        assert any(
+            all(abs(x - y) < 1e-8 for x, y in zip(point, vertex, strict=True))
+            for vertex in vertices
+        )
+    if command == CONTOUR:
+        assert spec.assert_effect(SimpleNamespace(workdir=tmp_path)) is None
 
 
 @pytest.fixture
@@ -320,4 +358,32 @@ def test_p0590_wing_saved_location_and_noop(command, tmp_path, marking_sections)
         after.write_text(leading if command == TRAILING else marked)
         assert spec.assert_effect(artifacts) is False
         after.write_text(marked if command == TRAILING else leading)
+    assert spec.assert_effect(artifacts) is True
+
+
+@pytest.mark.parametrize(
+    ("command", "name"), [(EXECUTE, "fsi_standin_calls.log"), (EXPORT, "profile.txt")]
+)
+def test_p0590_fresh_output_required(command, name, tmp_path):
+    spec = PROBE_SPECS[command]
+    artifacts = SimpleNamespace(workdir=tmp_path)
+    assert spec.assert_effect(artifacts) is False
+    (tmp_path / name).write_text("call 1" if command == EXECUTE else "0.001,12.5")
+    assert spec.assert_effect(artifacts) is True
+
+
+def test_p0590_delete_requires_a_created_profile(tmp_path):
+    spec = PROBE_SPECS[DELETE]
+    (tmp_path / "clean.fsm").write_text("wing")
+    artifacts = SimpleNamespace(
+        workdir=tmp_path, saved_before=lambda: "wing", saved_after=lambda: "wing"
+    )
+    assert spec.assert_effect(artifacts) is None
+    (tmp_path / "profile.txt").write_text("0.001,12.5")
+    artifacts.saved_before = lambda: "wing\nprofile"
+    artifacts.saved_after = artifacts.saved_before
+    assert spec.assert_effect(artifacts) is False
+    artifacts.saved_after = lambda: "wing\nother"
+    assert spec.assert_effect(artifacts) is False
+    artifacts.saved_after = lambda: "wing"
     assert spec.assert_effect(artifacts) is True

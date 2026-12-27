@@ -5,20 +5,34 @@ Pipeline role: register self-contained settings probes in the shared catalog.
 
 from pathlib import Path
 
-from pyflightstream.qa._spec_0400_gapkit import _aero_frame, _import_wing, _states_read
+from pyflightstream.qa._spec_0400_gapkit import (
+    _STANDIN_LOG,
+    _aero_frame,
+    _calls_read,
+    _flow,
+    _import_wing,
+    _save,
+    _solved_wing,
+    _start,
+    _states_read,
+    _units_and_edges,
+)
 from pyflightstream.qa._spec_0460_marking import _geometry
 from pyflightstream.qa._spec_0590_solver_kit import (
     _custom_profile,
     _delete_selection,
+    _export_profile,
+    _profile_removed,
     _remeshed,
     _root_mark,
     _select_control,
     _selected,
+    _steady_coupling,
     _wing_body,
     _wing_mark,
 )
-from pyflightstream.qa._spec_kit import _emit, _seq, _spec
-from pyflightstream.qa.probes import fsm_changed, fsm_gained
+from pyflightstream.qa._spec_kit import _emit, _seq, _spec, _unobservable
+from pyflightstream.qa.probes import file_effect, fsm_changed, fsm_gained
 from pyflightstream.script import Script
 
 __all__: list[str] = []
@@ -383,4 +397,65 @@ _spec(
     assert_effect=_root_mark,
     effect_note="the wing with a marked trailing edge gains a termination node at its "
     "body junction (2, 1, 0) m, against a save without termination nodes",
+)
+
+
+_spec(
+    command="EXECUTE_AEROELASTIC_ANALYSIS",
+    prelude=_seq(
+        _import_wing(),
+        _units_and_edges,
+        _aero_frame,
+        _flow(steady=True),
+        _emit("SOLVER_SET_AOA", 4.0),
+        _steady_coupling,
+    ),
+    build_target=_emit("EXECUTE_AEROELASTIC_ANALYSIS"),
+    # Steady analysis returns immediately (fsi_workspace). Preserve the end sentinel
+    # and halt the script before the harness's automatic close can kill the callback.
+    epilogue=_emit("STOP"),
+    timeout_s=90.0,
+    assert_effect=file_effect(_STANDIN_LOG),
+    observe=_calls_read,
+    effect_note="one steady coupling iteration calls the zero-displacement program in a "
+    "fresh directory where the uncoupled wing solve writes no call log",
+)
+
+_solved = _seq(
+    _import_wing(),
+    _units_and_edges,
+    _flow(steady=True),
+    _emit("SET_SOLVER_VISCOUS_COUPLING", "ENABLE"),
+    _emit("REYNOLDS_AVERAGED_DRAG_FORCES", "ENABLE"),
+    _emit("SOLVER_SET_AOA", 4.0),
+    _start(),
+)
+
+_spec(
+    command="EXPORT_BL_VELOCITY_PROFILE",
+    prelude=_solved,
+    build_target=_export_profile,
+    timeout_s=60.0,
+    assert_effect=file_effect("profile.txt"),
+    effect_note="the solved wing's upper midspan vertex yields a nonempty profile in a "
+    "fresh folder and the script reaches the end marker",
+)
+_spec(
+    command="DELETE_BL_VELOCITY_PROFILE",
+    prelude=_seq(_solved, _save("clean.fsm"), _export_profile),
+    preconditions=("EXPORT_BL_VELOCITY_PROFILE",),
+    build_target=_emit("DELETE_BL_VELOCITY_PROFILE"),
+    timeout_s=60.0,
+    save_state=True,
+    assert_effect=_profile_removed,
+    effect_note="the preceding export writes a file and changes the solved save; deleting "
+    "the profile restores the pre-export save",
+)
+_spec(
+    command="SET_SCENE_CONTOUR",
+    prelude=_seq(_solved_wing(), _emit("SET_SCENE_CONTOUR", "none")),
+    preconditions=("SET_SCENE_CONTOUR",),
+    build_target=_emit("SET_SCENE_CONTOUR", "face_area"),
+    assert_effect=_unobservable,
+    effect_note="the hidden scene has no contour reader for the switch from none to face area",
 )

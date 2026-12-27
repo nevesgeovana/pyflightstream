@@ -7,6 +7,13 @@ from pathlib import Path
 
 from pyflightstream._textio import write_text
 from pyflightstream.qa._spec_0400_gapbase import _AFTER, _BEFORE, _faces, _names
+from pyflightstream.qa._spec_0400_gapkit import (
+    _NODES,
+    _WING,
+    _windowless_python,
+    _write_post,
+    _write_standin,
+)
 from pyflightstream.qa._spec_0460_marking import (
     _POINTS,
     _geometry,
@@ -15,8 +22,10 @@ from pyflightstream.qa._spec_0460_marking import (
     _state,
     _tokens,
 )
-from pyflightstream.qa.probes import ProbeArtifacts
+from pyflightstream.qa.geometry import wing_triangles
+from pyflightstream.qa.probes import ProbeArtifacts, _read_log, file_effect
 from pyflightstream.script import Script
+from pyflightstream.script.helpers import initialize_solver
 
 __all__: list[str] = []
 
@@ -122,3 +131,50 @@ def _root_mark(artifacts: ProbeArtifacts) -> bool | None:
     rows = _section(path.read_text(encoding="utf-8"), "MESH")
     nodes = _tokens(rows[-3])
     return any(after.vertices[int(index) - 1] == (2.0, 1.0, 0.0) for index in nodes)
+
+
+def _steady_coupling(script: Script, workdir: Path) -> None:
+    """Adapt the gap probe's zero-displacement callback to one steady coupling step."""
+    executable = _write_standin(workdir)
+    script.emit("DELETE_AEROELASTIC_STRUCTURAL_NODES")
+    script.emit("ASSIGN_AEROELASTIC_SURFACES", 1, [1])
+    script.emit("ASSIGN_AEROELASTIC_COORDINATE_SYSTEMS", 1, [2])
+    script.emit("IMPORT_AEROELASTIC_STRUCTURAL_NODES", 2, "DISABLE", workdir / _NODES)
+    script.emit("SET_AEROELASTIC_WORKING_DIRECTORY", workdir)
+    _write_post(script, workdir)
+    script.emit(
+        "SET_AEROELASTIC_STRUCTURAL_EXECUTION_COMMAND", f'"{_windowless_python()}" "{executable}"'
+    )
+    script.emit("SET_AEROELASTIC_ITERATIONS", 1)
+    initialize_solver(script)
+    script.emit(
+        "NEW_SURFACE_SECTION_DISTRIBUTION",
+        frame=2,
+        plane="XZ",
+        num_sections=8,
+        plot_direction="1",
+        include_symmetry="DISABLE",
+        surfaces=-1,
+    )
+
+
+def _export_profile(script: Script, workdir: Path) -> None:
+    """Use an upper-skin vertex of the same unit-chord STL at midspan, in metres."""
+    points = wing_triangles(_WING).reshape(-1, 3)
+    section = points[points[:, 1] == 0.0]
+    x, y, z = section[section[:, 2].argmax()]
+    script.emit(
+        "EXPORT_BL_VELOCITY_PROFILE", 1, float(x), float(y), float(z), workdir / "profile.txt"
+    )
+
+
+def _profile_removed(artifacts: ProbeArtifacts) -> bool | None:
+    """Require a created export and removal of its saved record back to the solved control."""
+    clean = artifacts.workdir / "clean.fsm"
+    if not clean.is_file() or not file_effect("profile.txt")(artifacts):
+        return None
+    baseline = _read_log(clean)
+    before, after = artifacts.saved_before(), artifacts.saved_after()
+    if not baseline or not before or not after or before == baseline:
+        return None
+    return after == baseline
