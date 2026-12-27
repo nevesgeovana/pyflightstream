@@ -149,5 +149,5 @@ or logs. Their bytes stay with the evidence. The position file for the probes
 and the inflow harmonics used by the plan are run inputs. A six-column
 `.inflow.dat` or `.inflow_installed.dat` is a solver input without a header.
 The optional custom ACOEF `.dat` has a fixed title and group record for its
-external reader. Use the companion ACOEF table for its condition. The recorded
-per-Mach polar was retired in 0.58.0.
+external reader. Use the companion ACOEF table for its condition. Read the Mach number
+from the table for the group.
