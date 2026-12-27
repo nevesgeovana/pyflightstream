@@ -167,6 +167,41 @@ _spec(
     effect_note="the saved state gains the requested Mach sweep value 0.37",
 )
 
+_UNSTEADY_PROBE = _emit(
+    "NEW_UNSTEADY_SOLVER_SURFACE_PROBE", "PYFS_SURFACE_PROBE", "CP_FREE", 1, 0.25, 0.1, 0.02
+)
+_spec(
+    command="NEW_UNSTEADY_SOLVER_SURFACE_PROBE",
+    prelude=_geometry,
+    build_target=_UNSTEADY_PROBE,
+    save_state=True,
+    assert_effect=fsm_gained("PYFS_SURFACE_PROBE"),
+    effect_note="the saved state gains the named unsteady surface probe",
+)
+_spec(
+    command="UNSTEADY_SOLVER_DELETE_ALL_PLOTS",
+    prelude=_seq(_geometry, _UNSTEADY_PROBE),
+    build_target=_emit("UNSTEADY_SOLVER_DELETE_ALL_PLOTS"),
+    save_state=True,
+    assert_effect=fsm_changed(),
+    effect_note="the saved state changes after deleting the unsteady plot",
+)
+_spec(
+    command="UNSTEADY_SOLVER_ANIMATION",
+    prelude=_seq(_geometry, _emit("UNSTEADY_SOLVER_ANIMATION", "DISABLE")),
+    build_target=lambda script, workdir: script.emit(
+        "UNSTEADY_SOLVER_ANIMATION",
+        "ENABLE",
+        folder=workdir / "pyfs_animation",
+        filetype="PARAVIEW_VTK",
+        frequency=7,
+    ),
+    save_state=True,
+    assert_effect=fsm_gained("pyfs_animation"),
+    effect_note="the saved state gains the requested animation output folder",
+    timeout_s=30.0,
+)
+
 for _command in (
     "CHANGE_SCENE_TO_CAD",
     "CHANGE_SCENE_TO_GEOMETRY",

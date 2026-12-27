@@ -9,3 +9,4 @@
 - Add a stability toolbox settings probe.
 - Add a surface-section deletion probe.
 - Add a Mach sweep settings probe.
+- Add unsteady surface probe, plot deletion and animation settings probes.
