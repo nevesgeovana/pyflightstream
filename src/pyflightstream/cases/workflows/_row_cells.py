@@ -35,6 +35,11 @@ from ._vocabulary import (
 _POINT_ADVANCE_RATIO = "advance_ratio"
 
 
+#: The decimals a rotor speed derived from an advance ratio is emitted at:
+#: the reference tooling wrote four, and the recorded runs turned at that value.
+_DERIVED_RPM_DECIMALS = 4
+
+
 def _stated_rpm(case: SimCase) -> str | None:
     """Read RPM from the row or its resolved sweep point, keeping motion overrides."""
     stated = _variable(case, RPM_VARIABLE)
@@ -91,7 +96,7 @@ def reference_clock_values(
             f"case {case.sim_id!r}: J_CLOCK * rotor_diameter_m underflows to zero. "
             "State a ratio and diameter that yield a positive finite clock speed."
         )
-    rpm = 60.0 * velocity / denominator
+    rpm = round(60.0 * velocity / denominator, _DERIVED_RPM_DECIMALS)
     if not math.isfinite(rpm) or rpm <= 0:
         raise CampaignConfigError(
             f"case {case.sim_id!r}: J_CLOCK resolves no positive finite clock speed. "

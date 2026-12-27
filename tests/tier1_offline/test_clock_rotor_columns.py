@@ -85,6 +85,29 @@ def test_p0590_clock_accepts_matching_diameters_quietly(tmp_path):
 
 
 @pytest.mark.requirement("FR-3796")
+def test_p0590_equal_ratios_give_the_same_clock_step():
+    from pyflightstream.cases.workflows import unsteady_time_stepping
+    from tests.tier1_offline.test_workflows import unsteady_case
+
+    case = unsteady_case(
+        DELTA_TIME=None,
+        TIME_ITERATIONS=None,
+        DELTA_THETA="20",
+        REVOLUTIONS="2",
+        LAST_ITERS_AVG=None,
+        LAST_REVS_AVG="1",
+        VELOCITY="30",
+    ).model_copy(update={"reference": _jclock582_case("1.3", 2.0).reference})
+    clock = unsteady_time_stepping(
+        case.model_copy(update={"variables": {**case.variables, "J_CLOCK": "1.3"}})
+    )
+    rotor = unsteady_time_stepping(
+        case.model_copy(update={"variables": {**case.variables, "ADVANCE_RATIO": "1.3"}})
+    )
+    assert clock.delta_time_s == rotor.delta_time_s == 20 / (6 * round(60 * 30 / (1.3 * 2), 4))
+
+
+@pytest.mark.requirement("FR-3796")
 def test_p0582_existing_power_off_advance_ratio_keeps_its_rotor_block_diameter(tmp_path):
     cell = _JCLOCK582_CELL.replace("J_CLOCK", "ADVANCE_RATIO")
     plan, rendered, _ = _jclock582_plan(tmp_path, cell)
@@ -189,15 +212,16 @@ def test_p0582_jclock_record_and_product_use_the_reference_clock():
     assert plan is not None and plan.get("steps_per_revolution") == 18, plan
     assert plan["time_iterations"] == 36 and plan["time_average"]["windows"] == [[19, 36]]
     stepping = unsteady_time_stepping(case)
-    assert stepping.delta_time_s == pytest.approx((20 / 360) * 1.3 * 2 / 30, rel=1e-14)
+    assert stepping.delta_time_s == 20 / (6 * round(60 * 30 / (1.3 * 2), 4))
     artifact = SimpleNamespace(rotor_diameter_m=2, rotors={"OTHER": _Rotor(7)})
     facts = clock_rotor_facts(
         _Record(plan), _Row({"J_CLOCK": "1.3", "CLOCK_MOTION": "OTHER"}), artifact
     )
     point = SimpleNamespace(loads=None, point={"VINF": 30}, state=None)
     condition = point_condition(point, mach=0.1, clock=facts)
-    assert condition["J_CLOCK"] == pytest.approx(1.3, rel=1e-14)
-    assert condition["RPM_CLOCK"] == pytest.approx(60 * 30 / (1.3 * 2))
+    expected_rpm = round(60 * 30 / (1.3 * 2), 4)
+    assert condition["J_CLOCK"] == pytest.approx(60 * 30 / (expected_rpm * 2), rel=1e-14)
+    assert condition["RPM_CLOCK"] == expected_rpm
 
 
 class _Rotor:
