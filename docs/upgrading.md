@@ -2,6 +2,10 @@
 
 ## 0.59.0
 
+The opt-in solver-frame compensation now applies to Direct routes on 27.060
+as well as 26.127. It remains off by default; existing configurations that
+leave it off retain their serialized bytes and hash (FR-3415).
+
 Each sections distribution covers one rotor, so both the table and its `_strips` companion retain the rotor alias.
 
 Read equations over one rotor's plots in that rotor's RCOEF file. Equations over several rotors stay in TOTAL ACOEF.
@@ -19,7 +23,7 @@ Read quasi-steady rotor loads from the FAM and group files. The post warns about
 Select FlightStream 27.060 with `--fs-version 27.060` or set `FS_BUILD` to
 `27.060` in your matrix. The banner prints `2706` and build `20261216-093b8967`.
 The program filename still contains 2612. Check the banner when choosing
-the executable. This release has manual evidence only.
+the executable. Command support has manual evidence.
 
 On 27.060, specify `vortex_breakdown` as a boolean in each `axial_vortex_separation`
 assignment. Each `stratford_bulk_separation` assignment accepts `pressure_coefficient`
