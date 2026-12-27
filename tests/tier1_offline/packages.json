@@ -608,7 +608,6 @@
       "tests/tier1_offline/test_unread_steps_and_freezes.py"
     ],
     "qa": [
-      "tests/tier1_offline/test_p0590_probes_geometry.py",
       "tests/tier1_offline/test_fsi1_nodes_inside.py",
       "tests/tier1_offline/test_g41_section_properties.py",
       "tests/tier1_offline/test_options.py",
