@@ -7,6 +7,14 @@ beam code) instead of the package's beam. The row names it as any FSI input,
 hashed, the point named by its row, and every call of your program archived and
 checked.
 
+## How the steady coupling ended
+
+For a steady wing with the package beam or an external program, read
+`residual_note` in the point record. It gives the number of structural calls
+reported by the solver, the call limit, the final coupling residual and the
+convergence threshold you specified. The `residual` field holds the flow residual.
+If the log has no coupling line for this run, the coupling residual is unknown.
+
 ## Section frame and moment reference point
 
 For a modal wing, cut the sections in `MRP` with the reference axes at the
