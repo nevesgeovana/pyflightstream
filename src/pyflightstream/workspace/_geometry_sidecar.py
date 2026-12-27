@@ -28,6 +28,7 @@ __all__ = [
     "CARRIED_OPERATIONS",
     "UnreadableSidecarError",
     "carried_tables",
+    "reserve_name",
     "sidecar_candidates",
     "sidecar_text",
     "toml_table",
@@ -44,6 +45,26 @@ _CARRIED_TABLES = ("base_regions", "trailing_edges")
 
 class UnreadableSidecarError(ValueError):
     """A sidecar that exists and cannot be read: a build must not carry nothing over it."""
+
+
+def reserve_name(taken: set[str], stem: str, body: str, role: str) -> str:
+    """Return a file name ``<stem>.<body>`` that ``taken`` does not hold, ignoring case, and add it.
+
+    A trailing-edge entry and a base region live in separate namespaces and may carry one name;
+    the first keeps the plain name and a later one takes its role in the name
+    (``<stem>.<role>.<body>``), then a number, so no point file replaces another.
+    """
+    candidates = (f"{stem}.{body}", f"{stem}.{role}.{body}")
+    for name in candidates:
+        if name.casefold() not in taken:
+            taken.add(name.casefold())
+            return name
+    number = 2
+    while f"{stem}.{role}{number}.{body}".casefold() in taken:
+        number += 1
+    name = f"{stem}.{role}{number}.{body}"
+    taken.add(name.casefold())
+    return name
 
 
 def toml_key(name: str) -> str:

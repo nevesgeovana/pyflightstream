@@ -26,7 +26,7 @@ from pyflightstream._decimal import plain_decimal
 from pyflightstream._digest import file_sha256
 from pyflightstream._errors import InputArtifactError, PyflightstreamWarning, warn
 from pyflightstream._lengths import METRES_PER_UNIT, scale
-from pyflightstream.workspace._geometry_sidecar import toml_value
+from pyflightstream.workspace._geometry_sidecar import toml_key, toml_value
 from pyflightstream.workspace._refine._geometry import (
     RIDGE_DEGREES,
     NearestIndex,
@@ -354,6 +354,21 @@ def read_sidecar(obj: str | Path) -> tuple[Path, dict[str, Any]] | None:
             f"{sidecar}: not TOML ({error}). Fix the file and run again. Nothing was written.",
             kind=KIND,
         ) from error
+
+
+def refined_sidecar_text(side: Path, data: dict[str, Any]) -> str:
+    """Keep the source text unless refinement invalidates its declared trip edges."""
+    if "transition_trips" not in data:
+        return side.read_bytes().decode("utf-8")
+    data.pop("transition_trips")
+    text = "".join(f"{toml_key(k)} = {toml_value(v)}\n" for k, v in data.items())
+    warn(
+        f"{side}: refinement drops transition_trips because it changes mesh edges. "
+        "Declare the trip points on each refined mesh.",
+        PyflightstreamWarning,
+        stacklevel=4,
+    )
+    return text
 
 
 @dataclass(frozen=True)

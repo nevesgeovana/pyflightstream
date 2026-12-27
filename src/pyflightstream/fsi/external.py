@@ -413,6 +413,99 @@ def _archive_outputs(folder: Path, archive: Path, names: Iterable[str]) -> dict[
     return written
 
 
+def _archive_step_inputs(
+    folder: Path, archive: Path, structure: ExternalStructure
+) -> tuple[Path, dict[str, str]]:
+    """Archive the current loads and discard the previous call's displacements."""
+    if structure.modal is not None:
+        from pyflightstream.fsi._nodal_exchange import AERO_NODES_FILE
+
+        loads = folder / AERO_NODES_FILE
+    else:
+        loads = folder / LOADS_FILE
+    read = _input_digests(folder, structure)
+    nodes = folder / EXTERNAL_NODES_FILE
+    if nodes.is_file():
+        read[nodes.name] = _sha256(nodes)
+    if loads.is_file():
+        shutil.copy2(loads, archive / loads.name)
+        read[loads.name] = _sha256(loads)
+    stale = folder / DISPLACEMENT_FILE
+    if stale.is_file():
+        # The previous call's answer is archived there; a program that writes
+        # nothing this call must not pass on it.
+        stale.unlink()
+    return loads, read
+
+
+def _stage_modal_loads(
+    folder: Path, structure: ExternalStructure, call: int, archive: Path, read: dict[str, str]
+) -> dict[str, float]:
+    """Verify the preparation before writing and archiving this call's forces."""
+    from pyflightstream.fsi._nodal_exchange import LOADS, write_loads
+    from pyflightstream.fsi.modal_interface import MANIFEST, PROVENANCE
+
+    proof = json.loads((folder / PROVENANCE).read_bytes())
+    if proof["executable_sha256"] != structure.executable_sha256:
+        raise FsiInputError("The modal launcher changed. Prepare the point again.")
+    if _sha256(folder / MANIFEST) != proof["manifest_sha256"]:
+        raise FsiInputError("The preparation manifest changed. Prepare the point again.")
+    if proof["inputs_sha256"] != structure.inputs_sha256:
+        raise FsiInputError("The preparation inputs changed. Prepare the point again.")
+    terms = write_loads(folder, structure, call)
+    shutil.copy2(folder / LOADS, archive / LOADS)
+    read[LOADS] = _sha256(folder / LOADS)
+    return terms
+
+
+def _archive_modal_logs(folder: Path, archive: Path, written: dict[str, str]) -> None:
+    """Keep both the launcher's console and the program's own log, when present."""
+    from pyflightstream.fsi.modal_interface import LOG
+
+    for product in (_STDOUT, LOG):
+        if (folder / product).is_file():
+            shutil.copy2(folder / product, archive / product)
+            written[product] = _sha256(folder / product)
+
+
+def _read_step_manifest(folder: Path, stamp: str) -> ExternalStructure | None:
+    """Reject a damaged or conflicting plan before creating a call archive."""
+    manifest = folder / EXTERNAL_MANIFEST
+    try:
+        structure = ExternalStructure.model_validate_json(manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        with _textio.open_text(folder / _ERROR_LOG, "a") as log:
+            log.write(f"{stamp} pyfs-fsi external: cannot read {manifest}: {error}\n")
+        return None
+    taken = step_name_collisions([*structure.inputs, *structure.outputs])
+    if taken:
+        # A manifest the plan would have refused: running the program would let
+        # its files and the step's overwrite each other, so nothing runs.
+        with _textio.open_text(folder / _ERROR_LOG, "a") as log:
+            log.write(
+                f"{stamp} pyfs-fsi external: {manifest} declares "
+                f"{', '.join(repr(name) for name in taken)}, a name the archiving step "
+                "owns; the program was not run and nothing was archived\n"
+            )
+        return None
+    return structure
+
+
+def _execute_exchange(
+    folder: Path, structure: ExternalStructure
+) -> tuple[int | None, float, int, str | None]:
+    """Run the staged call and check only the answer it produced."""
+    rows = 0
+    code, seconds, reason = _run_program(folder, structure)
+    if reason is None and code != 0:
+        reason = f"the program returned {code}"
+        if structure.modal is not None:
+            reason += ": " + (folder / _STDOUT).read_text(encoding="utf-8").strip()
+    if reason is None:
+        rows, reason = _judge_displacements(folder, structure)
+    return code, seconds, rows, reason
+
+
 def external_step(directory: str | Path) -> int:
     """Run, archive and validate one call of the external structural program (FR-1092).
 
@@ -434,60 +527,19 @@ def external_step(directory: str | Path) -> int:
     """
     folder = Path(directory)
     stamp = datetime.datetime.now().isoformat(timespec="milliseconds")
-    manifest = folder / EXTERNAL_MANIFEST
-    try:
-        structure = ExternalStructure.model_validate_json(manifest.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
-        with _textio.open_text(folder / _ERROR_LOG, "a") as log:
-            log.write(f"{stamp} pyfs-fsi external: cannot read {manifest}: {error}\n")
-        return 1
-    taken = step_name_collisions([*structure.inputs, *structure.outputs])
-    if taken:
-        # A manifest the plan would have refused: running the program would let
-        # its files and the step's overwrite each other, so nothing runs.
-        with _textio.open_text(folder / _ERROR_LOG, "a") as log:
-            log.write(
-                f"{stamp} pyfs-fsi external: {manifest} declares "
-                f"{', '.join(repr(name) for name in taken)}, a name the archiving step "
-                "owns; the program was not run and nothing was archived\n"
-            )
+    structure = _read_step_manifest(folder, stamp)
+    if structure is None:
         return 1
     call = _next_call(folder)
     archive = folder / _ARCHIVE_DIR / f"call_{call:04d}"
     archive.mkdir(parents=True, exist_ok=True)
-    if structure.modal is not None:
-        from pyflightstream.fsi._nodal_exchange import AERO_NODES_FILE, LOADS, write_loads
-        from pyflightstream.fsi.modal_interface import LOG, MANIFEST, PROVENANCE
-
-        loads = folder / AERO_NODES_FILE
-    else:
-        loads = folder / LOADS_FILE
-    read = _input_digests(folder, structure)
-    nodes = folder / EXTERNAL_NODES_FILE
-    if nodes.is_file():
-        read[nodes.name] = _sha256(nodes)
-    if loads.is_file():
-        shutil.copy2(loads, archive / loads.name)
-        read[loads.name] = _sha256(loads)
+    loads, read = _archive_step_inputs(folder, archive, structure)
     stale = folder / DISPLACEMENT_FILE
-    if stale.is_file():
-        # The previous call's answer is archived there; a program that writes
-        # nothing this call must not pass on it.
-        stale.unlink()
     reason = _verify_digests(folder, structure)
     terms: dict[str, float] = {}
     if structure.modal is not None and reason is None:
         try:
-            proof = json.loads((folder / PROVENANCE).read_bytes())
-            if proof["executable_sha256"] != structure.executable_sha256:
-                raise FsiInputError("The modal launcher changed. Prepare the point again.")
-            if _sha256(folder / MANIFEST) != proof["manifest_sha256"]:
-                raise FsiInputError("The preparation manifest changed. Prepare the point again.")
-            if proof["inputs_sha256"] != structure.inputs_sha256:
-                raise FsiInputError("The preparation inputs changed. Prepare the point again.")
-            terms = write_loads(folder, structure, call)
-            shutil.copy2(folder / LOADS, archive / LOADS)
-            read[LOADS] = _sha256(folder / LOADS)
+            terms = _stage_modal_loads(folder, structure, call, archive, read)
         except (ValueError, KeyError, TypeError, OSError) as error:
             reason = str(error)
     code: int | None = None
@@ -495,13 +547,7 @@ def external_step(directory: str | Path) -> int:
     rows = 0
     attempted = reason is None
     if reason is None:
-        code, seconds, reason = _run_program(folder, structure)
-        if reason is None and code != 0:
-            reason = f"the program returned {code}"
-            if structure.modal is not None:
-                reason += ": " + (folder / _STDOUT).read_text(encoding="utf-8").strip()
-        if reason is None:
-            rows, reason = _judge_displacements(folder, structure)
+        code, seconds, rows, reason = _execute_exchange(folder, structure)
     written = (
         _archive_outputs(folder, archive, (DISPLACEMENT_FILE, *structure.outputs))
         if attempted
@@ -529,10 +575,7 @@ def external_step(directory: str | Path) -> int:
         record["loads_file_present"] = loads.name in read
         record["conversion"] = terms
         if attempted and code is not None:
-            for product in (_STDOUT, LOG):
-                if (folder / product).is_file():
-                    shutil.copy2(folder / product, archive / product)
-                    written[product] = _sha256(folder / product)
+            _archive_modal_logs(folder, archive, written)
         if reason is not None and stale.is_file():
             stale.unlink()
     _textio.write_text(archive / ARCHIVE_RECORD, json.dumps(record, indent=2) + "\n")

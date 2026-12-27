@@ -163,10 +163,7 @@ def _temporal_column(name: str) -> ColumnSpec | None:
     return None
 
 
-def product_column(
-    name: str, folder: str, known: Mapping[str, ColumnSpec], *, installed: bool = False
-) -> ColumnSpec:
-    """Describe a column by its writer's vocabulary, including the expanded load names."""
+def _clock_and_speed_spec(name: str) -> ColumnSpec | None:
     if name in {"TIME_START_S", "TIME_END_S", "time_s", "TIME_S"}:
         return _spec(
             name, "s", None, "time at the observer or sample", "positive with elapsed time"
@@ -177,6 +174,10 @@ def product_column(
         return _spec(name, "-", None, "offset in frequency bins", "signed relative to the tone")
     if name in {"RPM", "SHAFT_RPM"}:
         return _spec(name, "rev/min", "shaft", "shaft speed", "right-hand about shaft")
+    return None
+
+
+def _structural_and_noise_spec(name: str, folder: str) -> ColumnSpec | None:
     if folder == "structure":
         if name in {"deflection_m", "twist_deg"}:
             return _spec(
@@ -199,6 +200,10 @@ def product_column(
         return _spec(name, "Hz", None, name, "positive frequency")
     if name.endswith("_PA"):
         return _spec(name, "Pa", None, name, "nonnegative amplitude")
+    return None
+
+
+def _observation_spec(name: str, folder: str, installed: bool) -> ColumnSpec | None:
     if name in {"X", "Y", "Z"} and folder == "probes":
         return _spec(
             name,
@@ -216,6 +221,10 @@ def product_column(
             return _spec(name, "dB", None, "sound pressure level", "positive above reference level")
         if name == "PRESSURE_PA":
             return _spec(name, "Pa", None, "overall pressure", "positive compression")
+    return None
+
+
+def _field_spec(name: str, folder: str, installed: bool) -> ColumnSpec | None:
     if folder in {"fields", "surfaces", "streamlines"}:
         if name in {"X", "Y", "Z"} or name.startswith("Velocity_"):
             return _spec(
@@ -235,8 +244,10 @@ def product_column(
             "velocity vector",
             "positive along the respective coordinate axis",
         )
-    if name in known:
-        return known[name]
+    return None
+
+
+def _simulation_spec(name: str, folder: str) -> ColumnSpec | None:
     if name in {"FREQUENCY", "SAMPLE_RATE_HZ"}:
         return _spec(name, "Hz", None, "sampling clock", "positive frequency")
     if name in {"VTOT", "MACH_LOCAL"}:
@@ -253,6 +264,10 @@ def product_column(
         return _spec(name, "m" if name.startswith("tip_deflection") else "deg", "blade", name)
     if name in {"H1", "H2", "H3"}:
         return _spec(name, "study length", None, "level spacing", "positive spacing")
+    return None
+
+
+def _harmonic_spec(name: str, folder: str) -> ColumnSpec | None:
     if (
         name.startswith("H")
         and folder == "reductions"
@@ -266,6 +281,10 @@ def product_column(
             name,
             "positive lag" if phase else "non-negative magnitude",
         )
+    return None
+
+
+def _sample_spec(name: str, folder: str) -> ColumnSpec | None:
     if name in {"VELOCITY", "Velocity", "velocity"}:
         return _spec(
             name, "m/s", "reference", "sample velocity", "positive component along each axis"
@@ -286,6 +305,10 @@ def product_column(
         return _spec(name, "-", "export", name, _SIGNS[name[1]])
     if name in {"s_len", "momentum_thickness", "disp_thick", "thickness"}:
         return _spec(name, "model length", None, name.replace("_", " "))
+    return None
+
+
+def _reduction_spec(name: str, folder: str) -> ColumnSpec | None:
     if (
         name.startswith(("H0", "H1_", "H2_", "RESIDUAL_RMS", "VALUE"))
         and folder == "reductions"
@@ -294,8 +317,10 @@ def product_column(
         return _spec(
             name, "unit of QUANTITY", "section", "harmonic or disc value", "sense of QUANTITY"
         )
-    if temporal := _temporal_column(name):
-        return temporal
+    return None
+
+
+def _setting_spec(name: str, folder: str) -> ColumnSpec | None:
     if name == "Transition":
         return _spec(name, "-", None, "transition flag", _KEY)
     if folder == "settings":
@@ -312,6 +337,10 @@ def product_column(
         return _spec(name, "%", None, "change from preceding revolution", "positive increase")
     if name.endswith("_DEG") or name.endswith("_deg"):
         return _spec(name, "deg", None, name, "as defined by the angle")
+    return None
+
+
+def _export_spec(name: str, folder: str) -> ColumnSpec | None:
     if folder in {"series", "sections", "probes", "tables"} and name in _EXPORT:
         return _EXPORT[name]
     if load := _load(name):
@@ -333,6 +362,10 @@ def product_column(
             name,
             "positive nose up" if twist else "positive along local +Y",
         )
+    return None
+
+
+def _fallback_spec(name: str) -> ColumnSpec:
     if name in _UNIT:
         return _spec(
             name,
@@ -345,3 +378,35 @@ def product_column(
             else _SCALAR,
         )
     return _spec(name, "as exported", "as recorded", name, "as recorded")
+
+
+def product_column(
+    name: str, folder: str, known: Mapping[str, ColumnSpec], *, installed: bool = False
+) -> ColumnSpec:
+    """Describe a column by its writer's vocabulary, including the expanded load names."""
+    # Writer-specific meanings take precedence over the common column catalogue.
+    writer = (
+        _clock_and_speed_spec(name)
+        or _structural_and_noise_spec(name, folder)
+        or _observation_spec(name, folder, installed)
+        or _field_spec(name, folder, installed)
+    )
+    if writer is not None:
+        return writer
+    if name in known:
+        return known[name]
+    return _derived_column(name, folder)
+
+
+def _derived_column(name: str, folder: str) -> ColumnSpec:
+    """Resolve a column without a writer definition or an entry in the catalogue."""
+    return (
+        _simulation_spec(name, folder)
+        or _harmonic_spec(name, folder)
+        or _sample_spec(name, folder)
+        or _reduction_spec(name, folder)
+        or _temporal_column(name)
+        or _setting_spec(name, folder)
+        or _export_spec(name, folder)
+        or _fallback_spec(name)
+    )

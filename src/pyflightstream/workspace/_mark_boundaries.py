@@ -2,11 +2,7 @@
 
 from __future__ import annotations
 
-import json
 import math
-import re
-import shutil
-import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -42,11 +38,17 @@ from pyflightstream.workspace._mark_rims import (
     _placed_cross,
     _placed_points,
     _placed_rim,
+    rim_base,
     rim_edges,
     rim_runs,
     saved_cross_edges,
+    warn_shared_edges,
 )
+from pyflightstream.workspace._marking_outputs import BoundaryMarkingError as BoundaryMarkingError
+from pyflightstream.workspace._marking_outputs import check_trip_counts
+from pyflightstream.workspace._marking_outputs import publish_record as _publish_record
 from pyflightstream.workspace._mesh_frame import marking_mesh
+from pyflightstream.workspace._trip_points import bind_trip_points
 from pyflightstream.workspace.sidecars import (
     boundaries_for_marking,
     inventory_sidecar,
@@ -59,7 +61,6 @@ from pyflightstream.workspace.sidecars import (
     read_mesh_import,
 )
 from pyflightstream.workspace.wake_edges import (
-    _matched_trip_points,
     matched_trailing_edge_sets,
     matched_wake_termination_nodes,
     saved_wake_edge_verdict,
@@ -134,10 +135,6 @@ So on 26.127 every base is created first, then every trailing-edge entry and eve
 imported, then the ``auto`` rims and the rest of the pass follow in their order. 26.124 to
 26.126 keep create, rim (not measured there).
 """
-
-
-class BoundaryMarkingError(PyflightstreamError):
-    """A marking pass failed its solver execution or saved-state read-back."""
 
 
 @dataclass
@@ -769,22 +766,6 @@ def refuse_mark_boundaries(plan: BoundaryMarkingPlan, *, overwrite: bool) -> Non
             raise InputArtifactError(f"{name} changed; run pyfs-mesh mark-boundaries again")
 
 
-def _check_trip_counts(trips: tuple[dict[str, Any], ...], log: str) -> None:
-    """Require one recorded import per declaration before publishing any saved mesh."""
-    counts = re.findall(r"(?im)^\s*(\d+) turbulent trip edges? imported\s*$", log)
-    for i, trip in enumerate(trips):
-        actual = int(counts[i]) if i < len(counts) else 0
-        if actual != trip["points"]:
-            raise BoundaryMarkingError(
-                f"{trip['label']}: staged {trip['points']} trip points, but the log reports "
-                f"{actual} imported trip edges. Check the tolerance and mesh edge locations."
-            )
-    if len(counts) > len(trips):
-        raise BoundaryMarkingError(
-            f"The log lists {len(counts)} trip imports for {len(trips)} files. Check the log."
-        )
-
-
 def _read_back(plan: BoundaryMarkingPlan, saved: Path) -> dict[str, Any]:
     assert plan.declarations.fs_build is not None
     if boundary_names(saved) != plan.names:
@@ -958,7 +939,7 @@ def apply_mark_boundaries(
     try:
         staged_trips = getattr(plan, "trips", ())
         if staged_trips:
-            _check_trip_counts(staged_trips, log.read_text(encoding="utf-8", errors="replace"))
+            check_trip_counts(staged_trips, log.read_text(encoding="utf-8", errors="replace"))
         summary = _read_back(plan, saved)
         refuse_mark_boundaries(plan, overwrite=overwrite)
     except (OSError, ValueError, PyflightstreamError) as error:
@@ -992,149 +973,6 @@ def _warn_replaced(plan: BoundaryMarkingPlan, replaced: list[Path]) -> None:
             PyflightstreamWarning,
             stacklevel=3,
         )
-
-
-def _publish_record(plan, outcome, summary, package_version):
-    """Stage inventory and provenance before promoting the complete output set."""
-    assert plan.declarations.fs_build is not None
-    saved = plan.work / plan.outputs[0].name
-    script = plan.work / plan.outputs[2].name
-    inventory = plan.work / plan.outputs[1].name
-    count = len(plan.declarations.ports)
-    _textio.write_text(
-        inventory,
-        "\n".join(
-            (
-                f"boundaries = {json.dumps(plan.names)}",
-                f"boundary_faces = {json.dumps(plan.faces)}",
-                f"mesh_faces = {sum(plan.faces)}",
-                f"mesh_sha256 = {json.dumps(file_sha256(saved))}",
-                f"marked_by = {json.dumps(plan.outputs[4].name)}",
-            )
-        )
-        + "\n"
-        + (f"marked_port_count = {count}\n" if count else ""),
-    )
-    record = {
-        "schema_version": 1,
-        "package_version": package_version,
-        "fs_build": plan.declarations.fs_build,
-        "solver": {
-            "build_id": resolve(plan.declarations.fs_build).build,
-            "version": plan.declarations.fs_build,
-            "executable": outcome.executable,
-            "return_code": outcome.return_code,
-            "wall_s": outcome.wall_s,
-        },
-        "inputs": plan.inputs,
-        "script_sha256": file_sha256(script),
-        "fsm_sha256": file_sha256(saved),
-        "read_back": summary,
-    }
-    if plan.trips:
-        record["transition_trips"] = list(plan.trips)
-    if plan.declarations.ports:
-        record["ports"] = [
-            port.model_dump(mode="json", exclude_none=True) for port in plan.declarations.ports
-        ]
-    _textio.write_json(plan.work / plan.outputs[4].name, record)
-    _promote(plan)
-    return record
-
-
-def _promote(plan: BoundaryMarkingPlan) -> None:
-    """Back up destinations before replacing them, rolling back a failed promotion."""
-    backups: dict[Path, Path | None] = {}
-    promoted: list[Path] = []
-    with tempfile.TemporaryDirectory(prefix="promote-", dir=plan.work) as directory:
-        try:
-            for index, destination in enumerate(plan.outputs):
-                backup = Path(directory) / str(index) if destination.exists() else None
-                if backup is not None:
-                    shutil.copyfile(destination, backup)
-                backups[destination] = backup
-            for destination in plan.outputs:
-                temporary = Path(directory) / (destination.name + ".new")
-                shutil.copyfile(plan.work / destination.name, temporary)
-                temporary.replace(destination)
-                promoted.append(destination)
-        except OSError as error:
-            for destination in reversed(promoted):
-                backup = backups[destination]
-                if backup is None:
-                    destination.unlink()
-                else:
-                    backup.replace(destination)
-            raise BoundaryMarkingError(
-                f"promotion failed; prior outputs restored: {error}"
-            ) from error
-
-
-def _rim_base(role: str, label: str, obj_family: dict[str, str]) -> str | None:
-    """Return the OBJ family whose edge order a rim takes: a base region's own, never an entry's.
-
-    Trailing-edge entries and base regions are separate namespaces, so an entry that shares a
-    base family's name still marks in the order of its points file.
-    """
-    return obj_family.get(label) if role == "base" else None
-
-
-def _shown(key: tuple[str, str], keys: list[tuple[str, str]]) -> str:
-    """Name a declaration by its label, with its role when another declaration shares the label."""
-    role, label = key
-    if sum(1 for _, other in keys if other == label) > 1:
-        return f"{role.replace('_', ' ')} {label}"
-    return label
-
-
-def _warn_shared_edges(declared, autos, source, unit) -> None:
-    """Warn, never refuse, where two declarations name the same mesh edges (R1-MARK-005).
-
-    ``declared`` holds each file entry's mid-points in metres and its tolerance by (role, label),
-    the role being ``trailing_edge`` or ``base``; ``autos`` the (label, OBJ family) of each base
-    region whose rim is ``auto``, whose edges are
-    those its faces share with another family. A saved edge belongs to one trailing-edge group:
-    a 26.127 wheel that declared each blade rim twice saved one group per blade, not two, so one
-    of the two declarations loses the edges and the read-back reports them missing.
-    """
-    import numpy
-    from scipy.spatial import cKDTree
-
-    from pyflightstream.workspace._mark_rims import _obj_edges
-    from pyflightstream.workspace.wake_edges import DEFAULT_TOLERANCE
-
-    named = {key: (pts, tol) for key, (pts, tol) in declared.items() if len(pts)}
-    if autos:
-        owners: dict[tuple[float, ...], set[str]] = {}
-        exact: dict[tuple[float, ...], tuple[float, ...]] = {}
-        for family, mid in _obj_edges(source, unit):
-            key = tuple(round(value, 9) for value in mid)
-            owners.setdefault(key, set()).add(family)
-            exact[key] = mid
-        for label, family in autos:
-            rim = [exact[key] for key, held in owners.items() if family in held and len(held) > 1]
-            if rim:
-                named.setdefault(("base", label), (rim, DEFAULT_TOLERANCE))
-    labels = list(named)
-    for i, first in enumerate(labels):
-        points, tolerance = named[first]
-        for second in labels[i + 1 :]:
-            others, other_tolerance = named[second]
-            near = cKDTree(numpy.asarray(others, dtype=float).reshape(-1, 3))
-            hits = near.query_ball_point(
-                numpy.asarray(points, dtype=float).reshape(-1, 3), max(tolerance, other_tolerance)
-            )
-            shared = sum(1 for hit in hits if hit)
-            if shared:
-                warn(
-                    f"{_shown(first, labels)} and {_shown(second, labels)} name the same "
-                    f"{shared} trailing-edge edges. A saved "
-                    "edge belongs to one trailing-edge group, so one of the two keeps them and "
-                    "the read-back finds the other's edges missing; declare each edge once "
-                    "(one entry, or the base region's rim).",
-                    PyflightstreamWarning,
-                    stacklevel=2,
-                )
 
 
 def _mark_file_runs(script, label, bound, *, source, spec, work, base, book, say=_no_progress):
@@ -1197,30 +1035,24 @@ def _emit_trip_edges(script: Script, file: str, tolerance: float, points) -> byt
     return body.encode("ascii")
 
 
+def _marking_inventory(prepared, snapshot):
+    """Bind the trips to this import and give each pass its own inventory and digests."""
+    original, sidecar, declarations, spec, names, faces = snapshot
+    inputs = {str(original): file_sha256(original), str(sidecar): file_sha256(sidecar)}
+    declarations = bind_trip_points(
+        declarations, prepared.obj, spec.units, sidecar, declared=prepared.declared, inputs=inputs
+    )
+    return declarations, spec, list(names), list(faces), inputs
+
+
 def _emit_marking(script, prepared, snapshot, work, routes, *, import_path, say=_no_progress):
     """Emit from a fresh copy of the inventory at each import, including FSI iterations."""
-    original, sidecar, declarations, spec, names, faces = snapshot
-    names, faces = list(names), list(faces)
+    declarations, spec, names, faces, inputs = _marking_inventory(prepared, snapshot)
     source, declared = prepared.obj, prepared.declared
-    termination, explicit = routes
     pending: dict[str, bytes] = {}
     sets: list[dict[str, Any]] = []
     nodes: dict[str, tuple[int, ...]] = {}
-    inputs = {str(original): file_sha256(original), str(sidecar): file_sha256(sidecar)}
     steps: list[str] = []
-
-    if declarations.transition_trips:
-        bound_trips = []
-        for trip in declarations.transition_trips:
-            file = Path(trip.points_file)
-            if not file.is_file():
-                raise InputArtifactError(f"{sidecar}: transition_trips.{trip.label} needs {file}.")
-            inputs[trip.points_file] = file_sha256(file)
-            points = _matched_trip_points(trip, source, spec.units, declared)
-            bound_trips.append(
-                trip.model_copy(update={"points_m": tuple(map(tuple, points.tolist()))})
-            )
-        declarations = declarations.model_copy(update={"transition_trips": tuple(bound_trips)})
 
     emit = script.emit
     emit("IMPORT", spec.units, "OBJ", str(import_path), clear=True)
@@ -1268,7 +1100,7 @@ def _emit_marking(script, prepared, snapshot, work, routes, *, import_path, say=
             return
         # A base region's rim is written in the order 26.127 keeps every edge of (rim_runs),
         # read from the OBJ by the base's family there, before any rename of the import.
-        base = _rim_base(role, label, obj_family)
+        base = rim_base(role, label, obj_family)
         _mark_file_runs(
             script,
             label,
@@ -1300,12 +1132,11 @@ def _emit_marking(script, prepared, snapshot, work, routes, *, import_path, say=
         for region, family in zip(declarations.base_regions, source_families, strict=True)
         if region.trailing_edges == "auto"
     ]
-    _warn_shared_edges(claims, autos, source, spec.units)
+    warn_shared_edges(claims, autos, source, spec.units)
     say("wake-termination nodes and merges")
     _emit_nodes(
         script,
-        termination,
-        explicit,
+        *routes,
         source=source,
         spec=spec,
         inputs=inputs,

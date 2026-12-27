@@ -13,7 +13,7 @@ from __future__ import annotations
 import hashlib
 import tomllib
 from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -26,6 +26,7 @@ from pyflightstream.fsi.external import (
     count_structural_nodes,
     step_name_collisions,
 )
+from pyflightstream.workspace.structural_programs import _ModalTable, resolve_program
 
 __all__ = [
     "ExternalFsiInput",
@@ -49,15 +50,6 @@ class _ExternalTable(BaseModel):
     export_load_distributions: bool = False
     inputs: list[str] = Field(default_factory=list)
     outputs: list[str] = Field(default_factory=list)
-    timeout_s: float = Field(default=3600.0, gt=0.0)
-
-
-class _ModalTable(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-
-    program: str = Field(min_length=1)
-    inputs: list[str]
-    settings: dict[str, Any]
     timeout_s: float = Field(default=3600.0, gt=0.0)
 
 
@@ -145,31 +137,33 @@ def _refuse_the_beam_keys(source: Path, data: dict[str, object]) -> None:
         )
 
 
-def _modal_settings(table: _ModalTable, staged: dict[str, str]) -> dict[str, Any]:
-    settings = table.settings
-    for group, value in settings.items():
-        if group in ("aero", "output"):
-            keys = ", ".join(f"{group}.{key}" for key in value) if isinstance(value, dict) else ""
-            raise FsiExternalSetupError(
-                f"Remove external.settings.{group} ({keys}). The package supplies the SI "
-                "grid in the global frame, force_scale = 1.0, the basis, log, state and "
-                "FSIDisp.txt with three columns."
-            )
-        if not isinstance(value, dict):
-            raise FsiExternalSetupError(f"external.settings.{group} must be a table.")
-    runtime = settings.get("runtime", {})
-    for key, fixed in (("load_file", "fsi_nodal_loads.txt"), ("iteration_source", "header")):
-        if key in runtime:
-            raise FsiExternalSetupError(f"Remove runtime.{key}. The package sets it to {fixed}.")
-    structural = settings.get("structural", {})
-    for key in ("op2", "punch", "coords", "mass_distribution"):
-        if key in structural and (
-            not isinstance(structural[key], str) or structural[key] not in staged
+def _external_inputs(
+    source: Path, table: _ExternalTable | _ModalTable
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Map staged names to their paths and digests, refusing ambiguous modal names."""
+    root = source.parent
+    inputs: dict[str, str] = {}
+    digests: dict[str, str] = {}
+    staged_keys: set[str] = set()
+    for stated in table.inputs:
+        if isinstance(table, _ModalTable) and (
+            Path(stated).is_absolute() or ".." in Path(stated).parts
         ):
             raise FsiExternalSetupError(
-                f"structural.{key}: declare {structural[key]!r} by staged name in inputs."
+                f"{source}: use a relative name under inputs/fsi: {stated!r}"
             )
-    return settings
+        found = _under(root, stated, what="declared input", source=source)
+        if isinstance(table, _ModalTable) and found.name.casefold() in staged_keys:
+            raise FsiExternalSetupError(f"{source}: duplicate staged input: {found.name}")
+        staged_keys.add(found.name.casefold())
+        if found.name in inputs:
+            raise FsiExternalSetupError(
+                f"{source}: two declared inputs share the name {found.name!r}, and both would "
+                "be staged under it in the point folder; rename one."
+            )
+        inputs[found.name] = str(found)
+        digests[found.name] = _digest(found)
+    return inputs, digests
 
 
 def resolve_external_fsi(path: str | Path) -> ExternalStructure:
@@ -217,7 +211,6 @@ def resolve_external_fsi(path: str | Path) -> ExternalStructure:
     modal = None
     if isinstance(table, _ModalTable):
         from pyflightstream.fsi.modal_interface import CONFIG
-        from pyflightstream.workspace.structural_programs import resolve_program
 
         try:
             executable, version = resolve_program(root.parent, table.program)
@@ -237,32 +230,15 @@ def resolve_external_fsi(path: str | Path) -> ExternalStructure:
         nodes_name, nodes_digest = str(nodes), _digest(nodes)
         arguments = list(table.arguments)
         outputs = list(table.outputs)
-    inputs: dict[str, str] = {}
-    digests: dict[str, str] = {}
-    staged_keys: set[str] = set()
-    for stated in spec.external.inputs:
-        if isinstance(table, _ModalTable) and (
-            Path(stated).is_absolute() or ".." in Path(stated).parts
-        ):
-            raise FsiExternalSetupError(
-                f"{source}: use a relative name under inputs/fsi: {stated!r}"
-            )
-        found = _under(root, stated, what="declared input", source=source)
-        if isinstance(table, _ModalTable) and found.name.casefold() in staged_keys:
-            raise FsiExternalSetupError(f"{source}: duplicate staged input: {found.name}")
-        staged_keys.add(found.name.casefold())
-        if found.name in inputs:
-            raise FsiExternalSetupError(
-                f"{source}: two declared inputs share the name {found.name!r}, and both would "
-                "be staged under it in the point folder; rename one."
-            )
-        inputs[found.name] = str(found)
-        digests[found.name] = _digest(found)
+    inputs, digests = _external_inputs(source, table)
     _refuse_the_declared_names(source, list(inputs), outputs)
     if isinstance(table, _ModalTable):
         if not inputs:
             raise FsiExternalSetupError(f"{source}: declare structural inputs in external.inputs.")
-        modal = ModalProgram(version=version, settings=_modal_settings(table, inputs))
+        try:
+            modal = ModalProgram(version=version, settings=table.checked_settings(inputs))
+        except FsiInputError as error:
+            raise FsiExternalSetupError(str(error)) from error
     return ExternalStructure(
         source=str(source),
         source_sha256=hashlib.sha256(raw).hexdigest(),

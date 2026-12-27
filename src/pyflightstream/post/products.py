@@ -112,7 +112,6 @@ from pyflightstream.cases import (
 from pyflightstream.post._additional import (
     _additional_products,
 )
-from pyflightstream.post._block_scope import collected_block
 from pyflightstream.post._condition import PointState as PointState
 from pyflightstream.post._condition import (
     _effective_pproc,
@@ -151,7 +150,6 @@ from pyflightstream.post._rotor_products import (
     _point_series,
     open_series_with_run_block,
 )
-from pyflightstream.post._run_block import run_block_row
 from pyflightstream.post._sim import _sim_products
 from pyflightstream.post._stage import (
     _POST_LOG,
@@ -1046,10 +1044,9 @@ def _write_one_simulation(
     ctx.written.extend(files)
     # Exports such as an observer signal can stand alone on a historical
     # record with no loads. Only the record itself can supply those keys.
-    early = set(series.values())
-    for index, record in enumerate(sim_records, start=1):
-        if record.run_id in early and collected_block(record.run_id) is None:
-            _record_only_block(record, index, ctx.rows_of_the_matrix.get(sim_id))
+    from pyflightstream.post._point_stage import fill_missing_blocks
+
+    fill_missing_blocks(sim_records, set(series.values()), ctx.rows_of_the_matrix.get(sim_id))
     open_series_with_run_block(series)  # FR-3778, now that the simulation has its blocks
     for name, entry in names.items():
         ctx.products_index[name] = {
@@ -1188,25 +1185,6 @@ def _validate_simulation_references(
                     ],
                     ReferenceValues.from_mapping(reference_block),
                 )
-
-
-def _record_only_block(record: RunRecord, index: int, matrix_row: MatrixRow | None) -> None:
-    """State the identity of a series-only point even if its loads are unavailable."""
-    from pyflightstream.post._block_scope import collect_block
-    from pyflightstream.post._point_stage import _run_type
-
-    conditions: dict[str, object] = dict(record.flight_condition or {})
-    if record.mach is not None:
-        conditions["MACH"] = record.mach
-    row = run_block_row(
-        pol=str(record.sim_id),
-        point_id=index,
-        point=str(record.point_name or record.run_id.rsplit("/", 1)[-1]),
-        run_type=_run_type(record),
-        condition=conditions,
-        identifiers=getattr(matrix_row, "identifiers", None),
-    )
-    collect_block(record.run_id, row)
 
 
 def _write_simulation_series(

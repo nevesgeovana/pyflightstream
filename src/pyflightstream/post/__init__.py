@@ -188,6 +188,8 @@ module, which is stated rather than left to be discovered:
   csv of the post opens with), :mod:`pyflightstream.post._block_scope` (that block at
   the head of every table written to the tree), :mod:`pyflightstream.post._point_stage`
   (the run block row of each point of a simulation),
+  :mod:`pyflightstream.post._product_columns` (units and signs of product columns),
+  :mod:`pyflightstream.post._file_kinds` (the ordered schema of each written table),
   :mod:`pyflightstream.post._family_columns` (the column registry of the family, group,
   sections and Cp files), :mod:`pyflightstream.post._family_polar` (the polar files by
   family and by group, FAM-DIM, FAM-ACOEF and FAM-RCOEF),

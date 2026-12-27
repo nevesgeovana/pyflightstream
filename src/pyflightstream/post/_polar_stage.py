@@ -1042,7 +1042,13 @@ def _equations(
         warn(f"{where}: " + "; ".join(notes), PyflightstreamWarning, stacklevel=2)
     if not added:
         return
-    owners = _plot_owners(ctx, rotors, set().union(*(values.keys() for values in plotted)))
+    from pyflightstream.post._rotor_plan import plot_owners
+
+    by_point = {
+        cells[total.columns.index("POINT_ID")]: value
+        for cells, value in zip(total.rows, derived, strict=True)
+    }
+    owners = plot_owners(ctx, rotors, set().union(*(values.keys() for values in plotted)))
     targets: dict[str, dict[str, str]] = {}
     reads: dict[str, set[str]] = {}
     for name, column in zip(order, added, strict=True):
@@ -1063,53 +1069,18 @@ def _equations(
             )
             continue
         details = {key: resolved[key] for key in outputs}
-        _append_equations(ctx, files, table, names, total, derived, details)
-
-
-def _plot_owners(
-    ctx: SimContext, rotors: Sequence[PolarRotor], columns: set[str]
-) -> dict[str, set[str]]:
-    """Associate plotted components with the shafts their plot groups measure."""
-    from pyflightstream.post._rotor_plan import rotor_plot_source
-
-    owners: dict[str, set[str]] = {}
-    inventory = list(
-        dict.fromkeys(name for point in ctx.points if point.loads for name in point.loads.surfaces)
-    )
-    for rotor in rotors:
-        groups, _ = rotor_plot_source(
-            ctx.pproc,
-            rotor.alias,
-            rotor_families=rotor.members,
-            inventory=inventory,
-            aliases=ctx.aliases,
-        )
-        groups.extend(FAMILY_PLOT_GROUP.format(family=member) for member in rotor.members)
-        groups.append(rotor.alias)
-        for column in columns:
-            if any(column.endswith(f"_{group}") for group in groups) or any(
-                column.endswith(f"_{rotor.alias}_{frame}") for frame in ("SMRP", "RMRP", "MRP")
-            ):
-                owners.setdefault(column, set()).add(rotor.alias)
-    return owners
+        _append_equations(files, table, names, by_point)
+        ctx.written_names[f"{POLARS_DIR}/{table.name}#equations"] = {"resolved_columns": details}
 
 
 def _append_equations(
-    ctx: SimContext,
     files: list[PolarFile],
     table: PolarFile,
     added: list[str],
-    total: PolarFile,
-    derived: Sequence[Mapping[str, object]],
-    resolved: dict[str, dict[str, str]],
+    by_point: Mapping[object, Mapping[str, object]],
 ) -> None:
     """Write the destination's own points, retaining their source identities."""
-    by_point = {
-        cells[total.columns.index("POINT_ID")]: value
-        for cells, value in zip(total.rows, derived, strict=True)
-    }
     point = table.columns.index("POINT_ID")
-    where = f"{POLARS_DIR}/{table.name}"
     # TRAILING VALUES, BEFORE MESH_FACES, which stays last for positional readers.
     at = len(table.columns) - 1
     rebuilt = replace(
@@ -1121,7 +1092,6 @@ def _append_equations(
         ],
     )
     files[files.index(table)] = rebuilt
-    ctx.written_names[f"{where}#equations"] = {"resolved_columns": resolved}
 
 
 def _derived_polars(

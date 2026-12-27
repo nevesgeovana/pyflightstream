@@ -10,7 +10,7 @@ record does not state is ``NA``.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -18,7 +18,12 @@ from typing import TYPE_CHECKING
 from pyflightstream._errors import ProductError, PyflightstreamError
 from pyflightstream._tokens import CONTEXT_COLUMNS
 from pyflightstream.cases import classify_outputs
-from pyflightstream.post._block_scope import collect_block, rotor_ids_from, run_blocks
+from pyflightstream.post._block_scope import (
+    collect_block,
+    collected_block,
+    rotor_ids_from,
+    run_blocks,
+)
 from pyflightstream.post._run_block import RUN_TYPES, RotorRunValues, run_block_row
 from pyflightstream.post._section_tables import sections_split, write_cp_table
 from pyflightstream.post._stage import SECTIONS_DIR
@@ -26,10 +31,13 @@ from pyflightstream.post._tables import context_row
 from pyflightstream.post.axes import rotor_frame
 
 if TYPE_CHECKING:
+    from pyflightstream.cases.matrix import MatrixRow
     from pyflightstream.post._sim import SimContext
     from pyflightstream.post.polar import PolarPoint
+    from pyflightstream.workspace import RunRecord
 
 __all__ = [
+    "fill_missing_blocks",
     "finish_sections",
     "point_block_rows",
     "rotor_ids_of",
@@ -39,6 +47,31 @@ __all__ = [
 ]
 
 _MOMENT_POINT = ("XMOM", "YMOM", "ZMOM")
+
+
+def fill_missing_blocks(
+    records: Sequence[RunRecord], series: set[str], matrix_row: MatrixRow | None
+) -> None:
+    """Use the record for a series-only point where loads are unavailable."""
+    for index, record in enumerate(records, start=1):
+        if record.run_id in series and collected_block(record.run_id) is None:
+            _record_only_block(record, index, matrix_row)
+
+
+def _record_only_block(record: RunRecord, index: int, matrix_row: MatrixRow | None) -> None:
+    """State the identity of a series-only point even if its loads are unavailable."""
+    conditions: dict[str, object] = dict(record.flight_condition or {})
+    if record.mach is not None:
+        conditions["MACH"] = record.mach
+    row = run_block_row(
+        pol=str(record.sim_id),
+        point_id=index,
+        point=str(record.point_name or record.run_id.rsplit("/", 1)[-1]),
+        run_type=_run_type(record),
+        condition=conditions,
+        identifiers=getattr(matrix_row, "identifiers", None),
+    )
+    collect_block(record.run_id, row)
 
 
 def rotor_ids_of(ctx: SimContext) -> dict[str, int]:

@@ -65,6 +65,19 @@ def _read(workdir: Path, name: str) -> str | None:
     return path.read_text(encoding="utf-8", errors="replace").replace("\x00", "")
 
 
+def _load_surfaces(artifacts: ProbeArtifacts, name: str) -> dict[str, dict[str, float]] | None:
+    """Read a probe's exported surface coefficients when the table is available."""
+    from pyflightstream.results.loads import parse_loads
+
+    path = artifacts.workdir / name
+    if not path.is_file():
+        return None
+    try:
+        return dict(parse_loads(path.read_text(encoding="utf-8", errors="replace")).surfaces)
+    except (ValueError, KeyError):
+        return None
+
+
 def sheet_matches(pattern: str, strict: bool = True) -> Callable[[ProbeArtifacts], bool | None]:
     """Effect: the settings sheet matches ``pattern`` (regex).
 

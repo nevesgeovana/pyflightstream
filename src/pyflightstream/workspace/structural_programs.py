@@ -1,6 +1,7 @@
 """Resolve an installed structural program before planning an external FSI run."""
 
 from pathlib import Path
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -8,6 +9,44 @@ from pyflightstream.fsi.errors import FsiInputError
 from pyflightstream.workspace.sidecars import load_toml
 
 __all__ = ["resolve_program"]
+
+
+class _ModalTable(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    program: str = Field(min_length=1)
+    inputs: list[str]
+    settings: dict[str, Any]
+    timeout_s: float = Field(default=3600.0, gt=0.0)
+
+    def checked_settings(self, staged: dict[str, str]) -> dict[str, Any]:
+        """Validate the program's settings against its staged input names."""
+        settings = self.settings
+        for group, value in settings.items():
+            if group in ("aero", "output"):
+                keys = (
+                    ", ".join(f"{group}.{key}" for key in value) if isinstance(value, dict) else ""
+                )
+                raise FsiInputError(
+                    f"Remove external.settings.{group} ({keys}). The package supplies the SI "
+                    "grid in the global frame, force_scale = 1.0, the basis, log, state and "
+                    "FSIDisp.txt with three columns."
+                )
+            if not isinstance(value, dict):
+                raise FsiInputError(f"external.settings.{group} must be a table.")
+        runtime = settings.get("runtime", {})
+        for key, fixed in (("load_file", "fsi_nodal_loads.txt"), ("iteration_source", "header")):
+            if key in runtime:
+                raise FsiInputError(f"Remove runtime.{key}. The package sets it to {fixed}.")
+        structural = settings.get("structural", {})
+        for key in ("op2", "punch", "coords", "mass_distribution"):
+            if key in structural and (
+                not isinstance(structural[key], str) or structural[key] not in staged
+            ):
+                raise FsiInputError(
+                    f"structural.{key}: declare {structural[key]!r} by staged name in inputs."
+                )
+        return settings
 
 
 class _Registration(BaseModel):

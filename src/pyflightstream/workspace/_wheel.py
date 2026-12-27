@@ -60,6 +60,7 @@ from pyflightstream._errors import (
 )
 from pyflightstream._lengths import METRES_PER_UNIT
 from pyflightstream._retired_names import REMOVED_FORMS
+from pyflightstream.workspace._geometry_sidecar import reserve_name as reserve_name
 from pyflightstream.workspace._geometry_sidecar import toml_value
 from pyflightstream.workspace._refine._obj import (
     ObjMesh,
@@ -851,26 +852,6 @@ def _table(prefix: str, name: str) -> str:
     return f"[{prefix}.{name if bare else toml_value(name)}]"
 
 
-def reserve_name(taken: set[str], stem: str, body: str, role: str) -> str:
-    """Return a file name ``<stem>.<body>`` that ``taken`` does not hold, ignoring case, and add it.
-
-    A trailing-edge entry and a base region live in separate namespaces and may carry one name;
-    the first keeps the plain name and a later one takes its role in the name
-    (``<stem>.<role>.<body>``), then a number, so no point file replaces another.
-    """
-    candidates = (f"{stem}.{body}", f"{stem}.{role}.{body}")
-    for name in candidates:
-        if name.casefold() not in taken:
-            taken.add(name.casefold())
-            return name
-    number = 2
-    while f"{stem}.{role}{number}.{body}".casefold() in taken:
-        number += 1
-    name = f"{stem}.{role}{number}.{body}"
-    taken.add(name.casefold())
-    return name
-
-
 @dataclass
 class _Written:
     """The rim point files a wheel writes (path to unit and points) and its sidecar tables."""
@@ -887,10 +868,10 @@ class _Written:
 
 
 def _trip_tables(
-    obj: Path, declarations: Any, opts: Options, unit: str | None, metres: float, out: _Written
+    obj: Path, declarations: Any, opts: Options, *, unit: str | None, metres: float, out: _Written
 ) -> None:
     """Expand each source trip into one midpoint file per blade in mesh axes."""
-    from pyflightstream.workspace.wake_edges import _matched_trip_points
+    from pyflightstream.workspace._trip_points import _matched_trip_points
 
     for trip in declarations.transition_trips:
         points = _matched_trip_points(trip, obj, unit or "METER") / metres
@@ -1283,7 +1264,7 @@ def _obj_route(path: Path, opts: Options) -> WheelResult:
     if declarations is not None:
         _rim_tables(rims, surfaces, opts, obj=path, tol=tol, out=written)
         _base_tables(surfaces, declared, opts, obj=path, tol=tol, out=written)
-        _trip_tables(path, declarations, opts, unit, metres, written)
+        _trip_tables(path, declarations, opts, unit=unit, metres=metres, out=written)
     return _write_obj(path, opts, (nodes, groups), report, (written, declarations, unit))
 
 
