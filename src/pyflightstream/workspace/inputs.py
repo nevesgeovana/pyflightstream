@@ -119,12 +119,12 @@ from pyflightstream.cases import (
     RawCommand,
     RotorBlock,
     SolverSettings,
+    UserNotes,
 )
 from pyflightstream.cases import InputKey as InputKey
 from pyflightstream.cases import MeshImport as MeshImport
 from pyflightstream.cases import RawMeshConditions as RawMeshConditions
 from pyflightstream.cases import TrailingEdgeMarking as TrailingEdgeMarking
-from pyflightstream.cases._setup_keys import UserNotes
 from pyflightstream.cases.reference_blocks import refuse_duplicate_rotor_ids
 
 # DOWNWARD, and the two imports in this module that leave the workspace
