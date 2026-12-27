@@ -86,7 +86,7 @@ for _command in (
     "REMESH_OUTLET",
     "SET_INLET_CUSTOM_PROFILE",
 ):
-    EXTRA_ROUTES[_command] = "setup: ports"
+    EXTRA_ROUTES[_command] = "sidecar: ports"
 for _command in (
     "CREATE_NEW_BASE_REGION",
     "SET_BASE_REGION_CP",

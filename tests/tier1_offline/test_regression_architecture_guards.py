@@ -443,6 +443,14 @@ class TestG67CommandCoverage:
         """P0400-G67 (FR-151, FR-152): every setup/BC command has a route or a reason."""
         report = build_coverage()
         assert report["rows"]
+        ports = {row["command"] for row in report["rows"] if row["reachable"] == "sidecar: ports"}
+        assert ports == {
+            "CREATE_NEW_INLET",
+            "CREATE_NEW_OUTLET",
+            "REMESH_INLET",
+            "REMESH_OUTLET",
+            "SET_INLET_CUSTOM_PROFILE",
+        }
         assert {row["chapter"] for row in report["rows"]} == set(CHAPTERS)
         assert len({row["command"] for row in report["rows"]}) == len(report["rows"])
         for row in report["rows"]:
@@ -843,3 +851,20 @@ class TestRfixAGuards:
     @staticmethod
     def test_p0400_rfixa_recorded_wakes_accept_captured_bytes():
         assert not _rfixa_guards___geometry_offenses(list(_RFIXA_GUARDS__RECORDED_WAKE_FIXTURES))
+
+
+@pytest.mark.requirement("FR-3843")
+def test_p0590_integ2_shared_port_emission_uses_the_selected_boundary_and_velocity():
+    from importlib.util import find_spec
+
+    from pyflightstream.cases import PortBoundary
+    from pyflightstream.script import Script
+
+    assert find_spec("pyflightstream.cases.ports") is not None
+    from pyflightstream.cases.ports import emit_port
+
+    script = Script("26.127")
+    script.declare_existing(boundaries={"Wall": 1, "Feed": 2})
+    port = PortBoundary(kind="inlet", boundary="Feed", velocity=-7.0)
+    emit_port(script, port, 1, 2)
+    assert "CREATE_NEW_INLET 2 -7.0" in script.render().splitlines()

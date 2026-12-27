@@ -772,6 +772,7 @@ _SETUP_TABLES_LEFT_OUT: Mapping[str, Mapping[str, tuple[str, ...]]] = {
                 "frame",
                 "body_axis",
                 "sharp_nose_vortices",
+                "vortex_breakdown",
                 "boundaries",
             )
         }
@@ -786,7 +787,13 @@ _SETUP_TABLES_LEFT_OUT: Mapping[str, Mapping[str, tuple[str, ...]]] = {
         }
     ),
     "`[[stratford_bulk_separation]]`": MappingProxyType(
-        {"scenario-specific assignment; select surfaces explicitly": ("name", "boundaries")}
+        {
+            "scenario-specific assignment; select surfaces explicitly": (
+                "name",
+                "pressure_coefficient",
+                "boundaries",
+            )
+        }
     ),
     "`[[unsteady_solver_actions]]`": MappingProxyType(
         {"optional, a marching row's per-step actions": ("type", "name", "filename")}
@@ -1211,7 +1218,10 @@ _TEMPLATE_SECTIONS: tuple[TemplateSection, ...] = (
                         "wake_termination",
                         "base_regions",
                     ),
-                    "optional; shown on the mesh reference page": ("thin_boundaries",),
+                    "optional; shown on the mesh reference page": (
+                        "thin_boundaries",
+                        "transition_trips",
+                    ),
                 },
                 "`[base_regions]`": {
                     "retired autodetection; use a named family declaration": ("detect",)

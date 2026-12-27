@@ -492,7 +492,7 @@ def _plan_mark_boundaries(
     # A raw FSI import creates its ports at row velocity during setup. Only
     # the standalone marking pass needs a nonzero value to save with the mesh.
     if declarations.ports:
-        from pyflightstream.cases.workflows._geometry import _emit_port
+        from pyflightstream.cases.ports import emit_port
 
         declarations = declarations.model_copy(
             update={
@@ -505,7 +505,7 @@ def _plan_mark_boundaries(
                     f"{sidecar}: [ports.{port.port}] lost {port.boundary!r} in a base merge. "
                     "Choose a boundary retained in the saved model."
                 )
-            _emit_port(None, script, port, index, names.index(port.boundary) + 1)
+            emit_port(script, port, index, names.index(port.boundary) + 1)
     if prepared.declared is not None:
         pending[str(prepared.preview_path(work))] = prepared.obj.read_bytes()
     say("rendering the marking script")

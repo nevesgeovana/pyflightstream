@@ -56,8 +56,11 @@ def test_p0590_row(tmp_path, change):
         wiring.validate_external_fsi(case, script, workflow=flow, continuation=False)
 
 
-def emitted(tmp_path, monkeypatch, build="26.127"):
+def emitted(tmp_path, monkeypatch, build="26.127", *, moment_point=None):
     case = wing(tmp_path)
+    if moment_point is not None:
+        reference = case.reference.model_copy(update={"moment_point_m": moment_point})
+        case = case.model_copy(update={"reference": reference})
     from pyflightstream.cases import fsi_workspace as ws
 
     monkeypatch.setattr(wiring, "_MEASURED_MODAL", frozenset({build}))
@@ -77,6 +80,11 @@ def test_p0590_direct(tmp_path, monkeypatch, build):
     assert lines[-1] == "EXECUTE_AEROELASTIC_ANALYSIS"
     assert "SET_AEROELASTIC_ITERATIONS 30" in lines
     assert "modal.yaml" in script.pending_input_files
+
+
+def test_p0590_offset_moment_point(tmp_path, monkeypatch):
+    with pytest.raises(CampaignConfigError, match=r"moment reference point.*\(0.0, 0.0, 0.0\)"):
+        emitted(tmp_path, monkeypatch, moment_point=(0.0, 0.5, 0.0))
 
 
 def test_p0590_staging_prevents_launch(tmp_path, monkeypatch):
