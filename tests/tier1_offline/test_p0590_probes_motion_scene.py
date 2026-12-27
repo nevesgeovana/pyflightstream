@@ -135,6 +135,9 @@ def test_p0590_control_setting_effect(command: str, value: str, tmp_path: Path):
     after.write_text("control\n", encoding="utf-8")
     assert spec.assert_effect is not None
     assert spec.assert_effect(artifacts_in(tmp_path)) is False
+    if command == "SET_SIGNIFICANT_DIGITS":
+        after.write_text("control\n17\n", encoding="utf-8")
+        assert spec.assert_effect(artifacts_in(tmp_path)) is False
     after.write_text(f"control\n{value}\n", encoding="utf-8")
     assert spec.assert_effect(artifacts_in(tmp_path)) is True
 

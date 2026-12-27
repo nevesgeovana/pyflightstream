@@ -4,6 +4,7 @@ Pipeline role: provide continuation-only probes where the hidden view cannot
 be inspected by the current instruments. Continuation does not verify a view.
 """
 
+from difflib import SequenceMatcher
 from pathlib import Path
 
 from pyflightstream._textio import write_text
@@ -180,9 +181,32 @@ _spec(
     effect_note="the surface index file exists and has content",
 )
 
+
+def _precision_effect(artifacts: ProbeArtifacts) -> bool:
+    before = artifacts.saved_before()
+    after = artifacts.saved_after()
+    if not before or not after:
+        return False
+    old, new = before.splitlines(), after.splitlines()
+    return any(
+        line.strip() == "7"
+        for tag, _, _, start, end in SequenceMatcher(None, old, new, autojunk=False).get_opcodes()
+        if tag in ("insert", "replace")
+        for line in new[start:end]
+    )
+
+
+_spec(
+    command="SET_SIGNIFICANT_DIGITS",
+    prelude=_seq(_geometry, _emit("SET_SIGNIFICANT_DIGITS", 3)),
+    build_target=_emit("SET_SIGNIFICANT_DIGITS", 7),
+    save_state=True,
+    assert_effect=_precision_effect,
+    effect_note="a changed saved-state line contains the requested precision 7",
+)
+
 for _command, _control, _value in (
     ("SET_GEOMETRIC_EDGE_BLUNTNESS_ANGLE", 51.25, 137.625),
-    ("SET_SIGNIFICANT_DIGITS", 3, 7),
     ("SET_TRAILING_EDGE_SWEEP_ANGLE", 12.5, 63.75),
     ("SET_VERTEX_MERGE_TOLERANCE", 0.00123, 0.004567),
 ):
