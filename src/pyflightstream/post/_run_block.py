@@ -90,6 +90,7 @@ RUN_BLOCK_SPEC: tuple[RunColumn, ...] = (
     _column("RUN_TYPE", "-", "the workflow selected for the row"),
     _column("ALPHA", "deg", "angle of attack as written"),
     _column("BETA", "deg", "sideslip as written"),
+    _column("FLUID", "-", "solver fluid preset, AIR where omitted"),
     _column("MACH", "-", "the point's Mach number"),
     _column("RE", "-", "the point's Reynolds number, in millions"),
     _column("VINF", "m/s", "free-stream speed of the point"),
@@ -362,6 +363,7 @@ def run_block_row(
     columns = run_block_columns(tuple(stated_identifiers), tuple(by_id))
     fixed: dict[str, object] = {"POL": pol, "POINT_ID": point_id, "POINT": point}
     fixed["RUN_TYPE"] = run_type
+    fluid = _stated(condition, "FLUID") or "AIR"
     vinf = _stated(condition, "VINF")
     per_rotor = {rotor_id: _rotor_values(rotor, vinf) for rotor_id, rotor in by_id.items()}
     templates = dict(_expanded(tuple(stated_identifiers), sorted(by_id)))
@@ -373,11 +375,15 @@ def run_block_row(
         elif _ROTOR in template:
             rotor_id = int(header[len(template.split(_ROTOR)[0]) :])
             value = per_rotor[rotor_id][template]
+        elif header == "FLUID":
+            value = fluid
         elif header in fixed:
             value = fixed[header]
         elif header in _WINDOW_COLUMNS and run_type == "steady":
             value = None
         else:
             value = _stated(condition, header)
+        if fluid != "AIR" and template in ("MACH", "MTIP<id>", "MHEL<id>"):
+            value = None
         row[header] = _finite_or_na(_viscosity(value) if header == "MU" else value)
     return row

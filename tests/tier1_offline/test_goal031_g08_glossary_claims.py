@@ -877,6 +877,7 @@ SETTING_VARIATIONS: dict[str, Variation] = {
         "unsteady_viscous_coupling_iteration", 5, 10, unsteady_case
     ),
     # --- the setup fields 0.33.0 adds (FR-317, FR-319) -------------------
+    "fluid": _setting("fluid", None, "AIR"),
     "moments_model": _setting("moments_model", "PRESSURE", "VORTICITY", on_wing=True),
     "unsteady_solver_actions": _setting(
         "unsteady_solver_actions",

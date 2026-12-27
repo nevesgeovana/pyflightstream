@@ -175,6 +175,8 @@ def _build_continuation(
     # initialisation flag is not the row's to choose: a continuation that
     # did not load the stored state would not be one.
     script.emit("OPEN", saved, "ENABLE")
+    if case.notes is not None:
+        script.emit("USER_NOTES_APPEND_TO_OUTPUT", "DISABLE")
     if case.fsi is not None:
         import sys
 
