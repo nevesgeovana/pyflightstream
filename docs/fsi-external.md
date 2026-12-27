@@ -46,11 +46,12 @@ gives the OBJ vertex number and distance in metres.
 
 In the run matrix set `SYMMETRY` to `MIRROR` and `SYMMETRY_LOADS`
 to `false` so the program receives the forces on the meshed half alone.
-Use the half-wing planform area to report half-wing coefficients. The
-package passes the reference area you specify to the solver and reads
-the area in `FSInodes.txt` for force conversion. If you use the full
-wing area, the coefficients for the same half-wing force are half as
-large. The package applies no factor of two.
+For coefficients based on the meshed half, set `area_m2` in the
+[reference file](workflow-reference-artifact.md) to the half-wing
+planform area. The package passes that value to the solver. If you
+specify the full-wing area, the same half-wing force gives half the
+coefficient. Force conversion uses the area in `FSInodes.txt` directly,
+with no factor of two.
 
 ### Example for a wing
 
@@ -109,6 +110,15 @@ density of the row. The package compares coordinates on the first call and
 counts vertices on every call. The original coordinates accompany the
 forces. It reads three finite translations in metres per vertex from a
 fresh `FSIDisp.txt`.
+
+For a mirrored wing, `FSInodes.txt` must contain exactly one row per
+OBJ vertex on every call. Extra rows may be a mirror copy. The step
+refuses the exchange before sending those loads to the modal program.
+The plan saves the original root vertex numbers in `modal_root.txt`.
+Each valid answer adds `max_root_normal_displacement_m` to that call's
+`call.json`. This is the largest absolute displacement along y in
+metres among those vertices. The step passes the displacements through
+as written and leaves the assessment of root motion to you.
 
 The point's `fsi-provenance.json` records the preparation identity and input
 digests. Each `fsi_archive/call_NNNN/` holds the loads and call record.

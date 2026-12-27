@@ -13,6 +13,7 @@ from pyflightstream.fsi.external import ExternalStructure
 
 GRID = "modal_grid.csv"
 LOADS = "fsi_nodal_loads.txt"
+MIRROR_ROOT = "modal_root.txt"
 
 
 def vertex_table(mesh: Path) -> tuple[bytes, int]:
@@ -86,6 +87,12 @@ def write_loads(folder: Path, structure: ExternalStructure, call: int) -> dict[s
         raise FsiInputError("Supply the steady row's density in kg/m^3.")
     text = (folder / AERO_NODES_FILE).read_text(encoding="utf-8-sig")
     rows = _aero_table(text, AERO_NODES_FILE)
+    if len(rows) > structure.node_count:
+        raise FsiInputError(
+            f"{AERO_NODES_FILE}: the solver exported {len(rows)} vertices for "
+            f"{structure.node_count} OBJ vertices. MIRROR exported mirrored vertices. "
+            "Set SYMMETRY_LOADS to false and export the meshed half only."
+        )
     if len(rows) != structure.node_count:
         raise FsiInputError(f"Expected {structure.node_count} vertices, read {len(rows)}.")
     if _header(text, "Force Units") != "Coefficients":

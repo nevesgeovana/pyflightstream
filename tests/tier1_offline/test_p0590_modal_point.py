@@ -178,3 +178,55 @@ def test_p0590_mirror_either_side(tmp_path, monkeypatch, sign):
     mesh = tmp_path / "half.obj"
     mesh.write_text(f"o Wing\nv 0 {-sign * 1e-6} 0\nv 1 0 0\nv 0 {sign * 2} 0\nf 1 2 3\n")
     validate(case.model_copy(update={"geometry": str(mesh)}), BUILDS[0])
+
+
+def test_p0590_mirror_table(tmp_path, monkeypatch):
+    import json
+
+    from pyflightstream.fsi import external
+    from pyflightstream.fsi._modal_interface import MANIFEST, PROVENANCE
+    from tests.tier1_offline.test_p0590_modal_loads import NODES
+
+    case = half(tmp_path, BUILDS[0])
+    monkeypatch.setattr(wiring, "_MEASURED_MODAL_MIRROR", frozenset(BUILDS), raising=False)
+    _, script = _lines(case, BUILDS[0])
+    folder = tmp_path / "point"
+    folder.mkdir()
+    for name, data in script.pending_input_files.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_bytes(data if isinstance(data, bytes) else data.encode())
+    manifest = folder / MANIFEST
+    manifest.parent.mkdir(exist_ok=True)
+    manifest.write_text("{}")
+    structure = json.loads((folder / external.EXTERNAL_MANIFEST).read_bytes())
+    proof = {
+        "inputs_sha256": structure["inputs_sha256"],
+        "executable_sha256": structure["executable_sha256"],
+        "manifest_sha256": external._sha256(manifest),
+    }
+    (folder / PROVENANCE).write_text(json.dumps(proof))
+
+    answers = iter([-0.02, 0.03])
+
+    def answer(directory, job):
+        (directory / "FSIDisp.txt").write_text(f"4,0.01,3\n0,{next(answers)},0\n0,5,0\n")
+        return 0, 0, None
+
+    monkeypatch.setattr(external, "_run_program", answer)
+    nodes = folder / "FSInodes.txt"
+    table = NODES.replace("2,0,0,0,0,1", "0,4,0,0,0,1")
+    nodes.write_text(table)
+    for call, expected in enumerate((-0.02, 0.03), 1):
+        assert external.external_step(folder) == 0
+        archive = folder / "fsi_archive" / f"call_{call:04d}"
+        record = json.loads((archive / "call.json").read_bytes())
+        assert record["max_root_normal_displacement_m"] == pytest.approx(abs(expected))
+        assert (folder / "FSIDisp.txt").read_text().splitlines()[1] == f"0,{expected},0"
+    nodes.write_text(
+        table.replace("nodes: 3", "nodes: 4").replace("0.05\n", "0.05\n0,-4,0,0,0,1,0,0,0\n")
+    )
+    monkeypatch.setattr(external, "_run_program", lambda *args: pytest.fail("unexpected call"))
+    assert external.external_step(folder) == 1
+    failed = json.loads((folder / "fsi_archive/call_0003/call.json").read_bytes())
+    assert "mirrored vertices" in failed["reason"]
+    assert "4" in failed["reason"] and "3" in failed["reason"]

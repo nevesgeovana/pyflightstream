@@ -12,3 +12,5 @@
   separate licensed verification for this half-wing exchange.
   Planning identifies the offending OBJ vertex if the wing crosses the
   plane or misses it at the root.
+  Each call checks the exported vertex count and records the maximum
+  absolute root displacement normal to the plane in metres.

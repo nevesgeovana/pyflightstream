@@ -51,12 +51,12 @@ _MEASURED_MODAL: frozenset[str] = frozenset()
 _MEASURED_MODAL_MIRROR: frozenset[str] = frozenset()
 
 
-def _mirrored(case: SimCase) -> bool:
-    return str(case.variables.get("SYMMETRY", "")).strip().upper() == "MIRROR"
+def _symmetry(case: SimCase) -> str:
+    return str(case.variables.get("SYMMETRY", "NONE")).strip().upper()
 
 
 def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
-    symmetry = str(case.variables.get("SYMMETRY", "NONE")).strip().upper()
+    symmetry = _symmetry(case)
     if symmetry not in {"NONE", "MIRROR"}:
         raise CampaignConfigError(
             f"Use NONE or MIRROR for modal symmetry. This row states {symmetry}."
@@ -70,7 +70,7 @@ def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
     if case.fluid is None:
         raise CampaignConfigError("Specify the steady row density in kg/m^3 for nodal forces.")
     build = script.version.canonical
-    if _mirrored(case):
+    if symmetry == "MIRROR":
         from pyflightstream.cases.workflows import row_symmetry_loads
 
         if row_symmetry_loads(case) is not False:
@@ -147,7 +147,7 @@ def validate_external_fsi(
         )
     if case.fsi_external.modal is not None:
         _validate_modal(case, script, workflow)
-        if _mirrored(case):
+        if _symmetry(case) == "MIRROR":
             from pyflightstream.fsi._nodal_exchange import mirror_root, vertex_table
             from pyflightstream.fsi.errors import FsiInputError
 
@@ -215,6 +215,7 @@ def wire_external_fsi(
     modal_files: dict[str, bytes] = {}
     if structure.modal is not None:
         from pyflightstream.fsi._modal_interface import RESERVED, stage_modal
+        from pyflightstream.fsi._nodal_exchange import GRID, MIRROR_ROOT, mirror_root
 
         _validate_modal(case, script, workflow)
         assert case.fluid is not None
@@ -222,6 +223,14 @@ def wire_external_fsi(
         structure, modal_files = stage_modal(
             structure, Path(str(case.geometry)), case.fluid.density_kg_m3
         )
+        if _symmetry(case) == "MIRROR":
+            # Bind the root to the staged OBJ order, even after the wing moves.
+            reserved.add(MIRROR_ROOT)
+            root = mirror_root(modal_files[GRID])
+            indices = json.dumps(root).encode()
+            modal_files[MIRROR_ROOT] = indices
+            hashes = {**structure.inputs_sha256, MIRROR_ROOT: hashlib.sha256(indices).hexdigest()}
+            structure = structure.model_copy(update={"inputs_sha256": hashes})
     source_name = Path(structure.source).name
     held = {one_file_key(name) for name in reserved | {source_name}}
     collisions = {name for name in structure.inputs if one_file_key(name) in held}
