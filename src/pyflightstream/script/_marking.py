@@ -7,7 +7,6 @@ from contextlib import contextmanager
 from os import PathLike, fspath
 from typing import Protocol, cast
 
-from pyflightstream._decimal import plain_decimal
 from pyflightstream._errors import NotApplicableWarning, warn
 from pyflightstream.commands import CommandNotInVersionError
 from pyflightstream.script import (
@@ -183,24 +182,6 @@ def marking_import(script: Script):
         yield
     finally:
         policy._marking_only = previous
-
-
-def mark_trip_edges(
-    script: Script, file: str, tolerance: float, midpoints: Sequence[Sequence[float]]
-) -> bytes:
-    """Stage comma-separated edge midpoints in metres for one trip on the imported mesh."""
-    body = "".join(",".join(map(plain_decimal, point)) + "\n" for point in midpoints)
-    _refuse_a_parked_file_of_the_other_kind(
-        script, file, writing="input file", helper="mark_trip_edges"
-    )
-    if any(
-        _same_file(name, file) and payload != body
-        for name, payload in script.pending_input_files.items()
-    ):
-        raise CommandArgumentError(f"Transition trip file {file} is already staged.")
-    script.emit("IMPORT_TRIP_EDGES_FROM_FILE", tolerance, "MIDPOINT", file)
-    script._pending_input_files[file] = body
-    return body.encode("ascii")
 
 
 def mark_wake_edges(

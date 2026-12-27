@@ -1621,7 +1621,7 @@ def _match_midpoints(
     return nearest
 
 
-def matched_trip_points(
+def _matched_trip_points(
     trip, mesh: Path, mesh_unit: str, declared: Sequence[str] | None = None
 ) -> numpy.ndarray:
     """Return the matched mesh midpoints in metres, in file order and in the import frame."""

@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pyflightstream._textio as _textio
+from pyflightstream._decimal import plain_decimal
 from pyflightstream._digest import file_sha256
 from pyflightstream._errors import (
     InputArtifactError,
@@ -30,7 +31,6 @@ from pyflightstream._fsm import (
 from pyflightstream.cases.mesh import BoundaryDeclarations, MeshImport, WakeTerminationMarking
 from pyflightstream.commands import CommandRegistry, Status
 from pyflightstream.script import Script, helpers
-from pyflightstream.script._marking import mark_trip_edges
 from pyflightstream.script.helpers import (
     VERTEX_FILE_BUILD,
     VERTEX_IMPORT_ROUTE,
@@ -59,8 +59,8 @@ from pyflightstream.workspace.sidecars import (
     read_mesh_import,
 )
 from pyflightstream.workspace.wake_edges import (
+    _matched_trip_points,
     matched_trailing_edge_sets,
-    matched_trip_points,
     matched_wake_termination_nodes,
     saved_wake_edge_verdict,
 )
@@ -1186,6 +1186,16 @@ def _mark_file_runs(script, label, bound, *, source, spec, work, base, book, say
     steps.append(f"{label}: {entry.edge_type}, {len(points)} trailing-edge points{rims}")
 
 
+def _emit_trip_edges(script: Script, file: str, tolerance: float, points) -> bytes:
+    """Send metre midpoints only, one comma-separated edge per line (FSM-27.060 p. 341)."""
+    body = "".join(",".join(map(plain_decimal, point)) + "\n" for point in points)
+    if not Path(file).is_absolute():
+        # The raw coupled route stages point-folder inputs through the run script.
+        script.park_input_file(file, body)
+    script.emit("IMPORT_TRIP_EDGES_FROM_FILE", tolerance, "MIDPOINT", file)
+    return body.encode("ascii")
+
+
 def _emit_marking(script, prepared, snapshot, work, routes, *, import_path, say=_no_progress):
     """Emit from a fresh copy of the inventory at each import, including FSI iterations."""
     original, sidecar, declarations, spec, names, faces = snapshot
@@ -1205,7 +1215,7 @@ def _emit_marking(script, prepared, snapshot, work, routes, *, import_path, say=
             if not file.is_file():
                 raise InputArtifactError(f"{sidecar}: transition_trips.{trip.label} needs {file}.")
             inputs[trip.points_file] = file_sha256(file)
-            points = matched_trip_points(trip, source, spec.units, declared)
+            points = _matched_trip_points(trip, source, spec.units, declared)
             bound_trips.append(
                 trip.model_copy(update={"points_m": tuple(map(tuple, points.tolist()))})
             )
@@ -1306,7 +1316,7 @@ def _emit_marking(script, prepared, snapshot, work, routes, *, import_path, say=
     for number, trip in enumerate(declarations.transition_trips, 1):
         placed = _placed_points(trip.points_m, source, spec, trip.tolerance)
         token = str(work / f"trip-{number}.txt")
-        pending[token] = mark_trip_edges(script, token, trip.tolerance, placed)
+        pending[token] = _emit_trip_edges(script, token, trip.tolerance, placed)
         trips.append(
             {
                 "label": trip.label,

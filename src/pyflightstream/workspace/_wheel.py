@@ -890,10 +890,10 @@ def _trip_tables(
     obj: Path, declarations: Any, opts: Options, unit: str | None, metres: float, out: _Written
 ) -> None:
     """Expand each source trip into one midpoint file per blade in mesh axes."""
-    from pyflightstream.workspace.wake_edges import matched_trip_points
+    from pyflightstream.workspace.wake_edges import _matched_trip_points
 
     for trip in declarations.transition_trips:
-        points = matched_trip_points(trip, obj, unit or "METER") / metres
+        points = _matched_trip_points(trip, obj, unit or "METER") / metres
         for k in range(opts.copies):
             label = f"{trip.label}_{k + 1}"
             name = out.reserve(opts.out.stem, f"{label}.trip.txt", "transition_trip")
