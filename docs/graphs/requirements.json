@@ -4013,6 +4013,13 @@
       "status": "pending"
     },
     {
+      "id": "FR-3845",
+      "parent": "FR-3005",
+      "area": "DEXP",
+      "hid": "DEXP-1.8",
+      "status": "pending"
+    },
+    {
       "id": "NFR-02",
       "parent": "FR-3146",
       "area": "QMNT",
