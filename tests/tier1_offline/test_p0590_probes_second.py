@@ -238,7 +238,12 @@ def test_p0590_build_forms(command, version, tmp_path):
     assert any(line.split()[:1] == [command] for line in lines)
     if command == "CAD_CREATE_CROSS_SECTION":
         cut = next(line for line in lines if line.startswith(command + " "))
-        assert cut.endswith(" 0 MESH" if version == "27.060" else " 0")
+        # The 26.127 grammar was reconciled with its own manual at integration.
+        assert cut.endswith(" 0 MESH")
+        older = generate_probe_script(PROBE_SPECS[command], "26.125", tmp_path).render()
+        assert any(
+            row.startswith(command + " ") and row.endswith(" 0") for row in older.splitlines()
+        )
     if command in GRAMMAR[:3]:
         create = GRAMMAR[0] if command == "DELETE_SEPARATION" else command
         index = next(i for i, line in enumerate(lines) if line.split()[:1] == [create])

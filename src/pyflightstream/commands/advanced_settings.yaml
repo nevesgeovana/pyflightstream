@@ -586,7 +586,7 @@ SET_WAKE_DECAY_CONSTANT:
     "26.124": {status: documented, note: "FSM-26.124 p.348, the FSM-26.123 file, carried from 26.123; not run on 26.124"}
     "26.125": {status: documented, note: "FSM-26.125 p.355, unchanged from FSM-26.124 p.348"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.355, unchanged from FSM-26.124 p.348"}
-    "26.127": {"status": "documented", "note": "Carried from 26.126: FSM-26.127 describes it differently at p.355 (against FSM-26.125 p.355: parameters, description); the row keeps the FSM-26.125 reading until that difference is read; no run on 26.127 yet. The 26.126 note: Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.355, unchanged from FSM-26.124 p.348"}
+    "26.127": {"status": "documented", "note": "FSM-26.127 p.355. Wording only. The viscous settings supply guidance for the same scalar. No run on 26.127 yet."}
     "27.060": {status: documented, note: "FSM-27.060 p.357, unchanged from FSM-26.127 p.355"}
   notes: >
     Rate at which wake vorticity decays with distance.

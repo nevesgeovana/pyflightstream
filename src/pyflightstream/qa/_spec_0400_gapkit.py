@@ -20,6 +20,7 @@ import numpy as np
 
 import pyflightstream._textio as _textio
 from pyflightstream.cases.fsi_workspace import aeroelastic_post_script
+from pyflightstream.commands import Layout
 from pyflightstream.qa._spec_0400_gapbase import (
     _AFTER as _AFTER,
 )
@@ -852,7 +853,11 @@ def _solved_wing(aoa: float = 4.0) -> Build:
 
 def _seed_line(script: Script, workdir: Path) -> None:
     """Three seeds on a vertical line one chord ahead of the wing, off the span centre."""
-    if script.version.canonical == "27.060":
+    if script.entry("NEW_STREAMLINE_DISTRIBUTION").layout is Layout.INLINE:
+        script.allow_broken(
+            "NEW_STREAMLINE_DISTRIBUTION",
+            reason="The probe uses the inline seeds. Its recorded failure used the keyword form.",
+        )
         script.emit("NEW_STREAMLINE_DISTRIBUTION", 1, -1.0, 0.5, -0.2, -1.0, 0.5, 0.2, 3)
         return
     script.emit(

@@ -214,7 +214,7 @@ TRANSLATE_SURFACE_IN_FRAME:
     "26.124": {status: documented, note: "FSM-26.124 p.313, the FSM-26.123 file, carried from 26.123; not run on 26.124"}
     "26.125": {status: documented, note: "FSM-26.125 p.319, unchanged from FSM-26.124 p.313"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.319, unchanged from FSM-26.124 p.313"}
-    "26.127": {"status": "documented", "note": "Carried from 26.126: FSM-26.127 describes it differently at p.319 (against FSM-26.125 p.319: parameters); the row keeps the FSM-26.125 reading until that difference is read; no run on 26.127 yet. The 26.126 note: Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.319, unchanged from FSM-26.124 p.313"}
+    "26.127": {"status": "documented", "note": "FSM-26.127 p.319. Wording only. Surface zero still moves all surfaces and the last switch controls vertex splitting. No run on 26.127 yet."}
     "27.060": {status: documented, note: "FSM-27.060 p.321, unchanged from FSM-26.127 p.319"}
   notes: >
     Translates one surface by a vector in the named frame, with the
@@ -996,5 +996,5 @@ ROTATE_SURFACE:
     "26.124": {status: verified, report: "reports/compat/CMP-26124_2026-10-02_t1-probe.yaml", note: "FSM-26.124 p.313, the FSM-26.123 file, carried from 26.123"}
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.319, unchanged from FSM-26.124 p.313"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign-fsm.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign-fsm; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.319, unchanged from FSM-26.124 p.313"}
-    "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign-fsm.yaml", note: "Carried from 26.126: FSM-26.127 describes it differently at p.319 (against FSM-26.125 p.319: description); the row keeps the FSM-26.125 reading until that difference is read; judged on 26.127 by CMP-26127_2026-10-30_probe-campaign-fsm. Recorded verified on 26.126 by reports/compat/CMP-26126_2026-10-30_probe-campaign-fsm.yaml. The 26.126 note: Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign-fsm; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.319, unchanged from FSM-26.124 p.313"}
+    "26.127": {"status": "verified", "report": "reports/compat/CMP-26127_2026-10-30_probe-campaign-fsm.yaml", "note": "FSM-26.127 p.319. Wording only. Rotation still takes a surface count and index line, or -1 for all surfaces. Judged on 26.127 by CMP-26127_2026-10-30_probe-campaign-fsm."}
     "27.060": {status: documented, note: "FSM-27.060 p.321, unchanged from FSM-26.127 p.319"}

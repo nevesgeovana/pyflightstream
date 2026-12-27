@@ -58,20 +58,41 @@ UNREACHABLE = ("SET_MOTION_ANGULAR_VELOCITY", "SET_MOTION_IS_ROTOR")
 @pytest.mark.parametrize(
     ("name", "line"),
     [
+        ("CAD_CREATE_IMPORT_CURVE_TXT", "METER 2D 1 XZ -1"),
         ("CREATE_FREE_SURFACE_TFI_MESH", "0.5 -1.0 3.0 2.0 20 10 ENABLE"),
         ("CREATE_NEW_6DOF_EXTERNAL_FORCE", "1 0.25 0.0 0.0 0.1 0.1 0.0 0.0 500.0 1 1"),
         ("NEW_OFF_BODY_STREAMLINE", "1 0.5 0.3 0.2 DOWNSTREAM"),
         ("NEW_STREAMLINE_DISTRIBUTION", "1 0.4 0.2 0.1 0.6 0.4 0.1 3"),
     ],
 )
-def test_p0590_probe_arguments(tmp_path, name, line):
-    """Build the target offline with its 27.060 frame, count or switch."""
+@pytest.mark.parametrize("build", ["26.127", "27.060"])
+def test_p0590_probe_arguments(tmp_path, build, name, line):
+    """Build the target offline with the documented frame, count or switch."""
     from pyflightstream.qa.probes import generate_probe_script
 
     fsm = tmp_path / "x.fsm"
     fsm.write_text("x", encoding="utf-8")
-    script = generate_probe_script(specs.PROBE_SPECS[name], "27.060", tmp_path, fsm=fsm)
+    script = generate_probe_script(specs.PROBE_SPECS[name], build, tmp_path, fsm=fsm)
     assert f"{name} {line}" in script.render().splitlines()
+
+
+@pytest.mark.parametrize(
+    ("name", "seed"),
+    [
+        ("GENERATE_ALL_OFF_BODY_STREAMLINES", "1 0.4 0.2 0.1 0.6 0.4 0.1 3"),
+        ("SET_OFF_BODY_STREAMLINE_LENGTH", "1 -1.0 0.5 -0.2 -1.0 0.5 0.2 3"),
+    ],
+)
+def test_p0590_forms26127_distribution_can_seed_another_probe(tmp_path, name, seed):
+    """The distribution is also a prerequisite, with its own recorded failure."""
+    from pyflightstream.qa.probes import generate_probe_script
+
+    fsm = tmp_path / "wing.fsm"
+    fsm.write_text("x", encoding="utf-8")
+    spec = specs.PROBE_SPECS[name]
+    script = generate_probe_script(spec, "26.127", tmp_path, fsm=fsm)
+    assert f"NEW_STREAMLINE_DISTRIBUTION {seed}" in script.render().splitlines()
+    assert "NEW_STREAMLINE_DISTRIBUTION" in {use.command for use in script.waived_commands}
 
 
 def emitted_by_the_goldens() -> dict[str, set[str]]:
