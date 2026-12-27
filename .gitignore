@@ -8,6 +8,8 @@ _private/
 # Python build and cache artifacts
 __pycache__/
 *.pyc
+# Crash dumps of the Cygwin and Git for Windows shells
+*.stackdump
 build/
 dist/
 *.egg-info/
