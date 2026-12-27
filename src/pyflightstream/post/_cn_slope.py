@@ -1,11 +1,4 @@
-"""The normal-force slope of a rotor table against incidence, per advance ratio (FR-3502).
-
-``[products] rotor_cn_slope`` writes ``P<sim>-<ALIAS>_cn_slope.csv`` beside a rotor
-table. It is read from the table the post has just written, so no solver run is
-added, and the definition is on ``docs/definitions/rotor-coefficients.md``
-("The normal-force slope against incidence"). A private module below
-:mod:`pyflightstream.post._sim`, which calls it.
-"""
+"""Normal-force slope from CFZ in each rotor group's RCOEF table (FR-3502)."""
 
 from __future__ import annotations
 
@@ -23,7 +16,7 @@ if TYPE_CHECKING:
 
 __all__ = ["CN_SLOPE_SUFFIX", "cn_slope_rows", "rotor_cn_slope_product", "write_cn_slope"]
 
-#: The file suffix of the slope table, replacing the rotor table's ``_rotor.csv``.
+#: The file suffix of the slope table, following the RCOEF stem.
 CN_SLOPE_SUFFIX = "_cn_slope.csv"
 
 #: The columns after the context block, in the order they are written.
@@ -75,6 +68,21 @@ def cn_slope_rows(
     context = [name for name in CONTEXT_COLUMNS if name not in ("ALPHA", "J") and name in columns]
     header = [POLAR_ID_COLUMN, *context, ROTOR_ID_COLUMN, *_SLOPE_COLUMNS]
     groups: dict[float, list[dict[str, str]]] = {}
+    # J is the requested ratio. J<id> is the one this shaft actually ran at.
+    if "CFZ" in columns:
+        rows = [
+            {
+                **row,
+                ROTOR_ID_COLUMN: alias,
+                f"CN_{alias}": row["CFZ"],
+                f"J_{alias}": row.get(f"J{row['ROTOR_ID']}", _NA),
+            }
+            for row in rows
+        ]
+        context = [
+            name for name in columns[: columns.index("GROUP")] if name not in ("POL", "ALPHA", "J")
+        ]
+        header = [POLAR_ID_COLUMN, *context, ROTOR_ID_COLUMN, *_SLOPE_COLUMNS]
     skipped: list[str] = []
     for row in rows:
         j = _number(row.get(f"J_{alias}"))
@@ -121,7 +129,7 @@ def rotor_cn_slope_product(
     runs and rotor with ``kind: cn_slope``. A ``J`` that cannot give a slope is named
     under ``skipped`` for the file and warned once, and the table is still written.
     """
-    name = rotor_table.name.removesuffix("_rotor.csv") + CN_SLOPE_SUFFIX
+    name = rotor_table.stem + CN_SLOPE_SUFFIX
     target = ctx.target(rotor_table.with_name(name))
     _, skipped = write_cn_slope(rotor_table, target, alias)
     ctx.add(target, {**entry, "kind": "cn_slope"})

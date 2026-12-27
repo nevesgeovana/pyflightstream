@@ -120,16 +120,13 @@ CMS = MS / (rho n^2 D^5)
 
 ### The normal-force slope against incidence
 
-`[products] rotor_cn_slope = true` (off by default) is a named skip: the
-post writes no slope table, warns, and names the skip under `polars/<sim>#rotor_cn_slope`
-in `products.json`, because the standalone rotor table it was computed from is retired.
-PFS-2241 returns it, read from the rotor group RCOEF files. The definition below is the
-one that table will carry: the slope of the rotor's normal force coefficient
-`CN_<ALIAS>` against the incidence `ALPHA`, at each advance ratio the table holds,
-whatever the table states (steady, unsteady window average, or quasi-steady mean over
+`[products] rotor_cn_slope = true` writes `<RCOEF stem>_cn_slope.csv` beside each
+rotor group's coefficient file. The post reads `CFZ` (called `CN` in the slope table)
+against `ALPHA` in degrees, using the shaft's measured `J<id>` for each group.
+The option defaults to false. The same calculation applies to every row type (steady, unsteady window average, or quasi-steady mean over
 clockings); no solver run is added.
 
-- **One row per distinct `J_<ALIAS>` of the table**, in ascending `J`. Rows of
+- **One row per distinct `J<id>` of the table**, in ascending `J`. Rows of
   the table with the same `J` (rounded to six decimals) form one
   group. The columns are `POL`, the context columns of the rotor table
   (`ALPHA` and `J` excluded: both are columns of the row), `ROTOR`, `J`, `ALPHA_LOW`, `ALPHA_HIGH`, `CN_LOW`,
@@ -142,7 +139,7 @@ clockings); no solver run is added.
   `ALPHA` in degrees as the table states it and `CN` as the table states it,
   unchanged. Two rows with the same `|ALPHA|` (for example `+2` and `-2`)
   count as one value of `|ALPHA|`, the positive one being taken. A row whose
-  `ALPHA` or `CN_<ALIAS>` is `NA` is not a candidate.
+  `ALPHA` or `CFZ` is `NA` is not a candidate.
 - **A row of the table that states no `J` belongs to no group.** It gives no slope row and
   the products manifest names it under `skipped` for the table.
 - **A `J` with one usable `|ALPHA|` only is not an error**, and that includes a

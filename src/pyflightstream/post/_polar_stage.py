@@ -684,15 +684,6 @@ def _entry(ctx: SimContext, gathered: _Gathered, *, instant: bool) -> dict[str, 
 
 def _say_keys_not_applied(ctx: SimContext) -> None:
     """Name and warn the [products] keys the polar files do not apply (yet)."""
-    if ctx.pproc.products.rotor_cn_slope:
-        # SAID, NEVER SILENT: the slope read the rotor table, which is retired.
-        reason = (
-            "the rotor normal-force slope is not written: it read the rotor table, which the "
-            "rotor groups' RCOEF files replace, and its reading of those files is not yet "
-            "defined"
-        )
-        ctx.skipped[f"{POLARS_DIR}/{ctx.sim_id}#rotor_cn_slope"] = reason
-        warn(reason, PyflightstreamWarning, stacklevel=2)
     if ctx.pproc.products.polar_axes is not None:
         # WARN AND SKIP: the key appended selected-axis columns to the 0.57.0 polar
         # table; the ACOEF files state every frame (W, S, B), and the key's reading
@@ -761,6 +752,10 @@ def family_polar_products(ctx: SimContext) -> None:
             ctx.add(target, own)
             if polar.kind == "RCOEF" and polar.group in rotor_groups:
                 _say_eta_above_one(polar, own)
+                if ctx.pproc.products.rotor_cn_slope and polar.group is not None:
+                    from pyflightstream.post._cn_slope import rotor_cn_slope_product
+
+                    rotor_cn_slope_product(ctx, target, polar.group, own)
             if polar.group is not None and polar.kind == "ACOEF":
                 _derived_polars(ctx, target, polar, own, groups)
 

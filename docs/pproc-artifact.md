@@ -127,7 +127,7 @@ sections = true # one table per point from its sectional loads export
 plots = true # one table per unsteady point from its plots export
 custom_polar_format = false # beside each group ACOEF file, the text file the reference tooling opens
 trimmed_polar = false # beside each group ACOEF file, its row at zero pitching moment
-rotor_cn_slope = false # beside each rotor table, the CN slope against ALPHA per J
+rotor_cn_slope = false # CFZ slope against ALPHA per J beside each rotor group RCOEF
 merged_polar = false # beside the unsteady polar, its rows with the rotor tables' columns
 rotate_columns = {} # column = "<alias>:<AXIS>": a ROTATE angle in degrees, merged polar only
 trim_moment = "CmB" # numeric column whose zero defines trim
@@ -789,10 +789,9 @@ An unavailable column warns and skips that trim while leaving its polar written.
 
 ### Rotor normal-force slope
 
-`[products] rotor_cn_slope = true` writes no slope table: the post warns and
-names the skip under `polars/<sim>#rotor_cn_slope` in `products.json`, because the rotor
-table the slope was read from is retired. PFS-2241 returns it, read from the rotor group
-RCOEF files. Off by default. The definition of the slope it will carry is in [the rotor coefficients](definitions/rotor-coefficients.md#the-normal-force-slope-against-incidence).
+`[products] rotor_cn_slope = true` writes `<RCOEF stem>_cn_slope.csv` beside
+each rotor group's RCOEF file. It uses CFZ and the shaft's J at the two lowest
+distinct absolute incidences. See [the rotor coefficients](definitions/rotor-coefficients.md#the-normal-force-slope-against-incidence).
 
 ### Merged polar
 

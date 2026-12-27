@@ -3975,7 +3975,7 @@
       "parent": "FR-3780",
       "area": "DRED",
       "hid": "DRED-20.5",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3840",

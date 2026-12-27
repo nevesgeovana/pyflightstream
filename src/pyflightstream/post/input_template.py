@@ -333,7 +333,7 @@ sections = true
 plots = true
 custom_polar_format = false
 trimmed_polar = false  # beside each group ACOEF file, its row at zero pitching moment
-rotor_cn_slope = false  # beside each rotor table, the CN slope against ALPHA per J
+rotor_cn_slope = false  # CFZ slope against ALPHA per J beside each rotor group RCOEF
 merged_polar = false  # beside the unsteady polar, its rows with the rotor tables' columns
 rotate_columns = {}  # column = "<alias>:<AXIS>": a ROTATE angle in degrees, merged polar only
 trim_moment = "CmB"  # numeric column whose zero defines trim

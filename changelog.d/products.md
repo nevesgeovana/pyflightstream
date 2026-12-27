@@ -1,2 +1,3 @@
 - Read quasi-steady rotor loads from the FAM and group files. The post warns about the retired `_rotor.csv` file.- Use `polars[POL]` in `products.json` to resolve family, group and rotor ids within each reference.
 - `products.json` describes each recorded blade tip in the DIM and ACOEF group files.
+- `rotor_cn_slope = true` writes `<RCOEF stem>_cn_slope.csv` from each rotor group's CFZ and shaft advance ratio.

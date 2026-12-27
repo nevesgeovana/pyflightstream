@@ -2,6 +2,8 @@
 
 ## 0.59.0
 
+`rotor_cn_slope = true` writes `<RCOEF stem>_cn_slope.csv` from each rotor group's CFZ and shaft advance ratio.
+
 `products.json` describes each recorded blade tip in the DIM and ACOEF group files.
 
 Use `polars[POL]` in `products.json` to resolve family, group and rotor ids within each reference.
