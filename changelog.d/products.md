@@ -3,3 +3,4 @@
 - `rotor_cn_slope = true` writes `<RCOEF stem>_cn_slope.csv` from each rotor group's CFZ and shaft advance ratio.
 - `merged_polar = true` adds `<group ACOEF stem>_merge.csv` per group. Read `CT_PUSHER` even for a single rotor.
 - `merged_polar = true` adds `<group ACOEF stem>_merge.csv` per group. Read `CT_PUSHER` even for a single rotor.
+- Read equations over one rotor's plots in that rotor's RCOEF file. Equations over several rotors stay in TOTAL ACOEF.

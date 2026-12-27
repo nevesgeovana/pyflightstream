@@ -213,9 +213,11 @@ the file is the series of blade passages it has always been. The table is read
 again by `pyfs-matrix post`, so adding, editing or removing it needs no new
 run.
 
-**`[equations]`** adds derived columns to the TOTAL group's ACOEF file of an
-unsteady polar, `polars/P<POL>-TOTAL-ACOEF.csv`, after its coefficients and
-before `MESH_FACES`, each named `<NAME>_<alias>`. An expression is arithmetic
+**`[equations]`** adds columns named `<NAME>_<alias>` before `MESH_FACES` on an
+unsteady polar. A calculation that reads plots of one rotor goes into
+`polars/P<POL>-<rotor>-RCOEF.csv`. A calculation that reads several rotors, or
+uses no rotor plots, goes into `polars/P<POL>-TOTAL-ACOEF.csv`. Equations that
+read earlier equations inherit their plot sources. An expression is arithmetic
 over the columns that row holds and the window-averaged plot columns of the
 point: numbers, names, `+ - * / **`, unary
 minus, parentheses and `abs, sqrt, sin, cos, tan, radians, degrees, min, max`.
