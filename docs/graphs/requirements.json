@@ -4017,7 +4017,7 @@
       "parent": "FR-3005",
       "area": "DEXP",
       "hid": "DEXP-1.8",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3847",

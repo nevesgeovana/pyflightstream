@@ -14,6 +14,8 @@ both keys out on 26.127 and earlier (FSM-27.060 p.356, FSM-26.127 p.354).
 
 A periodic sector can omit `PERIODIC_COPIES` when the full rotor blade count divided by the meshed blade count gives a whole number of copies greater than one.
 
+A `J_CLOCK` row warns when a rotor block gives a different diameter. The clock still uses `rotor_diameter_m` from `REFERENCE`.
+
 ## 0.58.2
 
 Power-off rows can now use `J_CLOCK` in `VAR_NAMES_VALUES` to set the time step

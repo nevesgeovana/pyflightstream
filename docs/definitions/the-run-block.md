@@ -80,6 +80,8 @@ a notional reference clock: `n = V / (J_CLOCK * D)` in rev/s and
 D is always the row reference's top-level `rotor_diameter_m`, never a rotor
 block's `diameter_m` and never selected by `CLOCK_MOTION`; a reference without
 `rotor_diameter_m` is refused by name.
+If a rotor block gives a different diameter, the plan warns with the rotor
+name and both diameters. The time step still uses `rotor_diameter_m`.
 `REVOLUTIONS` counts these reference revolutions. `RPM_CLOCK` reports `60 * n`
 and the output `J_CLOCK` is the ratio that speed implies against the point's
 free stream and this same reference diameter. The notional clock turns no mesh

@@ -18,7 +18,9 @@ from pyflightstream._tokens import FLIGHT_CONDITION_COLUMNS
 from pyflightstream.post.products import clock_rotor_facts
 
 
-def _jclock582_plan(tmp_path, cell, *, workflow="unsteady", diameter=True, blocks=True):
+def _jclock582_plan(
+    tmp_path, cell, *, workflow="unsteady", diameter=True, blocks=True, block_diameter=7.0
+):
     """Plan the documented no-turning clock example through a real matrix."""
     import warnings
 
@@ -29,7 +31,7 @@ def _jclock582_plan(tmp_path, cell, *, workflow="unsteady", diameter=True, block
     text = reference.read_text(encoding="utf-8")
     text = text.split("[rotor]")[0] + "[PUSHER]" + text.split("[PUSHER]")[1]
     text = text.replace("rotor_diameter_m = 3.6576", "rotor_diameter_m = 2.0" if diameter else "")
-    text = text.replace("diameter_m = 3.6576", "diameter_m = 7.0")
+    text = text.replace("diameter_m = 3.6576", f"diameter_m = {block_diameter}")
     if not blocks:
         text = text.split("[PUSHER]")[0]
     elif blocks == 2:
@@ -53,6 +55,33 @@ def _jclock582_plan(tmp_path, cell, *, workflow="unsteady", diameter=True, block
 
 
 _JCLOCK582_CELL = "J_CLOCK: 1.3 / DELTA_THETA: 20 / REVOLUTIONS: 2 / LAST_REVS_AVG: 1"
+
+
+@pytest.mark.requirement("FR-3845")
+@pytest.mark.parametrize("blocks", [0, 1, 2])
+def test_p0590_clock_warns_for_each_different_diameter(tmp_path, blocks):
+    plan, rendered, caught = _jclock582_plan(tmp_path, _JCLOCK582_CELL, blocks=blocks)
+    assert not plan.blocked and len(rendered) == 1
+    messages = {str(item.message) for item in caught if "J_CLOCK" in str(item.message)}
+    assert len(messages) == blocks
+    for alias, value in [("PUSHER", "7"), ("SECOND", "9")][:blocks]:
+        assert any(
+            alias in msg
+            and f"diameter_m = {value}" in msg
+            and "J_CLOCK uses rotor_diameter_m = 2" in msg
+            for msg in messages
+        )
+    step = next(
+        line.split()[1]
+        for line in next(iter(rendered.values())).splitlines()
+        if line.startswith("DELTA_TIME ")
+    )
+    assert float(step) == pytest.approx(20 / (6 * (60 * 30 / (1.3 * 2))), rel=1e-6)
+
+
+def test_p0590_clock_accepts_matching_diameters_quietly(tmp_path):
+    _, _, caught = _jclock582_plan(tmp_path, _JCLOCK582_CELL, block_diameter=2.0)
+    assert not any("J_CLOCK" in str(item.message) for item in caught)
 
 
 @pytest.mark.requirement("FR-3796")
