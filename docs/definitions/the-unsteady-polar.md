@@ -17,16 +17,16 @@ method, every column of that method appends its entry name at every point, as in
 
 ### The merged polar
 
-`[products] merged_polar = true` writes `polars/P<sim>_<name>_merge.csv` beside the polar, for
-a reader that wants one flat table.
+`[products] merged_polar = true` writes `<group ACOEF stem>_merge.csv` beside
+each group's ACOEF file, including TOTAL, for every run type.
 
-- **Its rows are the polar's rows, in the polar's order,** and the polar's columns come first
-  with their values unchanged.
-- **A rotor row joins a polar row by the run both came from,** never by a flight condition: a
-  simulation that sweeps `ALPHA` at one `J` holds several rows of that `J`.
-- **Each rotor table adds the columns the polar does not hold,** including `J_<alias>`, after
-  `ROTOR`, which names the rotors that have a row on that row, joined by `+`. A row with no
-  row of a rotor reads `NA` in that rotor's columns and is named under `skipped`.
+- The ACOEF columns and rows keep their values and order. Within the polar,
+  `POINT_ID` identifies the run that supplied the row, even when two runs
+  have the same incidence and advance ratio.
+- Each rotor group's RCOEF file supplies the columns missing from that header.
+  The rotor alias follows the column name, including for a single rotor.
+  For example, two rotors contribute `CT_PUSHER` and `CT_LIFT`. A missing rotor
+  row gives `NA` in its columns and a line under `skipped` in `products.json`.
 - **`[products.rotate_columns]` adds an angle of the row's `ROTATE`,** last, in degrees: each
   column name takes `"<alias>:<AXIS>"`, matched on the record's `ALIAS` and `AXIS` exactly, and
   two records of one alias and axis add up, as the rotations do. A simulation with no matrix row
@@ -34,9 +34,7 @@ a reader that wants one flat table.
   `merged_polar = true` the table writes nothing and is named there. A rotation the row does not state is not turned, so
   its angle is 0, and the column is named under `skipped`. A column the table already holds is
   left as it is and named there too.
-- **A rotor table whose rows do not each name one run is not joined:** its columns read `NA`
-  and the table is named under `skipped`.
-- **A simulation with no unsteady polar writes no merged polar,** and says so under `skipped`.
+- A polar without a group ACOEF file is named under `skipped`.
 
 **Why the native export is not the source.** It states the **last time step
 only**, which on an oscillating rotor is one instant of a cycle. It still ships,

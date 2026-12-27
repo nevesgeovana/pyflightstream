@@ -128,7 +128,7 @@ plots = true # one table per unsteady point from its plots export
 custom_polar_format = false # beside each group ACOEF file, the text file the reference tooling opens
 trimmed_polar = false # beside each group ACOEF file, its row at zero pitching moment
 rotor_cn_slope = false # CFZ slope against ALPHA per J beside each rotor group RCOEF
-merged_polar = false # beside the unsteady polar, its rows with the rotor tables' columns
+merged_polar = false # one ACOEF file per group with rotor columns such as CT_PUSHER
 rotate_columns = {} # column = "<alias>:<AXIS>": a ROTATE angle in degrees, merged polar only
 trim_moment = "CmB" # numeric column whose zero defines trim
 trim_axis = "ALPHA" # numeric column ordering the trim search
@@ -795,9 +795,9 @@ distinct absolute incidences. See [the rotor coefficients](definitions/rotor-coe
 
 ### Merged polar
 
-`[products] merged_polar = true` writes, beside the unsteady polar,
-`polars/P<sim>_<name>_merge.csv`: one row per row of the polar, with the columns of the
-simulation's rotor tables after its own. `[products.rotate_columns]` adds an angle of the
+`[products] merged_polar = true` writes `<group ACOEF stem>_merge.csv` beside each
+group ACOEF file. It adds the rotor coefficients by point, with each rotor name
+after the coefficient, as in `CT_PUSHER` and `CT_LIFT`. `[products.rotate_columns]` adds an angle of the
 row's `ROTATE` as a column of the name you choose, written `"<alias>:<AXIS>"`:
 
 ```toml

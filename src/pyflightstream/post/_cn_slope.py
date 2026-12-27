@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from pyflightstream._errors import NotApplicableWarning, warn
 from pyflightstream._tokens import CONTEXT_COLUMNS, POLAR_ID_COLUMN, ROTOR_ID_COLUMN
-from pyflightstream.post._tables import read_csv_table, write_csv_table
+from pyflightstream.post._tables import read_group_table, write_csv_table
 
 if TYPE_CHECKING:
     from pyflightstream.post._sim import SimContext
@@ -115,7 +115,7 @@ def cn_slope_rows(
 
 def write_cn_slope(rotor_table: Path, target: Path, alias: str) -> tuple[Path, list[str]]:
     """Write the slope table of ``rotor_table`` to ``target``; return it and its skip lines."""
-    columns, rows = read_csv_table(rotor_table)
+    columns, rows = read_group_table(rotor_table)
     header, body, skipped = cn_slope_rows(columns, rows, alias)
     return write_csv_table(target, header, body), skipped
 
