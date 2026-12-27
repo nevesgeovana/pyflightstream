@@ -74,6 +74,7 @@ from pyflightstream.run._continuation import (
     _refuse_an_import_count_nothing_logs,
     workflow_conventions_for,
 )
+from pyflightstream.run._coupling import _missing_structural_calls, _structural_record
 from pyflightstream.run._executors import (
     ExecutionResult,
     Executor,
@@ -1120,7 +1121,7 @@ def _collect_point_outputs(job: _PointJob) -> RunRecord | None:
         # is produced here and cannot stand in for a missing solver export.
         translated = {item["dat"] for item in job.script.surface_translations}
         paths = (job.work_dir / name for name in job.point_case.outputs if name not in translated)
-        offset = int((job.recovered_continuation or {}).get("step_offset") or 0)
+        offset = cast(int, (job.recovered_continuation or {}).get("step_offset") or 0)
         adopt_stop_exports(paths, stopped["step"], offset=offset)
     if job.base.get("surface_translations"):
         job.base["surface_translations"] = translate_surface_exports(
@@ -1195,28 +1196,6 @@ def _collect_point_outputs(job: _PointJob) -> RunRecord | None:
         )
 
     return None
-
-
-def _structural_record(work_dir: Path) -> dict[str, Any]:
-    """Identify the final callback state without adding it to the solver outputs."""
-    from pyflightstream.fsi.state import load_state
-
-    path = work_dir / "state.json"
-    try:
-        return {"fsi_step": load_state(path).step_count, "fsi_state_sha256": file_sha256(path)}
-    except (OSError, ValueError):
-        return {}
-
-
-def _missing_structural_calls(expected: int, actual: int | None) -> str | None:
-    """Name a solver advance that the structural callbacks did not complete."""
-    if actual is not None and actual >= expected:
-        return None
-    missing = "unknown" if actual is None else str(expected - actual)
-    return (
-        f"FSI reached structural step {actual} at solver step {expected} "
-        f"({missing} missing calls). Check the callback log and run from the start."
-    )
 
 
 def _assess_point_record(job: _PointJob) -> RunRecord:

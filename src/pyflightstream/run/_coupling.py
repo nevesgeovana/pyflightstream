@@ -1,18 +1,27 @@
-"""Add the structural evidence of a steady coupled point to its flow judgment."""
+"""What the structure of a coupled point says beside the verdict on its flow.
+
+A steady coupled point states its last structural call in the solver log
+(:func:`with_coupling`). A continued rotor states it in the callback's own state
+file (:func:`_structural_record`), and a callback that stopped before the solver
+did fails the point (:func:`_missing_structural_calls`), whether the point ran
+here or was collected from a job (:func:`judge_collected_structure`).
+"""
 
 from __future__ import annotations
 
 import math
 import re
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
+from pyflightstream._digest import file_sha256
 from pyflightstream.cases.fsi_workspace import STEADY_AEROELASTIC_ITERATIONS
 from pyflightstream.results.core import parse_number
 from pyflightstream.results.log import RESTART_MARKER
 from pyflightstream.workspace import RunStatus
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from pathlib import Path
 
     from pyflightstream.cases import SimCase
@@ -106,3 +115,56 @@ def with_coupling(
         )
         warnings = [*(warnings or []), warning]
     return CouplingVerdict(status, note, warnings)
+
+
+def _structural_record(work_dir: Path) -> dict[str, Any]:
+    """Identify the final callback state without adding it to the solver outputs."""
+    from pyflightstream.fsi.state import load_state
+
+    path = work_dir / "state.json"
+    try:
+        return {"fsi_step": load_state(path).step_count, "fsi_state_sha256": file_sha256(path)}
+    except (OSError, ValueError):
+        return {}
+
+
+def _missing_structural_calls(expected: int, actual: int | None) -> str | None:
+    """Name a solver advance that the structural callbacks did not complete."""
+    if actual is not None and actual >= expected:
+        return None
+    missing = "unknown" if actual is None else str(expected - actual)
+    return (
+        f"FSI reached structural step {actual} at solver step {expected} "
+        f"({missing} missing calls). Check the callback log and run from the start."
+    )
+
+
+def judge_collected_structure(
+    work_dir: Path,
+    restart: Mapping[str, Any] | None,
+    update: dict[str, object],
+    status: RunStatus,
+    verdict: str | None,
+) -> RunStatus:
+    """Record a collected point's structure and fail it where the callbacks fell behind.
+
+    ``update`` already holds the point's action count and the step where a clock
+    stopped it, which is the solver step that the structure is held to. A point
+    that continues no structure only has its state recorded.
+    """
+    update.update(_structural_record(work_dir))
+    plan = (restart or {}).get("structure")
+    stop = update.get("stopped_at")
+    local = stop.get("step") if isinstance(stop, dict) else update.get("action_count")
+    if not isinstance(plan, dict) or not isinstance(local, int):
+        return status
+    reached = update.get("fsi_step")
+    failure = _missing_structural_calls(
+        plan["solver_step"] + local, reached if isinstance(reached, int) else None
+    )
+    if not failure:
+        return status
+    update.update(
+        status=RunStatus.FAILED_EXECUTION, error=" ".join(filter(None, (verdict, failure)))
+    )
+    return RunStatus.FAILED_EXECUTION
