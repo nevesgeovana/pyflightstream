@@ -4,3 +4,4 @@
 - `merged_polar = true` adds `<group ACOEF stem>_merge.csv` per group. Read `CT_PUSHER` even for a single rotor.
 - `merged_polar = true` adds `<group ACOEF stem>_merge.csv` per group. Read `CT_PUSHER` even for a single rotor.
 - Read equations over one rotor's plots in that rotor's RCOEF file. Equations over several rotors stay in TOTAL ACOEF.
+- Each sections distribution covers one rotor, so both the table and its `_strips` companion retain the rotor alias.
