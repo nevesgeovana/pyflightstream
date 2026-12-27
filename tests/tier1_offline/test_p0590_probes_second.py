@@ -1,5 +1,6 @@
 """P0590 offline trials of the second campaign instruments (FR-49)."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -209,8 +210,6 @@ def test_p0590_outlet_marks(tmp_path):
         ("4 trailing edges marked for base-region boundary Rim", False),
         ("4 trailing edges marked for outlet boundary Rim", True),
     ]:
-        from dataclasses import replace
-
         a = replace(a, log_after=f"{a.begin_marker}\n{line}\n{a.end_marker}")
         assert effect(a) is expected
 
@@ -325,22 +324,7 @@ def test_p0590_campaign_catalog(command, version, tmp_path):
             assert sum(line.split()[:1] == [command] for line in region.splitlines()) == 1
 
 
-@pytest.mark.parametrize("command", ["ADD_USER_NOTE", "IMPORT_USER_NOTE", "DELETE_USER_NOTE"])
-def test_p0590_saved_note(command, tmp_path):
-    before = "other\n$USER_NOTES_START$\n"
-    end = "\n$USER_NOTES_END$"
-    empty = before + end
-    note = before + "PYFS_NOTE_904" + end
-    wrong = before + "PYFS_NOTE_123" + end
-    if command == "DELETE_USER_NOTE":
-        _check(command, tmp_path, note, wrong, empty)
-    else:
-        _check(command, tmp_path, empty, wrong, note)
-
-
 def test_p0590_cleared_transcript(tmp_path):
-    from dataclasses import replace
-
     spec = PROBE_SPECS["CLEAR_LOG"]
     text = generate_probe_script(spec, "27.060", tmp_path).render()
     assert text.index("CLEAR_LOG\n") < text.index("cleared.txt")
@@ -353,7 +337,7 @@ def test_p0590_cleared_transcript(tmp_path):
 def test_p0590_note_append(tmp_path):
     effect = PROBE_SPECS["USER_NOTES_APPEND_TO_OUTPUT"].assert_effect
     (tmp_path / "control.txt").write_text("CL,0.3")
-    for line, ok in [("", False), ("PYFS_OTHER", False), ("PYFS_NOTE_904", True)]:
+    for line, ok in [("", None), ("PYFS_OTHER", False), ("PYFS_NOTE_904", True)]:
         (tmp_path / "report.txt").write_text(line)
         assert effect(artifacts_in(tmp_path)) is ok
 
@@ -363,28 +347,6 @@ def test_p0590_stability_row(tmp_path):
     for line, ok in [("", False), ("other,+1.250", False), ("PYFS_DERIVATIVE,+0.275", True)]:
         (tmp_path / "stability.txt").write_text(line)
         assert effect(artifacts_in(tmp_path)) is ok
-
-
-def test_p0590_liquid_pair(tmp_path):
-    def state(kind):
-        return f"$PHYSICS_START$\nflag\n{kind}\n$PHYSICS_END$"
-
-    _check(
-        "SET_FLUID", tmp_path, state("Air"), state("Air") + "\nWater (pure)", state("Water (pure)")
-    )
-
-
-def test_p0590_delete_external_force(tmp_path):
-    body = "$MOTION_START$\nMotion\n"
-    tail = "F, F,0,0\n$MOTION_END$"
-    before = body + "1\nForce-1\n1\n0,0,0\n1,0,0\n0.1,0.1\n0.25,0,0\n0,0,500\n" + tail
-    _check(
-        "DELETE_6DOF_EXTERNAL_FORCE",
-        tmp_path,
-        before,
-        before.replace("500", "0"),
-        body + "0\n" + tail,
-    )
 
 
 @pytest.mark.parametrize(
@@ -421,3 +383,68 @@ def test_p0590_boolean_pair(tmp_path):
     sample = json.loads(path.read_text())["SURFACE_COMBINE"]
     before = sample["before"]
     _check("BOOLEAN_UNITE_MESH", tmp_path, before, before.replace("Rim", "Other"), sample["after"])
+
+
+def judge(folder: Path, command: str):
+    effect = PROBE_SPECS[command].assert_effect
+    assert effect
+    return effect(artifacts_in(folder))
+
+
+def saves(folder: Path, before: str, after: str) -> None:
+    (folder / "state_before.fsm").write_text(before)
+    (folder / "state_after.fsm").write_text(after)
+
+
+def test_p0590_fluid_record(tmp_path):
+    air = "$PHYSICS_START$\nStandard Air\n1.22\n1.78e-5\n347\n300\n$PHYSICS_END$"
+    water = "$PHYSICS_START$\nWater (L), pure\n1000\n1.000000047e-3\n337\n283\n$PHYSICS_END$"
+    for row in ("1000", "1.000000047e-3", "283"):
+        saves(tmp_path, air, water.replace(row, "2"))
+        assert judge(tmp_path, "SET_FLUID") is False
+    saves(tmp_path, air, water)
+    assert judge(tmp_path, "SET_FLUID") is True
+
+
+def test_p0590_force_indices(tmp_path):
+    prefix = "$MOTION_START$\n1\n6DOF\n1,\nGust\n0,0\n"
+    tail = " F, F,0,0\n0,0,0\n T, T, T, T, T, T,\n0,0,0\n0,0,0\n1\n"
+    force = "1\nForce-1\n1\n0,0,0\n1,0,0\n0.1,0.1\n0.25,0,0\n0,0,500\n"
+    before = prefix + force + tail + "1,\n1,\n$MOTION_END$"
+    after = prefix + "0\n" + tail + "\n\n$MOTION_END$"
+    saves(tmp_path, before, after)
+    assert judge(tmp_path, "DELETE_6DOF_EXTERNAL_FORCE") is True
+    for wrong in (after.replace("1,", ""), after.replace("\n\n\n", "\n1,\n1,\n")):
+        saves(tmp_path, before, wrong)
+        assert judge(tmp_path, "DELETE_6DOF_EXTERNAL_FORCE") is False
+
+
+@pytest.mark.parametrize("command", ["ADD_USER_NOTE", "IMPORT_USER_NOTE", "DELETE_USER_NOTE"])
+def test_p0590_counted_notes(command, tmp_path):
+    def state(rows):
+        return f"$USER_NOTES_START$\n{rows}\n F\n$FREE_SURFACE_END$"
+
+    for length, expected in [(12, False), (13, True)]:
+        pair = [state("0"), state(f"1\n{length}\nPYFS_NOTE_904")]
+        if command == "DELETE_USER_NOTE":
+            pair.reverse()
+        saves(tmp_path, *pair)
+        assert judge(tmp_path, command) is expected
+
+
+def test_p0590_turbulent_trip(tmp_path):
+    effect = PROBE_SPECS["IMPORT_TRIP_EDGES_FROM_FILE"].assert_effect
+    for count, ok in [(1, True), (11, False)]:
+        log = f"BEGIN\n{count} turbulent trip edges imported\nEND"
+        assert effect(replace(artifacts_in(tmp_path), log_after=log)) is ok
+
+
+def test_p0590_note_footer(tmp_path):
+    loads = "     Total,+.0000,+.0000\n"
+    (tmp_path / "control.txt").write_text(loads)
+    (tmp_path / "report.txt").write_text(
+        loads + "     Begin user notes:\n     PYFS_NOTE_904\n     End user notes.\n"
+    )
+    assert judge(tmp_path, "USER_NOTES_APPEND_TO_OUTPUT") is True
+    (tmp_path / "control.txt").write_text(loads + "     PYFS_NOTE_904\n")
+    assert judge(tmp_path, "USER_NOTES_APPEND_TO_OUTPUT") is None

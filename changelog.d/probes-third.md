@@ -1,0 +1,1 @@
+- Read the saved fluid properties, force indices, counted notes, note footer and trip import count on 27.060.

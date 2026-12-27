@@ -42,23 +42,28 @@ _WATER = "WATER-LIQUID-PURE"
 def _liquid(artifacts: ProbeArtifacts) -> bool | None:
     """Read the fluid record immediately upstream of density and viscosity."""
 
-    def fluid(text: str) -> str:
-        block = _section(text, "PHYSICS")
-        return next(
-            row.strip()
-            for row in block
-            if row.strip().lower() in {"air", "water-liquid-pure", "pure water", "water (pure)"}
-        )
+    def record(text: str, name: str) -> tuple[float, float, float]:
+        rows = _section(text, "PHYSICS")
+        idx = rows.index(name)
+        return float(rows[idx + 1]), float(rows[idx + 2]), float(rows[idx + 4])
 
     before, after = artifacts.saved_before(), artifacts.saved_after()
     if not before or not after:
         return None
-    if before == after:
-        return False
     try:
-        return fluid(before).lower() == "air" and "water" in fluid(after).lower()
-    except (ValueError, StopIteration):
-        return False
+        air = record(before, "Standard Air")
+        if not all(
+            math.isclose(x, y, rel_tol=1e-6) for x, y in zip(air, (1.22, 1.78e-5, 300), strict=True)
+        ):
+            return None
+        if before == after:
+            return False
+        water = record(after, "Water (L), pure")
+        return all(
+            math.isclose(x, y, rel_tol=1e-6) for x, y in zip(water, (1000, 0.001, 283), strict=True)
+        )
+    except (ValueError, IndexError):
+        return None
 
 
 _spec(
@@ -67,7 +72,7 @@ _spec(
     build_target=_emit("SET_FLUID", _WATER),
     save_state=True,
     assert_effect=_liquid,
-    effect_note="the fluid record changes from air to pure liquid water",
+    effect_note="air changes to pure water at 1000 kg/m3, 0.001 Pa s and 283 K",
 )
 
 _spec(
@@ -165,20 +170,19 @@ def _removed_force(artifacts: ProbeArtifacts) -> bool | None:
     before, after = artifacts.saved_before(), artifacts.saved_after()
     if not before or not after:
         return None
-    if before == after:
-        return False
     try:
         old = _section(before, "MOTION")
         new = _section(after, "MOTION")
         idx = old.index("Force-1")
         force = tuple(map(float, old[idx + 6].strip().strip(",").split(",")))
     except (ValueError, IndexError):
-        return False
-    return (
-        force == (0.0, 0.0, 500.0)
-        and old[idx - 1] == "1"
-        and new == old[: idx - 1] + ["0"] + old[idx + 7 :]
-    )
+        return None
+    if idx < 1 or force != (0.0, 0.0, 500.0) or old[idx - 1] != "1" or old[-2:] != ["1,", "1,"]:
+        return None
+    # Campaign 1 CREATE_NEW_6DOF_EXTERNAL_FORCE adds both frame-index
+    # vectors to the empty motion. Its before-save matches this after-save.
+    expected = old[: idx - 1] + ["0"] + old[idx + 7 : -2]
+    return new == expected
 
 
 _spec(
@@ -222,11 +226,11 @@ def _notes(adding: bool) -> Callable[[ProbeArtifacts], bool | None]:
         if text.count("$USER_NOTES_START$") != 1 or not sep or not stop:
             raise ValueError("missing or ambiguous note block")
         rows = [line.strip() for line in body.splitlines() if line.strip()]
-        if rows and rows[-1] in {"F", "T"}:
-            rows.pop()
-        if rows and rows[0].isdigit():
-            rows.pop(0)
-        return rows
+        if rows == ["0", "F"]:
+            return []
+        if len(rows) == 4 and rows[0] == "1" and rows[1] == str(len(rows[2])) and rows[3] == "F":
+            return [rows[2]]
+        raise ValueError("unexpected trial note count, length or flag")
 
     def changed(artifacts: ProbeArtifacts) -> bool | None:
         before, after = artifacts.saved_before(), artifacts.saved_after()
@@ -263,10 +267,12 @@ def _report(script: Script, workdir: Path) -> None:
     script.emit("EXPORT_SOLVER_ANALYSIS_SPREADSHEET", workdir / "report.txt")
 
 
-def _appended(artifacts: ProbeArtifacts) -> bool:
+def _appended(artifacts: ProbeArtifacts) -> bool | None:
     report = _read_log(artifacts.workdir / "report.txt") or ""
     control = _read_log(artifacts.workdir / "control.txt") or ""
-    return bool(control.strip()) and _NOTE not in control and _NOTE in report.splitlines()
+    if not control.strip() or _NOTE in control or not report.strip():
+        return None
+    return _NOTE in {line.strip() for line in report.splitlines()}
 
 
 _spec(
@@ -323,7 +329,7 @@ def _trip(script: Script, workdir: Path) -> None:
 def _trip_change(artifacts: ProbeArtifacts) -> bool:
     return bool(
         re.search(
-            r"(?i)\b1 (?:trip edge|transition trip)s? (?:imported|added)\b",
+            r"(?i)\b1 (?:turbulent trip edge|trip edge|transition trip)s? (?:imported|added)\b",
             artifacts.target_region(),
         )
     )
