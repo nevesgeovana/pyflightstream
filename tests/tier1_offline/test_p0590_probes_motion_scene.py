@@ -86,6 +86,8 @@ def test_p0590_new_state_effects(command: str, value: str, tmp_path: Path):
     begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
     end = lines.index(f"PRINT PYFS_PROBE_END_{command}")
     assert sum(line.split()[:1] == [command] for line in lines[begin + 1 : end]) == 1
+    if command in {"SWEEPER_SET_MACH_SWEEP", "UNSTEADY_SOLVER_ANIMATION"}:
+        return  # Sized saved records are exercised in test_p0590_probes_second.
     before = tmp_path / "state_before.fsm"
     after = tmp_path / "state_after.fsm"
     before.write_text("control\n", encoding="utf-8")
@@ -177,6 +179,8 @@ def test_p0590_control_setting_effect(command: str, value: str, tmp_path: Path):
     begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
     end = lines.index(f"PRINT PYFS_PROBE_END_{command}")
     assert sum(line.split()[:1] == [command] for line in lines[begin + 1 : end]) == 1
+    if command in {"SET_GEOMETRIC_EDGE_BLUNTNESS_ANGLE", "SET_TRAILING_EDGE_SWEEP_ANGLE"}:
+        return  # Sized saved records are exercised in test_p0590_probes_second.
     before = tmp_path / "state_before.fsm"
     after = tmp_path / "state_after.fsm"
     before.write_text("control\n", encoding="utf-8")
