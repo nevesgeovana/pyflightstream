@@ -1674,6 +1674,13 @@ def _refuse_a_frame_other_than_the_reference(
             for a, b in zip(placement.origin, origin, strict=True)
         )
     ):
+        if case.fsi_external is not None:
+            raise CampaignConfigError(
+                f"case {case.sim_id!r}: {what} in frame {frame} must use the reference axes "
+                f"at {tuple(origin)} m so the vertex forces align with the OBJ mesh. "
+                "Set the row's moment reference point to (0.0, 0.0, 0.0) m and cut the sections "
+                "in MRP. If you need an offset moment reference point, use a structural node file."
+            )
         raise CampaignConfigError(
             f"case {case.sim_id!r}: {what} are cut in frame {frame}, which is not known to be "
             f"placed with the reference axes at {tuple(origin)} m. The scripted import stores "

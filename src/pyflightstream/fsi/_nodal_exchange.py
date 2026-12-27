@@ -32,7 +32,9 @@ def vertex_table(mesh: Path) -> tuple[bytes, int]:
 
 
 def _header(text: str, label: str) -> str:
-    matches = re.findall(r"^\s*" + re.escape(label) + r"\s*:\s*(\S+)\s*$", text, re.MULTILINE)
+    # A colon or a gap separates the label and value on the same line.
+    pattern = r"^[ \t]*" + re.escape(label) + r"(?:[ \t]*:[ \t]*|[ \t]+)([^\s:]+)[ \t]*\r?$"
+    matches = re.findall(pattern, text, re.MULTILINE)
     if len(matches) != 1:
         raise FsiInputError(f"{AERO_NODES_FILE}: expected one {label}.")
     return matches[0]

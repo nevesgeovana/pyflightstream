@@ -7,6 +7,17 @@ beam code) instead of the package's beam. The row names it as any FSI input,
 hashed, the point named by its row, and every call of your program archived and
 checked.
 
+## Section frame and moment reference point
+
+For a modal wing, cut the sections in `MRP` with the reference axes at the
+mesh origin. In the row's [reference file](workflow-reference-artifact.md),
+set `x_m`, `y_m` and `z_m` under `[moment_point]` to `0.0`. The vertex forces
+and the OBJ coordinates must use the same frame.
+
+If the moment reference point must stay away from the origin, use the
+[structural node file](#external-program-with-a-structural-node-file) route.
+Supply node coordinates in the reference frame.
+
 ## External modal program for a steady wing
 
 **Availability.** Planning refuses this route on every build until a licensed
