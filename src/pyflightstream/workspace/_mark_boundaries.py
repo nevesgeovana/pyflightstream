@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import shutil
 import tempfile
 from collections.abc import Callable
@@ -29,6 +30,7 @@ from pyflightstream._fsm import (
 from pyflightstream.cases.mesh import BoundaryDeclarations, MeshImport, WakeTerminationMarking
 from pyflightstream.commands import CommandRegistry, Status
 from pyflightstream.script import Script, helpers
+from pyflightstream.script._marking import mark_trip_edges
 from pyflightstream.script.helpers import (
     VERTEX_FILE_BUILD,
     VERTEX_IMPORT_ROUTE,
@@ -155,6 +157,7 @@ class BoundaryMarkingPlan:
     nodes: dict[str, tuple[int, ...]]
     inputs: dict[str, str]
     steps: tuple[str, ...]
+    trips: tuple[dict[str, Any], ...] = ()
 
     @property
     def outputs(self) -> tuple[Path, ...]:
@@ -483,7 +486,7 @@ def _plan_mark_boundaries(
     script = Script.for_marking(declarations.fs_build, registry)
     script.working_dir = str(work)
     script.emit("NEW_SIMULATION")
-    declarations, pending, sets, nodes, inputs, steps, names, faces = _emit_marking(
+    declarations, pending, sets, nodes, inputs, steps, names, faces, trips = _emit_marking(
         script, prepared, inputs, work, routes, import_path=prepared.preview_path(work), say=say
     )
     # A raw FSI import creates its ports at row velocity during setup. Only
@@ -524,6 +527,7 @@ def _plan_mark_boundaries(
         nodes,
         inputs,
         tuple(steps),
+        tuple(trips),
     )
     _input_output_collisions(plan)
     return plan
@@ -765,6 +769,22 @@ def refuse_mark_boundaries(plan: BoundaryMarkingPlan, *, overwrite: bool) -> Non
             raise InputArtifactError(f"{name} changed; run pyfs-mesh mark-boundaries again")
 
 
+def _check_trip_counts(trips: tuple[dict[str, Any], ...], log: str) -> None:
+    """Require one recorded import per declaration before publishing any saved mesh."""
+    counts = re.findall(r"(?im)^\s*(\d+) turbulent trip edges? imported\s*$", log)
+    for i, trip in enumerate(trips):
+        actual = int(counts[i]) if i < len(counts) else 0
+        if actual != trip["points"]:
+            raise BoundaryMarkingError(
+                f"{trip['label']}: staged {trip['points']} trip points, but the log reports "
+                f"{actual} imported trip edges. Check the tolerance and mesh edge locations."
+            )
+    if len(counts) > len(trips):
+        raise BoundaryMarkingError(
+            f"The log lists {len(counts)} trip imports for {len(trips)} files. Check the log."
+        )
+
+
 def _read_back(plan: BoundaryMarkingPlan, saved: Path) -> dict[str, Any]:
     assert plan.declarations.fs_build is not None
     if boundary_names(saved) != plan.names:
@@ -936,6 +956,8 @@ def apply_mark_boundaries(
         )
     saved = plan.work / plan.outputs[0].name
     try:
+        if plan.declarations.transition_trips:
+            _check_trip_counts(plan.trips, log.read_text(encoding="utf-8", errors="replace"))
         summary = _read_back(plan, saved)
         refuse_mark_boundaries(plan, overwrite=overwrite)
     except (OSError, ValueError, PyflightstreamError) as error:
@@ -1008,6 +1030,8 @@ def _publish_record(plan, outcome, summary, package_version):
         "fsm_sha256": file_sha256(saved),
         "read_back": summary,
     }
+    if plan.trips:
+        record["transition_trips"] = list(plan.trips)
     if plan.declarations.ports:
         record["ports"] = [
             port.model_dump(mode="json", exclude_none=True) for port in plan.declarations.ports
@@ -1177,7 +1201,10 @@ def _emit_marking(script, prepared, snapshot, work, routes, *, import_path, say=
     if declarations.transition_trips:
         bound_trips = []
         for trip in declarations.transition_trips:
-            inputs[trip.points_file] = file_sha256(Path(trip.points_file))
+            file = Path(trip.points_file)
+            if not file.is_file():
+                raise InputArtifactError(f"{sidecar}: transition_trips.{trip.label} needs {file}.")
+            inputs[trip.points_file] = file_sha256(file)
             points = matched_trip_points(trip, source, spec.units, declared)
             bound_trips.append(
                 trip.model_copy(update={"points_m": tuple(map(tuple, points.tolist()))})
@@ -1275,8 +1302,22 @@ def _emit_marking(script, prepared, snapshot, work, routes, *, import_path, say=
         steps=steps,
         declared=declared,
     )
+    trips = []
+    for number, trip in enumerate(declarations.transition_trips, 1):
+        placed = _placed_points(trip.points_m, source, spec, trip.tolerance)
+        token = str(work / f"trip-{number}.txt")
+        pending[token] = mark_trip_edges(script, token, trip.tolerance, placed)
+        trips.append(
+            {
+                "label": trip.label,
+                "sha256": inputs[trip.points_file],
+                "points": len(placed),
+                "tolerance": trip.tolerance,
+            }
+        )
+        steps.append(f"{trip.label}: {len(placed)} transition trip points")
     _emit_merges(emit, declarations, names, faces, steps)
-    return declarations, pending, sets, nodes, inputs, steps, names, faces
+    return declarations, pending, sets, nodes, inputs, steps, names, faces, trips
 
 
 def _bind_fsi_marking(case):
@@ -1285,6 +1326,15 @@ def _bind_fsi_marking(case):
 
     source, sidecar, declarations, spec, names, _ = _marking_inputs(case.geometry)
     _node_routes(sidecar, declarations, spec)
+    if (
+        declarations.transition_trips
+        and case.fs_build
+        and resolve(case.fs_build) != resolve(declarations.fs_build)
+    ):
+        raise InputArtifactError(
+            f"{sidecar}: transition_trips requires FlightStream 27.060. "
+            f"Change FS_BUILD {case.fs_build} to match the mesh."
+        )
     if declarations.ports:
         after = list(names)
         for op in spec.operations:

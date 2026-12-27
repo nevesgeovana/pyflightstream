@@ -121,7 +121,6 @@
     "workspace": [
       "tests/tier1_offline/test_actuator_typed_controls.py",
       "tests/tier1_offline/test_boundary_artifact_separation.py",
-      "tests/tier1_offline/test_p0590_trips_marking.py",
       "tests/tier1_offline/test_cad_import.py",
       "tests/tier1_offline/test_custom_flags.py",
       "tests/tier1_offline/test_excel_cli_refusals.py",
@@ -265,6 +264,7 @@
       "tests/tier1_offline/test_p0580_removed_forms.py",
       "tests/tier1_offline/test_p0580_runtime_settings_doc.py",
       "tests/tier1_offline/test_p0590_repairs_geometry.py",
+      "tests/tier1_offline/test_p0590_trips_marking.py",
       "tests/tier1_offline/test_pproc_by_frame.py",
       "tests/tier1_offline/test_raw_on_the_row.py",
       "tests/tier1_offline/test_reference_vocabulary.py",

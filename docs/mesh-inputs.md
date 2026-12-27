@@ -183,6 +183,8 @@ For example, a wing has two edges along x = 50 mm, from y = 0 to 100 and from 10
 at the top of the file.
 
 ```toml
+fs_build = "27.060"
+
 [transition_trips.upper]
 file = "wing.upper.trip.txt"
 tolerance = 0.0001
@@ -209,3 +211,24 @@ Use one form throughout a file and list each edge once. The default tolerance is
 Each midpoint must match the midpoint of a mesh edge within that distance. For a corner
 pair, both ends must match the ends of one edge. Check the line and distance in a refusal
 against the mesh coordinates, the unit line and `mesh_frame`.
+
+Run `pyfs-mesh mark-boundaries wing.obj` to preview, then repeat with `--apply --fs-exe PATH`
+to save `wing.fsm`. Each table produces one import after the trailing edges and base regions.
+The staged file contains comma-separated midpoints in metres after the import operations.
+FlightStream 27.060 reads those rows directly. A unit or count line in this file can
+silently lose points (import syntax, FSM-27.060 p. 341). Before promoting the simulation,
+pyflightstream compares the logged number of trip edges for each file with the number
+staged. The marking record lists the label, source digest, staged count and tolerance.
+
+**One trip position is one marked mesh.** The saved simulation retains the edges.
+Mark a separate mesh for each position and select that saved mesh on the matrix row.
+A row opening an FSM uses its saved markings. A raw coupled import stages the trip
+points at each import. To run without a saved trip, use `delete_transition_trips`
+with the trip indices in the saved simulation.
+
+A trip on a surface in `viscous_excluded` has no effect because that surface has no
+boundary layer. For a half model, supply points on the meshed half. The solver supplies
+the reflection.
+For a rotor, `sector-to-wheel` copies each trip to every blade. Repitch, hub rings,
+collapse-te and refinement discard the table and warn because they change mesh edges.
+Locate the edges again on the result before marking.

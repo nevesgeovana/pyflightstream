@@ -1485,6 +1485,8 @@ def _declared_trips(
         where = f"transition_trips.{label}"
         if (
             not label.strip()
+            or "/" in label
+            or "\\" in label
             or not isinstance(table, dict)
             or not {"file"} <= table.keys() <= {"file", "tolerance"}
         ):
