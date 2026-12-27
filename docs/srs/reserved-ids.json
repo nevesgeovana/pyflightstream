@@ -177,7 +177,8 @@
     "FR-2131",
     "FR-3566",
     "FR-707",
-    "FR-2109"
+    "FR-2109",
+    "FR-3504"
   ],
   "allocation_ranges": {
     "srs-application": {
