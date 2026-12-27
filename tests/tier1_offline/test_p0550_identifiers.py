@@ -344,16 +344,13 @@ def test_p0550_the_merged_polar_holds_each_identifier_once_with_the_current_valu
             pproc.read_text(encoding="utf-8") + "\n[products]\nmerged_polar = true\n",
             encoding="utf-8",
         )
-    with pytest.warns(PyflightstreamWarning, match="merged polar is not written"):
-        write_campaign_products(posted, matrix_stem="products")
-    # 0.58.0 writes no merged polar: the join of a group ACOEF file with the rotor groups'
-    # RCOEF files is not yet defined (follow-up node at 0.59.0), so the product is skipped by
-    # name and no file holds the identifiers of a merge. What this case pinned, the
-    # identifiers once and current in the merged file, returns with that join.
-    assert not list((posted.root / "post").rglob("*_merge.csv"))
-    document = json.loads(next((posted.root / "post").rglob("products.json")).read_text("utf-8"))
-    (reason,) = [why for key, why in document["skipped"].items() if key.endswith("#merged_polar")]
-    assert "merged polar is not written" in reason
+    write_campaign_products(posted, matrix_stem="products")
+    files = list((posted.root / "post").rglob("*_merge.csv"))
+    assert files
+    for path in files:
+        header, rows = _table(path)
+        assert header.count("FLAP") == header.count("TESTE") == 1
+        assert {(row["FLAP"], row["TESTE"]) for row in rows} == {("0", "10")}
 
 
 def test_p0550_a_derived_polar_built_from_a_stamped_table_holds_each_name_once(posted):
