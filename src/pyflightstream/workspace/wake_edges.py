@@ -65,6 +65,7 @@ from pyflightstream.cases.mesh import TrailingEdgeMarking, WakeTerminationMarkin
 from pyflightstream.commands import CommandRegistry, Status
 from pyflightstream.script import LENGTH_UNIT_COMMAND, CommandArgumentError
 from pyflightstream.script.helpers import render_wake_edge_node_file
+from pyflightstream.workspace._mesh_frame import frame_matrix
 from pyflightstream.workspace._wake_edge_verdict import saved_wake_edge_verdict
 from pyflightstream.workspace.inputs import InputArtifactError, PointXyz
 
@@ -1615,7 +1616,11 @@ def bind_wake_termination(conditions, geometry, mesh_import, solver):
 
 
 def matched_wake_termination_nodes(
-    marking: WakeTerminationMarking, mesh: Path, mesh_unit: str
+    marking: WakeTerminationMarking,
+    mesh: Path,
+    mesh_unit: str,
+    *,
+    declared: Sequence[str] | None = None,
 ) -> WakeTerminationMarking:
     """Match each point to exactly one mesh vertex, refusing absent or ambiguous matches.
 
@@ -1625,6 +1630,8 @@ def matched_wake_termination_nodes(
     ``mesh_unit`` (FR-3401).
     """
     read = _read_termination_points(Path(marking.points_file), mesh_unit)
+    if declared is not None:
+        read = read._replace(points=read.points @ numpy.asarray(frame_matrix(declared)).T)
     if mesh.suffix.lower() == ".obj":
         # SELECT uses the written OBJ vertex index. A mesh loader may weld,
         # reorder or discard vertices, so its indices cannot identify these nodes.
@@ -1695,7 +1702,11 @@ def _read_termination_points(path: Path, mesh_unit: str) -> TrailingEdgePoints:
 
 
 def matched_trailing_edge_sets(
-    marking: TrailingEdgeMarking, mesh: Path, mesh_unit: str
+    marking: TrailingEdgeMarking,
+    mesh: Path,
+    mesh_unit: str,
+    *,
+    declared: Sequence[str] | None = None,
 ) -> TrailingEdgeMarking:
     """Bind every file to the source mesh and refuse edges claimed by two files."""
     midpoints = _mesh_edge_midpoints(mesh) * length_scale(mesh_unit, "METER")
@@ -1705,6 +1716,8 @@ def matched_trailing_edge_sets(
         assert entry.points_file is not None
         source = Path(entry.points_file)
         read = read_trailing_edge_points(source)
+        if declared is not None:
+            read = read._replace(points=read.points @ numpy.asarray(frame_matrix(declared)).T)
         points = matched_trailing_edge_points(
             read.points,
             points_unit=read.unit,

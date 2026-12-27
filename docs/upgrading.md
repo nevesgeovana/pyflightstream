@@ -26,6 +26,12 @@ cuts and `FAMILY` label. Regenerate those scripts and their section exports.
 Rows with no section cuts or one family per resolved distribution and frame
 keep the same script bytes.
 
+FSI and `pyfs-mesh mark-boundaries` now accept an OBJ with a right-handed
+`mesh_frame` in `boundaries.toml`. Supply trailing-edge and wake-termination
+points in the OBJ frame. If you previously converted those files yourself,
+use their original coordinates alongside the declared mesh. Keep reference
+points and axes in the expected frame.
+
 ## 0.58.2
 
 Power-off rows can now use `J_CLOCK` in `VAR_NAMES_VALUES` to set the time step
@@ -269,8 +275,8 @@ A mesh is expected in x aft, y right, z up. A mesh built in another axis-aligned
 right-handed frame adds `mesh_frame = ["forward", "left", "up"]` (what its +x, +y and +z
 point to) to its `boundaries.toml`, and is converted before the solver reads it. A mesh
 that states nothing is read as before. A left-handed declaration, a saved simulation
-declared in another frame, and an OBJ declared in another frame on the FSI route or in
-`pyfs-mesh mark-boundaries` (which do not convert yet) are refused.
+declared in another frame and, before 0.59.0, an OBJ in another frame on the FSI
+route or in `pyfs-mesh mark-boundaries` are refused.
 
 ## The averaging window spans whole blade passages (0.58)
 

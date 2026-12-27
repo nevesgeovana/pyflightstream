@@ -3905,7 +3905,7 @@
       "parent": "",
       "area": "SPCM",
       "hid": "SPCM-16",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3791",
@@ -3919,7 +3919,7 @@
       "parent": "FR-3790",
       "area": "SPCM",
       "hid": "SPCM-16.2",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3793",

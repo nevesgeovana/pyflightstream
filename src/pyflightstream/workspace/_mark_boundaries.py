@@ -7,6 +7,7 @@ import math
 import shutil
 import tempfile
 from collections.abc import Callable
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -44,7 +45,7 @@ from pyflightstream.workspace._mark_rims import (
     rim_runs,
     saved_cross_edges,
 )
-from pyflightstream.workspace._mesh_frame import EXPECTED_MESH_FRAME
+from pyflightstream.workspace._mesh_frame import EXPECTED_MESH_FRAME, convert_obj_frame
 from pyflightstream.workspace.sidecars import (
     boundaries_for_marking,
     inventory_sidecar,
@@ -261,16 +262,6 @@ def _marking_inputs(mesh):
             f"{source}: mark-boundaries requires an existing .obj; name the OBJ file to mark"
         )
     sidecar = boundaries_for_marking(source)
-    frame = read_mesh_frame(sidecar)
-    if frame is not None and frame != EXPECTED_MESH_FRAME:
-        # The solver would read this mesh unconverted, and a saved simulation made from it
-        # would be in the wrong frame without a word: refuse instead.
-        raise InputArtifactError(
-            f"{sidecar}: mesh_frame = {list(frame)!r} is not the expected frame "
-            f"{list(EXPECTED_MESH_FRAME)!r}; the FSI route and mark-boundaries do not convert "
-            "a mesh to the expected frame yet. Write the OBJ in the expected frame and "
-            "remove the declaration."
-        )
     declarations = read_boundary_declarations(sidecar)
     if declarations.fs_build is None:
         raise InputArtifactError(
@@ -465,14 +456,17 @@ def plan_mark_boundaries(
     inputs = _marking_inputs(mesh)
     _, sidecar, declarations, spec, _, _ = inputs
     routes = _node_routes(sidecar, declarations, spec)
-    return _plan_mark_boundaries(inputs, routes, registry, say)
+    with _marking_mesh(inputs[0], sidecar) as (mesh, declared):
+        return _plan_mark_boundaries(inputs, routes, registry, mesh, declared, say)
 
 
 def _no_progress(line: str) -> None:
     """Take a progress line and say nothing."""
 
 
-def _plan_mark_boundaries(inputs, routes, registry, say=_no_progress) -> BoundaryMarkingPlan:
+def _plan_mark_boundaries(
+    inputs, routes, registry, mesh, declared, say=_no_progress
+) -> BoundaryMarkingPlan:
     """Render a preview from one validated input snapshot and node-route resolution."""
     source, sidecar, declarations, spec, names, faces = inputs
     names, faces = list(names), list(faces)
@@ -482,8 +476,10 @@ def _plan_mark_boundaries(inputs, routes, registry, say=_no_progress) -> Boundar
     script.emit("NEW_SIMULATION")
     declarations, pending, sets, nodes, inputs, steps = _emit_marking(
         script,
-        source,
+        mesh,
         sidecar,
+        import_path=work / source.name if declared is not None else source,
+        declared=declared,
         declarations=declarations,
         spec=spec,
         names=names,
@@ -492,6 +488,10 @@ def _plan_mark_boundaries(inputs, routes, registry, say=_no_progress) -> Boundar
         routes=routes,
         say=say,
     )
+    if declared is not None:
+        pending[str(work / source.name)] = mesh.read_bytes()
+        del inputs[str(mesh)]
+        inputs[str(source)] = file_sha256(source)
     say("rendering the marking script")
     emit = script.emit
     emit("SAVEAS", str(work / source.with_suffix(".fsm").name))
@@ -648,7 +648,7 @@ def _bases_on_the_vertex_build(regions, rim, create, step):
             rim(region)
 
 
-def _emit_nodes(script, termination, explicit, *, source, spec, inputs, nodes, steps):
+def _emit_nodes(script, termination, explicit, *, source, spec, inputs, nodes, steps, declared):
     if any(entry.wake_termination_nodes == "auto" for entry in termination):
         script.emit("AUTO_DETECT_WAKE_TERMINATION_NODES")
         steps.append("autodetect wake-termination nodes once")
@@ -669,6 +669,7 @@ def _emit_nodes(script, termination, explicit, *, source, spec, inputs, nodes, s
             WakeTerminationMarking(points_file=str(path), tolerance=entry.marking.tolerance),
             source,
             spec.units,
+            declared=declared,
         )
         nodes[entry.label] = bound_nodes.nodes
         for node in bound_nodes.nodes:
@@ -1142,8 +1143,33 @@ def _mark_file_runs(script, label, bound, *, source, spec, work, base, book, say
     steps.append(f"{label}: {entry.edge_type}, {len(points)} trailing-edge points{rims}")
 
 
+@contextmanager
+def _marking_mesh(source, sidecar):
+    """Use the same conversion as the matrix, including during a read-only preview."""
+    declared = read_mesh_frame(sidecar)
+    if declared is None or declared == EXPECTED_MESH_FRAME:
+        yield source, None
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        mesh = Path(folder) / source.name
+        convert_obj_frame(source, mesh, declared)
+        yield mesh, declared
+
+
 def _emit_marking(
-    script, source, sidecar, *, declarations, spec, names, faces, work, routes, say=_no_progress
+    script,
+    source,
+    sidecar,
+    *,
+    declarations,
+    spec,
+    names,
+    faces,
+    work,
+    routes,
+    say=_no_progress,
+    import_path=None,
+    declared=None,
 ):
     """Emit the shared D3 import and marking pass, also used at each FSI import."""
     termination, explicit = routes
@@ -1154,7 +1180,7 @@ def _emit_marking(
     steps: list[str] = []
 
     emit = script.emit
-    emit("IMPORT", spec.units, "OBJ", str(source), clear=True)
+    emit("IMPORT", spec.units, "OBJ", str(import_path or source), clear=True)
     before = tuple(names)
     _import_operations(script, spec, names, faces)
     source_families = [region.family for region in declarations.base_regions]
@@ -1164,7 +1190,7 @@ def _emit_marking(
     )
     script.declare_existing(boundaries={name: i for i, name in enumerate(names, 1)})
     emit("SET_SIMULATION_LENGTH_UNITS", "METER")
-    declared: dict[tuple[str, str], tuple[Any, float]] = {}
+    claims: dict[tuple[str, str], tuple[Any, float]] = {}
 
     def mark(label: str, marking: Any, role: str = "trailing_edge") -> None:
         if marking.route == "detect":
@@ -1180,8 +1206,8 @@ def _emit_marking(
             steps.append(f"{label}: STANDARD detected trailing edges")
             return
         say(f"{label}: matching the points file to mesh edges")
-        bound = matched_trailing_edge_sets(marking, source, spec.units)
-        declared[(role, label)] = (
+        bound = matched_trailing_edge_sets(marking, source, spec.units, declared=declared)
+        claims[(role, label)] = (
             [point for found in bound.sets for point in found.points_m],
             bound.tolerance,
         )
@@ -1231,7 +1257,7 @@ def _emit_marking(
         for region, family in zip(declarations.base_regions, source_families, strict=True)
         if region.trailing_edges == "auto"
     ]
-    _warn_shared_edges(declared, autos, source, spec.units)
+    _warn_shared_edges(claims, autos, source, spec.units)
     say("wake-termination nodes and merges")
     _emit_nodes(
         script,
@@ -1242,6 +1268,7 @@ def _emit_marking(
         inputs=inputs,
         nodes=nodes,
         steps=steps,
+        declared=declared,
     )
     _emit_merges(emit, declarations, names, faces, steps)
     return declarations, pending, sets, nodes, inputs, steps
@@ -1279,28 +1306,39 @@ def _emit_fsi_marking(source, imported_mesh, script):
     if resolve(declarations.fs_build) != script.version:
         raise InputArtifactError(f"{sidecar}: FSI fs_build must match the row build")
     # The marking phase is scoped to the import; the ordinary solver phase guard resumes.
-    preview = _plan_mark_boundaries(inputs, routes, script.registry)
-    if preview.awaiting_evidence:
-        warn(
-            f"{sidecar.name}: the FSI boundary marking emits "
-            f"{', '.join(preview.awaiting_evidence)}, documented and not verified on "
-            f"FlightStream {script.version.canonical} in the command database; no probe on "
-            "that build has judged them yet.",
-            PyflightstreamWarning,
-            stacklevel=2,
-        )
-    imported = Path(imported_mesh)
-    if file_sha256(imported) != file_sha256(source):
-        raise InputArtifactError(f"{imported}: staged FSI mesh differs from its declared source")
-    with helpers.marking_import(script):
-        _emit_marking(
-            script,
-            imported,
-            sidecar,
-            declarations=declarations,
-            spec=spec,
-            names=names,
-            faces=faces,
-            work=Path("."),
-            routes=routes,
-        )
+    with _marking_mesh(source, sidecar) as (mesh, declared):
+        preview = _plan_mark_boundaries(inputs, routes, script.registry, mesh, declared)
+        if preview.awaiting_evidence:
+            warn(
+                f"{sidecar.name}: the FSI boundary marking emits "
+                f"{', '.join(preview.awaiting_evidence)}, documented and not verified on "
+                f"FlightStream {script.version.canonical} in the command database; no probe on "
+                "that build has judged them yet.",
+                PyflightstreamWarning,
+                stacklevel=2,
+            )
+        # Script previews still name the library OBJ. Park the same converted bytes
+        # that a run imports from its simulation folder. Never overwrite the source.
+        imported = Path(imported_mesh)
+        target = imported
+        if declared is not None and imported.resolve() == source:
+            target = Path("mesh_frame") / source.name
+            script.park_input_file(target.as_posix(), mesh.read_bytes())
+        elif file_sha256(imported) != file_sha256(mesh):
+            raise InputArtifactError(
+                f"{imported}: staged FSI mesh differs from its declared source"
+            )
+        with helpers.marking_import(script):
+            _emit_marking(
+                script,
+                mesh,
+                sidecar,
+                declarations=declarations,
+                spec=spec,
+                names=names,
+                faces=faces,
+                work=Path("."),
+                routes=routes,
+                declared=declared,
+                import_path=target,
+            )

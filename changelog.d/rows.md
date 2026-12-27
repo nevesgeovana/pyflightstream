@@ -3,3 +3,4 @@
 - `J_CLOCK` now rounds the derived speed to four decimal places, like `ADVANCE_RATIO`. The speed changes by at most 0.00005 rpm, which can change the time step.
 - A table in `MOTIONS` accepts `FRAME` to select a coordinate system. Omit it to keep the previous script. The solver's default frame has not been measured.
 - Section distributions now cut each selected family separately for each plane.
+- FSI and `mark-boundaries` convert the OBJ and its trailing-edge and wake-termination coordinates together.
