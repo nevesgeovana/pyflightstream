@@ -602,13 +602,15 @@ def _section_targets(
         else:
             # The all selector includes duplicate labels omitted by the name inventory.
             surviving = script.entities.boundary_indices()
+            indices = surviving if surviving is not None else range(1, len(inventory) + 1)
+            if len(indices) <= 1:
+                # The all selector used to record an empty family list. Keep that
+                # layout and command intact whenever no split is needed.
+                yield frame, [], next(iter(indices), None)
+                continue
             by_index = {
                 number: name for name, number in script.entities.labels("boundaries").items()
             }
-            indices = surviving if surviving is not None else range(1, len(inventory) + 1)
-            if not indices:
-                # No inventory is available to expand the original all-surfaces command.
-                yield frame, [], None
             for index in indices:
                 yield frame, [by_index[index]] if index in by_index else [], index
 

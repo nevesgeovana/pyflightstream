@@ -342,8 +342,12 @@ def test_f5_0102_f031_an_all_surface_distribution_counts_every_boundary():
     script.declare_existing(boundaries=2)
     build_script(case, script)
     lines = script.render().splitlines()
-    at = lines.index("SURFACES 3")
-    assert lines[at + 1] == "1 2 3"
+    starts = [i for i, line in enumerate(lines) if line == "NEW_SURFACE_SECTION_DISTRIBUTION"]
+    assert [lines[i + 6 : i + 8] for i in starts] == [
+        ["SURFACES 1", "1"],
+        ["SURFACES 1", "2"],
+        ["SURFACES 1", "3"],
+    ]
 
 
 def test_f5_0102_f752_a_hub_only_inventory_cuts_no_section_in_a_rotor_frame():
