@@ -73,6 +73,7 @@ def _post_commands(case: SimCase) -> list[str]:
     """Plan the row and return the command lines of its post-processing script."""
     _, script = _lines(case)
     text = script.pending_input_files[ws.POST_FILE]
+    assert isinstance(text, str)
     return [line.split()[0] for line in text.splitlines() if line.strip() and line[0].isupper()]
 
 
