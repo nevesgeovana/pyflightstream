@@ -144,7 +144,7 @@ EXCLUSIONS = {
     "UNSTEADY_SOLVER_ANIMATION": (
         "not offered in 0.40.0: owner decision of 2026-09-27; unsteady actions deliver "
         "per-step exports",
-        "GEO-106-PYFLIGHTSTREAM-INTERNAL-REPORTS/reports/RPT-106_setup-key-audit_2026-09-30.md",
+        "internal-reports/reports/RPT-106_setup-key-audit_2026-09-30.md",
     ),
     "DISABLE_SOLVER_TIME_AVERAGING": (
         "not offered in 0.40.0: solver_time_averaging emits ENABLE over a selected window; "
@@ -155,12 +155,12 @@ EXCLUSIONS = {
     "FREE_SURFACE_EXPORT_TYPE": (
         "not offered: no free-surface pproc export route; a route requires code",
         "src/pyflightstream/commands/free_surfaces.yaml; "
-        "GEO-106-PYFLIGHTSTREAM-INTERNAL-REPORTS/reports/RPT-160_flightstream-26125-registered-from-its-manual-and-its-outputs_2026-10-05.md",
+        "internal-reports/reports/RPT-160_flightstream-26125-registered-from-its-manual-and-its-outputs_2026-10-05.md",
     ),
     "DELETE_FREE_SURFACE": (
         "not offered: no free-surface setup operation; a route requires code",
         "src/pyflightstream/commands/free_surfaces.yaml; "
-        "GEO-106-PYFLIGHTSTREAM-INTERNAL-REPORTS/reports/RPT-160_flightstream-26125-registered-from-its-manual-and-its-outputs_2026-10-05.md",
+        "internal-reports/reports/RPT-160_flightstream-26125-registered-from-its-manual-and-its-outputs_2026-10-05.md",
     ),
 }
 

@@ -784,7 +784,7 @@ class SubmittingExecutor:
         self.profile = profile
         #: What every point of this campaign shares, held apart so a
         #: per-point binding can REBUILD on it rather than merge into the
-        #: point before (GEO-047-C07).
+        #: point before.
         self._campaign_values = dict(values)
         self.values = dict(values)
         self.submit = submit
@@ -806,8 +806,7 @@ class SubmittingExecutor:
         ``replace`` REBUILDS on the campaign's values rather than merging
         into the last point's, which is what the run stage asks for: a row
         that resolves neither a processor count nor a wall clock must not
-        inherit the previous row's and submit resources it never asked for
-        (GEO-047-C07).
+        inherit the previous row's and submit resources it never asked for.
         """
         if replace:
             self.values = {**self._campaign_values, **values}

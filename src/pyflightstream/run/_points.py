@@ -970,7 +970,7 @@ def _run_point_solver(job: _PointJob) -> RunRecord | None:
         return RunRecord(**job.base, status=RunStatus.FAILED_INCOMPLETE_OUTPUT, error=leftover)
     job.work_dir.mkdir(parents=True, exist_ok=True)
 
-    # FR-99, GEO-047-C04. THE REFUSAL OF A SECOND SUBMITTED POINT OF A ROW IS
+    # FR-99. THE REFUSAL OF A SECOND SUBMITTED POINT OF A ROW IS
     # GONE FROM THIS PATH, and deliberately from this path only (the
     # lifting of GOAL-020's hold, GOAL-021 item 3). It refused because every
     # point shared the simulation folder's action program, script and clock
@@ -1078,7 +1078,7 @@ def _run_point_solver(job: _PointJob) -> RunRecord | None:
             wall_time_s=None,
             outputs=[],
             # FR-99: record the collector's expected outputs at submission. Reading an
-            # edited matrix later could substitute different conditions (GEO-039-F02).
+            # edited matrix later could substitute different conditions.
             # outputs remains empty because the submitted point has collected nothing;
             # these names describe what it was built to write.
             submission={

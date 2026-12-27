@@ -1562,7 +1562,7 @@ def test_an_entry_must_cite_exactly_one_kind_of_evidence():
         CommandEntry(**common, manual_ref="the manual, somewhere")
 
     assert CommandEntry(**common, probe_ref=report).probe_ref == report
-    archived = "GEO-106-PYFLIGHTSTREAM-INTERNAL-REPORTS/" + report
+    archived = "internal-reports/" + report
     assert CommandEntry(**common, probe_ref=archived).probe_ref == archived
 
 

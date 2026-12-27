@@ -544,9 +544,8 @@ def _override_citation(entry: CommandEntry, source: str, note: str | None) -> st
 
 
 _MANUAL_REF_PATTERN = re.compile(r"^FSM-(?:\d{2}\.\d{3}|TEST) pp?\.\d+")
-_PROBE_REF_PATTERN = re.compile(
-    r"^(?:GEO-106-PYFLIGHTSTREAM-INTERNAL-REPORTS/)?reports/[\w./-]+\.md$"
-)
+# ``internal-reports/`` marks a report kept in the maintainer's private archive.
+_PROBE_REF_PATTERN = re.compile(r"^(?:internal-reports/)?reports/[\w./-]+\.md$")
 # A note claiming the solver was OBSERVED, in the wordings this database
 # uses for it. Deliberately a small closed list rather than a general
 # reading of the sentence: a pattern that guesses would refuse honest
