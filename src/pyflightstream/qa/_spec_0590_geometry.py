@@ -5,9 +5,15 @@ Pipeline role: registers self-contained geometry evidence instruments.
 
 from pathlib import Path
 
-from pyflightstream.qa._spec_0400_gapkit import _wing_file
+from pyflightstream.qa._spec_0400_gapbase import _ccs_sections
+from pyflightstream.qa._spec_0400_gapkit import (
+    _SECTION_TXT,
+    _cad_session_ccs,
+    _export_ccs,
+    _wing_file,
+)
 from pyflightstream.qa._spec_kit import _emit, _named_frame, _seq, _spec
-from pyflightstream.qa.probes import fsm_changed, fsm_gained
+from pyflightstream.qa.probes import ProbeArtifacts, fsm_changed, fsm_gained
 from pyflightstream.script import Script
 
 __all__: list[str] = []
@@ -78,3 +84,29 @@ _spec(
     assert_effect=fsm_gained("PYFS_IMPORT_WING", strict=False),
     effect_note="the imported synthetic wing name appears in the changed saved state",
 )
+
+
+def _curve_coordinate_gained(artifacts: ProbeArtifacts) -> bool | None:
+    before = _ccs_sections(artifacts.workdir / "reference.ccs")
+    after = _ccs_sections(artifacts.workdir / "curve.ccs")
+    if not before or not after or not all(before) or not all(after):
+        return None
+    before_points = {point for section in before for point in section}
+    after_points = {point for section in after for point in section}
+    return any(abs(point[0] - 4.25) < 1e-6 for point in after_points - before_points)
+
+
+for _command, _args in (
+    ("CAD_CREATE_CURVE_POINT", (4.25, 0.0, 0.0)),
+    ("CAD_CREATE_CURVE_LINE", (4.25, 0.0, 0.0, 5.25, 0.0, 0.0)),
+    ("CAD_CREATE_CURVE_ARC", (4.25, 0.0, 0.0, 4.25, 1.0, 0.0, 5.25, 0.0, 0.0)),
+):
+    _spec(
+        command=_command,
+        prelude=_seq(_cad_session_ccs(_SECTION_TXT), _export_ccs("reference.ccs")),
+        build_target=_emit(_command, *_args),
+        epilogue=_seq(_emit("CAD_CREATE_CURVE_SELECT", -1), _export_ccs("curve.ccs")),
+        assert_effect=_curve_coordinate_gained,
+        effect_note="the exported curves gain a point at the distinctive x coordinate 4.25",
+        timeout_s=30.0,
+    )
