@@ -79,3 +79,31 @@ def test_p0590_aeroelastic_builds_and_detects_effect(command, tmp_path):
     )
     assert spec.assert_effect(same) is False
     assert spec.assert_effect(changed) is True
+
+
+BASE_REGIONS = {
+    "DELETE_BASE_REGION",
+    "DETECT_BASE_REGIONS_BY_SURFACE",
+    "SET_BASE_REGION_BENDING_ANGLE",
+    "SET_OUTLET_TRAILING_EDGES",
+}
+
+
+def test_p0590_base_regions_catalog_is_complete():
+    assert BASE_REGIONS <= PROBE_SPECS.keys()
+
+
+@pytest.mark.parametrize("command", sorted(BASE_REGIONS))
+def test_p0590_base_regions_builds_and_detects_effect(command, tmp_path):
+    spec = PROBE_SPECS[command]
+    text = generate_probe_script(spec, "26.127", tmp_path, fsm=tmp_path / "input.fsm").render()
+    target = text.split("PYFS_PROBE_BEGIN", 1)[1].split("PYFS_PROBE_END", 1)[0]
+    assert sum(line.split()[0] == command for line in target.splitlines() if line.split()) == 1
+    assert spec.assert_effect is not None
+    same = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: "old")
+    value = {"DETECT_BASE_REGIONS_BY_SURFACE": "Rim", "SET_BASE_REGION_BENDING_ANGLE": "57.25"}.get(
+        command, "new"
+    )
+    changed = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: value)
+    assert spec.assert_effect(same) is False
+    assert spec.assert_effect(changed) is True

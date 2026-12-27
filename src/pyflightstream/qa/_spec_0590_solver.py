@@ -6,6 +6,7 @@ Pipeline role: register self-contained settings probes in the shared catalog.
 from pathlib import Path
 
 from pyflightstream.qa._spec_0400_gapkit import _aero_frame, _import_wing
+from pyflightstream.qa._spec_0460_marking import _geometry
 from pyflightstream.qa._spec_kit import _emit, _seq, _spec
 from pyflightstream.qa.probes import fsm_changed, fsm_gained
 from pyflightstream.script import Script
@@ -145,4 +146,45 @@ def _path_setting(command: str, name: str, token: str) -> None:
 _path_setting("SET_AEROELASTIC_WORKING_DIRECTORY", "pyfs_coupling_target", "pyfs_coupling_target")
 _path_setting(
     "SET_AEROELASTIC_POST_PROCESSING_SCRIPT", "pyfs_post_target.txt", "pyfs_post_target.txt"
+)
+
+
+# Base-region setup uses the two-boundary box of the marking probes.
+_spec(
+    command="SET_BASE_REGION_BENDING_ANGLE",
+    prelude=_emit("SET_BASE_REGION_BENDING_ANGLE", 10.0),
+    preconditions=("SET_BASE_REGION_BENDING_ANGLE",),
+    build_target=_emit("SET_BASE_REGION_BENDING_ANGLE", 57.25),
+    save_state=True,
+    assert_effect=fsm_gained("57.25", strict=False),
+    effect_note="the saved simulation gains the distinctive bending angle on a changed line",
+)
+
+_base = _seq(_geometry, _emit("CREATE_NEW_BASE_REGION", 2, "EMPIRICAL", 0.0))
+
+_spec(
+    command="DELETE_BASE_REGION",
+    prelude=_base,
+    preconditions=("CREATE_NEW_BASE_REGION",),
+    build_target=_emit("DELETE_BASE_REGION", 1),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after deleting the created base region",
+)
+_spec(
+    command="DETECT_BASE_REGIONS_BY_SURFACE",
+    prelude=_geometry,
+    build_target=_emit("DETECT_BASE_REGIONS_BY_SURFACE", 2),
+    save_state=True,
+    assert_effect=fsm_gained("Rim", strict=False),
+    effect_note="a changed saved-state line gains the name of the detected aft boundary",
+)
+_spec(
+    command="SET_OUTLET_TRAILING_EDGES",
+    prelude=_seq(_base, _emit("SET_BASE_REGION_TRAILING_EDGES", -1)),
+    preconditions=("CREATE_NEW_BASE_REGION", "SET_BASE_REGION_TRAILING_EDGES"),
+    build_target=_emit("SET_OUTLET_TRAILING_EDGES", -1),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after marking the base rim as outlet edges",
 )
