@@ -7,6 +7,21 @@ beam code) instead of the package's beam. The row names it as any FSI input,
 hashed, the point named by its row, and every call of your program archived and
 checked.
 
+## How the steady coupling ended
+
+For a steady wing with the package beam or an external program, read
+`residual_note` in the point record. It gives the number of structural calls
+reported by the solver, the call limit, the final coupling residual and the
+convergence threshold you specified. The `residual` field holds the flow residual.
+If the log has no coupling line for this run, the coupling residual is unknown.
+
+Set `convergence_threshold` under `[coupling]` for an external program, or
+`aeroelastic_convergence_threshold` in the solver setup. When the flow has
+converged and the last coupling residual still exceeds that threshold at
+the call limit, the point records `COMPLETED_MAX_ITER`. If you omit the
+threshold, the flow verdict stands. At the call limit you get one warning
+with the limit, the last coupling residual and the setting to use.
+
 ## Section frame and moment reference point
 
 For a modal wing, cut the sections in `MRP` with the reference axes at the
