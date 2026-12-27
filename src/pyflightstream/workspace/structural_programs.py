@@ -5,8 +5,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from pyflightstream.fsi._nodal_exchange import LOADS
 from pyflightstream.fsi.errors import FsiInputError
+from pyflightstream.fsi.modal_interface import LOADS
 from pyflightstream.workspace.sidecars import load_toml
 
 __all__ = ["resolve_program"]

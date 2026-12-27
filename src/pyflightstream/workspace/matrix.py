@@ -172,19 +172,10 @@ from pyflightstream.workspace._matrix_binding import (
 )
 from pyflightstream.workspace._matrix_homes import matrix_stem as matrix_stem
 from pyflightstream.workspace._matrix_phases import (
-    ADVANCE_RATIO_KEY as ADVANCE_RATIO_KEY,
-)
-from pyflightstream.workspace._matrix_phases import (
-    RPM_KEY as RPM_KEY,
-)
-from pyflightstream.workspace._matrix_phases import (
     _additional_pprocs as _additional_pprocs,
 )
 from pyflightstream.workspace._matrix_phases import (
     _aliases_of as _aliases_of,
-)
-from pyflightstream.workspace._matrix_phases import (
-    _attitude_at as _attitude_at,
 )
 from pyflightstream.workspace._matrix_phases import (
     _bind_artifacts,
@@ -193,15 +184,6 @@ from pyflightstream.workspace._matrix_phases import (
 )
 from pyflightstream.workspace._matrix_phases import (
     _bind_motion as _bind_motion,
-)
-from pyflightstream.workspace._matrix_phases import (
-    _clock_rotor_diameter as _clock_rotor_diameter,
-)
-from pyflightstream.workspace._matrix_phases import (
-    _derived_velocity as _derived_velocity,
-)
-from pyflightstream.workspace._matrix_phases import (
-    _derives_its_velocity as _derives_its_velocity,
 )
 from pyflightstream.workspace._matrix_phases import (
     _frame_sources as _frame_sources,
@@ -252,15 +234,6 @@ from pyflightstream.workspace._matrix_phases import (
     _resolve_geometry as _resolve_geometry,
 )
 from pyflightstream.workspace._matrix_phases import (
-    _stated_at as _stated_at,
-)
-from pyflightstream.workspace._matrix_phases import (
-    _states_per_point as _states_per_point,
-)
-from pyflightstream.workspace._matrix_phases import (
-    _swept_condition_key as _swept_condition_key,
-)
-from pyflightstream.workspace._matrix_phases import (
     _the_rows_raw_commands as _the_rows_raw_commands,
 )
 from pyflightstream.workspace._matrix_phases import (
@@ -268,6 +241,33 @@ from pyflightstream.workspace._matrix_phases import (
 )
 from pyflightstream.workspace._matrix_phases import (
     _with_rotor_groups as _with_rotor_groups,
+)
+from pyflightstream.workspace._matrix_states import (
+    ADVANCE_RATIO_KEY as ADVANCE_RATIO_KEY,
+)
+from pyflightstream.workspace._matrix_states import (
+    RPM_KEY as RPM_KEY,
+)
+from pyflightstream.workspace._matrix_states import (
+    _attitude_at as _attitude_at,
+)
+from pyflightstream.workspace._matrix_states import (
+    _clock_rotor_diameter as _clock_rotor_diameter,
+)
+from pyflightstream.workspace._matrix_states import (
+    _derived_velocity as _derived_velocity,
+)
+from pyflightstream.workspace._matrix_states import (
+    _derives_its_velocity as _derives_its_velocity,
+)
+from pyflightstream.workspace._matrix_states import (
+    _stated_at as _stated_at,
+)
+from pyflightstream.workspace._matrix_states import (
+    _states_per_point as _states_per_point,
+)
+from pyflightstream.workspace._matrix_states import (
+    _swept_condition_key as _swept_condition_key,
 )
 from pyflightstream.workspace._row_setup import resolve_stabilization as resolve_stabilization
 from pyflightstream.workspace._row_setup import row_setup as row_setup

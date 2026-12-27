@@ -1339,6 +1339,40 @@ def _refuse_removed_setup_keys(artifact_id: str, path: Path, data: Mapping[str, 
         )
 
 
+def _resolve_user_notes(inputs_dir: Path, artifact_id: str, stated: object) -> UserNotes | None:
+    """Return a setup's ``[notes]`` with its file resolved in ``inputs/notes/``, None if unstated.
+
+    The file is a bare name in that folder: a path, a link out of the workspace
+    and a suffix that the solver does not read are refused.
+    """
+    if stated is None:
+        return None
+    try:
+        notes = UserNotes.model_validate(stated)
+    except ValidationError as error:
+        raise InputArtifactError(f"setup {artifact_id!r} [notes]: {error}") from error
+    if notes.file is None:
+        return notes
+    root = (inputs_dir / "notes").resolve()
+    name = notes.file
+    path_in_notes = (root / name).resolve()
+    if (
+        not name
+        or "/" in name
+        or "\\" in name
+        or ":" in name
+        or path_in_notes.parent != root
+        or root.parent != inputs_dir.resolve()
+        or path_in_notes.suffix.lower() not in {".txt", ".csv", ".json", ".dat"}
+        or not path_in_notes.is_file()
+    ):
+        raise InputArtifactError(
+            f"setup {artifact_id!r} [notes] file {name!r}: name a .txt, .csv, "
+            ".json or .dat file in inputs/notes/."
+        )
+    return notes.model_copy(update={"file": str(path_in_notes)})
+
+
 def resolve_setup(inputs_dir: Path, artifact_id: str) -> SetupArtifact:
     """Load the solver-setup preset one id names.
 
@@ -1383,31 +1417,7 @@ def resolve_setup(inputs_dir: Path, artifact_id: str) -> SetupArtifact:
     # THE FRAMES TABLE IS NOT A SOLVER SETTING (PFS-2034.01): it leaves the
     # raw table here, so the loop that refuses a key naming no setting never
     # meets it, and it is validated as the list of records it is.
-    notes = data.pop("notes", None)
-    if notes is not None:
-        try:
-            notes = UserNotes.model_validate(notes)
-        except ValidationError as error:
-            raise InputArtifactError(f"setup {artifact_id!r} [notes]: {error}") from error
-        if notes.file is not None:
-            root = (Path(inputs_dir) / "notes").resolve()
-            name = notes.file
-            path_in_notes = (root / name).resolve()
-            if (
-                not name
-                or "/" in name
-                or "\\" in name
-                or ":" in name
-                or path_in_notes.parent != root
-                or root.parent != Path(inputs_dir).resolve()
-                or path_in_notes.suffix.lower() not in {".txt", ".csv", ".json", ".dat"}
-                or not path_in_notes.is_file()
-            ):
-                raise InputArtifactError(
-                    f"setup {artifact_id!r} [notes] file {name!r}: name a .txt, .csv, "
-                    ".json or .dat file in inputs/notes/."
-                )
-            notes = notes.model_copy(update={"file": str(path_in_notes)})
+    notes = _resolve_user_notes(Path(inputs_dir), artifact_id, data.pop("notes", None))
     frames = data.pop(FRAMES_TABLE, [])
     if not isinstance(frames, list) or not all(isinstance(entry, dict) for entry in frames):
         raise InputArtifactError(
