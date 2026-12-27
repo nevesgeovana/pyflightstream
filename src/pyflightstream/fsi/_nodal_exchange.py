@@ -31,6 +31,38 @@ def vertex_table(mesh: Path) -> tuple[bytes, int]:
     return ("\n".join(rows) + "\n").encode(), len(rows) - 1
 
 
+def mirror_root(grid: bytes) -> list[int]:
+    """Return the OBJ vertex IDs on y = 0 for a wing on either side of the plane."""
+    from pyflightstream.geometry._junctions import SYMMETRY_M
+
+    vertices = csv.reader(grid.decode().splitlines())
+    next(vertices)
+    roots = []
+    side = 0.0
+    closest = math.inf
+    nearest = 0
+    for node, _, y, _ in vertices:
+        span = float(y)
+        distance = abs(span)
+        if distance < closest:
+            closest, nearest = distance, int(node)
+        if distance <= SYMMETRY_M:
+            roots.append(int(node))
+        elif side and (span > 0) != (side > 0):
+            raise FsiInputError(
+                f"MIRROR: OBJ vertices on both sides of y = 0. Vertex {node} is "
+                f"{distance:g} m from the plane (y = {span:g} m). Mesh one half only."
+            )
+        else:
+            side = span
+    if not roots:
+        raise FsiInputError(
+            f"MIRROR: no vertex on y = 0 within {SYMMETRY_M:g} m. The nearest vertex "
+            f"{nearest} is {closest:g} m from the plane. Place the open root on y = 0."
+        )
+    return roots
+
+
 def _header(text: str, label: str) -> str:
     # A colon or a gap separates the label and value on the same line.
     pattern = r"^[ \t]*" + re.escape(label) + r"(?:[ \t]*:[ \t]*|[ \t]+)([^\s:]+)[ \t]*\r?$"

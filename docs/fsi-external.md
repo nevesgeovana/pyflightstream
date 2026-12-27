@@ -39,7 +39,12 @@ refuses it until the vertex count, first force sum and root motion have
 been measured on that build.
 
 Mesh one half with an open root in the XZ plane at `y = 0`. Keep sideslip
-at zero. In the run matrix set `SYMMETRY` to `MIRROR` and `SYMMETRY_LOADS`
+at zero. The package treats a vertex within 0.000001 m of the plane as
+a root vertex. Planning requires at least one such vertex and refuses a
+mesh that extends beyond this tolerance on both sides. The diagnostic
+gives the OBJ vertex number and distance in metres.
+
+In the run matrix set `SYMMETRY` to `MIRROR` and `SYMMETRY_LOADS`
 to `false` so the program receives the forces on the meshed half alone.
 Use the half-wing planform area to report half-wing coefficients. The
 package passes the reference area you specify to the solver and reads

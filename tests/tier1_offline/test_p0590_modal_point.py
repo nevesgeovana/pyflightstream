@@ -153,3 +153,28 @@ def test_p0590_mirror_scope(tmp_path, monkeypatch):
     )
     with pytest.raises(CampaignConfigError, match="symmetry"):
         validate(case.model_copy(update={"fsi_external": structural}), BUILDS[0])
+
+
+@pytest.mark.parametrize(
+    ("span", "words"),
+    [
+        ((0, 2, -1.25), "both sides.*Vertex 3.*1.25 m"),
+        ((-2, -0.25, -1), "no vertex.*vertex 2.*0.25 m"),
+    ],
+)
+def test_p0590_mirror_root(tmp_path, monkeypatch, span, words):
+    case = half(tmp_path, BUILDS[0])
+    monkeypatch.setattr(wiring, "_MEASURED_MODAL_MIRROR", frozenset(BUILDS), raising=False)
+    mesh = tmp_path / "half.obj"
+    mesh.write_text(f"o Wing\nv 0 {span[0]} 0\nv 1 {span[1]} 0\nv 0 {span[2]} 0\nf 1 2 3\n")
+    with pytest.raises(CampaignConfigError, match=words):
+        validate(case.model_copy(update={"geometry": str(mesh)}), BUILDS[0])
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+def test_p0590_mirror_either_side(tmp_path, monkeypatch, sign):
+    case = half(tmp_path, BUILDS[0])
+    monkeypatch.setattr(wiring, "_MEASURED_MODAL_MIRROR", frozenset(BUILDS), raising=False)
+    mesh = tmp_path / "half.obj"
+    mesh.write_text(f"o Wing\nv 0 {-sign * 1e-6} 0\nv 1 0 0\nv 0 {sign * 2} 0\nf 1 2 3\n")
+    validate(case.model_copy(update={"geometry": str(mesh)}), BUILDS[0])

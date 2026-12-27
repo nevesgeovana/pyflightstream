@@ -147,6 +147,15 @@ def validate_external_fsi(
         )
     if case.fsi_external.modal is not None:
         _validate_modal(case, script, workflow)
+        if _mirrored(case):
+            from pyflightstream.fsi._nodal_exchange import mirror_root, vertex_table
+            from pyflightstream.fsi.errors import FsiInputError
+
+            try:
+                grid, _ = vertex_table(Path(str(case.geometry)))
+                mirror_root(grid)
+            except (OSError, FsiInputError) as error:
+                raise CampaignConfigError(f"case {case.sim_id!r}: {error}") from error
     elif str(case.variables.get("SYMMETRY", "NONE")).upper() != "NONE":
         raise CampaignConfigError(
             f"case {case.sim_id!r}: an external FSI row couples the whole wing, without "
