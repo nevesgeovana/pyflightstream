@@ -1,4 +1,4 @@
-"""P0521-FSI-SECTOR (FR-3408): the XPROP sector's coupled rows are built, not refused.
+"""P0521-FSI-SECTOR (FR-3408): the propeller sector's coupled rows are built, not refused.
 
 Written from the requirement: an ``unsteady_rotor`` row coupled on a saved
 simulation is built with the boundary ID and the section order read from the
