@@ -40,6 +40,7 @@ import io
 import json
 import re
 from pathlib import Path
+from types import FunctionType
 
 import pytest
 from pydantic import ValidationError
@@ -386,12 +387,15 @@ def _needles() -> dict[str, str]:
     found: dict[str, str] = {}
     for command, spec in PROBE_SPECS.items():
         check = spec.assert_effect
-        if getattr(check, "__qualname__", "").startswith("sheet_matches."):
-            patterns = [
-                c.cell_contents for c in check.__closure__ if isinstance(c.cell_contents, str)
-            ]
-            assert len(patterns) == 1, command
-            found[command] = patterns[0]
+        if not isinstance(check, FunctionType):
+            continue
+        if not check.__qualname__.startswith("sheet_matches."):
+            continue
+        cells = check.__closure__
+        assert cells is not None, command
+        patterns = [cell.cell_contents for cell in cells if isinstance(cell.cell_contents, str)]
+        assert len(patterns) == 1, command
+        found[command] = patterns[0]
     return found
 
 
