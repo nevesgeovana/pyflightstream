@@ -30,6 +30,7 @@ from tests.tier1_offline._p0340_probe_support import (
     verdict_mismatches,
     verdicts_of,
 )
+from tests.tier1_offline.test_p0590_probes_second import artifacts_in, saves
 from tests.workflow_payloads import WORKFLOW_PAYLOADS
 
 GOLDENS = Path(__file__).resolve().parent / "goldens" / "workflows"
@@ -55,11 +56,66 @@ ON_26124 = ("ROTATE_SURFACE", "SET_NEW_UNSTEADY_SOLVER_ACTION")
 UNREACHABLE = ("SET_MOTION_ANGULAR_VELOCITY", "SET_MOTION_IS_ROTOR")
 
 
+def _surface_state(active, suffix=""):
+    if active:
+        block = " T, F, T, T\n1,20,10,1\n20,-10,0,30,20\n231\nmesh"
+    else:
+        block = " F, F, T, T\n1,10,10,0\n0,0,0,1,1\n0\n0"
+    return f"$PHYSICS_START$\n0,0\n{block}\n$PHYSICS_END$\n{suffix}"
+
+
+@pytest.mark.parametrize("version", ["26.127", "27.060"])
+@pytest.mark.parametrize(
+    "command", ["CREATE_FREE_SURFACE_TFI_MESH", "DELETE_FREE_SURFACE", "FREE_SURFACE_EXPORT_TYPE"]
+)
+def test_p0590_surface_geometry(tmp_path, version, command):
+    from pyflightstream.qa.probes import generate_probe_script
+
+    fsm = tmp_path / "case.fsm"
+    fsm.write_text("case")
+    script = generate_probe_script(specs.PROBE_SPECS[command], version, tmp_path, fsm=fsm).render()
+    assert "CREATE_FREE_SURFACE_TFI_MESH 20 -10 30 20 20 10 DISABLE" in script
+    assert "SET_SIMULATION_LENGTH_UNITS" not in script
+    if command == "DELETE_FREE_SURFACE":
+        lines = script.splitlines()
+        created = next(
+            i for i, line in enumerate(lines) if line.startswith("CREATE_FREE_SURFACE_TFI_MESH ")
+        )
+        saved = next(i for i, line in enumerate(lines) if line.endswith("state_before.fsm"))
+        assert created < saved < lines.index("DELETE_FREE_SURFACE")
+
+
+@pytest.mark.parametrize("command", ["CREATE_FREE_SURFACE_TFI_MESH", "DELETE_FREE_SURFACE"])
+def test_p0590_surface_effect_requires_the_transition(tmp_path, command):
+    effect = specs.PROBE_SPECS[command].assert_effect
+    assert effect is not None
+    create = command.startswith("CREATE")
+    absent, present = _surface_state(False), _surface_state(True)
+    for before, after, expected in [
+        (absent, present, True if create else None),
+        (present, absent, None if create else True),
+        (absent, _surface_state(False, "unrelated"), None),
+        (present, _surface_state(True, "unrelated"), None),
+        ("incomplete", present, None),
+        (absent, present.replace("\n231\n", "\n0\n"), None),
+    ]:
+        saves(tmp_path, before, after)
+        assert effect(artifacts_in(tmp_path)) is expected
+
+
+def test_p0590_surface_export_keeps_its_file_judgement(tmp_path):
+    effect = specs.PROBE_SPECS["FREE_SURFACE_EXPORT_TYPE"].assert_effect
+    assert effect is not None
+    assert effect(artifacts_in(tmp_path)) is None
+    (tmp_path / "free_surface.vtk").write_text("export")
+    assert effect(artifacts_in(tmp_path)) is True
+
+
 @pytest.mark.parametrize(
     ("name", "line"),
     [
         ("CAD_CREATE_IMPORT_CURVE_TXT", "METER 2D 1 XZ -1"),
-        ("CREATE_FREE_SURFACE_TFI_MESH", "0.5 -1.0 3.0 2.0 20 10 ENABLE"),
+        ("CREATE_FREE_SURFACE_TFI_MESH", "20 -10 30 20 20 10 DISABLE"),
         ("CREATE_NEW_6DOF_EXTERNAL_FORCE", "1 0.25 0.0 0.0 0.1 0.1 0.0 0.0 500.0 1 1"),
         ("NEW_OFF_BODY_STREAMLINE", "1 0.5 0.3 0.2 DOWNSTREAM"),
         ("NEW_STREAMLINE_DISTRIBUTION", "1 0.4 0.2 0.1 0.6 0.4 0.1 3"),
