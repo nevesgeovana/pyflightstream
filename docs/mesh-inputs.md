@@ -174,3 +174,38 @@ The five promoted outputs are the FSM, its `.fsm.boundaries.toml` inventory,
 the `.mark.txt` script, `.mark.log` and `.mark.json` record. Set
 `overwrite=True` only when replacing an existing saved simulation is intended.
 Planning and fixture tests do not establish solver or physical validity.
+
+## Transition trips from edge files
+
+On FlightStream 27.060, declare each trip beside the mesh in its OBJ boundaries file.
+For example, a wing has two edges along x = 50 mm, from y = 0 to 100 and from 100 to
+200 mm, at z = 2 mm. Add this table to its boundaries file with `fs_build = "27.060"`
+at the top of the file.
+
+```toml
+[transition_trips.upper]
+file = "wing.upper.trip.txt"
+tolerance = 0.0001
+```
+
+Write `wing.upper.trip.txt` beside the boundaries file. Start with the length unit.
+Give one edge per line, in mesh axes before import operations. Here each row is a midpoint.
+
+```text
+MILLIMETER
+50,50,2
+50,150,2
+```
+
+The same two edges can be given by their corners, in either order.
+
+```text
+MILLIMETER
+50,0,2,50,100,2
+50,100,2,50,200,2
+```
+
+Use one form throughout a file and list each edge once. The default tolerance is 0.0001 m.
+Each midpoint must match the midpoint of a mesh edge within that distance. For a corner
+pair, both ends must match the ends of one edge. Check the line and distance in a refusal
+against the mesh coordinates, the unit line and `mesh_frame`.

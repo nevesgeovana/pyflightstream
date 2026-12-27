@@ -121,6 +121,7 @@
     "workspace": [
       "tests/tier1_offline/test_actuator_typed_controls.py",
       "tests/tier1_offline/test_boundary_artifact_separation.py",
+      "tests/tier1_offline/test_p0590_trips_marking.py",
       "tests/tier1_offline/test_cad_import.py",
       "tests/tier1_offline/test_custom_flags.py",
       "tests/tier1_offline/test_excel_cli_refusals.py",

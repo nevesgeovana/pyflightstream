@@ -1325,12 +1325,17 @@ def read_trailing_edge_points(path: str | Path) -> TrailingEdgePoints:
     >>> read.unit, read.points.shape  # doctest: +SKIP
     ('METER', (16, 3))
     """
-    source = Path(path)
+    return _read_edge_points(Path(path), trip=False)
+
+
+def _read_edge_points(source: Path, *, trip: bool) -> TrailingEdgePoints:
+    """Read one unit and one consistent row layout, keeping physical line numbers."""
+    role = "transition trip" if trip else "trailing-edge"
     try:
         text = source.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError) as error:
         raise InputArtifactError(
-            f"the trailing-edge points file {source} cannot be read: {error}",
+            f"the {role} points file {source} cannot be read: {error}",
             kind="wake_edges",
         ) from error
     scaled = ", ".join(unit for unit in node_file_units() if unit in _METRES_PER_UNIT)
@@ -1344,14 +1349,14 @@ def read_trailing_edge_points(path: str | Path) -> TrailingEdgePoints:
         if unit is None:
             if line == "OTHER":
                 raise InputArtifactError(
-                    f"{source}: the unit line names OTHER, which names no scale, so its "
+                    f"{source}: line {number} names OTHER, which names no scale, so its "
                     "points cannot be converted to the simulation's length unit. Name the "
                     f"unit the points are in, one of: {scaled}",
                     kind="wake_edges",
                 )
             if line not in _METRES_PER_UNIT:
                 raise InputArtifactError(
-                    f"{source}: line {number} reads {line!r}, and a trailing-edge points "
+                    f"{source}: line {number} reads {line!r}, and a {role} points "
                     "file opens with a unit line naming the length unit its points are "
                     f"in, one of: {scaled}. A line of numbers there is a file with no unit "
                     "line, and its points would have no scale to convert by. A "
@@ -1365,7 +1370,13 @@ def read_trailing_edge_points(path: str | Path) -> TrailingEdgePoints:
             values = [float(field) for field in line.split(",")]
         except ValueError:
             values = []
-        if len(values) != 3 or not all(math.isfinite(value) for value in values):
+        widths = (len(points[0]),) if points else (3, 6) if trip else (3,)
+        if len(values) not in widths or not all(math.isfinite(value) for value in values):
+            if trip:
+                raise InputArtifactError(
+                    f"{source}: line {number} reads {line!r}. Use three finite numbers per "
+                    "midpoint or six per corner pair, separated by commas. Use one form per file."
+                )
             raise InputArtifactError(
                 f"{source}: line {number} reads {line!r}, and every line after the unit "
                 "line is one trailing-edge point: x, y and z, three finite numbers "
@@ -1376,13 +1387,13 @@ def read_trailing_edge_points(path: str | Path) -> TrailingEdgePoints:
         lines.append(number)
     if unit is None:
         raise InputArtifactError(
-            f"{source} is empty, and a trailing-edge points file opens with a unit line "
+            f"{source}: line 1 is empty, and a {role} points file opens with a unit line "
             f"naming the length unit of its points, one of: {scaled}",
             kind="wake_edges",
         )
     if not points:
         raise InputArtifactError(
-            f"{source} names its unit, {unit}, and no point after it. The points name the "
+            f"{source}: line 1 names its unit, {unit}, and no point after it. The points name the "
             "edges to mark, and with none the import marks nothing and says nothing",
             kind="wake_edges",
         )
@@ -1567,6 +1578,16 @@ def matched_trailing_edge_points(
         )
     scaled = array * length_scale(points_unit, simulation_unit)
     midpoints = _mesh_edge_midpoints(mesh) * length_scale(mesh_unit, simulation_unit)
+    _match_midpoints(
+        array, scaled, midpoints, tolerance, source, lines, points_unit, simulation_unit
+    )
+    return scaled
+
+
+def _match_midpoints(
+    array, scaled, midpoints, tolerance, source, lines, points_unit, simulation_unit, *, trip=False
+):
+    """Check distances and reject two rows that claim one edge."""
     nearest, distance = nearest_candidates(scaled, midpoints)
     count = len(scaled)
     for position in range(count):
@@ -1580,14 +1601,16 @@ def matched_trailing_edge_points(
             f"{simulation_unit}). The import matches an edge whose mid-point is within "
             f"{tolerance:g} {simulation_unit} of a point and marks nothing, silently, for a "
             "point outside that distance of every edge; an end vertex of an edge is such a "
-            "point. Write the mid-point of each trailing-edge mesh edge",
+            f"point. Write the mid-point of each {'trip' if trip else 'trailing-edge'} mesh edge",
             kind="wake_edges",
         )
     first_on: dict[int, int] = {}
     for position, edge in enumerate(nearest.tolist()):
         if edge in first_on:
             raise InputArtifactError(
-                f"{source}: points {first_on[edge] + 1} and {position + 1} of {count} both "
+                f"{source}: "
+                + (f"file line {lines[position]}: " if lines else "")
+                + f"points {first_on[edge] + 1} and {position + 1} of {count} both "
                 f"lie nearest the mesh-edge mid-point {_as_written(midpoints[edge])} "
                 f"{simulation_unit}, so the import would mark one edge for two points and "
                 "the solver would log fewer imported edges than points written. Name each "
@@ -1595,7 +1618,65 @@ def matched_trailing_edge_points(
                 kind="wake_edges",
             )
         first_on[edge] = position
-    return scaled
+    return nearest
+
+
+def matched_trip_points(
+    trip, mesh: Path, mesh_unit: str, declared: Sequence[str] | None = None
+) -> numpy.ndarray:
+    """Return the matched mesh midpoints in metres, in file order and in the import frame."""
+    from pyflightstream.workspace._refine._obj import edge_midpoints, read_obj
+
+    source = Path(trip.points_file)
+    read = _read_edge_points(source, trip=True)
+    points = read.points.reshape(-1, 3)
+    if declared is not None:
+        points = points @ numpy.asarray(frame_matrix(declared)).T
+    scaled = (points * length_scale(read.unit, "METER")).reshape(read.points.shape)
+    obj = read_obj(mesh)
+    vertices = obj.verts * length_scale(mesh_unit, "METER")
+    edges, mids = edge_midpoints(vertices, [f for group in obj.families.values() for f in group])
+    if scaled.shape[1] == 3:
+        nearest = _match_midpoints(
+            read.points,
+            scaled,
+            mids,
+            trip.tolerance,
+            source,
+            read.lines,
+            read.unit,
+            "METER",
+            trip=True,
+        )
+        return mids[nearest]
+    nearest, distances = _corner_matches(scaled, vertices[edges])
+    seen = set()
+    for i, (edge, distance) in enumerate(zip(nearest, distances, strict=True)):
+        where = f"{source}: line {read.lines[i]}, point {_as_written(read.points[i])}"
+        if distance > trip.tolerance:
+            raise InputArtifactError(
+                f"{where} {read.unit} is {distance:.6g} m from the nearest mesh edge, "
+                f"outside tolerance {trip.tolerance:g} m. Check the units and coordinates."
+            )
+        if edge in seen:
+            raise InputArtifactError(f"{where} repeats a mesh edge. Name each edge once.")
+        seen.add(edge)
+    return mids[nearest]
+
+
+def _corner_matches(rows, ends):
+    """Minimize the larger endpoint error, testing both orientations of each edge."""
+    nearest = []
+    distances = []
+    for row in rows:
+        pair = row.reshape(2, 3)
+        forward = numpy.linalg.norm(ends - pair, axis=2).max(axis=1)
+        reverse = numpy.linalg.norm(ends - pair[::-1], axis=2).max(axis=1)
+        errors = numpy.minimum(forward, reverse)
+        best = errors.argmin()
+        nearest.append(best)
+        distances.append(errors[best])
+    return numpy.asarray(nearest), numpy.asarray(distances)
 
 
 def bind_wake_termination(conditions, geometry, mesh_import, solver):

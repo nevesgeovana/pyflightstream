@@ -58,6 +58,7 @@ from pyflightstream.workspace.sidecars import (
 )
 from pyflightstream.workspace.wake_edges import (
     matched_trailing_edge_sets,
+    matched_trip_points,
     matched_wake_termination_nodes,
     saved_wake_edge_verdict,
 )
@@ -1172,6 +1173,16 @@ def _emit_marking(script, prepared, snapshot, work, routes, *, import_path, say=
     nodes: dict[str, tuple[int, ...]] = {}
     inputs = {str(original): file_sha256(original), str(sidecar): file_sha256(sidecar)}
     steps: list[str] = []
+
+    if declarations.transition_trips:
+        bound_trips = []
+        for trip in declarations.transition_trips:
+            inputs[trip.points_file] = file_sha256(Path(trip.points_file))
+            points = matched_trip_points(trip, source, spec.units, declared)
+            bound_trips.append(
+                trip.model_copy(update={"points_m": tuple(map(tuple, points.tolist()))})
+            )
+        declarations = declarations.model_copy(update={"transition_trips": tuple(bound_trips)})
 
     emit = script.emit
     emit("IMPORT", spec.units, "OBJ", str(import_path), clear=True)

@@ -1,0 +1,1 @@
+- Read named `[transition_trips.<label>]` files in OBJ boundaries on FlightStream 27.060. Each row identifies a mesh edge by its midpoint or its two corners.
