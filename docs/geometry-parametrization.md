@@ -66,6 +66,12 @@ the components back. `--configuration NAME` generates only the components of an 
 `run` executes the stages S0 to S13 in order (`--until` ends earlier; a run to S9 needs no
 kernel), writes one record per stage and `report.json`, and stops at the first failed check: the
 report names that stage and check with the value measured and the limit, and the exit code is 1.
+At `S11.R`, the reader compares each face's area with the area before export.
+The relative difference limit is 0.001. For a curved patch with four complete
+parameter sides, the check integrates the surface Jacobian on each side of the
+export. For other trims, the kernel measures the trimmed face. A failed check
+names the affected geometry and gives the measured value and a remedy.
+
 An input the pipeline refuses exits 2 with the reason. A run where no check failed but a check
 of the stage table was not measured (a stage this version does not build yet) is `incomplete`,
 exit 3, and its report lists each such check under `not_run`; only a run that measured every

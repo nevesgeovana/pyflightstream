@@ -327,8 +327,19 @@ def _inspect(path: Path, tolerance: float | None = None) -> dict[str, Any]:
 
 
 def _measured(check, value, limit, *, unit, where=None):
+    passed = value <= limit
+    note = ""
+    if not passed:
+        note = (
+            f"{check} measured {value:.8g} {unit}, above the limit {limit:.8g}. "
+            "Check the exported faces and trim boundaries against the source and rebuild."
+        )
+        if where:
+            note = f"{where['component']} {where.get('face', where.get('file', ''))}: {note}"
+        if where and "read_m2" in where:
+            note += f" Expected {where['expected_m2']:.9g} m2, read {where['read_m2']:.9g} m2."
     return check_entry(
-        check, "passed" if value <= limit else "failed", value, limit, unit=unit, where=where
+        check, "passed" if passed else "failed", value, limit, unit=unit, where=where, note=note
     )
 
 
