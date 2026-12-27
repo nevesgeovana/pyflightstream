@@ -6,3 +6,5 @@
   Use a spindle for annular cuts, a rotary wing for both rotor trials, an outlet
   on the marked rim and a four-step animation run.
 - Render the marking trials on 27.060 and select separation and CAD arguments from the build grammar.
+- Register fluid, marking, log, frame, boolean, force, note, stability and trip probes.
+  A missing free-surface perimeter or external mesher can leave a trial inconclusive.

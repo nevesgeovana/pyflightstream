@@ -247,3 +247,172 @@ def test_p0590_build_forms(command, version, tmp_path):
             assert ("DISABLE" in args) == (version == "27.060")
         else:
             assert ("-0.37" in args) == (version == "27.060")
+
+
+@pytest.mark.parametrize(
+    "command",
+    """SET_BASE_REGION_BENDING_ANGLE
+SET_TRAILING_EDGE_SWEEP_ANGLE
+SET_GEOMETRIC_EDGE_BLUNTNESS_ANGLE
+SET_SURFACE_ROUGHNESS
+SWEEPER_SET_MACH_SWEEP
+TRANSLATE_COORDINATE_SYSTEM
+DETECT_WAKE_TERMINATION_NODES_BY_SURFACE
+SET_INLET_CUSTOM_PROFILE
+CAD_CREATE_AUTO_CROSS_SECTIONS
+WRAPPER_EXECUTE
+CAD_CREATE_SELF_MEDIAN_FROM_CURVES
+CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS
+PRINT_ROTOR_INDUCED_VELOCITIES
+ROTOR_INDUCED_VELOCITY_BLENDING
+SET_OUTLET_TRAILING_EDGES
+UNSTEADY_SOLVER_ANIMATION
+CREATE_FREE_SURFACE_TFI_MESH
+CREATE_NEW_BASE_REGION
+SET_BASE_REGION_CP
+SET_BASE_REGION_TRAILING_EDGES
+AUTO_DETECT_WAKE_TERMINATION_NODES
+MARK_WAKE_TERMINATION_NODES
+IMPORT_WAKE_EDGES_FROM_FILE
+SURFACE_COMBINE
+SURFACE_RENAME
+CREATE_AXIAL_VORTEX_SEPARATION
+DELETE_SEPARATION
+CREATE_STRATFORD_BULK_SEPARATION
+CAD_CREATE_CROSS_SECTION
+WRAPPER_EDIT_LOCAL_CONTROL
+WRAPPER_DELETE_ALL_LOCAL_CONTROLS
+FREE_SURFACE_EXPORT_TYPE
+DELETE_FREE_SURFACE
+SET_FLUID
+DETECT_LEADING_EDGE_WAKES_BY_SURFACE
+CLEAR_LOG
+FREE_SURFACE_WAVE_PROFILE_EXPORT
+TRANSLATE_SURFACE_BY_FRAME
+BOOLEAN_UNITE_PATH
+BOOLEAN_UNITE_MESH
+DELETE_6DOF_EXTERNAL_FORCE
+ADD_USER_NOTE
+IMPORT_USER_NOTE
+USER_NOTES_APPEND_TO_OUTPUT
+DELETE_USER_NOTE
+COMPUTE_STABILITY_COEFFICIENTS
+DELETE_TRANSITION_TRIP
+IMPORT_TRIP_EDGES_FROM_FILE""".split(),
+)
+@pytest.mark.parametrize("version", ["27.060", "26.127"])
+def test_p0590_campaign_catalog(command, version, tmp_path):
+    from pyflightstream.script import Script
+
+    script = Script(version)
+    grammar = script.registry.for_version(script.version)
+    assert command in PROBE_SPECS
+    if version == "27.060" or command in grammar:
+        text = generate_probe_script(
+            PROBE_SPECS[command], version, tmp_path, fsm=tmp_path / "case.fsm"
+        ).render()
+        region = text.split("PRINT PYFS_PROBE_BEGIN_" + command, 1)[1].split(
+            "PRINT PYFS_PROBE_END_" + command, 1
+        )[0]
+        if command in MARKING:
+            assert any(command in path.read_text() for path in tmp_path.glob("*.txt"))
+        else:
+            assert sum(line.split()[:1] == [command] for line in region.splitlines()) == 1
+
+
+@pytest.mark.parametrize("command", ["ADD_USER_NOTE", "IMPORT_USER_NOTE", "DELETE_USER_NOTE"])
+def test_p0590_saved_note(command, tmp_path):
+    before = "other\n$USER_NOTES_START$\n"
+    end = "\n$USER_NOTES_END$"
+    empty = before + end
+    note = before + "PYFS_NOTE_904" + end
+    wrong = before + "PYFS_NOTE_123" + end
+    if command == "DELETE_USER_NOTE":
+        _check(command, tmp_path, note, wrong, empty)
+    else:
+        _check(command, tmp_path, empty, wrong, note)
+
+
+def test_p0590_cleared_transcript(tmp_path):
+    from dataclasses import replace
+
+    spec = PROBE_SPECS["CLEAR_LOG"]
+    text = generate_probe_script(spec, "27.060", tmp_path).render()
+    assert text.index("CLEAR_LOG\n") < text.index("cleared.txt")
+    a = replace(artifacts_in(tmp_path), log_before="BEGIN\n", log_after="END\n")
+    for line, ok in [("BEGIN\nEND\n", False), ("END\n", False), ("END\nPYFS_RESUMED\n", True)]:
+        (tmp_path / "cleared.txt").write_text(line)
+        assert spec.assert_effect(a) is ok
+
+
+def test_p0590_note_append(tmp_path):
+    effect = PROBE_SPECS["USER_NOTES_APPEND_TO_OUTPUT"].assert_effect
+    (tmp_path / "control.txt").write_text("CL,0.3")
+    for line, ok in [("", False), ("PYFS_OTHER", False), ("PYFS_NOTE_904", True)]:
+        (tmp_path / "report.txt").write_text(line)
+        assert effect(artifacts_in(tmp_path)) is ok
+
+
+def test_p0590_stability_row(tmp_path):
+    effect = PROBE_SPECS["COMPUTE_STABILITY_COEFFICIENTS"].assert_effect
+    for line, ok in [("", False), ("other,+1.250", False), ("PYFS_DERIVATIVE,+0.275", True)]:
+        (tmp_path / "stability.txt").write_text(line)
+        assert effect(artifacts_in(tmp_path)) is ok
+
+
+def test_p0590_liquid_pair(tmp_path):
+    def state(kind):
+        return f"$PHYSICS_START$\nflag\n{kind}\n$PHYSICS_END$"
+
+    _check(
+        "SET_FLUID", tmp_path, state("Air"), state("Air") + "\nWater (pure)", state("Water (pure)")
+    )
+
+
+def test_p0590_delete_external_force(tmp_path):
+    body = "$MOTION_START$\nMotion\n"
+    tail = "F, F,0,0\n$MOTION_END$"
+    before = body + "1\nForce-1\n1\n0,0,0\n1,0,0\n0.1,0.1\n0.25,0,0\n0,0,500\n" + tail
+    _check(
+        "DELETE_6DOF_EXTERNAL_FORCE",
+        tmp_path,
+        before,
+        before.replace("500", "0"),
+        body + "0\n" + tail,
+    )
+
+
+@pytest.mark.parametrize(
+    "command,signal",
+    [
+        ("IMPORT_TRIP_EDGES_FROM_FILE", "1 trip edge imported"),
+        ("DELETE_TRANSITION_TRIP", "Transition trip 1 removed"),
+    ],
+)
+def test_p0590_transition_log(command, signal, tmp_path):
+    from dataclasses import replace
+
+    (tmp_path / "trip.txt").write_text("1\n2,0,-1\n")
+    effect = PROBE_SPECS[command].assert_effect
+    for msg, ok in [("", False), (signal.replace("1", "2"), False), (signal, True)]:
+        a = replace(artifacts_in(tmp_path), log_after=f"{signal}\nBEGIN\n{msg}\nEND")
+        assert effect(a) is ok
+
+
+def test_p0590_translate_surface_by_frame(tmp_path):
+    effect = PROBE_SPECS["TRANSLATE_SURFACE_BY_FRAME"].assert_effect
+    (tmp_path / "reference.obj").write_text("v 1 0 0\nv 2 1 1\nf 1 1 2\n")
+    for offset, ok in [(0.0, False), (0.12, False), (0.1, True)]:
+        (tmp_path / "transformed.obj").write_text(
+            f"v {1 + offset} 0 0\nv {2 + offset} 1 1\nf 1 1 2\n"
+        )
+        assert effect(artifacts_in(tmp_path)) is ok
+
+
+def test_p0590_boolean_pair(tmp_path):
+    import json
+
+    path = Path(__file__).parent / "fixtures" / "p0460_marking_sections.json"
+    sample = json.loads(path.read_text())["SURFACE_COMBINE"]
+    before = sample["before"]
+    _check("BOOLEAN_UNITE_MESH", tmp_path, before, before.replace("Rim", "Other"), sample["after"])

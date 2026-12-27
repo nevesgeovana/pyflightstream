@@ -227,7 +227,7 @@ REMAINING = REMESH | {
 
 def test_p0590_solver_fixture_catalog():
     assert REMAINING <= PROBE_SPECS.keys()
-    assert "DELETE_TRANSITION_TRIP" not in PROBE_SPECS
+    assert "DELETE_TRANSITION_TRIP" in PROBE_SPECS
 
 
 @pytest.mark.parametrize("command", sorted(REMAINING))
