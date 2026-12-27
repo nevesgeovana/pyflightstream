@@ -2361,3 +2361,14 @@ def test_p0560_r1_mark_003_a_verified_row_never_says_it_has_no_run():
         if row.status == "verified" and f"no run on {version}" in (row.note or "")
     ]
     assert not stale, stale
+
+
+@pytest.mark.parametrize("build", ["26.127", "27.060"])
+def test_p0590_surface_removed_outflow_names_successor(build):
+    registry = CommandRegistry.load()
+    old = "SET_OUTFLOW_TRAILING_EDGES"
+    new = "SET_OUTLET_TRAILING_EDGES"
+    assert registry.commands[old].versions[build].successor == new
+    with pytest.raises(CommandNotInVersionError) as refusal:
+        registry.for_version(build)[old]
+    assert f"Use {new} instead." in str(refusal.value)

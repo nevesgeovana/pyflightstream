@@ -1,0 +1,1 @@
+- Name SET_OUTLET_TRAILING_EDGES as the successor when SET_OUTFLOW_TRAILING_EDGES is refused on FlightStream 27.060.
