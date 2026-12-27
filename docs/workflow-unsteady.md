@@ -9,16 +9,9 @@ needs the unsteady answer for a shape with no rotor in it, and because a
 powered and an unpowered configuration are only comparable when they are
 solved on the SAME discretisation.
 
-For a power-off row, use `J_CLOCK: 1.3 / DELTA_THETA: 20 / REVOLUTIONS: 2 /
-LAST_REVS_AVG: 1` in `VAR_NAMES_VALUES` to set its notional reference clock.
-The diameter comes from top-level `rotor_diameter_m` of the row's reference,
-independently of rotor blocks and `CLOCK_MOTION`. At 30 m/s with a 2 m
-reference diameter, this gives 36 steps of 0.004814814814814815 s and averages
-the final 18 steps. `J_CLOCK` is positive and finite, and cannot accompany
-`ADVANCE_RATIO`, `RPM` or `DELTA_TIME`, or a row that turns a rotor.
-Its revolution keys also apply when the reference declares no rotor blocks.
-See [the matrix example](workflow-run-matrix.md) and
-[the clock definition](definitions/the-run-block.md#the-clock-rotor).
+For a power-off row, `J_CLOCK` can supply a reference clock for the time step
+and averaging window. See [the clock rotor](definitions/the-run-block.md#the-clock-rotor)
+for the input rules and a worked example.
 
 **Its clock is `DELTA_TIME` and `TIME_ITERATIONS`, the clock of its
 power-on twin, or `J_CLOCK`.** `DELTA_THETA` and `REVOLUTIONS` are not a clock by

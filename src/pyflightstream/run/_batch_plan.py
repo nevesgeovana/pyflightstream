@@ -167,7 +167,7 @@ def eligibility(case: SimCase, *, workspace: CampaignWorkspace, version: str) ->
     them once, before the package's actions, as the point run alone does. A user action cannot
     be withdrawn between polars. A relative SCRIPT file also joins: the plan warns once per
     job, naming the file and the job's folder, that the solver resolves it there and the file
-    must be placed there. The working directory is the job's folder for the whole job (RPT-141),
+    must be placed there. The working directory is the job's folder for the whole job (FR-405),
     as it is for a relative path inside a COMMAND_LINE action.
 
     Parameters
@@ -207,10 +207,10 @@ def _pristine_refusal(case: SimCase) -> str | None:
     """Return the block a geometry carrying saved solver actions earns (decision 3, FR-378).
 
     Three measurements establish the rule. ``OPEN`` loads a file's saved
-    actions (RPT-141, arm G). A saved action runs beside the script's action of the same name,
+    actions (FR-378). A saved action runs beside the script's action of the same name,
     both firing each step (RPT-135: twice the runtime commands, a step counter of 24 for 12
-    steps). An action survives ``NEW_SIMULATION`` and no command withdraws one (RPT-141, Test
-    2). The job's counter re-indexes ONE invocation per step into (point, step) (FR-355), so a
+    steps). An action survives ``NEW_SIMULATION`` and no command withdraws one (FR-405).
+    The job's counter re-indexes ONE invocation per step into (point, step) (FR-355), so a
     saved counter beside it misplaces every point's steps, exports and clock, and a saved action
     of another name would run on every later polar of the job.
     ``pyfs-mesh inventory <file> --clean`` (FR-308) removes the saved actions,
@@ -396,7 +396,7 @@ def _user_action_warnings(split: JobSplit, folder: str) -> list[str]:
 
     The job registers them once, before the package's actions, as a point run alone does;
     what differs is the working directory: a point run alone runs them from its datapoint
-    folder, a job from its own folder for every point (RPT-141), so a relative path inside a
+    folder, a job from its own folder for every point (FR-405), so a relative path inside a
     COMMAND_LINE action and a relative SCRIPT file resolve there. The latter must be placed
     in that job's folder; name every such file in the same per-job warning.
     """

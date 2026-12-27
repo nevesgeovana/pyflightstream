@@ -246,7 +246,7 @@ def _records_main(argv: list[str] | None = None) -> int:
     argument (FR-310), the ``--runs`` check and the live log of ``sync``, ``restore``,
     ``free-space`` and ``delete-sims``. ``pyfs-workspace`` hands its command
     line here, before parsing, when the command is one of
-    :data:`~pyflightstream.run._cli_parsers.WORKSPACE_VERBS`.
+    :data:`~pyflightstream._cli.WORKSPACE_VERBS`.
 
     Parameters
     ----------

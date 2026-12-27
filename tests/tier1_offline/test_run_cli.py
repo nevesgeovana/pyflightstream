@@ -1216,3 +1216,21 @@ def test_p0550_identifiers_added_to_a_campaign_that_ran_launch_nothing_and_refus
     assert "changed since it was planned" not in err
     assert "IDENTIFIERS" not in err.replace(control_err, "")
     assert workspace.manifest_path.read_bytes() == recorded, "a point ran"
+
+
+def test_p0590_workspace_verbs_have_one_owner():
+    import argparse
+
+    from pyflightstream import _cli
+    from pyflightstream.run import _cli_parsers
+
+    def verbs(parser):
+        return next(
+            a.choices.keys() for a in parser._actions if isinstance(a, argparse._SubParsersAction)
+        )
+
+    workspace = verbs(_cli_parsers.records_parser())
+    matrix = verbs(_cli_parsers._build_parser())
+    assert set(workspace) == set(_cli.WORKSPACE_VERBS)
+    assert set(workspace).isdisjoint(matrix)
+    assert not hasattr(_cli_parsers, "WORKSPACE_VERBS")

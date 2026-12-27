@@ -1,4 +1,4 @@
-"""Tier 1: the rotor normal-force slope product (PFS-2186.12, FR-3502 to FR-3504).
+"""Tier 1: the rotor normal-force slope product (PFS-2186.12, FR-3839, FR-3502, FR-3503).
 
 Written from the definition on docs/definitions/rotor-coefficients.md ("The normal-force
 slope against incidence"): one row per distinct J, the secant between the two rows of
@@ -105,10 +105,10 @@ _REFERENCE = "\n".join(
 )
 
 
-@pytest.mark.requirement("FR-3504")
 def test_p0540_the_post_names_the_cn_slope_a_skip_when_asked(tmp_path):
     """0.58.0: the slope read the retired rotor table, so the key is a named skip, never silent.
 
+    It traces no requirement: the skip stands only until FR-3839 is implemented.
     Off by default it says nothing and writes nothing; asked, it writes no slope file, warns
     once and names the skip under ``polars/<sim>#rotor_cn_slope`` in products.json.
     """

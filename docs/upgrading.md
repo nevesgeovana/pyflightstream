@@ -14,17 +14,10 @@ both keys out on 26.127 and earlier (FSM-27.060 p.356, FSM-26.127 p.354).
 
 ## 0.58.2
 
-An `unsteady` row with no turning rotor can state the optional `J_CLOCK` key
-in `VAR_NAMES_VALUES`, with `DELTA_THETA` and `REVOLUTIONS`. Its time step is
-`(DELTA_THETA / 360) * J_CLOCK * D / V`, using the row reference's top-level
-`rotor_diameter_m` for D. Rotor block diameters and `CLOCK_MOTION` do not
-select D. The clock also counts revolution windows and supplies the run block's
-`J_CLOCK` and `RPM_CLOCK`. It turns no mesh or frame.
-
-`J_CLOCK` is refused on a turning row, beside `ADVANCE_RATIO`, `RPM` or
-`DELTA_TIME`, with a nonpositive or nonfinite value, or without the reference
-diameter. Steady rows warn and skip it. Existing power-off `ADVANCE_RATIO`
-rows keep their behavior. See the worked example in [the matrix reference](workflow-run-matrix.md).
+Power-off rows can now use `J_CLOCK` in `VAR_NAMES_VALUES` to set the time step
+and revolution windows. See [the clock rotor](definitions/the-run-block.md#the-clock-rotor)
+for the input rules and a worked example. Existing power-off `ADVANCE_RATIO`
+rows keep their behavior.
 
 ## 0.58.1
 
@@ -47,7 +40,9 @@ neither `ADVANCE_RATIO` nor `RPM` still refuses the missing rotor speed.
 The matrix header has no `MESH_ROUTE` column. An absent variable states no route.
 The column insertion step of `pyfs-workspace migrate` and the
 `matrix.layout-0.56.0` retirement are removed; the nineteen-column header reads
-without a layout warning. The former column is an unknown column under the ordinary reader: a 0.58.0 matrix that still carries it is refused with a `MatrixError` naming the 19-column header and `'MESH_ROUTE' is not a known column`.
+without a layout warning. For a 0.58.0 matrix, copy each stated route into that row's `VAR_NAMES_VALUES`
+as `MESH_ROUTE: <route>`, then remove the `MESH_ROUTE` column and its cells.
+The reader refuses a matrix that still has that column and names the 19-column header.
 The former `upgrade_layout_bytes` helper in `cases.matrix` and
 `upgrade_matrix_layout` in `cases._matrix_upgrade` are removed with that step.
 
@@ -634,7 +629,7 @@ and `WheelResult`, `merge_objs` and `MergedMesh`, `sector_remesh`,
 the secant slope of `CN_<ALIAS>` against `ALPHA` between the two rows of lowest
 distinct `|ALPHA|`. Since 0.58.0 the post writes no slope table: it warns and names
 the skip under `polars/<sim>#rotor_cn_slope` in `products.json`, until PFS-2241 reads
-the slope from the rotor group RCOEF files (FR-3502 to FR-3504).
+the slope from the rotor group RCOEF files (FR-3839, FR-3502, FR-3503).
 
 FlightStream 26.100: `geometry mark-boundaries` marks a file entry by one
 vertex file and one `TRAILING_EDGES_IMPORT` per rim, all before the first base
