@@ -39,7 +39,12 @@ from pyflightstream.cases._runtime_settings import RuntimeSettings
 
 # The setup keys' command table and the tables FR-319 added; its module imports
 # only pydantic and the command database, so the package may import it while it loads.
-from pyflightstream.cases._setup_keys import SOLVER_SETTING_COMMANDS, MomentsModel, UnsteadyAction
+from pyflightstream.cases._setup_keys import (
+    SOLVER_SETTING_COMMANDS,
+    FluidName,
+    MomentsModel,
+    UnsteadyAction,
+)
 from pyflightstream.cases.mesh import (
     BaseRegionOperation,
     PortBoundary,
@@ -588,6 +593,8 @@ class SolverSettings(BaseModel):
         data = handler(self)
         if self.ports:
             data["ports"] = [p.model_dump(mode="json") for p in self.ports]
+        if self.fluid is None:
+            data.pop("fluid", None)
         if self.runtime is None:
             data.pop("runtime", None)
         return data
@@ -602,6 +609,8 @@ class SolverSettings(BaseModel):
     # Keys without an emitter remain recorded-only in the preset resolver
     # with their reason. These optional fields default to None: an unstated
     # setting emits nothing and leaves the solver default in force.
+    #: SET_FLUID in the preset or row. Absence preserves the air script.
+    fluid: FluidName | None = None
     solver_model: str | None = None
     wall_collision_avoidance: SolverToggle | None = None
     convergence_iterations: int | None = Field(default=None, ge=1)
@@ -839,6 +848,18 @@ class FluidState(BaseModel):
     #: The density's provenance: atmosphere or solved-from-reynolds. Required
     #: without a default so an unset state cannot assert an unestablished branch.
     source: str
+    #: Selection and whether FLUID_PROPERTIES must follow SET_FLUID.
+    fluid_name: str | None = None
+    emit_properties: bool = True
+
+    @model_serializer(mode="wrap")
+    def _stated_medium(self, handler: SerializerFunctionWrapHandler) -> dict:
+        data = handler(self)
+        if self.fluid_name is None:
+            data.pop("fluid_name", None)
+            data.pop("emit_properties", None)
+        return data
+
     #: The length a stated Reynolds number was measured against, in
     #: metres. None when no Reynolds number was stated.
     reference_length_m: float | None = None

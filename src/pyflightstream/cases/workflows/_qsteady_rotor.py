@@ -928,10 +928,19 @@ def _solve_one_clocking(
     if sections:
         script.emit("UPDATE_ALL_SURFACE_SECTIONS")
         script.emit("COMPUTE_SURFACE_SECTIONAL_LOADS", "NEWTONS")
+    append = case.notes and case.notes.append_to_outputs
+    if append:
+        script.emit("USER_NOTES_APPEND_TO_OUTPUT", "ENABLE")
     script.emit("EXPORT_SOLVER_ANALYSIS_SPREADSHEET", _qsteady.position_loads_name(loads, index))
+    if append:
+        script.emit("USER_NOTES_APPEND_TO_OUTPUT", "DISABLE")
     for kind, verb, name in sections:
+        if append and kind == "sections":
+            script.emit("USER_NOTES_APPEND_TO_OUTPUT", "ENABLE")
         if not _surface_export(script, case, kind, name):
             script.emit(verb, name)
+        if append and kind == "sections":
+            script.emit("USER_NOTES_APPEND_TO_OUTPUT", "DISABLE")
 
 
 def _placement_of(case: SimCase, script: Script, index: int, name: str) -> FramePlacement:

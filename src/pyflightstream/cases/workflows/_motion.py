@@ -103,7 +103,11 @@ def rotor_machs(case: SimCase) -> list[RotorMach]:
         velocity: float | None = _velocity(case)
     except CampaignConfigError:
         velocity = None
-    sound = None if case.fluid is None else case.fluid.sonic_velocity_m_per_s
+    sound = (
+        case.fluid.sonic_velocity_m_per_s
+        if case.fluid is not None and case.solver.fluid in (None, "AIR")
+        else None
+    )
 
     def one(
         alias: str,

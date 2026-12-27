@@ -53,9 +53,19 @@ __all__ = [
 
 # Only a licensed measurement of this complete route admits a build.
 _MEASURED_MODAL: frozenset[str] = frozenset()
+_MEASURED_MODAL_MIRROR: frozenset[str] = frozenset()
+
+
+def _symmetry(case: SimCase) -> str:
+    return str(case.variables.get("SYMMETRY", "NONE")).strip().upper()
 
 
 def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
+    symmetry = _symmetry(case)
+    if symmetry not in {"NONE", "MIRROR"}:
+        raise CampaignConfigError(
+            f"Use NONE or MIRROR for modal symmetry. This row states {symmetry}."
+        )
     if workflow != "steady":
         raise CampaignConfigError(f"Use steady for a fixed wing. This row runs {workflow}.")
     if PurePath(str(case.geometry)).suffix.lower() != ".obj":
@@ -65,6 +75,19 @@ def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
     if case.fluid is None:
         raise CampaignConfigError("Specify the steady row density in kg/m^3 for nodal forces.")
     build = script.version.canonical
+    if symmetry == "MIRROR":
+        from pyflightstream.cases.workflows import row_symmetry_loads
+
+        if row_symmetry_loads(case) is not False:
+            raise CampaignConfigError(
+                "For MIRROR set SYMMETRY_LOADS to false so only the meshed half supplies loads."
+            )
+        if build not in _MEASURED_MODAL_MIRROR:
+            raise CampaignConfigError(
+                f"MIRROR on {build}: the half-wing vertex count, first force sum and root "
+                "motion have not been measured with the external modal program."
+            )
+        return
     if build not in {"26.127", "27.060"} or build not in _MEASURED_MODAL:
         raise CampaignConfigError(
             f"The external modal program requires licensed proof for Direct RIGID on {build}. "
@@ -111,9 +134,7 @@ def validate_external_fsi(
             f"case {case.sim_id!r}: an external FSI point cannot be continued: the program's "
             "own state between calls is not the package's to restore."
         )
-    _validate_external_geometry(case, script)
-    if case.fsi_external.modal is not None:
-        _validate_modal(case, script, workflow)
+    _validate_external_geometry(case, script, workflow)
     if case.pproc is None:
         raise CampaignConfigError(
             f"case {case.sim_id!r}: an external FSI row needs a pproc whose one section "
@@ -121,7 +142,8 @@ def validate_external_fsi(
         )
 
 
-def _validate_external_geometry(case: SimCase, script: Script) -> None:
+def _validate_external_geometry(case: SimCase, script: Script, workflow: str) -> None:
+    assert case.fsi_external is not None
     suffix = PurePath(str(case.geometry)).suffix.lower() if case.geometry is not None else ""
     if suffix not in {".obj", ".stl"}:
         raise CampaignConfigError(
@@ -138,7 +160,17 @@ def _validate_external_geometry(case: SimCase, script: Script) -> None:
             f"case {case.sim_id!r}: an external FSI row cannot prove its section and frame "
             "order with raw commands or custom flags."
         )
-    if str(case.variables.get("SYMMETRY", "NONE")).upper() != "NONE":
+    if case.fsi_external.modal is not None:
+        _validate_modal(case, script, workflow)
+        if _symmetry(case) == "MIRROR":
+            from pyflightstream.fsi.errors import FsiInputError
+            from pyflightstream.fsi.modal_interface import validate_mirror_mesh
+
+            try:
+                validate_mirror_mesh(Path(str(case.geometry)))
+            except (OSError, FsiInputError) as error:
+                raise CampaignConfigError(f"case {case.sim_id!r}: {error}") from error
+    elif str(case.variables.get("SYMMETRY", "NONE")).upper() != "NONE":
         raise CampaignConfigError(
             f"case {case.sim_id!r}: an external FSI row couples the whole wing, without "
             "symmetry copies."
@@ -253,14 +285,17 @@ def wire_external_fsi(
     reserved = set(STEP_NAMES) | {POST_FILE, CALLBACK_FILE, "fsi-provenance.json"}
     modal_files: dict[str, bytes] = {}
     if structure.modal is not None:
-        from pyflightstream.fsi.modal_interface import RESERVED, stage_modal
+        from pyflightstream.fsi.modal_interface import MIRROR_ROOT, RESERVED, stage_modal
 
         _validate_modal(case, script, workflow)
         assert case.fluid is not None
         reserved.update(RESERVED)
+        mirror = _symmetry(case) == "MIRROR"
         structure, modal_files = stage_modal(
-            structure, Path(str(case.geometry)), case.fluid.density_kg_m3
+            structure, Path(str(case.geometry)), case.fluid.density_kg_m3, mirror=mirror
         )
+        if mirror:
+            reserved.add(MIRROR_ROOT)
     _check_staged_names(case, structure, reserved)
     if structure.modal is None:
         modal_files[EXTERNAL_NODES_FILE] = _read_nodes(case, structure)

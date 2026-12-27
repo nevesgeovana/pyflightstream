@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -44,6 +44,7 @@ from pyflightstream.results import (
 )
 from pyflightstream.results.conditions import ConditionBinding, bind_conditions
 from pyflightstream.results.core import RESIDUAL_PAGE, delimited_table, parse_count, parse_number
+from pyflightstream.run._coupling import with_coupling
 from pyflightstream.run._executors import (
     ExecutionResult,
 )
@@ -375,9 +376,23 @@ class LoadsAssessor:
             return assessment
         if (assessment := _find_assessment_log(judgment)) is not None:
             return assessment
-        if (assessment := _judge_assessment_log(judgment)) is not None:
+        assessment = _judge_assessment_log(judgment) or _judge_assessment_iterations(judgment)
+        coupling = with_coupling(
+            case,
+            judgment.mode,
+            judgment.log_path,
+            assessment.status,
+            residual_note=assessment.residual_note,
+            warnings=assessment.warnings,
+        )
+        if coupling is None:
             return assessment
-        return _judge_assessment_iterations(judgment)
+        return replace(
+            assessment,
+            status=coupling.status,
+            residual_note=coupling.residual_note,
+            warnings=coupling.warnings,
+        )
 
 
 @dataclass(kw_only=True)

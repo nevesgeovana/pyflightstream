@@ -25,6 +25,7 @@ from typing import Any
 import numpy as np
 
 from pyflightstream._errors import InputValueError
+from pyflightstream._lengths import SYMMETRY_M
 
 from ._records import check_entry
 
@@ -112,8 +113,6 @@ SHARED_PAIR_NEAR_M = 1e-4
 SHARED_PAIR_END_M = 2e-4
 #: A written shared pair is one curve: no measurable distance (hand-off BJ2, identical tokens).
 WRITTEN_PAIR_M = 1e-9
-#: The edges of a half model lie on its symmetry plane within 0.001 mm (hand-off BJ6).
-SYMMETRY_M = 1e-6
 #: A piece regenerated from its own inputs moves no pole by more than 1e-6 mm (hand-off BJ5).
 REGENERATE_M = 1e-9
 #: A rim point within 0.01 mm of the dominant's surface counts as on it (hand-off BJ8).

@@ -27,6 +27,7 @@ from pyflightstream.cases import (
     POINT_AXIS_KEYS,
     POINT_NAME_FIELDS,
     SWEEP_NAME_VALUE,
+    SolverSettings,
     classify_outputs,
 )
 from pyflightstream.cases.matrix import ATTITUDE_KEYS, UNSTATED_CELLS, MatrixRow, read_matrix
@@ -374,7 +375,7 @@ def assemble_records(
         if not sim_dir.is_dir():
             continue
         try:
-            reference, pins, origin = _sims_row_inputs(workspace, row)
+            reference, pins, origin, fluid = _sims_row_inputs(workspace, row)
         except (PyflightstreamError, OSError, ValueError) as error:
             refusals[where] = str(error)
             continue
@@ -390,6 +391,7 @@ def assemble_records(
                     loads,
                     reference=reference,
                     pins=pins,
+                    fluid=fluid,
                     origin=origin,
                     steps_per_revolution=steps_per_revolution,
                     version=pyflightstream.__version__,
@@ -424,7 +426,7 @@ def _the_matrix(root: Path, matrix_stem: str) -> Path:
 
 def _sims_row_inputs(
     workspace: CampaignWorkspace, row: MatrixRow
-) -> tuple[ReferenceArtifact, dict[str, float], str]:
+) -> tuple[ReferenceArtifact, dict[str, float], str, str | None]:
     """Return the reference, the setup's flight-condition pins and their origin, for a row."""
     try:
         reference = workspace.resolve_reference(row.ref_code)
@@ -435,10 +437,25 @@ def _sims_row_inputs(
             "from it, so nothing is assumed in their place"
         ) from error
     origin = condition_defaults_origin(row.set_code)
-    if row.set_code in UNSTATED_CELLS:
-        return reference, {}, origin
+    stated = row.variables.get("fluid")
+    fluid = SolverSettings.model_validate({"fluid": stated}).fluid if stated is not None else None
+    if row.set_code in UNSTATED_CELLS and fluid is None:
+        return reference, {}, origin, fluid
     try:
-        table = workspace.resolve_setup(row.set_code).settings.get("flight_condition") or {}
+        preset = (
+            workspace.resolve_setup(row.set_code) if row.set_code not in UNSTATED_CELLS else None
+        )
+        settings = preset.settings if preset else {}
+        selected = settings.get("fluid")
+        if selected:
+            inherited = SolverSettings.model_validate({"fluid": selected}).fluid
+            if fluid and fluid != inherited:
+                raise WorkspaceError(
+                    f"POL {row.pol} states fluid = {fluid} and setup {row.set_code} states "
+                    f"{inherited}. Make them agree."
+                )
+            fluid = inherited
+        table = settings.get("flight_condition") or {}
         if not isinstance(table, Mapping) or any(
             isinstance(value, bool) or not isinstance(value, int | float)
             for value in table.values()
@@ -454,7 +471,7 @@ def _sims_row_inputs(
             f"the flight condition: row POL {row.pol} names the setup {row.set_code!r}, whose "
             f"pins cannot be read ({error})"
         ) from error
-    return reference, pins, origin
+    return reference, pins, origin, fluid
 
 
 def _loads_exports(sim_dir: Path) -> Iterator[Path]:
@@ -495,7 +512,9 @@ def _swept_name(row: MatrixRow) -> str:
     return "".join(codes)
 
 
-def point_of_export(row: MatrixRow, export: str, alpha: float, beta: float) -> dict[str, float]:
+def point_of_export(
+    row: MatrixRow, export: str, alpha: float, beta: float, *, velocity: float | None = None
+) -> dict[str, float]:
     """Return the point of the row's sweep an export reports, or refuse naming why."""
     points = [dict(point) for point in row.sweep.points()]
     reported = {"alpha": alpha, "beta": beta}
@@ -512,6 +531,8 @@ def point_of_export(row: MatrixRow, export: str, alpha: float, beta: float) -> d
             for axis in _REPORTED_ANGLES
         )
     ]
+    if velocity is not None and POINT_AXIS_KEYS.get(row.sweep.type) == "TASmps":
+        fitting = [point for point in fitting if abs(point[row.sweep.type] - velocity) <= 0.0005]
     if len(fitting) == 1:
         return fitting[0]
     values = ", ".join(f"{value}" for value in row.sweep.values)
@@ -555,6 +576,7 @@ def _assembled_record(
     *,
     reference: ReferenceArtifact,
     pins: Mapping[str, float],
+    fluid: str | None = None,
     origin: str,
     steps_per_revolution: float | None,
     version: str,
@@ -569,7 +591,13 @@ def _assembled_record(
         raise WorkspaceError(
             f"the loads export: {export} cannot be read as one ({error})"
         ) from error
-    point = point_of_export(row, export, report.angle_of_attack_deg, report.sideslip_deg)
+    point = point_of_export(
+        row,
+        export,
+        report.angle_of_attack_deg,
+        report.sideslip_deg,
+        velocity=report.freestream_velocity_m_s if fluid not in (None, "AIR") else None,
+    )
     stem = datapoint_name_of(loads.parent.name)
     name = stem if stem is not None else PointName(loads.stem)
     cell = dict(row.flight_condition)
@@ -581,6 +609,8 @@ def _assembled_record(
             cell,
             pol=row.pol,
             reference_length_m=reference.chord_m,
+            fluid=fluid,
+            build=row.fs_build,
             defaults=pins or None,
             defaults_origin=origin,
         )
@@ -606,6 +636,7 @@ def _assembled_record(
         density_kg_m3=resolved.density_kg_m3,
         temperature_k=resolved.temperature_k,
         viscosity_pa_s=resolved.viscosity_pa_s,
+        fluid=fluid,
         density_source=resolved.density_source,
         reference_length_m=reference.chord_m,
         package_version=version,

@@ -220,7 +220,7 @@ def clock_rotor_facts(
 def point_condition(
     point: PolarPoint,
     *,
-    mach: float,
+    mach: float | None,
     cell: Mapping[str, object] | None = None,
     clock: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
@@ -293,7 +293,14 @@ def point_condition(
                 del condition[spelling]
             condition[column] = value
 
+    fluid = getattr(own, "fluid", None) or "AIR"
+    condition["FLUID"] = fluid
     condition.setdefault("MACH", mach)
+    if fluid != "AIR":
+        for spelling in [key for key in condition if str(key).upper() == "MACH"]:
+            condition[spelling] = "NA"
+        re_value = getattr(own, "reynolds", None)
+        condition["RE"] = None if re_value is None else re_value / 1e6
     # The divisors: reference velocity comes from the export that normalised
     # the coefficients; air comes from the point's resolved state. Unstated
     # values remain absent and the funnel writes NA.
@@ -343,6 +350,8 @@ class PointState:
     density_source: str | None
     #: What the record said where this differs from it, for the warning.
     differs: tuple[str, ...] = ()
+    fluid: str | None = None
+    reynolds: float | None = None
 
 
 #: The keys of a sweep point that move the FLOW, as a row's cell spells them.
@@ -353,6 +362,7 @@ def point_state(record: RunRecord) -> PointState:
     """Return the state of the record's OWN point, re-resolved where it swept the flow."""
     stated = dict(record.flight_condition or {})
     recorded = PointState(
+        fluid=getattr(record, "fluid", None),
         mach=record.mach,
         cell=stated,
         density_kg_m3=record.density_kg_m3,
@@ -361,7 +371,7 @@ def point_state(record: RunRecord) -> PointState:
         density_source=record.density_source,
     )
     swept = {key: value for key, value in (record.point or {}).items() if key in _FLOW_KEYS}
-    if not swept:
+    if not swept and recorded.fluid in {None, "AIR"}:
         return recorded
     cell, resolved, error = _resolve_point_cell(record)
     if resolved is None:
@@ -375,9 +385,13 @@ def point_state(record: RunRecord) -> PointState:
             ("Mach", record.mach, resolved.mach),
             ("density", record.density_kg_m3, resolved.density_kg_m3),
         )
-        if isinstance(was, int | float) and abs(float(was) - float(now)) > 1e-9 * max(1.0, abs(now))
+        if isinstance(was, int | float)
+        and now is not None
+        and abs(float(was) - float(now)) > 1e-9 * max(1.0, abs(now))
     )
     return PointState(
+        fluid=resolved.fluid,
+        reynolds=resolved.reynolds,
         mach=resolved.mach,
         cell=cell,
         density_kg_m3=resolved.density_kg_m3,
@@ -400,6 +414,8 @@ def _free_stream_and_sound(record: RunRecord) -> tuple[float, float] | None:
     """
     resolved = _resolved_point(record)
     if resolved is None:
+        return None
+    if resolved.fluid not in (None, "AIR"):
         return None
     return resolved.velocity_m_per_s, resolved.sonic_velocity_m_per_s
 
@@ -436,6 +452,8 @@ def _resolve_point_cell(
             cell,
             pol=str(record.sim_id),
             reference_length_m=record.reference_length_m,
+            fluid=getattr(record, "fluid", None),
+            build=getattr(record, "fs_version_requested", ""),
             defaults=record.flight_condition_defaults or None,
             defaults_origin=record.flight_condition_defaults_from,
         )

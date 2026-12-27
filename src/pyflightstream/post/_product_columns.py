@@ -38,7 +38,7 @@ _UNITS = {
     "1/deg": "CN_SLOPE_PER_DEG",
     "m/s": "VX VY VZ VTOT VELOCITY",
     "-": (
-        "ROTOR ROTOR_ID ROTOR_NAME FAMILY FAMILY_ID GROUP GROUP_ID POINT_ID RUN_ID "
+        "FLUID ROTOR ROTOR_ID ROTOR_NAME FAMILY FAMILY_ID GROUP GROUP_ID POINT_ID RUN_ID "
         "REDUCTION QUANTITY blade STEP PLANE PROBE FRAME FRAME_ID RUN STEP_ID INDEX "
         "SOURCE TIME_STEP Time-step SAMPLE SAMPLES OBSERVER NAME LABEL FAMILY_INDEX "
         "SAMPLE_ID STEPS_USED ORDER HARMONIC BPF_ORDER CODE RANGE BIN CODEBOOK_VERSION "
@@ -91,7 +91,7 @@ def complete_column(column: dict[str, Any]) -> None:
 
 
 def _sense(name: str, frame: str | None) -> str:
-    if name in {"FAMILY", "GROUP", "ROTOR", "POINT", "POL"} or name.endswith("_ID"):
+    if name in {"FLUID", "FAMILY", "GROUP", "ROTOR", "POINT", "POL"} or name.endswith("_ID"):
         return _KEY
     if name in {"ETA", "ETAW", "ETAS", "ETAB", "P", "CP"} or name.startswith("ETAR"):
         return "signed by the shaft power"
@@ -384,6 +384,8 @@ def product_column(
     name: str, folder: str, known: Mapping[str, ColumnSpec], *, installed: bool = False
 ) -> ColumnSpec:
     """Describe a column by its writer's vocabulary, including the expanded load names."""
+    if name == "FLUID":
+        return _spec(name, "-", None, "fluid preset from the run record", _KEY)
     # Writer-specific meanings take precedence over the common column catalogue.
     writer = (
         _clock_and_speed_spec(name)

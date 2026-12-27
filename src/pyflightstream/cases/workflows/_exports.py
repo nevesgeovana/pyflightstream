@@ -445,6 +445,19 @@ def _debug_fsm(case: SimCase, script: Script, *, clocking: int | None = None) ->
     script.emit("SAVEAS", name)
 
 
+_LABELLED_EXPORTS = {
+    "loads",
+    "force_distributions",
+    "sections",
+    "probes",
+    "farfield_probes",
+    "plots",
+    "streamlines_surface",
+    "streamlines_off_body",
+    *PLOT_TYPES,
+}
+
+
 def _export_each_kind(
     script: Script,
     case: SimCase,
@@ -475,6 +488,9 @@ def _export_each_kind(
         claimed.append(names.index(kinds[kind]) + 1)
         if kind == "debug_fsm":
             continue  # Already saved before output setup, or at the window start.
+        append = case.notes and case.notes.append_to_outputs and kind in _LABELLED_EXPORTS
+        if append:
+            script.emit("USER_NOTES_APPEND_TO_OUTPUT", "ENABLE")
         if kind == "probes":
             # THE PROBES HOME'S EXPORT (PFS-2140.001): the public emitter is what
             # the workspace runs. UPDATE_PROBE_POINTS was emitted with the other
@@ -482,6 +498,8 @@ def _export_each_kind(
             emit_probe_export(script, kinds[kind], update=False)
         elif not _surface_export(script, case, kind, kinds[kind], kinds=kinds):
             script.emit(verb, kinds[kind])
+        if append:
+            script.emit("USER_NOTES_APPEND_TO_OUTPUT", "DISABLE")
     return claimed
 
 

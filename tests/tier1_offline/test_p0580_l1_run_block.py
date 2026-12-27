@@ -36,6 +36,7 @@ DESIGN_ORDER = (
     "RUN_TYPE",
     "ALPHA",
     "BETA",
+    "FLUID",
     "MACH",
     "RE",
     "VINF",

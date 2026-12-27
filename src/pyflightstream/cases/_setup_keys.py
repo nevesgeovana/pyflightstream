@@ -81,6 +81,42 @@ def _a_moments_model(value: str) -> str:
 MomentsModel = Annotated[str, AfterValidator(_a_moments_model)]
 
 
+def _fluid_name(value: str) -> str:
+    """Match the spelling in the command registry (FSM-27.060 p.342)."""
+    allowed = CommandRegistry.load().commands["SET_FLUID"].args[0].values or ()
+    token = value.strip().upper()
+    if token not in allowed:
+        raise InputValueError(f"fluid = {value!r}. Choose one of {', '.join(map(str, allowed))}.")
+    return token
+
+
+FluidName = Annotated[str, AfterValidator(_fluid_name)]
+
+
+class UserNotes(BaseModel):
+    """One setup's simulation notes, including the optional file under inputs/notes."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    text: list[str] = Field(default_factory=list)
+    file: str | None = None
+    #: Add POL and DESCRIPTION after the individual entries.
+    description: bool = False
+    append_to_outputs: bool = False
+    clear: bool = False
+
+    @model_validator(mode="after")
+    def _check_lines(self) -> UserNotes:
+        if not (self.text or self.file or self.description or self.clear or self.append_to_outputs):
+            raise InputValueError(
+                "Empty [notes]. State text, file, description, clear or append_to_outputs."
+            )
+        for line in self.text:
+            if not line.strip() or line.splitlines() != [line] or "\x00" in line:
+                raise InputValueError("[notes] text requires one nonempty line per entry.")
+        return self
+
+
 class UnsteadyAction(BaseModel):
     """``[[unsteady_solver_actions]]``: SET_NEW_UNSTEADY_SOLVER_ACTION.
 
@@ -203,6 +239,7 @@ SOLVER_SETTING_COMMANDS: dict[str, str] = {
     "inviscid_loads": "SET_INVISCID_LOADS",
     "vorticity_lift_model": "SET_VORTICITY_LIFT_MODEL",
     "unsteady_viscous_coupling_iteration": "SET_UNSTEADY_VISCOUS_COUPLING_ITERATION",
+    "fluid": "SET_FLUID",
     "moments_model": "SET_ANALYSIS_MOMENTS_MODEL",
     "unsteady_solver_actions": "SET_NEW_UNSTEADY_SOLVER_ACTION",
     "aeroelastic_convergence_threshold": "SET_AEROELASTIC_CONVERGENCE_THRESHOLD",
@@ -295,6 +332,7 @@ TEMPLATE_SETTINGS_LEFT_OUT: tuple[str, ...] = (
     "unsteady_viscous_coupling_iteration",
     "delete_surfaces",
     "slipstream_wake_stabilization",
+    "fluid",
     "moments_model",
     "unsteady_solver_actions",
     "aeroelastic_convergence_threshold",

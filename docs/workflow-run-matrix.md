@@ -173,7 +173,7 @@ sorts:
 | `REmi` | `RE` | millions × 100, 3 digits |
 | `ALTFT` | `ALT` | ft, 5 digits |
 | `dISA` | `DT` | K × 10, 4 digits, signed |
-| `RHOkgm3` | `RHO` | kg/m³ × 10⁴, 5 digits |
+| `RHOkgm3` | `RHO` | kg/m³ × 10⁴, at least 5 digits |
 | `MUPas` | `MU` | Pa·s × 10⁹, 5 digits |
 | `ASMPS` | `A` | m/s × 10, 4 digits |
 | `TK` | `T` | K × 10, 4 digits |

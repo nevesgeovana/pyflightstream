@@ -7,3 +7,10 @@
   explains how to move it to the origin or use a structural node file.
   Missing or failed calls fail the point. Both candidate builds require
   licensed verification before use.
+- A steady wing with an external modal program can specify `SYMMETRY`
+  as `MIRROR` with `SYMMETRY_LOADS` set to `false`. Each build needs
+  separate licensed verification for this half-wing exchange.
+  Planning identifies the offending OBJ vertex if the wing crosses the
+  plane or misses it at the root.
+  Each call checks the exported vertex count and records the maximum
+  absolute root displacement normal to the plane in metres.

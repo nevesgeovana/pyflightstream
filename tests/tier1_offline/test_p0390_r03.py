@@ -918,7 +918,9 @@ def _minimum_cp_evidence_prose() -> bytes:
     """
     from pyflightstream.commands import CommandRegistry
 
-    notes = " ".join(CommandRegistry.load().commands["SOLVER_MINIMUM_CP"].notes.split())
+    evidence = CommandRegistry.load().commands["SOLVER_MINIMUM_CP"].notes
+    assert evidence is not None, "SOLVER_MINIMUM_CP"
+    notes = " ".join(evidence.split())
     anchor = "the solver default is -20 (FSM-26.120 p.221)."
     assert "READ AFTER INITIALIZATION" in notes and notes.count(anchor) == 1
     return notes[notes.index(anchor) :].encode()

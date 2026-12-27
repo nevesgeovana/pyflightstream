@@ -7,12 +7,14 @@ from pathlib import Path
 
 import numpy as np
 
+from pyflightstream._lengths import SYMMETRY_M
 from pyflightstream.fsi._direct_morphing import AERO_NODES_FILE, _aero_table
 from pyflightstream.fsi.errors import FsiInputError
 from pyflightstream.fsi.external import ExternalStructure
 
 GRID = "modal_grid.csv"
 LOADS = "fsi_nodal_loads.txt"
+MIRROR_ROOT = "modal_root.txt"
 
 
 def vertex_table(mesh: Path) -> tuple[bytes, int]:
@@ -29,6 +31,36 @@ def vertex_table(mesh: Path) -> tuple[bytes, int]:
     if len(rows) == 1:
         raise FsiInputError(f"{mesh}: export one fixed wing with OBJ vertices in metres.")
     return ("\n".join(rows) + "\n").encode(), len(rows) - 1
+
+
+def mirror_root(grid: bytes) -> list[int]:
+    """Return the OBJ vertex IDs on y = 0 for a wing on either side of the plane."""
+    vertices = csv.reader(grid.decode().splitlines())
+    next(vertices)
+    roots = []
+    side = 0.0
+    closest = math.inf
+    nearest = 0
+    for node, _, y, _ in vertices:
+        span = float(y)
+        distance = abs(span)
+        if distance < closest:
+            closest, nearest = distance, int(node)
+        if distance <= SYMMETRY_M:
+            roots.append(int(node))
+        elif side and (span > 0) != (side > 0):
+            raise FsiInputError(
+                f"MIRROR: OBJ vertices on both sides of y = 0. Vertex {node} is "
+                f"{distance:g} m from the plane (y = {span:g} m). Mesh one half only."
+            )
+        else:
+            side = span
+    if not roots:
+        raise FsiInputError(
+            f"MIRROR: no vertex on y = 0 within {SYMMETRY_M:g} m. The nearest vertex "
+            f"{nearest} is {closest:g} m from the plane. Place the open root on y = 0."
+        )
+    return roots
 
 
 def _header(text: str, label: str) -> str:
@@ -54,6 +86,12 @@ def write_loads(folder: Path, structure: ExternalStructure, call: int) -> dict[s
         raise FsiInputError("Supply the steady row's density in kg/m^3.")
     text = (folder / AERO_NODES_FILE).read_text(encoding="utf-8-sig")
     rows = _aero_table(text, AERO_NODES_FILE)
+    if len(rows) > structure.node_count:
+        raise FsiInputError(
+            f"{AERO_NODES_FILE}: the solver exported {len(rows)} vertices for "
+            f"{structure.node_count} OBJ vertices. MIRROR exported mirrored vertices. "
+            "Set SYMMETRY_LOADS to false and export the meshed half only."
+        )
     if len(rows) != structure.node_count:
         raise FsiInputError(f"Expected {structure.node_count} vertices, read {len(rows)}.")
     if _header(text, "Force Units") != "Coefficients":

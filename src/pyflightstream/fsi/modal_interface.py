@@ -8,18 +8,20 @@ from typing import Any
 import yaml
 
 from pyflightstream.fsi import external
-from pyflightstream.fsi._nodal_exchange import GRID, LOADS, vertex_table
+from pyflightstream.fsi._nodal_exchange import GRID, LOADS, MIRROR_ROOT, mirror_root, vertex_table
 from pyflightstream.fsi.errors import FsiInputError
 from pyflightstream.fsi.external import DISPLACEMENT_FILE, ExternalStructure
 
 __all__ = [
     "CONFIG",
     "MANIFEST",
+    "MIRROR_ROOT",
     "PROVENANCE",
     "RESERVED",
     "call_failure",
     "prepare_modal",
     "stage_modal",
+    "validate_mirror_mesh",
 ]
 
 CONFIG = "modal.yaml"
@@ -32,8 +34,27 @@ PREP = "modal_prep.txt"
 RESERVED = {CONFIG, GRID, LOADS, BASIS, LOG, STATE, PREP, "FSInodes.txt", PROVENANCE}
 
 
+def validate_mirror_mesh(mesh: Path) -> None:
+    """Check the mirror root against the wing's original vertex order.
+
+    Parameters
+    ----------
+    mesh : Path
+        Wing OBJ with global vertex coordinates in metres.
+
+    Raises
+    ------
+    FsiInputError
+        If the mesh cannot identify the root on the mirror plane.
+    OSError
+        If the mesh cannot be read.
+    """
+    grid, _ = vertex_table(mesh)
+    mirror_root(grid)
+
+
 def stage_modal(
-    structure: ExternalStructure, mesh: Path, density: float
+    structure: ExternalStructure, mesh: Path, density: float, *, mirror: bool = False
 ) -> tuple[ExternalStructure, dict[str, bytes]]:
     """Bind the steady point's density and vertex table to its exchange files.
 
@@ -45,6 +66,8 @@ def stage_modal(
         Wing OBJ with global vertex coordinates in metres.
     density : float
         Fluid density in kg/m^3 for this point.
+    mirror : bool, optional
+        Bind the root on the mirror plane to the staged OBJ vertex order.
 
     Returns
     -------
@@ -81,6 +104,9 @@ def stage_modal(
     }
     files = {GRID: grid, CONFIG: yaml.safe_dump(settings, sort_keys=False).encode()}
 
+    if mirror:
+        # Bind the root to the staged OBJ order, even after the wing moves.
+        files[MIRROR_ROOT] = json.dumps(mirror_root(grid)).encode()
     hashes = {name: hashlib.sha256(payload).hexdigest() for name, payload in files.items()}
     return structure.model_copy(
         update={

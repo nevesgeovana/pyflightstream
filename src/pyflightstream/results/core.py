@@ -298,6 +298,16 @@ def reject_duplicate_columns(columns: Sequence[str], *, what: str) -> None:
         )
 
 
+def _without_user_notes(text: str) -> str:
+    """Cut the first notes heading and all that follows (27.060, M3).
+
+    A saved simulation can enable notes on any step. A note can itself
+    contain either marker, a table or a software footer.
+    """
+    heading = re.search(r"^[ \t]*Begin user notes:[ \t]*\r?$", text, re.MULTILINE)
+    return text if heading is None else text[: heading.start()]
+
+
 def reject_trailing_export(text: str, *, what: str) -> None:
     """Refuse a file that holds a second complete export after the first.
 
