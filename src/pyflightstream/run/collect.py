@@ -1084,6 +1084,20 @@ def _complete(
     from pyflightstream.run._step_timing import read_step_timing
 
     update.update(read_step_timing(_working_dir(workspace, record) / UNSTEADY_ACTION_COUNT))
+    from pyflightstream.run._points import _missing_structural_calls, _structural_record
+
+    update.update(_structural_record(_working_dir(workspace, record)))
+    plan = (record.restart or {}).get("structure")
+    stop = update.get("stopped_at")
+    local = stop.get("step") if isinstance(stop, dict) else counter
+    if isinstance(plan, dict) and isinstance(local, int):
+        reached = update.get("fsi_step")
+        failure = _missing_structural_calls(
+            plan["solver_step"] + local, reached if isinstance(reached, int) else None
+        )
+        if failure:
+            status = RunStatus.FAILED_EXECUTION
+            update.update(status=status, error=" ".join(filter(None, (verdict, failure))))
     raw_steps = stamped.get("time_steps", record.time_steps)
     steps = raw_steps if isinstance(raw_steps, int) and not isinstance(raw_steps, bool) else None
     warning = missing_step_warning(

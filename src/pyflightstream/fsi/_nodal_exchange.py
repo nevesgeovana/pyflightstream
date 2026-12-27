@@ -117,7 +117,9 @@ def write_loads(folder: Path, structure: ExternalStructure, call: int) -> dict[s
     ]
     for index, (vertex, row) in enumerate(zip(grid, rows, strict=True), 1):
         xyz = list(map(float, vertex[1:]))
-        if call == 1 and not np.array_equal(xyz, row[:3]):
+        # The solver prints 16 significant digits; compare what it can print.
+        printed = [[float(format(v, ".15e")) for v in point] for point in (xyz, row[:3])]
+        if call == 1 and not np.array_equal(*printed):
             raise FsiInputError(
                 f"{AERO_NODES_FILE}: vertex {index} differs from the OBJ. "
                 "Check the vertex order and mesh units."

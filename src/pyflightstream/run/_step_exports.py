@@ -93,7 +93,7 @@ def untranslated_surfaces(
     return said
 
 
-def adopt_stop_exports(paths: Iterable[Path], step: int) -> None:
+def adopt_stop_exports(paths: Iterable[Path], step: int, *, offset: int = 0) -> None:
     """Copy missing declared outputs from the action stamp at the point's clock step.
 
     The stop action stamps each export, including the saved simulation and log
@@ -105,8 +105,12 @@ def adopt_stop_exports(paths: Iterable[Path], step: int) -> None:
         Solver exports under their declared names in the working directory.
     step : int
         Step recorded by this point's clock when it fired.
+    offset : int, optional
+        Steps marched before a continuation. The clock counts from one again and the
+        solver goes on from the saved step, so its stamp is looked for first there.
     """
     for path in paths:
-        stamped = path.with_name(f"{path.stem}_iteration={step}{path.suffix}")
-        if not path.exists() and stamped.is_file():
-            shutil.copy2(stamped, path)
+        for count in dict.fromkeys((offset + step, step)):
+            stamped = path.with_name(f"{path.stem}_iteration={count}{path.suffix}")
+            if not path.exists() and stamped.is_file():
+                shutil.copy2(stamped, path)

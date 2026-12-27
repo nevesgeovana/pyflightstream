@@ -1120,7 +1120,8 @@ def _collect_point_outputs(job: _PointJob) -> RunRecord | None:
         # is produced here and cannot stand in for a missing solver export.
         translated = {item["dat"] for item in job.script.surface_translations}
         paths = (job.work_dir / name for name in job.point_case.outputs if name not in translated)
-        adopt_stop_exports(paths, stopped["step"])
+        offset = int((job.recovered_continuation or {}).get("step_offset") or 0)
+        adopt_stop_exports(paths, stopped["step"], offset=offset)
     if job.base.get("surface_translations"):
         job.base["surface_translations"] = translate_surface_exports(
             job.work_dir,
