@@ -152,7 +152,7 @@ def _sixdof_motion(
     )
     script.emit("SET_MOTION_6DOF_ACTIVE_VARIABLES", motion, spec.active_lines())
     for force in spec.forces:
-        _emit_force(case, script, motion, force)
+        _emit_force(case, script, motion, frame, force)
     script.emit(
         "SET_6DOF_MOTION_SYMMETRY_LOADS", motion, "ENABLE" if spec.symmetry_loads else "DISABLE"
     )
@@ -170,17 +170,23 @@ def _emit_force(
     case: SimCase,
     script: Script,
     motion: int,
+    frame: int,
     force: SixDofExternalForce | SixDofSpringForce | SixDofCustomForce,
 ) -> None:
     """Emit one ``[[forces]]`` entry; a custom force's file is staged beside the script."""
     if isinstance(force, SixDofExternalForce):
+        command = "CREATE_NEW_6DOF_EXTERNAL_FORCE"
+        # Both the application point and the components are body coordinates.
+        names = {arg.name for arg in script.entry(command).args}
+        frames = (frame, frame) if {"origin_frame", "force_frame"} <= names else ()
         script.emit(
-            "CREATE_NEW_6DOF_EXTERNAL_FORCE",
+            command,
             motion,
             *force.point_body_m,
             force.start_s,
             force.duration_s,
             *force.force_body_n,
+            *frames,
         )
     elif isinstance(force, SixDofSpringForce):
         script.emit(

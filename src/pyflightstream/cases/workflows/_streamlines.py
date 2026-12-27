@@ -133,8 +133,18 @@ def _emit_line(
     end = _in_the_reference_frame(
         case, placed, frame, line.frame, [value * scale for value in line.end]
     )
+    command = "NEW_STREAMLINE_DISTRIBUTION"
+    if any(arg.name == "num_streamlines" for arg in script.entry(command).args):
+        if line.count < 2:
+            raise CampaignConfigError(
+                f"case {case.sim_id!r}: the inline streamline seed line needs at least two "
+                "streamlines. Set [[streamlines.lines]] count to 2 or more."
+            )
+        # Both ends have already been placed in the reference frame.
+        script.emit(command, 1, *start, *end, line.count)
+        return
     script.emit(
-        "NEW_STREAMLINE_DISTRIBUTION",
+        command,
         position_1_x=start[0],
         position_1_y=start[1],
         position_1_z=start[2],
