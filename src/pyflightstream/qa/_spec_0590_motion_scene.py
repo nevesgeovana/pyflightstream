@@ -181,7 +181,17 @@ _spec(
 )
 _spec(
     command="UNSTEADY_SOLVER_DELETE_ALL_PLOTS",
-    prelude=_seq(_geometry, _UNSTEADY_PROBE),
+    prelude=_seq(
+        _geometry,
+        _emit(
+            "UNSTEADY_SOLVER_NEW_FORCE_PLOT",
+            frame=1,
+            units="COEFFICIENTS",
+            parameter="CL",
+            name="PYFS_FORCE_PLOT",
+            boundaries=-1,
+        ),
+    ),
     build_target=_emit("UNSTEADY_SOLVER_DELETE_ALL_PLOTS"),
     save_state=True,
     assert_effect=fsm_changed(),

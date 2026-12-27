@@ -80,6 +80,7 @@ def test_p0590_all_specified_commands_are_registered():
 @pytest.mark.requirement("FR-49")
 @pytest.mark.parametrize("command,value", NEW_EFFECTS.items())
 def test_p0590_new_state_effects(command: str, value: str, tmp_path: Path):
+    assert command in PROBE_SPECS
     spec = PROBE_SPECS[command]
     lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
     begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
@@ -98,6 +99,7 @@ def test_p0590_new_state_effects(command: str, value: str, tmp_path: Path):
 @pytest.mark.requirement("FR-49")
 def test_p0590_volume_2d_export(tmp_path: Path):
     command = "EXPORT_VOLUME_SECTION_2D_VTK"
+    assert command in PROBE_SPECS
     spec = PROBE_SPECS[command]
     lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
     begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
