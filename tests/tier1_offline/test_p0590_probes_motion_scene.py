@@ -40,10 +40,11 @@ CONTROLS = {
 }
 
 ACTUATORS = ("SET_ACTUATOR_WAKE_TYPE", "SET_PROP_ACTUATOR_PROFILE")
+MOTIONS = ("SET_MOTION_CUSTOM_TABLE",)
 
 
 @pytest.mark.requirement("FR-49")
-@pytest.mark.parametrize("command", ACTUATORS)
+@pytest.mark.parametrize("command", ACTUATORS + MOTIONS)
 def test_p0590_actuator_state_change(command: str, tmp_path: Path):
     assert command in PROBE_SPECS
     spec = PROBE_SPECS[command]

@@ -3,3 +3,4 @@
 - Add a surface index export probe.
 - Add saved-state probes for simulation controls.
 - Add actuator wake and profile probes.
+- Add a custom motion table probe.

@@ -45,6 +45,23 @@ _spec(
     timeout_s=30.0,
 )
 
+
+def _motion_table(script: Script, workdir: Path) -> None:
+    path = workdir / "motion.txt"
+    write_text(path, "0,0,0,0,0,0,0\n1,0.1234,0,0,0,0,0\n", encoding="ascii")
+    script.emit("SET_MOTION_CUSTOM_TABLE", "POSITION-TIME", 1, path)
+
+
+_spec(
+    command="SET_MOTION_CUSTOM_TABLE",
+    prelude=_seq(_geometry, _emit("CREATE_NEW_MOTION", "CUSTOM")),
+    build_target=_motion_table,
+    save_state=True,
+    assert_effect=fsm_changed(),
+    effect_note="the saved state changes after binding the synthetic motion table",
+    timeout_s=30.0,
+)
+
 for _command in (
     "CHANGE_SCENE_TO_CAD",
     "CHANGE_SCENE_TO_GEOMETRY",
