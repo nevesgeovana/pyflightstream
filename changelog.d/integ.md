@@ -6,3 +6,7 @@ count directly. The workflow still requires at least two seeds per line.
 FlightStream 27.060 now checks the automatic cross-section source against CAD
 and MESH. Off-body streamtubes accept axis indices 1, 2 and 3 alongside X,
 Y and Z (FSM-27.060 pp.302, 382).
+
+The automatic section probe checks nine spanwise locations on the QA wing.
+It also recognises a centre section split into six skin fragments and the
+trailing edge when the saved coordinates account for all seven parts.
