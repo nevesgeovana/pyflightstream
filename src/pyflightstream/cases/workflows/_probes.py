@@ -657,9 +657,18 @@ def _normal_probes_of_a_continuation(
     and its probe-point commands, positions and layout are taken from there.
     Empty for a row whose probes are not normal, which then emits as before.
     """
-    if case.pproc is None or not (_normal_probes_of(case) or needs_fresh_probes(case)):
+    probes = case.pproc is not None and (_normal_probes_of(case) or needs_fresh_probes(case))
+    if not probes and case.fsi is None:
         return []
     scratch = _built_from_the_mesh(case, script, build)
+    if case.fsi is not None:
+        from ..fsi_workspace import CALLBACK_FILE, FAMILY_FILE, NODES_FILE, POST_FILE
+
+        for name in (CALLBACK_FILE, FAMILY_FILE, NODES_FILE, POST_FILE, case.fsi.node_map_file):
+            if name not in script.pending_input_files:
+                script.park_input_file(name, scratch.script.pending_input_files[name])
+    if not probes:
+        return []
     script.probe_points[:] = scratch.script.probe_points
     script.probe_field_layout[:] = scratch.script.probe_field_layout
     script.farfield_layout[:] = scratch.script.farfield_layout

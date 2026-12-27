@@ -461,7 +461,7 @@ def _script_init(
         coupled_surfaces = _wire_the_fixed_wing(case, script, workflow, frames, conventions)
     elif case.fsi is not None and workflow == QSTEADY_ROTOR:
         coupled_surfaces = _wire_the_quasi_steady_sector(case, script, frames, conventions)
-    elif case.fsi is not None:
+    elif case.fsi is not None and not reopens_a_saved_state:
         from ..fsi_workspace import wire_workspace_fsi
 
         rotor, speed = _the_coupled_rotor(case)

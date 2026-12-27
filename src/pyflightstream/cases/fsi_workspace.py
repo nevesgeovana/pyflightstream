@@ -1071,6 +1071,39 @@ def _check_output_attachment(case: SimCase) -> None:
         )
 
 
+_MEASURED_CONTINUATIONS: frozenset[tuple[str, str]] = frozenset()
+
+
+def _check_continuation_route(build: str, route: str, *, licensed_probe: bool = False) -> None:
+    """Reserve the unmeasured route for the licensed comparison harness."""
+    if not licensed_probe and (build, route) not in _MEASURED_CONTINUATIONS:
+        raise CampaignConfigError(
+            f"Coupled continuation is not measured on {build} with {route}. "
+            "Use a measured pair or remove RESTART and run from the start."
+        )
+
+
+def reopen_coupling(case: SimCase, script: Script, saved: str, interpreter: str) -> None:
+    """Inherit the saved mapping and change only a stale callback command."""
+    from pyflightstream._fsm import saved_coupling
+
+    assert case.fsi is not None
+    _check_continuation_route(script.version.canonical, case.fsi.morphing)
+    block = saved_coupling(saved)
+    if not block or not block.enabled or not block.mapped:
+        raise CampaignConfigError(
+            "The saved simulation holds no active coupling. Run from the start."
+        )
+    if block.route != case.fsi.morphing:
+        raise CampaignConfigError(
+            f"The saved simulation uses {block.route} and the row uses {case.fsi.morphing}. "
+            "Restore the original morphing route or run from the start."
+        )
+    command = f'"{interpreter}" "{CALLBACK_FILE}"'
+    if block.command != command:
+        script.emit("SET_AEROELASTIC_STRUCTURAL_EXECUTION_COMMAND", command)
+
+
 def validate_workspace_fsi(
     case: SimCase,
     script: Script,
@@ -1109,11 +1142,13 @@ def validate_workspace_fsi(
     _check_output_attachment(case)
     _refuse_the_workflow(case, workflow, script.version)
     _refuse_a_wing_mismatch(case, workflow)
-    if continuation:
+    if continuation and workflow != "unsteady_rotor":
         raise CampaignConfigError(
-            "FSI continuation requires proved compatible structural state and section order; "
-            "automatic recovery is not yet supported."
+            "Fixed-wing and quasi-steady FSI continuation requires proved compatible "
+            "structural state and section order. Remove RESTART and run from the start."
         )
+    if continuation:
+        _check_continuation_route(script.version.canonical, case.fsi.morphing)
     if workflow == "unsteady_rotor" and case.fsi.omega_rad_per_s <= 0:
         raise CampaignConfigError(
             "Workspace FSI requires positive omega; zero-speed coupling is unsupported."
