@@ -654,10 +654,14 @@ for _command, _rows in PER_VERSION_GRAMMAR.items():
         "NEW_STREAMLINE_DISTRIBUTION",
     }:
         _rows["26.127"] = _rows["27.060"]
-PER_VERSION_GRAMMAR["CAD_CREATE_AUTO_CROSS_SECTIONS"]["26.127"] = {"enum:cad_mesh": ("CAD", "MESH")}
-PER_VERSION_GRAMMAR["NEW_OFF_BODY_STREAMTUBE"]["26.127"] = {
-    "enum:axis": ("X", "Y", "Z", "1", "2", "3")
-}
+# FSM-26.127 pp.300, 380 and FSM-27.060 pp.302, 382.
+for _version in ("26.127", "27.060"):
+    PER_VERSION_GRAMMAR["CAD_CREATE_AUTO_CROSS_SECTIONS"][_version] = {
+        "enum:cad_mesh": ("CAD", "MESH")
+    }
+    PER_VERSION_GRAMMAR["NEW_OFF_BODY_STREAMTUBE"][_version] = {
+        "enum:axis": ("X", "Y", "Z", "1", "2", "3")
+    }
 
 
 def _layout_delta(command: str, version: str, arg: str, field: str) -> bool:
@@ -666,7 +670,7 @@ def _layout_delta(command: str, version: str, arg: str, field: str) -> bool:
     if field == "type":
         return (
             command == "CAD_CREATE_AUTO_CROSS_SECTIONS"
-            and version == "26.127"
+            and version in {"26.127", "27.060"}
             and arg == "cad_mesh"
         )
     if field == "all_sentinel":
@@ -899,8 +903,9 @@ def test_every_field_an_override_leaves_unstated_is_filled_from_the_base():
     # FR-3406: the same overrides carried again to 26.127, 141 more.
     # FR-3837 carries 141 fields and inherits 20 across the two new signatures.
     # Six further edition signatures inherit 46 fields.
-    assert checked == 669, (
-        f"{checked} inherited fields were checked instead of 669. "
+    # PFS-2279: reconciled forms add 74, the two 27.060 rows another 28.
+    assert checked == 771, (
+        f"{checked} inherited fields were checked instead of 771. "
         "A change "
         "here is an override that stopped inheriting or started, both of which are "
         "readable in the diff; a DROP with no such diff means the walk stopped "
@@ -1022,8 +1027,9 @@ def test_an_override_differs_from_its_base_only_where_a_delta_table_says_so():
     # 26.127, the same 733.
     # FR-3837 carries 733 and compares eight fields on ten separation arguments.
     # Six further edition signatures share 34 arguments with the base.
-    assert compared == 4500, (
-        f"{compared} field comparisons ran instead of 4500. "
+    # PFS-2279: reconciled forms add 399, the two 27.060 rows another 127.
+    assert compared == 5026, (
+        f"{compared} field comparisons ran instead of 5026. "
         "A rise is an override gaining an argument the base also carries, a fall is "
         "one losing it or the walk losing a chapter file"
     )
