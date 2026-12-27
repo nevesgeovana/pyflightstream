@@ -11,8 +11,11 @@ from pyflightstream.qa._spec_0590_solver_kit import (
     _custom_profile,
     _delete_selection,
     _remeshed,
+    _root_mark,
     _select_control,
     _selected,
+    _wing_body,
+    _wing_mark,
 )
 from pyflightstream.qa._spec_kit import _emit, _seq, _spec
 from pyflightstream.qa.probes import fsm_changed, fsm_gained
@@ -356,4 +359,28 @@ _spec(
     save_state=True,
     assert_effect=fsm_gained("inlet.csv", strict=False),
     effect_note="the uniform inlet gains the custom profile filename in the saved simulation",
+)
+
+
+# On the diamond wing, only the chordwise location separates the two ridges.
+_trailing = "DETECT_TRAILING_EDGES_BY_SURFACE"
+for _command, _x in ((_trailing, 2.0), ("DETECT_LEADING_EDGES_WAKES_BY_SURFACE", 0.0)):
+    _spec(
+        command=_command,
+        prelude=_wing_body,
+        build_target=_emit(_command, surfaces=1, surface_indices=[1]),
+        save_state=True,
+        assert_effect=_wing_mark((_x, 2.0, 0.0)),
+        effect_note=f"the unmarked wing gains an edge at midpoint ({_x}, 2, 0) m",
+    )
+
+_spec(
+    command="DETECT_WAKE_TERMINATION_NODES_BY_SURFACE",
+    prelude=_seq(_wing_body, _emit(_trailing, surfaces=1, surface_indices=[1])),
+    preconditions=(_trailing,),
+    build_target=_emit("DETECT_WAKE_TERMINATION_NODES_BY_SURFACE", 1),
+    save_state=True,
+    assert_effect=_root_mark,
+    effect_note="the wing with a marked trailing edge gains a termination node at its "
+    "body junction (2, 1, 0) m, against a save without termination nodes",
 )

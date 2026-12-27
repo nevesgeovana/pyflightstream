@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from pyflightstream._textio import write_text
 from pyflightstream.qa._spec_0400_gapbase import _AFTER, _BEFORE, _faces, _names
-from pyflightstream.qa._spec_0460_marking import _POINTS, _geometry, _invoke
+from pyflightstream.qa._spec_0460_marking import (
+    _POINTS,
+    _geometry,
+    _invoke,
+    _section,
+    _state,
+    _tokens,
+)
 from pyflightstream.qa.probes import ProbeArtifacts
 from pyflightstream.script import Script
 
@@ -71,3 +79,46 @@ def _custom_profile(script: Script, workdir: Path) -> None:
     ]
     write_text(path, "\n".join(rows) + "\n", encoding="ascii")
     script.emit("SET_INLET_CUSTOM_PROFILE", 1, path)
+
+
+def _wing_body(script: Script, workdir: Path) -> None:
+    _geometry(script, workdir, wing_body=True)
+
+
+def _wing_mark(point: tuple[float, float, float]) -> Callable[[ProbeArtifacts], bool | None]:
+    """Require a new mark on the chosen spanwise edge of the diamond wing."""
+
+    def check(artifacts: ProbeArtifacts) -> bool | None:
+        before = _state(artifacts.workdir / _BEFORE)
+        after = _state(artifacts.workdir / _AFTER)
+        if before is None or after is None or before.names != ("Wing", "Body"):
+            return None
+        if before.edges or after.names != before.names or before.vertices != after.vertices:
+            return None
+        return any(midpoint == point for midpoint, _ in after.edges)
+
+    return check
+
+
+def _root_mark(artifacts: ProbeArtifacts) -> bool | None:
+    """Read the saved node coordinates at the wing/body junction, independent of OBJ order."""
+    before = _state(artifacts.workdir / _BEFORE)
+    path = artifacts.workdir / _AFTER
+    after = _state(path)
+    if before is None or after is None or before.termination:
+        return None
+    if (
+        before.names != ("Wing", "Body")
+        or before.names != after.names
+        or before.vertices != after.vertices
+        or before.edges != after.edges
+    ):
+        return None
+    if (2.0, 2.0, 0.0) not in {point for point, _ in before.edges}:
+        return None
+    if not after.termination:
+        return False
+    # _state checked the sized termination record at the end of MESH.
+    rows = _section(path.read_text(encoding="utf-8"), "MESH")
+    nodes = _tokens(rows[-3])
+    return any(after.vertices[int(index) - 1] == (2.0, 1.0, 0.0) for index in nodes)

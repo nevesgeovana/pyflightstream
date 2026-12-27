@@ -199,7 +199,10 @@ def test_p0590_solver_settings_builds_and_detects_effect(command, tmp_path):
 REMESH = {"REMESH_BASE_REGION", "REMESH_INLET", "REMESH_OUTLET"}
 SELECT = "SELECT_BASE_REGION_FACES"
 PROFILE = "SET_INLET_CUSTOM_PROFILE"
-REMAINING = REMESH | {SELECT, PROFILE}
+TRAILING = "DETECT_TRAILING_EDGES_BY_SURFACE"
+LEADING = "DETECT_LEADING_EDGES_WAKES_BY_SURFACE"
+TERMINATE = "DETECT_WAKE_TERMINATION_NODES_BY_SURFACE"
+REMAINING = REMESH | {SELECT, PROFILE, TRAILING, LEADING, TERMINATE}
 
 
 def test_p0590_solver_fixture_catalog():
@@ -223,6 +226,11 @@ def test_p0590_solver_fixture_builds(command, tmp_path):
             and "delete_selection.txt" in post
             and "DELETE_SELECTED_FACES" in (tmp_path / "delete_selection.txt").read_text()
         )
+
+    if command in {TRAILING, LEADING, TERMINATE}:
+        assert "g Wing" in (tmp_path / "marking.obj").read_text()
+        assert (TRAILING in pre.splitlines()) == (command == TERMINATE)
+        assert spec.save_state
 
 
 @pytest.fixture
@@ -270,4 +278,46 @@ def test_p0590_custom_profile_control(tmp_path):
     artifacts.saved_after = lambda: "unrelated"
     assert spec.assert_effect(artifacts) is False
     artifacts.saved_after = lambda: "inlet.csv"
+    assert spec.assert_effect(artifacts) is True
+
+
+def _wing_save(text, *, marked=False, node=None):
+    """Move the measured box edge to the wing root or tip for reader controls."""
+    rows = text.replace("Body", "Wing").replace("Rim", "Body").splitlines()
+    rows[38] = "0,0,0,0,2,2,2,2,"
+    rows[39] = "1,3,3,1,1,3,3,1,"
+    rows[40] = "0,0,1,1,0,0,1,1,"
+    if not marked:
+        for i in (32, 33, 34):
+            rows[i] = rows[i].replace("T", "F")
+    if node:
+        rows[41:42] = ["1", f"{node},", "2,", "1,"]
+    return "\n".join(rows)
+
+
+@pytest.mark.parametrize("command", [TRAILING, LEADING, TERMINATE])
+def test_p0590_wing_saved_location_and_noop(command, tmp_path, marking_sections):
+    spec = PROBE_SPECS[command]
+    artifacts = SimpleNamespace(workdir=tmp_path)
+    source = marking_sections["IMPORT_WAKE_EDGES_FROM_FILE"]["before"]
+    before = _wing_save(source, marked=command == TERMINATE)
+    after = tmp_path / "state_after.fsm"
+    (tmp_path / "state_before.fsm").write_text(before)
+    after.write_text(before)
+    assert spec.assert_effect(artifacts) is False
+    if command == TERMINATE:
+        after.write_text(_wing_save(source, marked=True, node=6))
+        assert spec.assert_effect(artifacts) is False
+        after.write_text(_wing_save(source, marked=True, node=5))
+    else:
+        marked = _wing_save(source, marked=True)
+        rows = marked.splitlines()
+        # The opposite edge joins saved nodes 1 and 4 in faces 3 and 8.
+        rows[32] = "F,F,T,F,F,F,F,F,F,F,F,F,"
+        rows[33] = "F,F,F,F,F,F,F,F,F,F,F,F,"
+        rows[34] = "F,F,F,F,F,F,F,T,F,F,F,F,"
+        leading = "\n".join(rows)
+        after.write_text(leading if command == TRAILING else marked)
+        assert spec.assert_effect(artifacts) is False
+        after.write_text(marked if command == TRAILING else leading)
     assert spec.assert_effect(artifacts) is True
