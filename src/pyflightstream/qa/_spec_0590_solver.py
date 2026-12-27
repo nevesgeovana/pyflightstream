@@ -3,8 +3,12 @@
 Pipeline role: register self-contained settings probes in the shared catalog.
 """
 
-from pyflightstream.qa._spec_kit import _emit, _spec
-from pyflightstream.qa.probes import fsm_changed
+from pathlib import Path
+
+from pyflightstream.qa._spec_0400_gapkit import _aero_frame, _import_wing
+from pyflightstream.qa._spec_kit import _emit, _seq, _spec
+from pyflightstream.qa.probes import fsm_changed, fsm_gained
+from pyflightstream.script import Script
 
 __all__: list[str] = []
 
@@ -44,3 +48,101 @@ _setting("SET_JET_WAKE_DECAY_NORMALIZED_LENGTH", 100.0, 37.25)
 _setting("SET_WAKE_DECAY_CONSTANT", 0.0, 0.073)
 _setting("SET_WAKE_NUMERICAL_RELAXATION", 0.15, 0.67)
 _setting("SOLVER_SET_FARFIELD_LAYERS", 3, 4)
+
+
+# Aeroelastic coupling: controls are emitted before the measured command.
+_setting("SET_AEROELASTIC_COUPLING_IN_UNSTEADY", "DISABLE", "ENABLE")
+
+_spec(
+    command="SET_AEROELASTIC_ITERATIONS",
+    prelude=_emit("SET_AEROELASTIC_ITERATIONS", 2),
+    preconditions=("SET_AEROELASTIC_ITERATIONS",),
+    build_target=_emit("SET_AEROELASTIC_ITERATIONS", 37),
+    save_state=True,
+    assert_effect=fsm_gained("37", strict=False),
+    effect_note="the saved simulation gains 37 on a changed line after setting the iteration count",
+)
+
+
+def _nodes(script: Script, workdir: Path) -> None:
+    path = workdir / "nodes.csv"
+    path.write_text("0.125,0.25,0.375\n0.625,0.75,0.875\n", encoding="utf-8")
+    script.emit("IMPORT_AEROELASTIC_STRUCTURAL_NODES", 2, "ENABLE", path)
+
+
+_spec(
+    command="IMPORT_AEROELASTIC_STRUCTURAL_NODES",
+    prelude=_aero_frame,
+    build_target=_nodes,
+    save_state=True,
+    assert_effect=fsm_gained("0.375", strict=False),
+    effect_note="the saved simulation gains a distinctive structural node coordinate",
+)
+_spec(
+    command="DELETE_AEROELASTIC_STRUCTURAL_NODES",
+    prelude=_seq(_aero_frame, _nodes),
+    preconditions=("IMPORT_AEROELASTIC_STRUCTURAL_NODES",),
+    build_target=_emit("DELETE_AEROELASTIC_STRUCTURAL_NODES"),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after deleting the imported nodes",
+)
+_spec(
+    command="ASSIGN_AEROELASTIC_COORDINATE_SYSTEMS",
+    prelude=_aero_frame,
+    build_target=_emit("ASSIGN_AEROELASTIC_COORDINATE_SYSTEMS", 1, [2]),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after assigning the user-defined frame",
+)
+_spec(
+    command="ASSIGN_AEROELASTIC_SURFACES",
+    prelude=_import_wing(),
+    build_target=_emit("ASSIGN_AEROELASTIC_SURFACES", 1, [2]),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after assigning the imported boundary ID",
+)
+_spec(
+    command="SET_DIRECT_AEROELASTIC_MESH_MORPHING",
+    prelude=_seq(_aero_frame, _emit("SET_DIRECT_AEROELASTIC_MESH_MORPHING", 2, "RIGID")),
+    preconditions=("SET_DIRECT_AEROELASTIC_MESH_MORPHING",),
+    build_target=_emit("SET_DIRECT_AEROELASTIC_MESH_MORPHING", 2, "DEFLECTED"),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after binding direct morphing to the frame",
+)
+
+
+def _path_setting(command: str, name: str, token: str) -> None:
+    def control(script: Script, workdir: Path) -> None:
+        path = workdir / ("control_" + name)
+        if name.endswith(".txt"):
+            path.write_text("", encoding="utf-8")
+        else:
+            path.mkdir(exist_ok=True)
+        script.emit(command, path)
+
+    def target(script: Script, workdir: Path) -> None:
+        path = workdir / name
+        if name.endswith(".txt"):
+            path.write_text("", encoding="utf-8")
+        else:
+            path.mkdir(exist_ok=True)
+        script.emit(command, path)
+
+    _spec(
+        command=command,
+        prelude=control,
+        preconditions=(command,),
+        build_target=target,
+        save_state=True,
+        assert_effect=fsm_gained(token, strict=False),
+        effect_note="the saved simulation gains the distinctive target path",
+    )
+
+
+_path_setting("SET_AEROELASTIC_WORKING_DIRECTORY", "pyfs_coupling_target", "pyfs_coupling_target")
+_path_setting(
+    "SET_AEROELASTIC_POST_PROCESSING_SCRIPT", "pyfs_post_target.txt", "pyfs_post_target.txt"
+)

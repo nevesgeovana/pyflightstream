@@ -41,3 +41,41 @@ def test_p0590_advanced_builds_and_detects_change(command, tmp_path):
     changed = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: "new")
     assert spec.assert_effect(same) is False
     assert spec.assert_effect(changed) is True
+
+
+AEROELASTIC = {
+    "ASSIGN_AEROELASTIC_COORDINATE_SYSTEMS",
+    "ASSIGN_AEROELASTIC_SURFACES",
+    "DELETE_AEROELASTIC_STRUCTURAL_NODES",
+    "IMPORT_AEROELASTIC_STRUCTURAL_NODES",
+    "SET_AEROELASTIC_COUPLING_IN_UNSTEADY",
+    "SET_AEROELASTIC_ITERATIONS",
+    "SET_AEROELASTIC_POST_PROCESSING_SCRIPT",
+    "SET_AEROELASTIC_WORKING_DIRECTORY",
+    "SET_DIRECT_AEROELASTIC_MESH_MORPHING",
+}
+
+
+def test_p0590_aeroelastic_catalog_is_complete():
+    assert AEROELASTIC <= PROBE_SPECS.keys()
+
+
+@pytest.mark.parametrize("command", sorted(AEROELASTIC))
+def test_p0590_aeroelastic_builds_and_detects_effect(command, tmp_path):
+    spec = PROBE_SPECS[command]
+    text = generate_probe_script(spec, "26.127", tmp_path, fsm=tmp_path / "input.fsm").render()
+    target = text.split("PYFS_PROBE_BEGIN", 1)[1].split("PYFS_PROBE_END", 1)[0]
+    assert sum(line.split()[0] == command for line in target.splitlines() if line.split()) == 1
+    assert spec.assert_effect is not None
+    values = {
+        "IMPORT_AEROELASTIC_STRUCTURAL_NODES": "0.375",
+        "SET_AEROELASTIC_ITERATIONS": "37",
+        "SET_AEROELASTIC_WORKING_DIRECTORY": "pyfs_coupling_target",
+        "SET_AEROELASTIC_POST_PROCESSING_SCRIPT": "pyfs_post_target.txt",
+    }
+    same = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: "old")
+    changed = SimpleNamespace(
+        saved_before=lambda: "old", saved_after=lambda: values.get(command, "new")
+    )
+    assert spec.assert_effect(same) is False
+    assert spec.assert_effect(changed) is True
