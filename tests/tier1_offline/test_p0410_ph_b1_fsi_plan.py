@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pytest
 
-from pyflightstream._errors import PyflightstreamWarning
 from pyflightstream.cases import Campaign, PprocSpec
 from pyflightstream.cases.workflows import workflow_registry
 from pyflightstream.run import plan_campaign
@@ -251,8 +250,7 @@ def _record_the_density(workspace):
         workspace.append_record(record)
 
 
-@pytest.mark.parametrize("axes,suffix", [("wind", "W"), ("stability", "S")])
-def test_p0410_workspace_selects_polar_axes(tmp_path, axes, suffix, polar_glob_order):
+def test_p0590_workspace_writes_all_polar_frames(tmp_path, polar_glob_order):
     import csv
 
     from pyflightstream.post.products import write_campaign_products
@@ -260,14 +258,8 @@ def test_p0410_workspace_selects_polar_axes(tmp_path, axes, suffix, polar_glob_o
 
     workspace = _steady_workspace_with_provenance(tmp_path)
     _record_the_density(workspace)
-    (workspace.inputs_dir / "pproc" / "p001.toml").write_text(
-        f'[products]\npolar_axes = "{axes}"\n[groups]\n"1" = "all"\n'
-    )
-    # 0.58.0: the ACOEF files state every frame, so the key that appended the
-    # selected axes to the 0.57.0 polar is warned and skipped (her rule of
-    # 2026-10-27), named once in products.json, and no polar_axes column is written.
-    with pytest.warns(PyflightstreamWarning, match=f"polar_axes = '{axes}' is not applied"):
-        write_campaign_products(workspace)
+    (workspace.inputs_dir / "pproc" / "p001.toml").write_text('[groups]\n"1" = "all"\n')
+    write_campaign_products(workspace)
     tables = {path.name: path for path in workspace.root.glob("post/**/polars/*.csv")}
     assert {"FAM-ACOEF-P3207.csv", "FAM-DIM-P3207.csv"} <= set(tables)
     assert {"P3207-g01-ACOEF.csv", "P3207-g01-DIM.csv"} <= set(tables)
@@ -279,13 +271,10 @@ def test_p0410_workspace_selects_polar_axes(tmp_path, axes, suffix, polar_glob_o
         next(workspace.root.glob("post/**/products.json")).read_text(encoding="utf-8")
     )
     skipped = [key for key in manifest["skipped"] if key.endswith("#polar_axes")]
-    assert len(skipped) == 1, manifest["skipped"]
+    assert not skipped
     for row in rows:
         assert "polar_axes" not in row
         for quantity in ("CD", "CY", "CL"):
-            # The frame the key selected is a column of the file, with a value,
-            # beside the other frames.
-            assert row[quantity + suffix] != "NA"
             for frame in ("B", "S", "W"):
                 assert row[quantity + frame] != "NA"
 

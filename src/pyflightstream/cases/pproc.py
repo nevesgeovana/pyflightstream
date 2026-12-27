@@ -1684,9 +1684,8 @@ class ProductsSpec(_SuggestsKeys):
     #: default; ``false`` turns it off and
     #: omits the settings codebook.
     settings_codebook: bool = True
-    polar_axes: Literal["wind", "stability"] | None = Field(
-        default=None, description="Frame for the additional CD, CY and CL polar columns."
-    )
+    # Keep the absent key's serialized default for existing matrix bindings.
+    polar_axes: None = None
     #: FR-420: the families whose tables are also written mirrored through y = 0.
     #: The accepted names are :data:`INSTALLED_FRAME_FAMILIES`, refused where the
     #: pproc is read.
@@ -1747,6 +1746,11 @@ class ProductsSpec(_SuggestsKeys):
         if not isinstance(data, dict):
             return data
         data = dict(data)
+        if data.get("polar_axes") is not None:
+            raise InputValueError(
+                "Remove [products] polar_axes. The ACOEF files hold every frame "
+                "(W, S, B and each R<id>)."
+            )
         if "superfile_format" in data:
             stated = data.pop("superfile_format")
             data.setdefault("polar_format", stated)

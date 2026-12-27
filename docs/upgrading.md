@@ -2,6 +2,10 @@
 
 ## 0.59.0
 
+Remove `polar_axes` from `[products]` in the pproc file before planning.
+Read the frame suffix in ACOEF, for example `CLW` for wind and `CLS` for
+stability. Each file carries W, S, B and each declared rotor frame R<id>.
+
 The opt-in solver-frame compensation now applies to Direct routes on 27.060
 as well as 26.127. It remains off by default; existing configurations that
 leave it off retain their serialized bytes and hash (FR-3415).

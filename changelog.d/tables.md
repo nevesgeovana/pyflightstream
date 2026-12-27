@@ -1,0 +1,1 @@
+- Remove `polar_axes` from `[products]` before planning. Read the frame suffix in ACOEF for wind, stability, body and each declared rotor.
