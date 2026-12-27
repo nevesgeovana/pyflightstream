@@ -49,6 +49,10 @@ analysis cannot serve is empty and the point is named as a skip in `products.jso
 
 ### The rotor-section table
 
+Keep the rotor alias in both names because each file describes one rotor.
+For example, `P7001-sweep_rotor_sections_PUSHER.csv` and
+`P7001-sweep_rotor_sections_PUSHER_strips.csv` belong to the same rotor.
+
 `farfield/<group>_rotor_sections_<rotor>.csv` and its `_strips` companion hold, with `POL` and
 `POINT`, the run block and the columns the rotor-section analysis states for the declared rotor,
 and `STATUS` last.

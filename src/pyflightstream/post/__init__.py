@@ -180,9 +180,8 @@ module, which is stated rather than left to be discovered:
   :mod:`pyflightstream.post._installed_copies` (the installed-frame copies of
   the probes table and the reusable inflow profile, FR-420) and
   :mod:`pyflightstream.post._cn_slope` (the normal-force slope of a rotor against
-  incidence, FR-3502; kept unreached while ``[products] rotor_cn_slope`` is a named skip,
-  until PFS-2241 reads it from the rotor group RCOEF files) and
-  :mod:`pyflightstream.post._merged_polar` (the unsteady polar with its rotor tables
+  incidence from the rotor group RCOEF files, FR-3502) and
+  :mod:`pyflightstream.post._merged_polar` (each group polar with its rotor coefficients
   and ROTATE angles on one row, FR-3511);
 * the PRIVATE modules of the post tree (PFS-2231, PFS-2232):
   :mod:`pyflightstream.post._run_block` (the canonical run block, the columns every

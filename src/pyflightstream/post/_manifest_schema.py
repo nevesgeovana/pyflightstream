@@ -630,10 +630,13 @@ class ManifestNotes:
         The frames the loads exports state their loads in, in the order met.
     drag_split : list of str
         The drag split columns met, in the order met.
+    tip_blades : int
+        Highest blade number written in a coupled group's tip columns.
     identifiers : list of str
         The ``IDENTIFIERS`` names the polars' rows state, in the order met.
     """
 
+    tip_blades: int = 0
     identifiers: list[str] = field(default_factory=list)
     rotors: dict[int, dict[str, Any]] = field(default_factory=dict)
     families: dict[int, FamilyEntry] = field(default_factory=dict)
@@ -697,13 +700,19 @@ def note_polar(
     ...         groups=[GroupEntry(0, "TOTAL", "default", (1,))], rotors=[],
     ...         load_frame="MRP", drag_split=["CD0", "CDI"],
     ...     )
-    ...     notes.polars, sorted(notes.groups)
-    ({'7001': {'description': 'sweep', 'run_type': 'steady'}}, [0])
+    ...     notes.polars["7001"]["description"], sorted(notes.groups)
+    ('sweep', [0])
     """
     notes = _NOTES.get()
     if notes is None:
         return
-    notes.polars[str(pol)] = {"description": description, "run_type": run_type}
+    notes.polars[str(pol)] = {
+        "description": description,
+        "run_type": run_type,
+        "families": families_section(families),
+        "groups": groups_section(groups),
+        "rotors": [dict(rotor) for rotor in sorted(rotors, key=lambda item: int(item["id"]))],
+    }
     _note_families(notes, families)
     _note_groups(notes, groups)
     for rotor in rotors:
@@ -760,5 +769,20 @@ def noted_sections(notes: ManifestNotes, *, integrated_sections: bool = False) -
         groups=[notes.groups[key] for key in sorted(notes.groups)],
         polars=notes.polars,
     )
+    for blade in range(1, notes.tip_blades + 1):
+        for stem, unit, quantity, sign in (
+            ("tip_deflection_m", "m", "tip deflection", "positive along local +Y"),
+            ("tip_twist_deg", "deg", "tip twist", "positive nose up"),
+        ):
+            spec = ColumnSpec(
+                f"{stem}_blade_{blade}",
+                unit,
+                "blade",
+                f"blade {blade} {quantity}",
+                "docs/output-attachment.md#blade-tips",
+                sign,
+            )
+            for kind in ("DIM", "ACOEF"):
+                sections["kinds"][kind]["columns"].append(_column_entry(spec))
     sections.pop("migrated")
     return sections

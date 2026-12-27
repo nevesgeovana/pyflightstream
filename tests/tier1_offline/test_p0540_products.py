@@ -8,7 +8,6 @@ lowest distinct |ALPHA|, NA with a named skip line for one incidence only.
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
@@ -105,14 +104,8 @@ _REFERENCE = "\n".join(
 )
 
 
-def test_p0540_the_post_names_the_cn_slope_a_skip_when_asked(tmp_path):
-    """0.58.0: the slope read the retired rotor table, so the key is a named skip, never silent.
-
-    It traces no requirement: the skip stands only until FR-3839 is implemented.
-    Off by default it says nothing and writes nothing; asked, it writes no slope file, warns
-    once and names the skip under ``polars/<sim>#rotor_cn_slope`` in products.json.
-    """
-    import warnings
+def test_p0540_the_slope_is_optional(tmp_path):
+    """The default leaves the slopes out of the products tree."""
 
     from tests.tier1_offline.test_post_superfile import _post, _workspace
 
@@ -126,17 +119,38 @@ def test_p0540_the_post_names_the_cn_slope_a_skip_when_asked(tmp_path):
         for key in json.loads(manifest_path.read_text(encoding="utf-8"))["skipped"]
         if key.endswith("#rotor_cn_slope")
     ], "off by default says nothing"
-    for code in ("p001", "p002"):
-        pproc = workspace.inputs_dir / "pproc" / f"{code}.toml"
-        pproc.write_text(
-            pproc.read_text(encoding="utf-8") + "\n[products]\nrotor_cn_slope = true\n",
-            encoding="utf-8",
-        )
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        written = _post(workspace)
-    assert not [Path(p) for p in written if str(p).endswith("_cn_slope.csv")]
-    assert any("rotor normal-force slope is not written" in str(w.message) for w in caught)
-    skipped = json.loads(manifest_path.read_text(encoding="utf-8"))["skipped"]
-    named = [key for key in skipped if key.endswith("#rotor_cn_slope")]
-    assert named and all("is not written" in skipped[key] for key in named), skipped
+
+
+@pytest.mark.parametrize((), [pytest.param(id="P0590-PRODUCTS-2241")])
+def test_p0590_group_slope(tmp_path):
+    from tests.tier1_offline.test_p0580_l2_polar_files import _posted, _rows
+
+    folder, _, _ = _posted(tmp_path, groups="[products]\nrotor_cn_slope = true\n")
+    slope = folder / "P6002-PUSHER-RCOEF_cn_slope.csv"
+    assert slope.is_file()
+    (row,) = _rows(slope)
+    assert row["CN_SLOPE_PER_DEG"] == "NA"
+    assert row["ROTOR"] == "PUSHER"
+    assert float(row["J"]) == float(_rows(folder / "P6002-PUSHER-RCOEF.csv")[0]["J0"])
+    manifest = json.loads((folder.parent / "products.json").read_text(encoding="utf-8"))
+    assert "fewer than two" in manifest["skipped"][f"polars/{slope.name}"]
+
+
+@pytest.mark.parametrize((), [pytest.param(id="P0590-PRODUCTS-2241-SECANT")])
+def test_p0590_shaft_advance_ratio(tmp_path):
+    from pyflightstream.post._cn_slope import write_cn_slope
+    from pyflightstream.post.products import read_csv_table
+
+    source = tmp_path / "P7-STAR-RCOEF.csv"
+    source.write_text(
+        "POL,ALPHA,J,J2,GROUP,ROTOR_ID,CFZ\n"
+        "7,8,0.2,0.6,STAR,2,0.9\n"
+        "7,1,0.3,0.6,STAR,2,0.1\n"
+        "7,-3,0.4,0.6,STAR,2,-0.1\n",
+        encoding="utf-8",
+    )
+    target, skipped = write_cn_slope(source, tmp_path / "slope.csv", "STAR")
+    assert not skipped
+    (row,) = read_csv_table(target)[1]
+    assert float(row["J"]) == 0.6
+    assert float(row["CN_SLOPE_PER_DEG"]) == pytest.approx(0.05)

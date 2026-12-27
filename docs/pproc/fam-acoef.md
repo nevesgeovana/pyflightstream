@@ -33,6 +33,8 @@ A point that states no `ALPHA`, or one that is not a finite number, writes
 `R<id>` cells need no attitude and keep their numbers, and the points are
 warned once per polar.
 
-The pproc's `[equations]` of an unsteady row are written as trailing columns
-of the TOTAL group's ACOEF file ([group files](group-files.md#group-files)),
-before `MESH_FACES`.
+The post writes each unsteady `[equations]` result before `MESH_FACES` in the
+[group files](group-files.md#group-files). A column derived from one rotor's
+plots goes to its RCOEF file. A column combining rotors goes to TOTAL ACOEF.
+For example, doubling `FZ_ROTOR_PUSHER` gives a column in PUSHER RCOEF.
+Adding `FZ_ROTOR_LIFT` to that result gives a column in TOTAL ACOEF.

@@ -29,7 +29,7 @@ __all__ = [
 #: product (``<name>_corrected.csv``, post.corrections) is its raw file's.
 _NEW = re.compile(
     r"^(FAM-(DIM|ACOEF|RCOEF)-P.+\.csv|"
-    r"P[^-]+-.+-(DIM|ACOEF|RCOEF)(_trim|_at_[^/]+|_merge)?(_corrected)?\.(csv|dat))$"
+    r"P[^-]+-.+-(DIM|ACOEF|RCOEF)(_cn_slope|_trim|_at_[^/]+|_merge)?(_corrected)?\.(csv|dat))$"
 )
 
 #: The campaign sweep table of 0.57.0, beside the products of a matrix (design section 2.2).
