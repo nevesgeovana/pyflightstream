@@ -53,6 +53,8 @@ NEW_EFFECTS = {
     "NEW_UNSTEADY_SOLVER_SURFACE_PROBE": "PYFS_SURFACE_PROBE",
     "UNSTEADY_SOLVER_DELETE_ALL_PLOTS": "changed",
     "UNSTEADY_SOLVER_ANIMATION": "pyfs_animation",
+    "DELETE_ALL_VOLUME_SECTIONS": "changed",
+    "VOLUME_SECTION_WIREFRAME": "changed",
 }
 
 
@@ -66,6 +68,7 @@ def test_p0590_all_specified_commands_are_registered():
         *MOTIONS,
         *STABILITY,
         *NEW_EFFECTS,
+        "EXPORT_VOLUME_SECTION_2D_VTK",
         "SAVE_SCENE_AS_IMAGE",
         "OUTPUT_SURFACE_INDICES",
         "SET_PLOT_TYPE",
@@ -89,6 +92,20 @@ def test_p0590_new_state_effects(command: str, value: str, tmp_path: Path):
     assert spec.assert_effect is not None
     assert spec.assert_effect(artifacts_in(tmp_path)) is False
     after.write_text(f"control\n{value}\n", encoding="utf-8")
+    assert spec.assert_effect(artifacts_in(tmp_path)) is True
+
+
+@pytest.mark.requirement("FR-49")
+def test_p0590_volume_2d_export(tmp_path: Path):
+    command = "EXPORT_VOLUME_SECTION_2D_VTK"
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
+    end = lines.index(f"PRINT PYFS_PROBE_END_{command}")
+    assert sum(line.split()[:1] == [command] for line in lines[begin + 1 : end]) == 1
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts_in(tmp_path)) is False
+    (tmp_path / "section2d.vtk").write_text("VTK data", encoding="utf-8")
     assert spec.assert_effect(artifacts_in(tmp_path)) is True
 
 

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from pyflightstream._textio import write_text
 from pyflightstream.qa._spec_0460_marking import _geometry
+from pyflightstream.qa._spec_catalog_b import _CREATE_RECT_VSECTION
 from pyflightstream.qa._spec_kit import _emit, _seq, _spec, _unobservable
 from pyflightstream.qa.probes import (
     ProbeArtifacts,
@@ -200,6 +201,36 @@ _spec(
     assert_effect=fsm_gained("pyfs_animation"),
     effect_note="the saved state gains the requested animation output folder",
     timeout_s=30.0,
+)
+
+_VOLUME = _seq(_solved, _CREATE_RECT_VSECTION)
+_spec(
+    command="DELETE_ALL_VOLUME_SECTIONS",
+    prelude=_VOLUME,
+    build_target=_emit("DELETE_ALL_VOLUME_SECTIONS"),
+    save_state=True,
+    assert_effect=fsm_changed(),
+    effect_note="the saved state changes after deleting the synthetic volume section",
+    timeout_s=120.0,
+)
+_spec(
+    command="VOLUME_SECTION_WIREFRAME",
+    prelude=_seq(_VOLUME, _emit("VOLUME_SECTION_WIREFRAME", 1, "DISABLE")),
+    build_target=_emit("VOLUME_SECTION_WIREFRAME", 1, "ENABLE"),
+    save_state=True,
+    assert_effect=fsm_changed(),
+    effect_note="the saved state changes after enabling wireframe; the view is not inspected",
+    timeout_s=120.0,
+)
+_spec(
+    command="EXPORT_VOLUME_SECTION_2D_VTK",
+    prelude=_VOLUME,
+    build_target=lambda script, workdir: script.emit(
+        "EXPORT_VOLUME_SECTION_2D_VTK", 1, workdir / "section2d.vtk"
+    ),
+    assert_effect=file_effect("section2d.vtk"),
+    effect_note="the named 2D VTK export exists and has content",
+    timeout_s=120.0,
 )
 
 for _command in (

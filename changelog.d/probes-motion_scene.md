@@ -10,3 +10,4 @@
 - Add a surface-section deletion probe.
 - Add a Mach sweep settings probe.
 - Add unsteady surface probe, plot deletion and animation settings probes.
+- Add volume-section deletion, wireframe and 2D VTK export probes.
