@@ -1,0 +1,461 @@
+"""Probe specifications for solver settings added in 0.59.0.
+
+Pipeline role: register self-contained settings probes in the shared catalog.
+"""
+
+from pathlib import Path
+
+from pyflightstream.qa._spec_0400_gapkit import (
+    _STANDIN_LOG,
+    _aero_frame,
+    _calls_read,
+    _flow,
+    _import_wing,
+    _save,
+    _solved_wing,
+    _start,
+    _states_read,
+    _units_and_edges,
+)
+from pyflightstream.qa._spec_0460_marking import _geometry
+from pyflightstream.qa._spec_0590_solver_kit import (
+    _custom_profile,
+    _delete_selection,
+    _export_profile,
+    _profile_removed,
+    _remeshed,
+    _root_mark,
+    _select_control,
+    _selected,
+    _steady_coupling,
+    _wing_body,
+    _wing_mark,
+)
+from pyflightstream.qa._spec_kit import _emit, _seq, _spec, _unobservable
+from pyflightstream.qa.probes import file_effect, fsm_changed, fsm_gained
+from pyflightstream.script import Script
+
+__all__: list[str] = []
+
+
+def _setting(command: str, before: object, after: object) -> None:
+    """Set a control value, then test whether another value changes the save."""
+    _spec(
+        command=command,
+        prelude=_emit(command, before),
+        preconditions=(command,),
+        build_target=_emit(command, after),
+        save_state=True,
+        assert_effect=fsm_changed(strict=False),
+        effect_note=(
+            "the saved simulation changes after setting a value different from the "
+            "control; the saved setting is not independently decoded"
+        ),
+    )
+
+
+for _command in (
+    "ADDITIONAL_WAKE_RELAXATION_ITERATION",
+    "KUTTA_JOUKOWSKI_LIFT_FORCES",
+    "LAMINAR_SEPARATION",
+    "PRINT_ROTOR_INDUCED_VELOCITIES",
+    "REYNOLDS_AVERAGED_DRAG_FORCES",
+    "SET_ADAPTIVE_FIELD_GRID_REFINEMENT",
+    "SET_WAKE_ON_WAKE_INDUCTION",
+    "SOLVER_SET_MESH_INDUCED_WAKE_VELOCITY",
+    "SOLVER_UNSTEADY_PRESSURE_AND_KUTTA",
+):
+    _setting(_command, "DISABLE", "ENABLE")
+
+_setting("AEROELASTIC_RBF_TYPE", "WENDLAND_C2", "GAUSSIAN")
+_setting("ROTOR_INDUCED_VELOCITY_BLENDING", 0.25, 0.73)
+_setting("SET_JET_WAKE_DECAY_NORMALIZED_LENGTH", 100.0, 37.25)
+_setting("SET_WAKE_DECAY_CONSTANT", 0.0, 0.073)
+_setting("SET_WAKE_NUMERICAL_RELAXATION", 0.15, 0.67)
+_setting("SOLVER_SET_FARFIELD_LAYERS", 3, 4)
+
+
+# Aeroelastic coupling: controls are emitted before the measured command.
+_setting("SET_AEROELASTIC_COUPLING_IN_UNSTEADY", "DISABLE", "ENABLE")
+
+_spec(
+    command="SET_AEROELASTIC_ITERATIONS",
+    prelude=_emit("SET_AEROELASTIC_ITERATIONS", 2),
+    preconditions=("SET_AEROELASTIC_ITERATIONS",),
+    build_target=_emit("SET_AEROELASTIC_ITERATIONS", 37),
+    save_state=True,
+    assert_effect=fsm_gained("37", strict=False),
+    effect_note="the saved simulation gains 37 on a changed line after setting the iteration count",
+)
+
+
+def _nodes(script: Script, workdir: Path) -> None:
+    path = workdir / "nodes.csv"
+    path.write_text("0.125,0.25,0.375\n0.625,0.75,0.875\n", encoding="utf-8")
+    script.emit("IMPORT_AEROELASTIC_STRUCTURAL_NODES", 2, "ENABLE", path)
+
+
+_spec(
+    command="IMPORT_AEROELASTIC_STRUCTURAL_NODES",
+    prelude=_aero_frame,
+    build_target=_nodes,
+    save_state=True,
+    assert_effect=fsm_gained("0.375", strict=False),
+    effect_note="the saved simulation gains a distinctive structural node coordinate",
+)
+_spec(
+    command="DELETE_AEROELASTIC_STRUCTURAL_NODES",
+    prelude=_seq(_aero_frame, _nodes),
+    preconditions=("IMPORT_AEROELASTIC_STRUCTURAL_NODES",),
+    build_target=_emit("DELETE_AEROELASTIC_STRUCTURAL_NODES"),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after deleting the imported nodes",
+)
+_spec(
+    command="ASSIGN_AEROELASTIC_COORDINATE_SYSTEMS",
+    prelude=_aero_frame,
+    build_target=_emit("ASSIGN_AEROELASTIC_COORDINATE_SYSTEMS", 1, [2]),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after assigning the user-defined frame",
+)
+_spec(
+    command="ASSIGN_AEROELASTIC_SURFACES",
+    prelude=_import_wing(),
+    build_target=_emit("ASSIGN_AEROELASTIC_SURFACES", 1, [2]),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after assigning the imported boundary ID",
+)
+_spec(
+    command="SET_DIRECT_AEROELASTIC_MESH_MORPHING",
+    prelude=_seq(_aero_frame, _emit("SET_DIRECT_AEROELASTIC_MESH_MORPHING", 2, "RIGID")),
+    preconditions=("SET_DIRECT_AEROELASTIC_MESH_MORPHING",),
+    build_target=_emit("SET_DIRECT_AEROELASTIC_MESH_MORPHING", 2, "DEFLECTED"),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after binding direct morphing to the frame",
+)
+
+
+def _path_setting(command: str, name: str, token: str) -> None:
+    def control(script: Script, workdir: Path) -> None:
+        path = workdir / ("control_" + name)
+        if name.endswith(".txt"):
+            path.write_text("", encoding="utf-8")
+        else:
+            path.mkdir(exist_ok=True)
+        script.emit(command, path)
+
+    def target(script: Script, workdir: Path) -> None:
+        path = workdir / name
+        if name.endswith(".txt"):
+            path.write_text("", encoding="utf-8")
+        else:
+            path.mkdir(exist_ok=True)
+        script.emit(command, path)
+
+    _spec(
+        command=command,
+        prelude=control,
+        preconditions=(command,),
+        build_target=target,
+        save_state=True,
+        assert_effect=fsm_gained(token, strict=False),
+        effect_note="the saved simulation gains the distinctive target path",
+    )
+
+
+_path_setting("SET_AEROELASTIC_WORKING_DIRECTORY", "pyfs_coupling_target", "pyfs_coupling_target")
+_path_setting(
+    "SET_AEROELASTIC_POST_PROCESSING_SCRIPT", "pyfs_post_target.txt", "pyfs_post_target.txt"
+)
+
+
+# Base-region setup uses the two-boundary box of the marking probes.
+_spec(
+    command="SET_BASE_REGION_BENDING_ANGLE",
+    prelude=_emit("SET_BASE_REGION_BENDING_ANGLE", 10.0),
+    preconditions=("SET_BASE_REGION_BENDING_ANGLE",),
+    build_target=_emit("SET_BASE_REGION_BENDING_ANGLE", 57.25),
+    save_state=True,
+    assert_effect=fsm_gained("57.25", strict=False),
+    effect_note="the saved simulation gains the distinctive bending angle on a changed line",
+)
+
+_base = _seq(_geometry, _emit("CREATE_NEW_BASE_REGION", 2, "EMPIRICAL", 0.0))
+
+_spec(
+    command="DELETE_BASE_REGION",
+    prelude=_base,
+    preconditions=("CREATE_NEW_BASE_REGION",),
+    build_target=_emit("DELETE_BASE_REGION", 1),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after deleting the created base region",
+)
+_spec(
+    command="DETECT_BASE_REGIONS_BY_SURFACE",
+    prelude=_geometry,
+    build_target=_emit("DETECT_BASE_REGIONS_BY_SURFACE", 2),
+    save_state=True,
+    assert_effect=fsm_gained("Rim", strict=False),
+    effect_note="a changed saved-state line gains the name of the detected aft boundary",
+)
+_spec(
+    command="SET_OUTLET_TRAILING_EDGES",
+    prelude=_seq(_base, _emit("SET_BASE_REGION_TRAILING_EDGES", -1)),
+    preconditions=("CREATE_NEW_BASE_REGION", "SET_BASE_REGION_TRAILING_EDGES"),
+    build_target=_emit("SET_OUTLET_TRAILING_EDGES", -1),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after marking the base rim as outlet edges",
+)
+
+
+# Mark and unmark the synthetic rim as an inlet or outlet.
+for _kind in ("INLET", "OUTLET"):
+    _create = "CREATE_NEW_" + _kind
+    _delete = "DELETE_" + _kind
+    _spec(
+        command=_create,
+        prelude=_geometry,
+        build_target=_emit(_create, 2, 17.25),
+        save_state=True,
+        assert_effect=fsm_gained("17.25", strict=False),
+        effect_note="a changed saved-state line gains the prescribed normal velocity",
+    )
+    _spec(
+        command=_delete,
+        prelude=_seq(_geometry, _emit(_create, 2, 17.25)),
+        preconditions=(_create,),
+        build_target=_emit(_delete, 1),
+        save_state=True,
+        assert_effect=fsm_changed(strict=False),
+        effect_note="the saved simulation changes after unmarking the boundary",
+    )
+
+
+# Separation models carry a distinctive name into the saved simulation.
+def _airfoil_separation(script: Script, workdir: Path) -> None:
+    names = {
+        arg.name
+        for arg in script.registry.for_version(script.version)["CREATE_AIRFOIL_SEPARATION"].args
+    }
+    criterion = "SHARP" if "leading_edge_type" in names else "ENABLE"
+    script.emit("CREATE_AIRFOIL_SEPARATION", "PYFS_AIRFOIL_SEP", 1, criterion, [2])
+
+
+for _command, _args in (
+    ("CREATE_AIRFOIL_SEPARATION", ("PYFS_AIRFOIL_SEP", 1, "SHARP", [2])),
+    ("CREATE_AXIAL_VORTEX_SEPARATION", ("PYFS_AXIAL_SEP", 1, 1, "X", 0.5, "ENABLE", [2])),
+    ("CREATE_CYLINDRICAL_BULK_SEPARATION", ("PYFS_BULK_SEP", 1, 0.5, [2])),
+):
+    _spec(
+        command=_command,
+        prelude=_geometry,
+        build_target=_airfoil_separation
+        if _command == "CREATE_AIRFOIL_SEPARATION"
+        else _emit(_command, *_args),
+        save_state=True,
+        assert_effect=fsm_gained(_args[0], strict=False),
+        effect_note="a changed saved-state line gains the separation model name",
+    )
+
+
+# Solver settings use explicit controls or a created object before deletion.
+_spec(
+    command="CREATE_STRATFORD_BULK_SEPARATION",
+    prelude=_geometry,
+    build_target=_emit("CREATE_STRATFORD_BULK_SEPARATION", "PYFS_STRATFORD_SEP", 1, [2]),
+    save_state=True,
+    assert_effect=fsm_gained("PYFS_STRATFORD_SEP", strict=False),
+    effect_note="a changed saved-state line gains the separation model name",
+)
+_spec(
+    command="DELETE_SEPARATION",
+    prelude=_seq(
+        _geometry,
+        _emit("CREATE_AXIAL_VORTEX_SEPARATION", "PYFS_DELETE_SEP", 1, 1, "X", 0.5, "ENABLE", [2]),
+    ),
+    preconditions=("CREATE_AXIAL_VORTEX_SEPARATION",),
+    build_target=_emit("DELETE_SEPARATION", 1),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after deleting the separation model",
+)
+for _set, _delete in (
+    ("SET_THIN_BOUNDARIES", "DELETE_THIN_BOUNDARIES"),
+    ("SET_VISCOUS_EXCLUDED_BOUNDARIES", "DELETE_VISCOUS_EXCLUDED_BOUNDARIES"),
+):
+    _spec(
+        command=_delete,
+        prelude=_seq(_geometry, _emit(_set, 1, [2])),
+        preconditions=(_set,),
+        build_target=_emit(_delete),
+        save_state=True,
+        assert_effect=fsm_changed(strict=False),
+        effect_note="the saved simulation changes after clearing the boundary list",
+    )
+_spec(
+    command="SET_THIN_BOUNDARIES",
+    prelude=_seq(_geometry, _emit("SET_THIN_BOUNDARIES", 1, [1])),
+    preconditions=("SET_THIN_BOUNDARIES",),
+    build_target=_emit("SET_THIN_BOUNDARIES", 1, [2]),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after choosing another thin boundary",
+)
+_spec(
+    command="DISABLE_SOLVER_REF_VELOCITY",
+    prelude=_emit("SOLVER_SET_REF_VELOCITY", 17.25),
+    preconditions=("SOLVER_SET_REF_VELOCITY",),
+    build_target=_emit("DISABLE_SOLVER_REF_VELOCITY"),
+    save_state=True,
+    assert_effect=fsm_changed(strict=False),
+    effect_note="the saved simulation changes after disabling the set reference velocity",
+)
+for _command, _before, _after in (
+    ("SET_SURFACE_ROUGHNESS", 0.0, 173.25),
+    ("SOLVER_STABILIZATION", 0.0, 0.73),
+):
+    _spec(
+        command=_command,
+        prelude=_emit(_command, _before),
+        preconditions=(_command,),
+        build_target=_emit(_command, _after),
+        save_state=True,
+        assert_effect=fsm_gained(str(_after), strict=False),
+        effect_note="a changed saved-state line gains the distinctive setting value",
+    )
+
+
+# Each newly assigned cap is entry 1, on mesh boundary 2.
+for _kind in ("BASE_REGION", "INLET", "OUTLET"):
+    _create = "CREATE_NEW_" + _kind
+    _cap = _base if _kind == "BASE_REGION" else _seq(_geometry, _emit(_create, 2, 17.25))
+    _spec(
+        command="REMESH_" + _kind,
+        prelude=_cap,
+        preconditions=(_create,),
+        build_target=_emit(
+            "REMESH_" + _kind,
+            **{_kind.lower(): 1},
+            inner_radius=0.0,
+            elements=6,
+            growth_scheme="1",
+            growth_rate=1.0,
+        ),
+        save_state=True,
+        assert_effect=_remeshed,
+        observe=_states_read(),
+        effect_note="the rim gains faces from two while the body retains ten faces",
+    )
+
+_spec(
+    command="SELECT_BASE_REGION_FACES",
+    prelude=_select_control,
+    preconditions=("CREATE_NEW_BASE_REGION",),
+    build_target=_emit("SELECT_BASE_REGION_FACES", 1),
+    epilogue=_delete_selection,
+    save_state=True,
+    assert_effect=_selected,
+    observe=_states_read("selected.fsm"),
+    effect_note="deleting the selection removes both rim faces and retains all ten body faces",
+)
+
+_spec(
+    command="SET_INLET_CUSTOM_PROFILE",
+    prelude=_seq(_geometry, _emit("CREATE_NEW_INLET", 2, 17.25)),
+    preconditions=("CREATE_NEW_INLET",),
+    build_target=_custom_profile,
+    save_state=True,
+    assert_effect=fsm_gained("inlet.csv", strict=False),
+    effect_note="the uniform inlet gains the custom profile filename in the saved simulation",
+)
+
+
+# On the diamond wing, only the chordwise location separates the two ridges.
+_trailing = "DETECT_TRAILING_EDGES_BY_SURFACE"
+for _command, _x in ((_trailing, 2.0), ("DETECT_LEADING_EDGES_WAKES_BY_SURFACE", 0.0)):
+    _spec(
+        command=_command,
+        prelude=_wing_body,
+        build_target=_emit(_command, surfaces=1, surface_indices=[1]),
+        save_state=True,
+        assert_effect=_wing_mark((_x, 2.0, 0.0)),
+        effect_note=f"the unmarked wing gains an edge at midpoint ({_x}, 2, 0) m",
+    )
+
+_spec(
+    command="DETECT_WAKE_TERMINATION_NODES_BY_SURFACE",
+    prelude=_seq(_wing_body, _emit(_trailing, surfaces=1, surface_indices=[1])),
+    preconditions=(_trailing,),
+    build_target=_emit("DETECT_WAKE_TERMINATION_NODES_BY_SURFACE", 1),
+    save_state=True,
+    assert_effect=_root_mark,
+    effect_note="the wing with a marked trailing edge gains a termination node at its "
+    "body junction (2, 1, 0) m, against a save without termination nodes",
+)
+
+
+_spec(
+    command="EXECUTE_AEROELASTIC_ANALYSIS",
+    prelude=_seq(
+        _import_wing(),
+        _units_and_edges,
+        _aero_frame,
+        _flow(steady=True),
+        _emit("SOLVER_SET_AOA", 4.0),
+        _steady_coupling,
+    ),
+    build_target=_emit("EXECUTE_AEROELASTIC_ANALYSIS"),
+    # Steady analysis returns immediately (fsi_workspace). Preserve the end sentinel
+    # and halt the script before the harness's automatic close can kill the callback.
+    epilogue=_emit("STOP"),
+    timeout_s=90.0,
+    assert_effect=file_effect(_STANDIN_LOG),
+    observe=_calls_read,
+    effect_note="one steady coupling iteration calls the zero-displacement program in a "
+    "fresh directory where the uncoupled wing solve writes no call log",
+)
+
+_solved = _seq(
+    _import_wing(),
+    _units_and_edges,
+    _flow(steady=True),
+    _emit("SET_SOLVER_VISCOUS_COUPLING", "ENABLE"),
+    _emit("REYNOLDS_AVERAGED_DRAG_FORCES", "ENABLE"),
+    _emit("SOLVER_SET_AOA", 4.0),
+    _start(),
+)
+
+_spec(
+    command="EXPORT_BL_VELOCITY_PROFILE",
+    prelude=_solved,
+    build_target=_export_profile,
+    timeout_s=60.0,
+    assert_effect=file_effect("profile.txt"),
+    effect_note="the solved wing's upper midspan vertex yields a nonempty profile in a "
+    "fresh folder and the script reaches the end marker",
+)
+_spec(
+    command="DELETE_BL_VELOCITY_PROFILE",
+    prelude=_seq(_solved, _save("clean.fsm"), _export_profile),
+    preconditions=("EXPORT_BL_VELOCITY_PROFILE",),
+    build_target=_emit("DELETE_BL_VELOCITY_PROFILE"),
+    timeout_s=60.0,
+    save_state=True,
+    assert_effect=_profile_removed,
+    effect_note="the preceding export writes a file and changes the solved save; deleting "
+    "the profile restores the pre-export save",
+)
+_spec(
+    command="SET_SCENE_CONTOUR",
+    prelude=_seq(_solved_wing(), _emit("SET_SCENE_CONTOUR", "none")),
+    preconditions=("SET_SCENE_CONTOUR",),
+    build_target=_emit("SET_SCENE_CONTOUR", "face_area"),
+    assert_effect=_unobservable,
+    effect_note="the hidden scene has no contour reader for the switch from none to face area",
+)
