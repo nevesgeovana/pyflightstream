@@ -83,6 +83,7 @@ def test_p0590_geometry_catalog_completeness():
     "command", ["CAD_CREATE_CURVE_POINT", "CAD_CREATE_CURVE_LINE", "CAD_CREATE_CURVE_ARC"]
 )
 def test_p0590_created_curve_gains_coordinate(tmp_path, command):
+    assert command in PROBE_SPECS
     spec = PROBE_SPECS[command]
     lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
     begin = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_BEGIN_{command}" in line)
@@ -121,6 +122,7 @@ def test_p0590_created_curve_gains_coordinate(tmp_path, command):
     ],
 )
 def test_p0590_curves_gained(tmp_path, command):
+    assert command in PROBE_SPECS
     spec = PROBE_SPECS[command]
     lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
     begin = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_BEGIN_{command}" in line)
@@ -151,6 +153,7 @@ def test_p0590_curves_gained(tmp_path, command):
 
 @pytest.mark.parametrize("command", ["IMPORT_CAD", "CONVERT_CAD_TO_MESH"])
 def test_p0590_cad_import_or_conversion_adds_boundary(tmp_path, command):
+    assert command in PROBE_SPECS
     spec = PROBE_SPECS[command]
     lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
     begin = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_BEGIN_{command}" in line)
@@ -190,6 +193,7 @@ def test_p0590_cad_import_or_conversion_adds_boundary(tmp_path, command):
     ],
 )
 def test_p0590_curve_count_changes(tmp_path, command):
+    assert command in PROBE_SPECS
     spec = PROBE_SPECS[command]
     lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
     begin = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_BEGIN_{command}" in line)
@@ -221,6 +225,7 @@ def test_p0590_curve_count_changes(tmp_path, command):
 
 @pytest.mark.parametrize("command", ["CAD_BODY_ROTATE", "CAD_CREATE_CROSS_SECTION"])
 def test_p0590_geometry_export_has_distinctive_coordinate(tmp_path, command):
+    assert command in PROBE_SPECS
     spec = PROBE_SPECS[command]
     lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
     begin = next(i for i, line in enumerate(lines) if f"PYFS_PROBE_BEGIN_{command}" in line)
