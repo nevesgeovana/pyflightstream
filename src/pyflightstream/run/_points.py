@@ -1162,6 +1162,17 @@ def _collect_point_outputs(job: _PointJob) -> RunRecord | None:
     return None
 
 
+def _structural_record(work_dir: Path) -> dict[str, Any]:
+    """Identify the final callback state without adding it to the solver outputs."""
+    from pyflightstream.fsi.state import load_state
+
+    path = work_dir / "state.json"
+    try:
+        return {"fsi_step": load_state(path).step_count, "fsi_state_sha256": file_sha256(path)}
+    except (OSError, ValueError):
+        return {}
+
+
 def _assess_point_record(job: _PointJob) -> RunRecord:
     """Assess point record."""
     assessment = job.assess(job.point_case, job.result, job.sim_dir)
@@ -1194,6 +1205,8 @@ def _assess_point_record(job: _PointJob) -> RunRecord:
     )
     log_text = _run_log_text(job.sim_dir, job.collected, named_log, job.result) or (printed or None)
     error = assessment.error
+    if job.case.fsi is not None:
+        job.base.update(_structural_record(job.work_dir))
     # G06. A run whose log says the solver could not use its actuator disc's
     # profile file went on to the end with a loading that is not the file's, and
     # its outputs look like any other run's; the line is the one statement of it.

@@ -467,6 +467,12 @@ The initial automatic route is deliberately bounded:
  build and morphing route to continue. No pair has passed the comparison yet.
  The saved simulation carries the section order and mapping. Only a changed
  Python command needs to be set again after opening the simulation.
+  The run record gives the final structural step (`fsi_step`) and the SHA256
+  of `state.json` (`fsi_state_sha256`). Older records omit both. The solver
+  step sets the next blade azimuth. A missing last call uses the saved loads
+  of that step when available. With a longer gap the structure keeps its
+  last displacement and advances its counters. When ahead, it discards later
+  samples from the working history. The archive retains the original rows.
 
 ### A saved sector with copies
 

@@ -927,3 +927,94 @@ def test_a_call_with_state_beside_the_log_still_appends_its_row(tmp_path):
     assert len(after) == len(before) + 1, (
         f"the second call did not append exactly one row: {len(before)} then {len(after)}"
     )
+
+
+@pytest.mark.requirement("FR-3865")
+def test_p0590_record(tmp_path):
+    from pyflightstream.run import _points
+    from tests.tier1_offline.test_restart_continuation import _stopped_record
+
+    old = _stopped_record()
+    assert "fsi_step" not in old.model_dump()
+    assert hasattr(_points, "_structural_record")
+    path = tmp_path / "state.json"
+    path.write_text('{"step_count":7,"call_count":7}')
+    from pyflightstream._digest import file_sha256
+
+    record = type(old)(**old.model_dump(), **_points._structural_record(tmp_path))
+    assert record.fsi_step == 7
+    assert record.fsi_state_sha256 == file_sha256(path)
+
+
+@pytest.mark.requirement("FR-3866")
+@pytest.mark.parametrize("route", ["mapped", "direct", "direct_deflected"])
+@pytest.mark.parametrize("lag", [0, 1])
+def test_p0590_replay(tmp_path, route, lag):
+    import numpy as np
+
+    from pyflightstream.fsi import driver, nodes
+    from pyflightstream.fsi._direct_morphing import AERO_NODES_FILE
+    from tests.tier1_offline.test_p0520_norefusal_direct import (
+        FIXTURE_STEP_RAD,
+        _about_x,
+        _call,
+        _compensated_run,
+        _write_aero_nodes,
+    )
+
+    full, archive, work = (tmp_path / part for part in ("full", "cut", "resumed"))
+    cfg = _compensated_run(full, route, route != "mapped")
+    _compensated_run(archive, route, route != "mapped")
+    _compensated_run(work, route, route != "mapped")
+    nodes0 = nodes.node_positions(nodes.generate_node_layout(cfg))
+    x0 = np.vstack([nodes0, nodes0[:5] + 0.002])
+
+    def march(folder, step):
+        if route != "mapped":
+            _write_aero_nodes(
+                folder, _about_x(x0, -step * FIXTURE_STEP_RAD) if route == "direct" else x0
+            )
+        _call(folder, step)
+
+    for step in range(1, 7):
+        march(full, step)
+        if step <= 3 - lag:
+            march(archive, step)
+        if step == 3:
+            if lag:
+                for name in (driver.LOADS_FILE, AERO_NODES_FILE):
+                    if (full / name).exists():
+                        (archive / name).write_bytes((full / name).read_bytes())
+            before = {p.name: p.read_bytes() for p in archive.iterdir()}
+            assert hasattr(driver, "alignment_plan")
+            plan = driver.alignment_plan(archive, cfg, 3)
+            assert plan["solver_step"] == 3 and plan["structural_step"] == 3 - lag
+            driver.resume_structure(archive, work, plan)
+            assert not (work / driver.DISPLACEMENT_FILE).exists()
+            assert {p.name: p.read_bytes() for p in archive.iterdir()} == before
+        if step > 3:
+            march(work, step)
+    for name in (driver.STATE_FILE, driver.LOG_FILE, driver.DISPLACEMENT_FILE):
+        assert (full / name).read_bytes() == (work / name).read_bytes()
+
+
+@pytest.mark.requirement("FR-3867")
+@pytest.mark.parametrize(("step", "target"), [(1, 2), (1, 5), (4, 3)])
+def test_p0590_offset(tmp_path, step, target):
+    from pyflightstream.fsi import driver
+    from pyflightstream.fsi.state import load_state
+    from tests.tier1_offline.test_p0520_norefusal_direct import _call, _stage_unsteady
+
+    archive, work = tmp_path / "cut", tmp_path / "next"
+    cfg = _stage_unsteady(archive, "mapped")
+    _stage_unsteady(work, "mapped")
+    for i in range(1, step + 1):
+        _call(archive, i)
+    assert hasattr(driver, "alignment_plan")
+    plan = driver.alignment_plan(archive, cfg, target)
+    driver.resume_structure(archive, work, plan)
+    state = load_state(work / driver.STATE_FILE)
+    assert state.call_count == state.step_count == state.last_solver_iteration == target
+    assert all(row.step <= target for row in state.load_history)
+    assert _call(work, target + 1).step == target + 1
+    assert (archive / driver.STATE_FILE).read_bytes() != (work / driver.STATE_FILE).read_bytes()
