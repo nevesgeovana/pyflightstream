@@ -1,2 +1,3 @@
 - Add hidden-run continuation probes for scene display commands.
 - Add continuation probes for scene colour-bar settings.
+- Add a surface index export probe.

@@ -34,6 +34,21 @@ SCENE_SETTINGS = (
 
 
 @pytest.mark.requirement("FR-49")
+def test_p0590_surface_indices_file(tmp_path: Path):
+    command = "OUTPUT_SURFACE_INDICES"
+    assert command in PROBE_SPECS
+    spec = PROBE_SPECS[command]
+    lines = generate_probe_script(spec, "26.127", tmp_path).render().splitlines()
+    begin = lines.index(f"PRINT PYFS_PROBE_BEGIN_{command}")
+    end = lines.index(f"PRINT PYFS_PROBE_END_{command}")
+    assert sum(line.split()[:1] == [command] for line in lines[begin + 1 : end]) == 1
+    assert spec.assert_effect is not None
+    assert spec.assert_effect(artifacts_in(tmp_path)) is False
+    (tmp_path / "indices.txt").write_text("Body 1", encoding="utf-8")
+    assert spec.assert_effect(artifacts_in(tmp_path)) is True
+
+
+@pytest.mark.requirement("FR-49")
 def test_p0590_scene_group_is_registered():
     assert set(SCENES) <= PROBE_SPECS.keys()
 

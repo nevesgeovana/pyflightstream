@@ -40,6 +40,16 @@ _spec(
     timeout_s=30.0,
 )
 
+_spec(
+    command="OUTPUT_SURFACE_INDICES",
+    prelude=_geometry,
+    build_target=lambda script, workdir: script.emit(
+        "OUTPUT_SURFACE_INDICES", workdir / "indices.txt"
+    ),
+    assert_effect=file_effect("indices.txt"),
+    effect_note="the surface index file exists and has content",
+)
+
 for _command, _args in (
     ("SET_SCENE_COLORMAP_CUSTOM_MODE", ("PRIMARY", "ENABLE")),
     ("SET_SCENE_COLORMAP_CUSTOM_RANGE", ("PRIMARY", "ABOVE_AND_BELOW", 2.75, -1.25)),
