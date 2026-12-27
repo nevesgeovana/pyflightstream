@@ -9,9 +9,8 @@ from pyflightstream.post._manifest_schema import TREE
 
 REPO = Path(__file__).resolve().parents[2]
 _CONSTANT = re.compile(r'^([A-Z_]*_DIR)\s*=\s*"([^"]+)"', re.MULTILINE)
-#: Folder constants that are not a folder of products: ``TABLES_DIR`` has no user
-#: and ``REPORTS_DIR`` holds the measurement reports of a post, not a product table.
-NOT_PRODUCT_FOLDERS = {"TABLES_DIR", "REPORTS_DIR"}
+#: TABLES_DIR has no writer.
+NOT_PRODUCT_FOLDERS = {"TABLES_DIR"}
 
 
 def _folders() -> dict[str, str]:
@@ -32,3 +31,9 @@ def test_every_product_folder_is_in_the_tree_and_the_catalogue():
     missing_tree = sorted(name for name, folder in _folders().items() if folder not in TREE)
     missing_index = sorted(name for name, folder in _folders().items() if f"{folder}/" not in index)
     assert (missing_tree, missing_index) == ([], [])
+
+
+def test_p0590_tree_names_the_two_json_reports():
+    from pyflightstream.post.superfile import REPORTS_DIR
+
+    assert TREE[REPORTS_DIR]["kinds"] == ["superfile", "sections"]

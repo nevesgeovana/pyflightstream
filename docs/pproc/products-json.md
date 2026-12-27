@@ -43,6 +43,7 @@ post that writes no polar file states none of these sections.
 | `sections/` | [sections](sections.md) and [Cp](cp.md) |
 | `fields/`, `surfaces/`, `streamlines/` | [sampled fields](fields.md), [the averaged surface](averaged-surface.md), [streamlines](streamlines.md) |
 | `settings/`, `provenance/` | [settings](settings.md) and the provenance of each run |
+| `reports/` | versioned JSON reports (`superfile-<version>.json` and `sections-<version>.json`) |
 
 ### Reading the earlier layout
 

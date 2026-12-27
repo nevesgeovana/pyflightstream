@@ -944,6 +944,12 @@ def _skipped(row: StageRow) -> StageOutcome:
 
 def _with_table_checks(row: StageRow, outcome: StageOutcome) -> list[dict[str, Any]]:
     """Return the stage's checks plus a ``skipped`` entry for each check of its row it omitted."""
+    for check in outcome.checks:
+        if check["status"] == "failed" and not check["note"].strip():
+            check["note"] = (
+                f"{row.stage} {check['id']} measured {check['measured']} against a limit of "
+                f"{check['limit']}. Inspect {row.stage}.json and correct the geometry."
+            )
     given = {check["id"] for check in outcome.checks}
     missing = [
         check_entry(cid, "skipped", note=_OMITTED) for cid, _ in row.checks if cid not in given

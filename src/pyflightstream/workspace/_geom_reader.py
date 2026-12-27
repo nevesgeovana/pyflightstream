@@ -19,9 +19,9 @@ from pyflightstream.geometry.stages import check_entry, unpack, write_config, wr
 from pyflightstream.workspace._refine._obj import read_obj, write_te
 
 
-def measured(name, value, *, where=None):
+def measured(name, value, *, where=None, note=""):
     """Return a zero-defect reader check with its measured location."""
-    return check_entry(name, "passed" if value == 0 else "failed", value, 0, where=where)
+    return check_entry(name, "passed" if value == 0 else "failed", value, 0, where=where, note=note)
 
 
 def convert(folder, manifest):
@@ -79,12 +79,19 @@ def grid(folder, manifest):
         "component": {f["name"]: {"chord": {"count": 16}, "span": {"count": 16}} for f in faces},
     }
     write_config(config, control)
+    note = ""
     try:
         record = grid_iges([folder / f["iges"] for f in faces], control, target)
         mesh = read_obj(target)
         edges = owners(mesh)
         errors = record["conformal"]["conformal_mismatches"]
+        incident = sorted({n for names in edges.values() if len(names) > 2 for n in names})
         errors += sum(len(names) > 2 for names in edges.values())
+        if incident:
+            note = (
+                f"Edges shared by more than two faces involve {', '.join(incident)}. "
+                "Check the component dominance cuts at these intersections and rebuild."
+            )
         errors += set(mesh.families) != {f["name"] for f in faces}
         reference = {
             "boundary": [edge_key(mesh, e) for e, names in edges.items() if len(names) == 1],
@@ -94,8 +101,9 @@ def grid(folder, manifest):
         write_record(folder / "S12-boundary.json", reference)
     except PyflightstreamError as error:
         record, errors = {"error": str(error)}, 1
+        note = f"Grid import failed. {error} Check the exported faces and retry."
     return {
-        "checks": [measured("gate.grid", errors)],
+        "checks": [measured("gate.grid", errors, note=note)],
         "warnings": record.get("warnings", []),
         "outputs": {
             "inputs": {"files": [f["iges"] for f in faces]},

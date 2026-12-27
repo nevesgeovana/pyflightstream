@@ -939,6 +939,7 @@ def test_p0570_fresh_readback_catches_a_trimmed_face_written_untrimmed(tmp_path,
     assert areas[0]["limit"] == 1e-3
     if lost:
         assert areas[0]["measured"] == pytest.approx(1.0, rel=1e-6)
+        assert face["name"] in areas[0]["note"] and "trim" in areas[0]["note"]
     else:
         assert all(c["status"] == "passed" for c in record["checks"])
         assert all(pid != os.getpid() for pid in record["outputs"]["worker_pids"])

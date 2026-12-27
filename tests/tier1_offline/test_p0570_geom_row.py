@@ -1105,4 +1105,7 @@ def test_p0581_former_column_gets_the_ordinary_unknown_column_message(tmp_path):
     )
     with pytest.raises(MatrixError, match="'MESH_ROUTE' is not a known column") as refused:
         read_matrix(path)
-    assert "no longer accepted" not in str(refused.value)
+    message = str(refused.value)
+    assert "no longer accepted" not in message
+    assert "MESH_ROUTE: <route>" in message and "VAR_NAMES_VALUES" in message
+    assert "pyfs-workspace migrate" not in message and "0.38.0" not in message

@@ -693,8 +693,8 @@ def imported_trailing_edges(log_text: str) -> dict[str, int]:
 
 
 #: The line the solver prints when one instance clears a solution to run the
-#: next point (FR-368; RPT-141, "several points and polars in one instance on
-#: 26.124", 2026-10-02). On 26.124 build 8172026, printed by REMOVE_INITIALIZATION
+#: next point (FR-368, see the cumulative logs in ``fixtures/batch0350/logs``).
+#: On 26.124 build 8172026, printed by REMOVE_INITIALIZATION
 #: and by NEW_SIMULATION, so in the cumulative log of a job it opens every
 #: point but the first.
 RESTART_MARKER = "Solution cleared. Initialization removed."
