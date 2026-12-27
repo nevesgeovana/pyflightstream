@@ -19,12 +19,17 @@ from pyflightstream.qa._spec_0400_gapkit import (
 )
 from pyflightstream.qa._spec_0460_marking import _geometry
 from pyflightstream.qa._spec_0590_solver_kit import (
+    _INLET_VALUES,
+    _angle,
     _custom_profile,
     _delete_selection,
     _export_profile,
+    _inlet,
     _profile_removed,
     _remeshed,
     _root_mark,
+    _roughness,
+    _saved_field,
     _select_control,
     _selected,
     _steady_coupling,
@@ -180,7 +185,7 @@ _spec(
     preconditions=("SET_BASE_REGION_BENDING_ANGLE",),
     build_target=_emit("SET_BASE_REGION_BENDING_ANGLE", 57.25),
     save_state=True,
-    assert_effect=fsm_gained("57.25", strict=False),
+    assert_effect=_angle(2, 10, 57.25),
     effect_note="the saved simulation gains the distinctive bending angle on a changed line",
 )
 
@@ -326,8 +331,10 @@ for _command, _before, _after in (
         preconditions=(_command,),
         build_target=_emit(_command, _after),
         save_state=True,
-        assert_effect=fsm_gained(str(_after), strict=False),
-        effect_note="a changed saved-state line gains the distinctive setting value",
+        assert_effect=_saved_field("SOLVER", _roughness, (0.0,), (173.25,))
+        if _command == "SET_SURFACE_ROUGHNESS"
+        else fsm_gained(str(_after), strict=False),
+        effect_note="the saved value matches after converting roughness from nm to m",
     )
 
 
@@ -371,8 +378,8 @@ _spec(
     preconditions=("CREATE_NEW_INLET",),
     build_target=_custom_profile,
     save_state=True,
-    assert_effect=fsm_gained("inlet.csv", strict=False),
-    effect_note="the uniform inlet gains the custom profile filename in the saved simulation",
+    assert_effect=_saved_field("PHYSICS", _inlet, (0.0,), _INLET_VALUES),
+    effect_note="the rim inlet gains the four imported positions and speeds",
 )
 
 
@@ -395,8 +402,7 @@ _spec(
     build_target=_emit("DETECT_WAKE_TERMINATION_NODES_BY_SURFACE", 1),
     save_state=True,
     assert_effect=_root_mark,
-    effect_note="the wing with a marked trailing edge gains a termination node at its "
-    "body junction (2, 1, 0) m, against a save without termination nodes",
+    effect_note="the saved termination count rises from zero to one with a complete node record",
 )
 
 

@@ -21,6 +21,7 @@ from pyflightstream.qa._spec_0400_gapkit import (
     _wing_file,
     iges_two_sheets_text,
 )
+from pyflightstream.qa._spec_0590_solver_kit import _saved_field
 from pyflightstream.qa._spec_kit import _emit, _named_frame, _seq, _spec
 from pyflightstream.qa.probes import ProbeArtifacts, fsm_changed, fsm_gained
 from pyflightstream.script import Script
@@ -70,13 +71,20 @@ _spec(
     assert_effect=fsm_gained("PYFS_RENAMED_FRAME", strict=False),
     effect_note="the renamed frame's distinctive name appears in the changed saved state",
 )
+
+
+def _origin(rows: list[str]) -> tuple[float, ...]:
+    index = rows.index("User frame")
+    return tuple(map(float, rows[index + 2].split(",")))
+
+
 _spec(
     command="TRANSLATE_COORDINATE_SYSTEM",
     build_target=_emit("TRANSLATE_COORDINATE_SYSTEM", 2, 0.5511, 0.1, 0.2, "METER"),
     prelude=_emit("CREATE_NEW_COORDINATE_SYSTEM"),
     save_state=True,
-    assert_effect=fsm_gained("0.5511", "0.1", "0.2", strict=False),
-    effect_note="the changed saved state carries the distinctive frame translation",
+    assert_effect=_saved_field("GLOBAL", _origin, (1.0, 0.0, 0.0), (1.5511, 0.1, 0.2)),
+    effect_note="the user frame origin moves from (1,0,0) to (1.5511,0.1,0.2) m",
 )
 
 

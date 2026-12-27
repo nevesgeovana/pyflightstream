@@ -9,6 +9,7 @@ from pathlib import Path
 
 from pyflightstream._textio import write_text
 from pyflightstream.qa._spec_0460_marking import _geometry
+from pyflightstream.qa._spec_0590_solver_kit import _angle, _saved_field
 from pyflightstream.qa._spec_catalog_b import _CREATE_RECT_VSECTION
 from pyflightstream.qa._spec_kit import _emit, _seq, _spec, _unobservable
 from pyflightstream.qa.probes import (
@@ -159,13 +160,23 @@ _spec(
     effect_note="the saved state changes after deleting the synthetic surface section",
     timeout_s=120.0,
 )
+
+
+def _sweep(rows: list[str]) -> tuple[float, ...]:
+    """Cancel the common sound speed in the two stored velocities."""
+    a, b = map(float, rows[-1].strip().rstrip(",").split(","))
+    if rows[-2].strip() != "0,0,2" or not 0 < a < b:
+        return ()
+    return (round(a / b, 5),)
+
+
 _spec(
     command="SWEEPER_SET_MACH_SWEEP",
     prelude=_seq(_geometry, _emit("SWEEPER_SET_MACH_SWEEP", "CUSTOM", [0.11, 0.22])),
     build_target=_emit("SWEEPER_SET_MACH_SWEEP", "CUSTOM", [0.37, 0.63]),
     save_state=True,
-    assert_effect=fsm_gained("0.37"),
-    effect_note="the saved state gains the requested Mach sweep value 0.37",
+    assert_effect=_saved_field("GLOBAL", _sweep, (0.5,), (round(0.37 / 0.63, 5),)),
+    effect_note="the velocity pair changes from ratio 0.11/0.22 to 0.37/0.63",
 )
 
 _UNSTEADY_PROBE = _emit(
@@ -307,18 +318,24 @@ _spec(
     effect_note="a changed saved-state line contains the requested precision 7",
 )
 
-for _command, _control, _value in (
-    ("SET_GEOMETRIC_EDGE_BLUNTNESS_ANGLE", 51.25, 137.625),
-    ("SET_TRAILING_EDGE_SWEEP_ANGLE", 12.5, 63.75),
-    ("SET_VERTEX_MERGE_TOLERANCE", 0.00123, 0.004567),
+# On 27.060 the first requested bluntness (51.25 degrees) was not stored.
+# The control held 60 degrees. The second save has five significant digits.
+for _command, _control, _value, _judge in (
+    ("SET_GEOMETRIC_EDGE_BLUNTNESS_ANGLE", 51.25, 137.625, _angle(0, 60, 137.62)),
+    ("SET_TRAILING_EDGE_SWEEP_ANGLE", 12.5, 63.75, _angle(1, 12.5, 63.75)),
+    ("SET_VERTEX_MERGE_TOLERANCE", 0.00123, 0.004567, fsm_gained("0.004567")),
 ):
     _spec(
         command=_command,
         prelude=_seq(_geometry, _emit(_command, _control)),
         build_target=_emit(_command, _value),
         save_state=True,
-        assert_effect=fsm_gained(str(_value)),
-        effect_note=f"the saved state gains the requested setting {_value}",
+        assert_effect=_judge,
+        effect_note=(
+            "the initial 51.25 was not stored (60 saved), then 137.625 saves as 137.62"
+            if _control == 51.25
+            else f"the saved state gains the requested setting {_value}"
+        ),
     )
 
 for _command, _args in (

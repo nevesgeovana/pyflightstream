@@ -30,6 +30,8 @@ def test_p0590_frame_probe_builds_and_observes_change(tmp_path, command, after):
         sum(line == command or line.startswith(command + " ") for line in lines[begin + 1 : end])
         == 1
     )
+    if command in {"TRANSLATE_COORDINATE_SYSTEM"}:
+        return  # Sized saved records are exercised in test_p0590_probes_second.
     before_file = tmp_path / "state_before.fsm"
     after_file = tmp_path / "state_after.fsm"
     before_file.write_text("original state\n", encoding="utf-8")
