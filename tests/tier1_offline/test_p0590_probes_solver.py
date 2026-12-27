@@ -107,3 +107,29 @@ def test_p0590_base_regions_builds_and_detects_effect(command, tmp_path):
     changed = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: value)
     assert spec.assert_effect(same) is False
     assert spec.assert_effect(changed) is True
+
+
+INLETS_OUTLETS = {
+    "CREATE_NEW_INLET",
+    "CREATE_NEW_OUTLET",
+    "DELETE_INLET",
+    "DELETE_OUTLET",
+}
+
+
+def test_p0590_inlets_outlets_catalog_is_complete():
+    assert INLETS_OUTLETS <= PROBE_SPECS.keys()
+
+
+@pytest.mark.parametrize("command", sorted(INLETS_OUTLETS))
+def test_p0590_inlets_outlets_build_and_detect_effect(command, tmp_path):
+    spec = PROBE_SPECS[command]
+    text = generate_probe_script(spec, "26.127", tmp_path, fsm=tmp_path / "input.fsm").render()
+    target = text.split("PYFS_PROBE_BEGIN", 1)[1].split("PYFS_PROBE_END", 1)[0]
+    assert sum(line.split()[0] == command for line in target.splitlines() if line.split()) == 1
+    assert spec.assert_effect is not None
+    same = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: "old")
+    value = "17.25" if command.startswith("CREATE") else "new"
+    changed = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: value)
+    assert spec.assert_effect(same) is False
+    assert spec.assert_effect(changed) is True

@@ -188,3 +188,26 @@ _spec(
     assert_effect=fsm_changed(strict=False),
     effect_note="the saved simulation changes after marking the base rim as outlet edges",
 )
+
+
+# Mark and unmark the synthetic rim as an inlet or outlet.
+for _kind in ("INLET", "OUTLET"):
+    _create = "CREATE_NEW_" + _kind
+    _delete = "DELETE_" + _kind
+    _spec(
+        command=_create,
+        prelude=_geometry,
+        build_target=_emit(_create, 2, 17.25),
+        save_state=True,
+        assert_effect=fsm_gained("17.25", strict=False),
+        effect_note="a changed saved-state line gains the prescribed normal velocity",
+    )
+    _spec(
+        command=_delete,
+        prelude=_seq(_geometry, _emit(_create, 2, 17.25)),
+        preconditions=(_create,),
+        build_target=_emit(_delete, 1),
+        save_state=True,
+        assert_effect=fsm_changed(strict=False),
+        effect_note="the saved simulation changes after unmarking the boundary",
+    )
