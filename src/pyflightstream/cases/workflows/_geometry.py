@@ -52,6 +52,7 @@ from pyflightstream.cases.ccs_wing import (
 from pyflightstream.cases.field_coverage import (
     operated_corners,
 )
+from pyflightstream.cases.ports import emit_port
 from pyflightstream.probes.geometry import (
     apply_geometry_gate,
     load_surface_mesh,
@@ -78,7 +79,6 @@ from ._vocabulary import (
     CONFIGURATION_VARIABLE,
     SIMULATION_SUFFIX,
 )
-from .ports import emit_port
 
 # --- PFS-2025.02.02: the case geometry, opened first --------------------------
 
@@ -178,13 +178,18 @@ def _setup_ports(case: SimCase, script: Script) -> None:
                 f"[ports.{port.port}] needs boundary {port.boundary!r} and MATRIX "
                 f"{port.velocity_variable}. Check the saved inventory and row."
             )
-    if case.geometry and PurePath(case.geometry).suffix.lower() == SIMULATION_SUFFIX:
+    saved = case.geometry and PurePath(case.geometry).suffix.lower() == SIMULATION_SUFFIX
+    if saved:
         for index in range(len(ports), 0, -1):
             kind = ports[index - 1].kind
             script.emit("DELETE_INLET" if kind == "inlet" else "DELETE_OUTLET", index)
     for index, port in enumerate(ports, 1):
         assert port.boundary is not None
-        emit_port(case, script, port, index, labels[port.boundary])
+        scale = None
+        if not saved and port.remesh is not None:
+            name = "inlets" if port.kind == "inlet" else "outlets"
+            scale = _from_metres(case, script, f"{name} remesh radius")
+        emit_port(script, port, index, labels[port.boundary], case=case, remesh_scale=scale)
 
 
 def _sidecar_surfaces(

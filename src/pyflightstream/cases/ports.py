@@ -3,13 +3,10 @@
 from __future__ import annotations
 
 from hashlib import sha256
-from pathlib import Path, PurePath
+from pathlib import Path
 
 from pyflightstream.cases import CampaignConfigError, PortBoundary, SimCase
 from pyflightstream.script import Script
-
-from ._rows import _from_metres
-from ._vocabulary import SIMULATION_SUFFIX
 
 __all__ = ["emit_port"]
 
@@ -40,14 +37,18 @@ def _park_the_inlet_profile(
 
 
 def emit_port(
-    case: SimCase | None, script: Script, port: PortBoundary, index: int, boundary: int
+    script: Script,
+    port: PortBoundary,
+    index: int,
+    boundary: int,
+    *,
+    case: SimCase | None = None,
+    remesh_scale: float | None = 1.0,
 ) -> None:
     """Create one selected port, then remesh and attach its staged profile in native order.
 
     Parameters
     ----------
-    case : SimCase or None
-        Matrix case for setup, or None when marking an imported mesh in metres.
     script : Script
         Script receiving the commands and any staged inlet profile.
     port : PortBoundary
@@ -56,9 +57,20 @@ def emit_port(
         One-based port index for remeshing and profile selection.
     boundary : int
         One-based boundary index after merges.
+    case : SimCase or None, optional
+        Matrix case supplying the profile during setup. Marking stages no profile.
+    remesh_scale : float or None, optional
+        Simulation units per metre for a raw import. Marking uses metres.
+        Pass None to preserve the mesh of a saved simulation.
     """
-    name = "inlets" if port.kind == "inlet" else "outlets"
-    command = "CREATE_NEW_INLET" if port.kind == "inlet" else "CREATE_NEW_OUTLET"
+    if port.kind == "inlet":
+        name = "inlets"
+        command = "CREATE_NEW_INLET"
+        remesh_command = "REMESH_INLET"
+    else:
+        name = "outlets"
+        command = "CREATE_NEW_OUTLET"
+        remesh_command = "REMESH_OUTLET"
     profile = (
         _park_the_inlet_profile(case, script, port, index, name)
         if case is not None and port.profile is not None
@@ -66,15 +78,12 @@ def emit_port(
     )
     script.emit(command, boundary, port.velocity)
     # The mesh saved by mark-boundaries survives port replacement.
-    saved = case and case.geometry and PurePath(case.geometry).suffix.lower() == SIMULATION_SUFFIX
-    if port.remesh is not None and not saved:
+    if port.remesh is not None and remesh_scale is not None:
         mesh = port.remesh
-        # The marking pass sets metres immediately after import.
-        unit_scale = 1.0 if case is None else _from_metres(case, script, f"{name} remesh radius")
         script.emit(
-            "REMESH_INLET" if name == "inlets" else "REMESH_OUTLET",
+            remesh_command,
             index,
-            inner_radius=mesh.inner_radius_m * unit_scale,
+            inner_radius=mesh.inner_radius_m * remesh_scale,
             elements=mesh.radial_faces,
             growth_scheme="1" if mesh.growth_scheme == "successive" else "2",
             growth_rate=mesh.growth_rate,

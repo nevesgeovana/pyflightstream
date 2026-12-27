@@ -852,11 +852,11 @@ def test_p0590_integ2_shared_port_emission_uses_the_selected_boundary_and_veloci
     from pyflightstream.cases import PortBoundary
     from pyflightstream.script import Script
 
-    assert find_spec("pyflightstream.cases.workflows.ports") is not None
-    from pyflightstream.cases.workflows.ports import emit_port
+    assert find_spec("pyflightstream.cases.ports") is not None
+    from pyflightstream.cases.ports import emit_port
 
     script = Script("26.127")
     script.declare_existing(boundaries={"Wall": 1, "Feed": 2})
     port = PortBoundary(kind="inlet", boundary="Feed", velocity=-7.0)
-    emit_port(None, script, port, 1, 2)
+    emit_port(script, port, 1, 2)
     assert "CREATE_NEW_INLET 2 -7.0" in script.render().splitlines()
