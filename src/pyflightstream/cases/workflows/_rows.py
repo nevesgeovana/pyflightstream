@@ -530,14 +530,6 @@ def _reference_clock_speed(case: SimCase) -> RotorSpeed:
     ]
     velocity = _velocity(case)
     ratio, rpm, diameter = reference_clock_values(case, velocity, conflicts)
-    for alias, rotor in case.rotors.items():
-        if rotor.diameter_m is not None and rotor.diameter_m != diameter:
-            warn(
-                f"case {case.sim_id!r}: rotor {alias} has diameter_m = {rotor.diameter_m} m. "
-                f"J_CLOCK uses rotor_diameter_m = {diameter} m from REFERENCE.",
-                PyflightstreamWarning,
-                stacklevel=2,
-            )
     return RotorSpeed(case.sim_id, "j_clock", ratio, rpm, ratio, velocity, diameter)
 
 

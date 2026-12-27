@@ -14,6 +14,7 @@ from __future__ import annotations
 import math
 import re
 
+from pyflightstream._errors import PyflightstreamWarning, warn
 from pyflightstream.cases import (
     CampaignConfigError,
     SimCase,
@@ -102,6 +103,14 @@ def reference_clock_values(
             f"case {case.sim_id!r}: J_CLOCK resolves no positive finite clock speed. "
             "State a ratio and reference diameter that yield a finite speed."
         )
+    for alias, rotor in case.rotors.items():
+        if rotor.diameter_m is not None and rotor.diameter_m != diameter:
+            warn(
+                f"case {case.sim_id!r}: rotor {alias} has diameter_m = {rotor.diameter_m} m. "
+                f"J_CLOCK uses rotor_diameter_m = {diameter} m from REFERENCE.",
+                PyflightstreamWarning,
+                stacklevel=2,
+            )
     return ratio, rpm, diameter
 
 
