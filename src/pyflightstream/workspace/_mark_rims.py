@@ -13,7 +13,7 @@ from typing import Any
 
 import numpy as np
 
-from pyflightstream._errors import InputArtifactError
+from pyflightstream._errors import InputArtifactError, PyflightstreamWarning, warn
 from pyflightstream._lengths import METRES_PER_UNIT
 from pyflightstream.cases.mesh import MeshImport
 from pyflightstream.workspace.wake_edges import length_scale, mesh_edge_table, nearest_candidates
@@ -44,6 +44,72 @@ def _obj_edges(mesh: Path, unit: str) -> list[tuple[str, tuple[float, ...]]]:
                 p, q = vertices[a], vertices[b]
                 edges.append((family, ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2)))
     return edges
+
+
+def rim_base(role: str, label: str, obj_family: dict[str, str]) -> str | None:
+    """Return the OBJ family whose edge order a rim takes: a base region's own, never an entry's.
+
+    Trailing-edge entries and base regions are separate namespaces, so an entry that shares a
+    base family's name still marks in the order of its points file.
+    """
+    return obj_family.get(label) if role == "base" else None
+
+
+def _shown(key: tuple[str, str], keys: list[tuple[str, str]]) -> str:
+    """Name a declaration by its label, with its role when another declaration shares the label."""
+    role, label = key
+    if sum(1 for _, other in keys if other == label) > 1:
+        return f"{role.replace('_', ' ')} {label}"
+    return label
+
+
+def warn_shared_edges(declared, autos, source, unit) -> None:
+    """Warn, never refuse, where two declarations name the same mesh edges (R1-MARK-005).
+
+    ``declared`` holds each file entry's mid-points in metres and its tolerance by (role, label),
+    the role being ``trailing_edge`` or ``base``; ``autos`` the (label, OBJ family) of each base
+    region whose rim is ``auto``, whose edges are
+    those its faces share with another family. A saved edge belongs to one trailing-edge group:
+    a 26.127 wheel that declared each blade rim twice saved one group per blade, not two, so one
+    of the two declarations loses the edges and the read-back reports them missing.
+    """
+    import numpy
+    from scipy.spatial import cKDTree
+
+    from pyflightstream.workspace.wake_edges import DEFAULT_TOLERANCE
+
+    named = {key: (pts, tol) for key, (pts, tol) in declared.items() if len(pts)}
+    if autos:
+        owners: dict[tuple[float, ...], set[str]] = {}
+        exact: dict[tuple[float, ...], tuple[float, ...]] = {}
+        for family, mid in _obj_edges(source, unit):
+            key = tuple(round(value, 9) for value in mid)
+            owners.setdefault(key, set()).add(family)
+            exact[key] = mid
+        for label, family in autos:
+            rim = [exact[key] for key, held in owners.items() if family in held and len(held) > 1]
+            if rim:
+                named.setdefault(("base", label), (rim, DEFAULT_TOLERANCE))
+    labels = list(named)
+    for i, first in enumerate(labels):
+        points, tolerance = named[first]
+        for second in labels[i + 1 :]:
+            others, other_tolerance = named[second]
+            near = cKDTree(numpy.asarray(others, dtype=float).reshape(-1, 3))
+            hits = near.query_ball_point(
+                numpy.asarray(points, dtype=float).reshape(-1, 3), max(tolerance, other_tolerance)
+            )
+            shared = sum(1 for hit in hits if hit)
+            if shared:
+                warn(
+                    f"{_shown(first, labels)} and {_shown(second, labels)} name the same "
+                    f"{shared} trailing-edge edges. A saved "
+                    "edge belongs to one trailing-edge group, so one of the two keeps them and "
+                    "the read-back finds the other's edges missing; declare each edge once "
+                    "(one entry, or the base region's rim).",
+                    PyflightstreamWarning,
+                    stacklevel=2,
+                )
 
 
 def _move_copies(copies, operation: Any, unit: str):

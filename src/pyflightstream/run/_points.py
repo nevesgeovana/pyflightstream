@@ -102,8 +102,11 @@ from pyflightstream.run._pending import (
     _walltime_stop,
     _write_probe_points,
 )
-from pyflightstream.run._step_exports import missing_step_warning, untranslated_surfaces
-from pyflightstream.run._stop_exports import adopt_stop_exports
+from pyflightstream.run._step_exports import (
+    adopt_stop_exports,
+    missing_step_warning,
+    untranslated_surfaces,
+)
 from pyflightstream.run._wake_edge_verdict import (
     collected_log_texts,
     log_verdict,
@@ -949,6 +952,26 @@ def _partial_outputs(job: _PointJob) -> dict[str, str]:
     return found
 
 
+def _resume_point_structure(job: _PointJob) -> RunRecord | None:
+    """Align the saved structure with the stopped point before a continuation."""
+    plan = (job.recovered_continuation or {}).get("structure")
+    if isinstance(plan, dict) and job.recovered_continuation is not None:
+        from pyflightstream.fsi import driver
+
+        archive = Path(str(job.recovered_continuation["saved"])).parent
+        try:
+            driver.resume_structure(archive, job.work_dir, plan)
+        except (OSError, ValueError, RuntimeError) as exc:
+            for name in (driver.STATE_FILE, driver.LOG_FILE):
+                (job.work_dir / name).unlink(missing_ok=True)
+            return RunRecord(
+                **job.base,
+                status=RunStatus.FAILED_SCRIPT,
+                error=f"Cannot align the structure: {exc}. Restore the stopped run's files.",
+            )
+    return None
+
+
 def _run_point_solver(job: _PointJob) -> RunRecord | None:
     """Run point solver."""
     stale = [name for name in job.point_case.outputs if (job.work_dir / name).exists()]
@@ -986,21 +1009,8 @@ def _run_point_solver(job: _PointJob) -> RunRecord | None:
     bind_submission_values(job.executor, job.case, job.point_case)
     # F-612: a write that fails here fails BEFORE the solver is launched.
     start_the_wall_clock(job)
-    plan = (job.recovered_continuation or {}).get("structure")
-    if isinstance(plan, dict) and job.recovered_continuation is not None:
-        from pyflightstream.fsi import driver
-
-        archive = Path(str(job.recovered_continuation["saved"])).parent
-        try:
-            driver.resume_structure(archive, job.work_dir, plan)
-        except (OSError, ValueError, RuntimeError) as exc:
-            for name in (driver.STATE_FILE, driver.LOG_FILE):
-                (job.work_dir / name).unlink(missing_ok=True)
-            return RunRecord(
-                **job.base,
-                status=RunStatus.FAILED_SCRIPT,
-                error=f"Cannot align the structure: {exc}. Restore the stopped run's files.",
-            )
+    if failure := _resume_point_structure(job):
+        return failure
     if job.progress is not None:
         job.progress.solver_started = True
     try:

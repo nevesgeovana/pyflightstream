@@ -156,7 +156,7 @@ from pyflightstream.qa._spec_ccs_noise import (
     _export_obj,
     _wing_loft,
 )
-from pyflightstream.qa._spec_kit import _emit, _seq
+from pyflightstream.qa._spec_kit import _emit, _load_surfaces, _seq
 from pyflightstream.qa.geometry import WingSpec, generate_wing_stl, write_stl
 from pyflightstream.qa.probes import ProbeArtifacts
 from pyflightstream.results.exports import parse_off_body_streamlines
@@ -1492,25 +1492,13 @@ def _wing_and_sphere(script: Script, workdir: Path) -> None:
 _DECLINED_LOADS = "loads.txt"
 
 
-def _surface_drag(artifacts: ProbeArtifacts) -> dict[str, dict[str, float]] | None:
-    from pyflightstream.results.loads import parse_loads
-
-    path = artifacts.workdir / _DECLINED_LOADS
-    if not path.is_file():
-        return None
-    try:
-        return dict(parse_loads(path.read_text(encoding="utf-8", errors="replace")).surfaces)
-    except (ValueError, KeyError):
-        return None
-
-
 def _sphere_row_read(artifacts: ProbeArtifacts) -> bool | None:
     """Judge the instrument: the loads export holds the sphere's row.
 
     The question is a reading, not a yes or no: what the sphere's drag columns
     print with the sphere on the vorticity list (D-01) against off it (D-01c).
     """
-    surfaces = _surface_drag(artifacts)
+    surfaces = _load_surfaces(artifacts, _DECLINED_LOADS)
     if not surfaces:
         return None
     # A diverged solve still exports its table (the third batch printed a wing Cx
@@ -1521,7 +1509,7 @@ def _sphere_row_read(artifacts: ProbeArtifacts) -> bool | None:
 
 
 def _drag_read(artifacts: ProbeArtifacts) -> str:
-    surfaces = _surface_drag(artifacts)
+    surfaces = _load_surfaces(artifacts, _DECLINED_LOADS)
     if surfaces is None:
         return f"{_DECLINED_LOADS} absent or unreadable"
     shown = []

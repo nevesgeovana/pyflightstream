@@ -918,7 +918,9 @@ def _minimum_cp_evidence_prose() -> bytes:
     """
     from pyflightstream.commands import CommandRegistry
 
-    notes = " ".join(CommandRegistry.load().commands["SOLVER_MINIMUM_CP"].notes.split())
+    evidence = CommandRegistry.load().commands["SOLVER_MINIMUM_CP"].notes
+    assert evidence is not None, "SOLVER_MINIMUM_CP"
+    notes = " ".join(evidence.split())
     anchor = "the solver default is -20 (FSM-26.120 p.221)."
     assert "READ AFTER INITIALIZATION" in notes and notes.count(anchor) == 1
     return notes[notes.index(anchor) :].encode()
@@ -1252,6 +1254,7 @@ def test_p0390_r03_without_the_files_every_output_is_that_of_0380(tmp_path):
         "(tests/tier1_offline/fixtures/batch0350/logs, 2026-10-02 probes); not yet probed "
         "as the last command before CLOSE_FLIGHTSTREAM (PFS-2258)."
     )
+    _apply_0590_setup_changes(settings)
     captured[plan_name] = (json.dumps(plan_data, indent=2) + "\n").encode()
     # FR-3292 writes the post's measurement reports beside its products. The 0.38.0
     # capture held none (the workspace-root reports/ was never compared), so they are
@@ -1317,6 +1320,8 @@ def test_p0390_r03_without_the_files_every_output_is_that_of_0380(tmp_path):
                 assert section in current, (name, section)
                 current.pop(section)
             expected = json.loads(captured[name].decode("utf-8"))
+            # The settings CSV now declares its column kind in the manifest.
+            expected["products"]["settings/polars_settings.csv"]["column_kind"] = "settings"
             # The polar entries are the ones of the new files, and the SUPER report left with
             # the SUPER file (design of the post outputs, section 2.2).
             assert expected.pop("superfile_report") == "reports/superfile-<V>.json", name
@@ -1363,6 +1368,65 @@ def test_p0390_r03_without_the_files_every_output_is_that_of_0380(tmp_path):
     assert scripts and all("SOLVER_SET_AOA" in outputs[name] for name in scripts)
     assert new_polars
     assert "<SHA:sims/sim_7002/scripts/" in outputs["tree/runs.json"]
+
+
+_RETIRED_SETUP_DEFAULTS: dict[str, tuple[dict, str]] = {
+    "ports": (
+        {
+            "value": [],
+            "provenance": "package default",
+            "command": None,
+            "available": True,
+            "evidence": "Package/workflow setting; applicability depends on the selected row.",
+            "error": None,
+        },
+        "FR-3842",
+    ),
+}
+
+
+def test_p0590_integ3_retired_ports_require_the_empty_default():
+    """FR-3842 retires the empty default only. A configured port must fail comparison."""
+    plan = json.loads((V0380 / "tree/post/polars/plan.json").read_bytes())
+    settings = plan["setup_inspections"][0]["settings"]
+    settings["ports"]["value"].append({"kind": "inlet"})
+    with pytest.raises(AssertionError, match="FR-3842"):
+        _apply_0590_setup_changes(settings)
+
+
+def _apply_0590_setup_changes(settings: dict) -> None:
+    """Apply only the reviewed changes to the historical setup inspection."""
+    for key, (default, requirement) in _RETIRED_SETUP_DEFAULTS.items():
+        assert settings.pop(key) == default, (key, requirement)
+    for key, before, after in (
+        (
+            "axial_vortex_separation",
+            "Assigns the axial vortex separation model",
+            "On 27.060 the breakdown switch follows the sharp-nose switch (FSM-27.060 p.356). "
+            "Earlier signatures end with the sharp-nose switch before any boundary list "
+            "(FSM-26.127 p.354). Assigns the axial vortex separation model",
+        ),
+        (
+            "stratford_bulk_separation",
+            "The Stratford bulk separation model, which takes no diameter.",
+            "FSM-27.060 p.356 adds the separated pressure coefficient (default 0.0). "
+            "The Stratford bulk separation model takes no diameter.",
+        ),
+        (
+            "delete_transition_trips",
+            "THE INDEX HAS NO SCRIPTED SOURCE. Nothing in any edition creates a transition trip "
+            "or reports how many exist, so the number can only come from the application's own "
+            "tree, from a simulation file the script opened, or from counting by hand. That is "
+            "why it is not declared as an entity citation: there is no inventory for the script "
+            "builder to resolve it against and nothing it could range check.",
+            "FSM-27.060 p.341 adds a file import. Neither command returns the inventory of trips "
+            "in an opened simulation. Obtain the index from the solver tree before requesting "
+            "deletion.",
+        ),
+    ):
+        evidence = settings[key]["evidence"]
+        assert evidence.count(before) == 1, key
+        settings[key]["evidence"] = evidence.replace(before, after)
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="the output fixture was captured on Windows")

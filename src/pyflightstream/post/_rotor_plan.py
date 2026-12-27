@@ -21,6 +21,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
 from pyflightstream._errors import PyflightstreamError, PyflightstreamWarning, warn
+from pyflightstream._tokens import FAMILY_PLOT_GROUP
 from pyflightstream.cases import (
     AXES_PLOT_COMPONENTS,
     ROTOR_PLOT_GROUP_PREFIX,
@@ -30,7 +31,35 @@ from pyflightstream.cases.workflows import FLAT_RPM_KEY, ORIGINAL_FRAME_SUFFIX
 from pyflightstream.post.polar import PolarPoint
 
 if TYPE_CHECKING:
+    from pyflightstream.post._family_polar import PolarRotor
+    from pyflightstream.post._sim import SimContext
     from pyflightstream.workspace import RunRecord
+
+
+def plot_owners(
+    ctx: SimContext, rotors: Sequence[PolarRotor], columns: set[str]
+) -> dict[str, set[str]]:
+    """Associate plotted components with the shafts their plot groups measure."""
+    owners: dict[str, set[str]] = {}
+    inventory = list(
+        dict.fromkeys(name for point in ctx.points if point.loads for name in point.loads.surfaces)
+    )
+    for rotor in rotors:
+        groups, _ = rotor_plot_source(
+            ctx.pproc,
+            rotor.alias,
+            rotor_families=rotor.members,
+            inventory=inventory,
+            aliases=ctx.aliases,
+        )
+        groups.extend(FAMILY_PLOT_GROUP.format(family=member) for member in rotor.members)
+        groups.append(rotor.alias)
+        for column in columns:
+            if any(column.endswith(f"_{group}") for group in groups) or any(
+                column.endswith(f"_{rotor.alias}_{frame}") for frame in ("SMRP", "RMRP", "MRP")
+            ):
+                owners.setdefault(column, set()).add(rotor.alias)
+    return owners
 
 
 # The window is the last revolutions or iterations the row states.

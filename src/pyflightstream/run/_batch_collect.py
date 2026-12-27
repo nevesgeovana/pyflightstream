@@ -42,7 +42,7 @@ from pyflightstream.cases.workflows._batch_script import REFRESH_VERB, point_tra
 from pyflightstream.results.log import point_log_text, split_job_log
 from pyflightstream.run._collect_logs import _profile_glob
 from pyflightstream.run._pending import _walltime_stop
-from pyflightstream.run._stop_exports import adopt_stop_exports
+from pyflightstream.run._step_exports import adopt_stop_exports
 from pyflightstream.workspace import (
     CampaignWorkspace,
     RunRecord,

@@ -30,7 +30,10 @@ from collections.abc import Mapping
 from fractions import Fraction
 from types import MappingProxyType
 
-__all__ = ["METRES_PER_UNIT", "scale"]
+__all__ = ["METRES_PER_UNIT", "SYMMETRY_M", "scale"]
+
+#: Distance in metres from the mirror plane for both an exported edge and a coupled root.
+SYMMETRY_M = 1e-6
 
 #: The token of ``SET_SIMULATION_LENGTH_UNITS`` (and of the import commands
 #: that list the same words) that names no length, so it has no scale here.

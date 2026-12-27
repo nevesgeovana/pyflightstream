@@ -1167,8 +1167,8 @@ def _resolve_campaign_continuation(state: _CampaignState) -> bool:
 
 def _modal_verdict(folder: Path, record: RunRecord) -> RunRecord:
     """Give the first failed exchange priority over apparent solver completion."""
-    from pyflightstream.fsi._modal_interface import call_failure
     from pyflightstream.fsi.external import EXTERNAL_CALLS_LOG
+    from pyflightstream.fsi.modal_interface import call_failure
 
     reason = call_failure(folder)
     updates: dict[str, object] = {}

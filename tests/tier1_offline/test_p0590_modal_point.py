@@ -184,7 +184,7 @@ def test_p0590_mirror_table(tmp_path, monkeypatch):
     import json
 
     from pyflightstream.fsi import external
-    from pyflightstream.fsi._modal_interface import MANIFEST, PROVENANCE
+    from pyflightstream.fsi.modal_interface import MANIFEST, PROVENANCE
     from tests.tier1_offline.test_p0590_modal_loads import NODES
 
     case = half(tmp_path, BUILDS[0])

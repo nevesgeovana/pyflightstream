@@ -195,18 +195,7 @@ def resolve_continuation(
             "continuation reopens that file, so it cannot start without it; restore it, or "
             f"remove the {RESTART_VARIABLE} key to march the point from the start."
         )
-    recorded = previous.outputs_sha256.get(str(saved))
-    if (
-        recorded is not None
-        and file_sha256(workspace.sim_dir(case.sim_id) / str(saved)) != recorded
-    ):
-        raise CampaignConfigError(
-            f"run {previous.run_id!r} recorded the saved simulation {saved} under another "
-            "digest than the file now in "
-            f"{workspace.sim_dir(case.sim_id)}, so it is not the state that run saved; "
-            "restore the original file, or remove the "
-            f"{RESTART_VARIABLE} key to march the point from the start."
-        )
+    _verify_saved_simulation(workspace.sim_dir(case.sim_id), previous, str(saved))
     _refuse_a_field_the_stopped_run_did_not_read(case, tag, previous)
     recovery: dict[str, object] = {}
     if (
@@ -270,12 +259,10 @@ def _structural_restart(
 ) -> dict[str, Any]:
     """Verify the stopped structure and its mapping before the campaign archives anything."""
     from pyflightstream.cases.fsi_workspace import (
-        FAMILY_FILE,
-        NODES_FILE,
         _check_continuation_route,
         saved_callback_command,
     )
-    from pyflightstream.cases.workflows import build_script, effective_fsi_config, select_workflow
+    from pyflightstream.cases.workflows import effective_fsi_config, select_workflow
 
     script = Script(version)
     if case.fsi_external is not None:
@@ -320,6 +307,35 @@ def _structural_restart(
         )
     if previous.fsi_state_sha256 is None:
         alignment["warnings"].append("The older record has no digest of state.json.")
+    _verify_rotor_mapping(case, script, previous, folder, cfg.node_map_file)
+    alignment["source_run"] = previous.run_id
+    alignment["digest_recorded"] = previous.fsi_state_sha256 is not None
+    alignment["config_sha256"] = config_sha256(cfg)
+    alignment["build"] = script.version.canonical
+    alignment["route"] = route
+    return alignment
+
+
+def _verify_saved_simulation(sim_dir: Path, previous: RunRecord, saved: str) -> None:
+    """Refuse a replacement of the stopped solver state under its recorded name."""
+    recorded = previous.outputs_sha256.get(saved)
+    if recorded is not None and file_sha256(sim_dir / saved) != recorded:
+        raise CampaignConfigError(
+            f"run {previous.run_id!r} recorded the saved simulation {saved} under another "
+            "digest than the file now in "
+            f"{sim_dir}, so it is not the state that run saved; "
+            "restore the original file, or remove the "
+            f"{RESTART_VARIABLE} key to march the point from the start."
+        )
+
+
+def _verify_rotor_mapping(
+    case: SimCase, script: Script, previous: RunRecord, folder: Path, node_map: str
+) -> None:
+    """Compare the rotor files with both the earlier record and the regenerated inputs."""
+    from pyflightstream.cases.fsi_workspace import FAMILY_FILE, NODES_FILE
+    from pyflightstream.cases.workflows import build_script
+
     if case.geometry is None:
         raise CampaignConfigError("Restore the rotor geometry before continuing.")
     geometry = Path(case.geometry)
@@ -327,7 +343,7 @@ def _structural_restart(
         _changed_input(previous, geometry.name)
     variables = {key: value for key, value in case.variables.items() if key != RESTART_VARIABLE}
     build_script(case.model_copy(update={"variables": variables}), script)
-    for name in (NODES_FILE, cfg.node_map_file, FAMILY_FILE):
+    for name in (NODES_FILE, node_map, FAMILY_FILE):
         payload = script.pending_input_files[name]
         if not isinstance(payload, str) or previous.inputs_sha256.get(name) not in {
             text_sha256(payload),
@@ -336,12 +352,6 @@ def _structural_restart(
             _changed_input(previous, name)
         if file_sha256(folder / name) != previous.inputs_sha256[name]:
             _changed_input(previous, name)
-    alignment["source_run"] = previous.run_id
-    alignment["digest_recorded"] = previous.fsi_state_sha256 is not None
-    alignment["config_sha256"] = config_sha256(cfg)
-    alignment["build"] = script.version.canonical
-    alignment["route"] = route
-    return alignment
 
 
 def _changed_input(previous: RunRecord, name: str) -> None:

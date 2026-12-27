@@ -60,7 +60,7 @@ from tests.tier1_offline.test_p0590_modal_loads import NODES, OBJ  # noqa: E402
 
 def point(tmp_path, monkeypatch):
     structure = resolve_external_fsi(modal_input(tmp_path))
-    from pyflightstream.fsi import _modal_interface as modal
+    from pyflightstream.fsi import modal_interface as modal
 
     work = tmp_path / "point"
     work.mkdir()

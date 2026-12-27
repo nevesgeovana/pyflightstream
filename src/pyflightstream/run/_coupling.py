@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import replace
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from pyflightstream.cases.fsi_workspace import STEADY_AEROELASTIC_ITERATIONS
@@ -16,7 +16,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from pyflightstream.cases import SimCase
-    from pyflightstream.run._assessment import Assessment
 
 _CALL = re.compile(r"Aeroelastic solver residual for FSI iteration-(\d+)\s+is\s*(\S*)")
 
@@ -43,24 +42,39 @@ def _last_call(log_path: Path | None) -> tuple[int | None, float | None]:
     return calls, value if math.isfinite(value) else None
 
 
+@dataclass(frozen=True)
+class CouplingVerdict:
+    """The fields structural evidence can change in the flow verdict."""
+
+    status: RunStatus
+    residual_note: str
+    warnings: list[str] | None
+
+
 def with_coupling(
-    case: SimCase | None, mode: str | None, log_path: Path | None, assessment: Assessment
-) -> Assessment:
+    case: SimCase | None,
+    mode: str | None,
+    log_path: Path | None,
+    status: RunStatus,
+    *,
+    residual_note: str | None,
+    warnings: list[str] | None,
+) -> CouplingVerdict | None:
     """Record steady coupling and judge its declared threshold (FR-3911 and FR-3912)."""
     if (
         mode != "steady"
         or case is None
-        or assessment.status
+        or status
         not in (
             RunStatus.CONVERGED,
             RunStatus.COMPLETED_MAX_ITER,
             RunStatus.MAX_ITER_REACHED,
         )
     ):
-        return assessment
+        return None
     external = getattr(case, "fsi_external", None)
     if external is None and getattr(case, "fsi", None) is None:
-        return assessment
+        return None
     limit = (external.max_iterations if external else None) or STEADY_AEROELASTIC_ITERATIONS
     threshold = external.convergence_threshold if external else None
     if threshold is None:
@@ -70,7 +84,6 @@ def with_coupling(
     count = str(calls) if calls is not None else "unknown"
     reading = str(residual) if residual is not None else "unknown"
     target = str(threshold) if threshold is not None else "not specified"
-    status = assessment.status
     # FR-3912. Only the last structural call at the cap can overturn flow convergence.
     comparison = ","
     if calls == limit and residual is not None and threshold is not None and residual > threshold:
@@ -81,9 +94,8 @@ def with_coupling(
         f"coupling calls {count} of {limit}, coupling residual {reading}"
         f"{comparison} threshold {target}"
     )
-    if assessment.residual_note:
-        note = f"{assessment.residual_note}; {note}"
-    warnings = assessment.warnings
+    if residual_note:
+        note = f"{residual_note}; {note}"
     if calls == limit and threshold is None:
         key = (
             "[coupling] convergence_threshold" if external else "aeroelastic_convergence_threshold"
@@ -93,4 +105,4 @@ def with_coupling(
             f"{reading}. Set {key} to check structural convergence."
         )
         warnings = [*(warnings or []), warning]
-    return replace(assessment, status=status, residual_note=note, warnings=warnings)
+    return CouplingVerdict(status, note, warnings)

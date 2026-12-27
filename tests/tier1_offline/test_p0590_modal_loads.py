@@ -52,7 +52,10 @@ def grid_point(tmp_path):
     (tmp_path / "modal_grid.csv").write_bytes(grid)
     assert structure.modal is not None
     return tmp_path, structure.model_copy(
-        update={"node_count": count, "modal": structure.modal.model_copy(update={"density": 1.2})}
+        update={
+            "node_count": count,
+            "modal": structure.modal.model_copy(update={"density_kg_m3": 1.2}),
+        }
     )
 
 
@@ -84,7 +87,7 @@ def test_p0590_total_force(tmp_path, nodes, iteration):
     assert total == pytest.approx(6)
     # A wrong reference density must break the same total force check.
     wrong = structure.model_copy(
-        update={"modal": structure.modal.model_copy(update={"density": 2.4})}
+        update={"modal": structure.modal.model_copy(update={"density_kg_m3": 2.4})}
     )
     write_loads(work, wrong, 2)
     bad = (work / "fsi_nodal_loads.txt").read_text().splitlines()

@@ -36,7 +36,12 @@ from pyflightstream.cases.fsi_workspace import (
     emit_aeroelastic_rbf_type,
 )
 from pyflightstream.commands import CommandNotInVersionError
-from pyflightstream.fsi.external import EXTERNAL_MANIFEST, EXTERNAL_NODES_FILE, STEP_NAMES
+from pyflightstream.fsi.external import (
+    EXTERNAL_MANIFEST,
+    EXTERNAL_NODES_FILE,
+    STEP_NAMES,
+    ExternalStructure,
+)
 from pyflightstream.script import Script
 
 __all__ = [
@@ -129,6 +134,16 @@ def validate_external_fsi(
             f"case {case.sim_id!r}: an external FSI point cannot be continued: the program's "
             "own state between calls is not the package's to restore."
         )
+    _validate_external_geometry(case, script, workflow)
+    if case.pproc is None:
+        raise CampaignConfigError(
+            f"case {case.sim_id!r}: an external FSI row needs a pproc whose one section "
+            "distribution feeds the loads the program reads."
+        )
+
+
+def _validate_external_geometry(case: SimCase, script: Script, workflow: str) -> None:
+    assert case.fsi_external is not None
     suffix = PurePath(str(case.geometry)).suffix.lower() if case.geometry is not None else ""
     if suffix not in {".obj", ".stl"}:
         raise CampaignConfigError(
@@ -148,12 +163,11 @@ def validate_external_fsi(
     if case.fsi_external.modal is not None:
         _validate_modal(case, script, workflow)
         if _symmetry(case) == "MIRROR":
-            from pyflightstream.fsi._nodal_exchange import mirror_root, vertex_table
             from pyflightstream.fsi.errors import FsiInputError
+            from pyflightstream.fsi.modal_interface import validate_mirror_mesh
 
             try:
-                grid, _ = vertex_table(Path(str(case.geometry)))
-                mirror_root(grid)
+                validate_mirror_mesh(Path(str(case.geometry)))
             except (OSError, FsiInputError) as error:
                 raise CampaignConfigError(f"case {case.sim_id!r}: {error}") from error
     elif str(case.variables.get("SYMMETRY", "NONE")).upper() != "NONE":
@@ -161,11 +175,68 @@ def validate_external_fsi(
             f"case {case.sim_id!r}: an external FSI row couples the whole wing, without "
             "symmetry copies."
         )
-    if case.pproc is None:
+
+
+def _check_staged_names(case: SimCase, structure: ExternalStructure, reserved: set[str]) -> None:
+    source_name = Path(structure.source).name
+    held = {one_file_key(name) for name in reserved | {source_name}}
+    collisions = {name for name in structure.inputs if one_file_key(name) in held}
+    held.update(one_file_key(name) for name in structure.inputs)
+    collisions |= {name for name in structure.outputs if one_file_key(name) in held}
+    if one_file_key(source_name) in {one_file_key(name) for name in reserved}:
+        collisions.add(source_name)
+    if collisions:
         raise CampaignConfigError(
-            f"case {case.sim_id!r}: an external FSI row needs a pproc whose one section "
-            "distribution feeds the loads the program reads."
+            f"case {case.sim_id!r}: external FSI reserved-name collision: "
+            f"{', '.join(sorted(collisions))}; choose separate input and output names"
         )
+
+
+def _read_nodes(case: SimCase, structure: ExternalStructure) -> bytes:
+    try:
+        node_bytes = Path(structure.structural_nodes).read_bytes()
+    except OSError as error:
+        raise CampaignConfigError(
+            f"case {case.sim_id!r}: cannot read the structural node file: {error}"
+        ) from error
+    if hashlib.sha256(node_bytes).hexdigest() != structure.structural_nodes_sha256:
+        raise CampaignConfigError(
+            f"case {case.sim_id!r}: structural node file changed after the plan hashed it"
+        )
+    return node_bytes
+
+
+def _section_frame(case: SimCase, script: Script, family: str) -> int:
+    """Find the single frame whose section distribution supplies the coupled loads."""
+    blocks = [block for block in script.section_blocks if block.get("families") == [family]]
+    if len(script.section_blocks) != 1 or len(blocks) != 1:
+        raise CampaignConfigError(
+            f"case {case.sim_id!r}: the external program's loads come from one section "
+            f"distribution over {family!r}; the pproc emits {len(script.section_blocks)}, "
+            f"{len(blocks)} of them over that family alone. The loads file concatenates every "
+            "distribution, so a second one would reach the program unannounced."
+        )
+    frame = blocks[0].get("frame_index")
+    if not isinstance(frame, int) or frame <= 1:
+        raise CampaignConfigError(
+            f"case {case.sim_id!r}: the coupled family's section distribution is in frame "
+            f"{frame!r}; the surface is linked to the frame its sections are cut in, which "
+            "must be a frame the run created (the manual refuses the reference frame there)."
+        )
+    return frame
+
+
+def _park_exchange_files(
+    script: Script, structure: ExternalStructure, payloads: dict[str, str | bytes]
+) -> None:
+    """Park the program inputs and defer modal provenance until preparation."""
+    if structure.modal is not None:
+        # Preparation completes the portable record with the basis identity.
+        payloads.pop("fsi-provenance.json")
+    for name, source in structure.inputs.items():
+        payloads[name] = Path(source).read_bytes()
+    for name, content in payloads.items():
+        script.park_input_file(name, content)
 
 
 def wire_external_fsi(
@@ -214,66 +285,25 @@ def wire_external_fsi(
     reserved = set(STEP_NAMES) | {POST_FILE, CALLBACK_FILE, "fsi-provenance.json"}
     modal_files: dict[str, bytes] = {}
     if structure.modal is not None:
-        from pyflightstream.fsi._modal_interface import RESERVED, stage_modal
-        from pyflightstream.fsi._nodal_exchange import GRID, MIRROR_ROOT, mirror_root
+        from pyflightstream.fsi.modal_interface import MIRROR_ROOT, RESERVED, stage_modal
 
         _validate_modal(case, script, workflow)
         assert case.fluid is not None
         reserved.update(RESERVED)
+        mirror = _symmetry(case) == "MIRROR"
         structure, modal_files = stage_modal(
-            structure, Path(str(case.geometry)), case.fluid.density_kg_m3
+            structure, Path(str(case.geometry)), case.fluid.density_kg_m3, mirror=mirror
         )
-        if _symmetry(case) == "MIRROR":
-            # Bind the root to the staged OBJ order, even after the wing moves.
+        if mirror:
             reserved.add(MIRROR_ROOT)
-            root = mirror_root(modal_files[GRID])
-            indices = json.dumps(root).encode()
-            modal_files[MIRROR_ROOT] = indices
-            hashes = {**structure.inputs_sha256, MIRROR_ROOT: hashlib.sha256(indices).hexdigest()}
-            structure = structure.model_copy(update={"inputs_sha256": hashes})
-    source_name = Path(structure.source).name
-    held = {one_file_key(name) for name in reserved | {source_name}}
-    collisions = {name for name in structure.inputs if one_file_key(name) in held}
-    held.update(one_file_key(name) for name in structure.inputs)
-    collisions |= {name for name in structure.outputs if one_file_key(name) in held}
-    if one_file_key(source_name) in {one_file_key(name) for name in reserved}:
-        collisions.add(source_name)
-    if collisions:
-        raise CampaignConfigError(
-            f"case {case.sim_id!r}: external FSI reserved-name collision: "
-            f"{', '.join(sorted(collisions))}; choose separate input and output names"
-        )
+    _check_staged_names(case, structure, reserved)
     if structure.modal is None:
-        try:
-            node_bytes = Path(structure.structural_nodes).read_bytes()
-        except OSError as error:
-            raise CampaignConfigError(
-                f"case {case.sim_id!r}: cannot read the structural node file: {error}"
-            ) from error
-        if hashlib.sha256(node_bytes).hexdigest() != structure.structural_nodes_sha256:
-            raise CampaignConfigError(
-                f"case {case.sim_id!r}: structural node file changed after the plan hashed it"
-            )
-        modal_files[EXTERNAL_NODES_FILE] = node_bytes
+        modal_files[EXTERNAL_NODES_FILE] = _read_nodes(case, structure)
     family = structure.families[0]
-    blocks = [block for block in script.section_blocks if block.get("families") == [family]]
-    if len(script.section_blocks) != 1 or len(blocks) != 1:
-        raise CampaignConfigError(
-            f"case {case.sim_id!r}: the external program's loads come from one section "
-            f"distribution over {family!r}; the pproc emits {len(script.section_blocks)}, "
-            f"{len(blocks)} of them over that family alone. The loads file concatenates every "
-            "distribution, so a second one would reach the program unannounced."
-        )
-    frame = blocks[0].get("frame_index")
-    if not isinstance(frame, int) or frame <= 1:
-        raise CampaignConfigError(
-            f"case {case.sim_id!r}: the coupled family's section distribution is in frame "
-            f"{frame!r}; the surface is linked to the frame its sections are cut in, which "
-            "must be a frame the run created (the manual refuses the reference frame there)."
-        )
+    frame = _section_frame(case, script, family)
     boundaries = aeroelastic_surface_ids(case, script, [family], context="external FSI family")
     post = aeroelastic_post(script.version, exports=exports, updates=updates)
-    manifest = structure.model_dump_json(indent=2) + "\n"
+    manifest = structure.model_dump_json(indent=2, by_alias=True) + "\n"
     payloads: dict[str, str | bytes] = {
         **modal_files,
         EXTERNAL_MANIFEST: manifest,
@@ -287,13 +317,7 @@ def wire_external_fsi(
         # (the run refuses a source changed after the plan).
         Path(structure.source).name: Path(structure.source).read_bytes(),
     }
-    if structure.modal is not None:
-        # Preparation completes the portable record with the basis identity.
-        payloads.pop("fsi-provenance.json")
-    for name, source in structure.inputs.items():
-        payloads[name] = Path(source).read_bytes()
-    for name, content in payloads.items():
-        script.park_input_file(name, content)
+    _park_exchange_files(script, structure, payloads)
     if structure.modal is None:
         emit_aeroelastic_rbf_type(case, script)
     else:

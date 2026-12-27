@@ -1587,6 +1587,21 @@ def _refuse_direct_morphing_off_its_route(
     )
 
 
+def _last_logged_step(log: Path) -> tuple[int, float | None]:
+    """Read the structural clock and its rotation rate from the final numeric row."""
+    last = 0
+    turns_per_step = None
+    if log.is_file():
+        with log.open(encoding="utf-8") as rows:
+            for row in rows:
+                if row[0].isdigit():
+                    fields = row.split(",", 4)
+                    last = int(fields[1])
+                    if last:
+                        turns_per_step = float(fields[3]) / last
+    return last, turns_per_step
+
+
 def alignment_plan(folder: Path, cfg: FsiConfig, step: int) -> dict[str, Any]:
     """Choose how to reach the saved solver step without writing files.
 
@@ -1622,16 +1637,7 @@ def alignment_plan(folder: Path, cfg: FsiConfig, step: int) -> dict[str, Any]:
     )
     log = folder / LOG_FILE
     _refuse_a_log_this_run_cannot_append_to(log, path)
-    last = 0
-    turns_per_step = None
-    if log.is_file():
-        with log.open(encoding="utf-8") as rows:
-            for row in rows:
-                if row[0].isdigit():
-                    fields = row.split(",", 4)
-                    last = int(fields[1])
-                    if last:
-                        turns_per_step = float(fields[3]) / last
+    last, turns_per_step = _last_logged_step(log)
     n = state.step_count
     notices = []
     if last < n:
@@ -1689,6 +1695,21 @@ def _move_counters_to_solver(
         state.phase = _schedule_phase(cfg, state, turns)
 
 
+def _restore_stopped_log(archive: Path, work: Path, recorded: int, step: int) -> None:
+    """Retain the original bytes unless the archived structure ran ahead of the solver."""
+    log = archive / LOG_FILE
+    if log.exists() and recorded <= step:
+        shutil.copyfile(log, work / LOG_FILE)
+    elif log.exists():
+        with (
+            log.open(encoding="utf-8", newline="") as rows,
+            _textio.atomic_text(work / LOG_FILE) as out,
+        ):
+            for row in rows:
+                if not row[0].isdigit() or int(row.split(",", 2)[1]) <= min(step, recorded):
+                    out.write(row)
+
+
 def resume_structure(archive: Path, work: Path, plan: dict[str, Any]) -> None:
     """Stage structural history before launch, replaying at most one real export.
 
@@ -1712,17 +1733,7 @@ def resume_structure(archive: Path, work: Path, plan: dict[str, Any]) -> None:
     if any(plan.get(key) != value for key, value in verified.items() if key != "warnings"):
         raise FsiInputError("Archived structural inputs changed. Restore the stopped run.")
     state = load_state(archive / STATE_FILE)
-    log = archive / LOG_FILE
-    if log.exists() and state.step_count <= step:
-        shutil.copyfile(log, work / LOG_FILE)
-    elif log.exists():
-        with (
-            log.open(encoding="utf-8", newline="") as rows,
-            _textio.atomic_text(work / LOG_FILE) as out,
-        ):
-            for row in rows:
-                if not row[0].isdigit() or int(row.split(",", 2)[1]) <= min(step, state.step_count):
-                    out.write(row)
+    _restore_stopped_log(archive, work, state.step_count, step)
     if plan["action"] in {"advance", "trim"}:
         _move_counters_to_solver(state, cfg, step, plan["turns_per_step"])
     if plan["action"] == "keep":

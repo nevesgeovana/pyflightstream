@@ -1328,6 +1328,42 @@ def read_trailing_edge_points(path: str | Path) -> TrailingEdgePoints:
     return _read_edge_points(Path(path), trip=False)
 
 
+def _refuse_edge_row(source: Path, number: int, line: str, *, trip: bool) -> None:
+    """Name the malformed row and the layouts accepted by its route."""
+    if trip:
+        raise InputArtifactError(
+            f"{source}: line {number} reads {line!r}. Use three finite numbers per "
+            "midpoint or six per corner pair, separated by commas. Use one form per file."
+        )
+    raise InputArtifactError(
+        f"{source}: line {number} reads {line!r}, and every line after the unit "
+        "line is one trailing-edge point: x, y and z, three finite numbers "
+        "separated by commas",
+        kind="wake_edges",
+    )
+
+
+def _check_edge_unit(source: Path, number: int, line: str, role: str, scaled: str) -> None:
+    """Require a point unit with a known scale before reading any coordinates."""
+    if line == "OTHER":
+        raise InputArtifactError(
+            f"{source}: line {number} names OTHER, which names no scale, so its "
+            "points cannot be converted to the simulation's length unit. Name the "
+            f"unit the points are in, one of: {scaled}",
+            kind="wake_edges",
+        )
+    if line not in _METRES_PER_UNIT:
+        raise InputArtifactError(
+            f"{source}: line {number} reads {line!r}, and a {role} points "
+            "file opens with a unit line naming the length unit its points are "
+            f"in, one of: {scaled}. A line of numbers there is a file with no unit "
+            "line, and its points would have no scale to convert by. A "
+            "<stem>.nodes.te.txt from identify-te is the solver's format: name the "
+            "<stem>.te.txt beside it",
+            kind="wake_edges",
+        )
+
+
 def _read_edge_points(source: Path, *, trip: bool) -> TrailingEdgePoints:
     """Read one unit and one consistent row layout, keeping physical line numbers."""
     role = "transition trip" if trip else "trailing-edge"
@@ -1342,47 +1378,22 @@ def _read_edge_points(source: Path, *, trip: bool) -> TrailingEdgePoints:
     unit: str | None = None
     points: list[list[float]] = []
     lines: list[int] = []
+    widths = (3, 6) if trip else (3,)
     for number, raw in enumerate(text.splitlines(), start=1):
         line = raw.strip()
         if not line:
             continue
         if unit is None:
-            if line == "OTHER":
-                raise InputArtifactError(
-                    f"{source}: line {number} names OTHER, which names no scale, so its "
-                    "points cannot be converted to the simulation's length unit. Name the "
-                    f"unit the points are in, one of: {scaled}",
-                    kind="wake_edges",
-                )
-            if line not in _METRES_PER_UNIT:
-                raise InputArtifactError(
-                    f"{source}: line {number} reads {line!r}, and a {role} points "
-                    "file opens with a unit line naming the length unit its points are "
-                    f"in, one of: {scaled}. A line of numbers there is a file with no unit "
-                    "line, and its points would have no scale to convert by. A "
-                    "<stem>.nodes.te.txt from identify-te is the solver's format: name the "
-                    "<stem>.te.txt beside it",
-                    kind="wake_edges",
-                )
+            _check_edge_unit(source, number, line, role, scaled)
             unit = line
             continue
         try:
             values = [float(field) for field in line.split(",")]
         except ValueError:
             values = []
-        widths = (len(points[0]),) if points else (3, 6) if trip else (3,)
         if len(values) not in widths or not all(math.isfinite(value) for value in values):
-            if trip:
-                raise InputArtifactError(
-                    f"{source}: line {number} reads {line!r}. Use three finite numbers per "
-                    "midpoint or six per corner pair, separated by commas. Use one form per file."
-                )
-            raise InputArtifactError(
-                f"{source}: line {number} reads {line!r}, and every line after the unit "
-                "line is one trailing-edge point: x, y and z, three finite numbers "
-                "separated by commas",
-                kind="wake_edges",
-            )
+            _refuse_edge_row(source, number, line, trip=trip)
+        widths = (len(values),)
         points.append(values)
         lines.append(number)
     if unit is None:
@@ -1579,13 +1590,20 @@ def matched_trailing_edge_points(
     scaled = array * length_scale(points_unit, simulation_unit)
     midpoints = _mesh_edge_midpoints(mesh) * length_scale(mesh_unit, simulation_unit)
     _match_midpoints(
-        array, scaled, midpoints, tolerance, source, lines, points_unit, simulation_unit
+        array,
+        scaled,
+        midpoints,
+        tolerance,
+        source,
+        lines=lines,
+        points_unit=points_unit,
+        simulation_unit=simulation_unit,
     )
     return scaled
 
 
 def _match_midpoints(
-    array, scaled, midpoints, tolerance, source, lines, points_unit, simulation_unit, *, trip=False
+    array, scaled, midpoints, tolerance, source, *, lines, points_unit, simulation_unit, trip=False
 ):
     """Check distances and reject two rows that claim one edge."""
     nearest, distance = nearest_candidates(scaled, midpoints)
@@ -1619,64 +1637,6 @@ def _match_midpoints(
             )
         first_on[edge] = position
     return nearest
-
-
-def _matched_trip_points(
-    trip, mesh: Path, mesh_unit: str, declared: Sequence[str] | None = None
-) -> numpy.ndarray:
-    """Return the matched mesh midpoints in metres, in file order and in the import frame."""
-    from pyflightstream.workspace._refine._obj import edge_midpoints, read_obj
-
-    source = Path(trip.points_file)
-    read = _read_edge_points(source, trip=True)
-    points = read.points.reshape(-1, 3)
-    if declared is not None:
-        points = points @ numpy.asarray(frame_matrix(declared)).T
-    scaled = (points * length_scale(read.unit, "METER")).reshape(read.points.shape)
-    obj = read_obj(mesh)
-    vertices = obj.verts * length_scale(mesh_unit, "METER")
-    edges, mids = edge_midpoints(vertices, [f for group in obj.families.values() for f in group])
-    if scaled.shape[1] == 3:
-        nearest = _match_midpoints(
-            read.points,
-            scaled,
-            mids,
-            trip.tolerance,
-            source,
-            read.lines,
-            read.unit,
-            "METER",
-            trip=True,
-        )
-        return mids[nearest]
-    nearest, distances = _corner_matches(scaled, vertices[edges])
-    seen = set()
-    for i, (edge, distance) in enumerate(zip(nearest, distances, strict=True)):
-        where = f"{source}: line {read.lines[i]}, point {_as_written(read.points[i])}"
-        if distance > trip.tolerance:
-            raise InputArtifactError(
-                f"{where} {read.unit} is {distance:.6g} m from the nearest mesh edge, "
-                f"outside tolerance {trip.tolerance:g} m. Check the units and coordinates."
-            )
-        if edge in seen:
-            raise InputArtifactError(f"{where} repeats a mesh edge. Name each edge once.")
-        seen.add(edge)
-    return mids[nearest]
-
-
-def _corner_matches(rows, ends):
-    """Minimize the larger endpoint error, testing both orientations of each edge."""
-    nearest = []
-    distances = []
-    for row in rows:
-        pair = row.reshape(2, 3)
-        forward = numpy.linalg.norm(ends - pair, axis=2).max(axis=1)
-        reverse = numpy.linalg.norm(ends - pair[::-1], axis=2).max(axis=1)
-        errors = numpy.minimum(forward, reverse)
-        best = errors.argmin()
-        nearest.append(best)
-        distances.append(errors[best])
-    return numpy.asarray(nearest), numpy.asarray(distances)
 
 
 def bind_wake_termination(conditions, geometry, mesh_import, solver):

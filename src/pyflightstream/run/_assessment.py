@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -377,7 +377,22 @@ class LoadsAssessor:
         if (assessment := _find_assessment_log(judgment)) is not None:
             return assessment
         assessment = _judge_assessment_log(judgment) or _judge_assessment_iterations(judgment)
-        return with_coupling(case, judgment.mode, judgment.log_path, assessment)
+        coupling = with_coupling(
+            case,
+            judgment.mode,
+            judgment.log_path,
+            assessment.status,
+            residual_note=assessment.residual_note,
+            warnings=assessment.warnings,
+        )
+        if coupling is None:
+            return assessment
+        return replace(
+            assessment,
+            status=coupling.status,
+            residual_note=coupling.residual_note,
+            warnings=coupling.warnings,
+        )
 
 
 @dataclass(kw_only=True)

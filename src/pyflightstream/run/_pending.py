@@ -186,6 +186,55 @@ def _with_the_blade_mesh(
     return provenance
 
 
+def _check_parked_paths(
+    work_dir: Path, case: SimCase, script: Script, pending_inputs: Mapping[str, str | bytes]
+) -> None:
+    """Keep scripts and inputs under the point that owns them."""
+    # AN ACTION SCRIPT IS WRITTEN IN THE FOLDER THE POINT RUNS IN, as a data file
+    # is: a point runs in sims/sim_<id>/datapoints/DP-<tag>/, and anywhere else
+    # (the simulation folder, where a queued steady job's hashed copies live;
+    # another point's folder; another simulation or workspace) holds files other
+    # records name. A steady job runs in sims/sim_<id>/ and stays out of its
+    # scripts/ folder, which holds every point's hashed script, and its
+    # datapoints/ folder, where the points' own files are.
+    own_key = one_file_key(work_dir)
+    in_datapoints = Path(work_dir).parent.name.casefold() == SIM_DATAPOINTS_DIR.casefold()
+    for parked in script.pending_action_scripts:
+        key = one_file_key(work_dir / parked)
+        inside = key.startswith(own_key + "/")
+        parts = key[len(own_key) + 1 :].split("/") if inside else []
+        elsewhere = not inside or (
+            not in_datapoints
+            and len(parts) > 1
+            and parts[0] in ("scripts", SIM_DATAPOINTS_DIR.casefold())
+        )
+        if elsewhere:
+            raise CampaignConfigError(
+                f"case {case.sim_id!r}: the run would write the action script "
+                f"{work_dir / parked} outside the folder the point runs in, or in the "
+                "scripts or datapoint folders of its simulation, where the records of "
+                "other points name the files their solvers read. Park it in the point's "
+                "own folder (a name relative to script.working_dir); the solver was not "
+                "started."
+            )
+    # Through the resolved path, so a link or a junction inside the point's
+    # folder that leads elsewhere is outside it.
+    for parked in pending_inputs:
+        here = one_file_key(work_dir / parked)
+        if (here != own_key and not here.startswith(own_key + "/")) or _in_a_points_evidence(
+            own_key, here, in_datapoints
+        ):
+            raise CampaignConfigError(
+                f"case {case.sim_id!r}: the run would write {work_dir / parked} for the solver "
+                f"and record its digest, and it is outside {work_dir}, the folder the "
+                "point runs in, or in the scripts or datapoint folders of its simulation. "
+                "A data file the run writes is the point's own: another "
+                "point's run would rewrite a shared one before this point's solver read "
+                "it. Give it a path relative to the point's folder; the solver was not "
+                "started."
+            )
+
+
 def _write_pending_files(
     script: Script,
     work_dir: Path,
@@ -347,56 +396,13 @@ def _write_pending_files(
     # share, is rewritten by the next point's run while an earlier point that
     # was submitted and has not read it yet keeps the digest of the first bytes.
     # Action scripts are hashed nowhere and keep their paths (RPT-030).
-    # AN ACTION SCRIPT IS WRITTEN IN THE FOLDER THE POINT RUNS IN, as a data file
-    # is: a point runs in sims/sim_<id>/datapoints/DP-<tag>/, and anywhere else
-    # (the simulation folder, where a queued steady job's hashed copies live;
-    # another point's folder; another simulation or workspace) holds files other
-    # records name. A steady job runs in sims/sim_<id>/ and stays out of its
-    # scripts/ folder, which holds every point's hashed script, and its
-    # datapoints/ folder, where the points' own files are.
-    own_key = one_file_key(work_dir)
-    in_datapoints = Path(work_dir).parent.name.casefold() == SIM_DATAPOINTS_DIR.casefold()
-    for parked in script.pending_action_scripts:
-        key = one_file_key(placed(parked))
-        inside = key.startswith(own_key + "/")
-        parts = key[len(own_key) + 1 :].split("/") if inside else []
-        elsewhere = not inside or (
-            not in_datapoints
-            and len(parts) > 1
-            and parts[0] in ("scripts", SIM_DATAPOINTS_DIR.casefold())
-        )
-        if elsewhere:
-            raise CampaignConfigError(
-                f"case {case.sim_id!r}: the run would write the action script "
-                f"{placed(parked)} outside the folder the point runs in, or in the "
-                "scripts or datapoint folders of its simulation, where the records of "
-                "other points name the files their solvers read. Park it in the point's "
-                "own folder (a name relative to script.working_dir); the solver was not "
-                "started."
-            )
-    # Through the resolved path, so a link or a junction inside the point's
-    # folder that leads elsewhere is outside it.
-    root = one_file_key(work_dir)
-    for parked in pending_inputs:
-        here = one_file_key(placed(parked))
-        if (here != root and not here.startswith(root + "/")) or _in_a_points_evidence(
-            root, here, in_datapoints
-        ):
-            raise CampaignConfigError(
-                f"case {case.sim_id!r}: the run would write {placed(parked)} for the solver "
-                f"and record its digest, and it is outside {work_dir}, the folder the "
-                "point runs in, or in the scripts or datapoint folders of its simulation. "
-                "A data file the run writes is the point's own: another "
-                "point's run would rewrite a shared one before this point's solver read "
-                "it. Give it a path relative to the point's folder; the solver was not "
-                "started."
-            )
+    _check_parked_paths(work_dir, case, script, pending_inputs)
     targets: dict[str, tuple[Path, bytes]] = {}
     for parked, content in (
         *script.pending_action_scripts.items(),
         *pending_inputs.items(),
     ):
-        target = placed(parked)
+        target = work_dir / parked
         alias = aliased_name_fault(target.name)
         if alias is not None:
             raise CampaignConfigError(
@@ -490,8 +496,8 @@ def _write_pending_files(
 
 def _prepare_external_modal(work_dir: Path, digests: dict[str, str]) -> None:
     """Validate the preparation and record the exact inputs to the first solver call."""
-    from pyflightstream.fsi._modal_interface import MANIFEST, PROVENANCE, prepare_modal
     from pyflightstream.fsi.external import EXTERNAL_MANIFEST, ExternalStructure
+    from pyflightstream.fsi.modal_interface import MANIFEST, PROVENANCE, prepare_modal
 
     try:
         plan = ExternalStructure.model_validate_json((work_dir / EXTERNAL_MANIFEST).read_bytes())
