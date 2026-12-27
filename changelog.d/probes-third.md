@@ -17,3 +17,6 @@
 
 
 - The 26.127 wave profile command takes the same output path by inference from 27.060.
+
+
+- Keep incomplete measurements open and put the rotating wing span across the shaft.

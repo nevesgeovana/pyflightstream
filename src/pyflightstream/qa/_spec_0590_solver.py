@@ -501,14 +501,16 @@ _spec(
 )
 
 
+# A half wing projects radially from the shaft. Rotating the full wing
+# about its own span in campaign 2 gave zero tangential speed at every station.
 _ROTOR = _seq(
-    _import_wing(),
+    _import_wing(translation=(0.0, 0.2, 0.0), half=True),
     _units_and_edges,
     _motion("ROTARY"),
-    _emit("SET_MOTION_ROTOR_AXIS", 1, "Y"),
+    _emit("SET_MOTION_ROTOR_AXIS", 1, "X"),
     _emit("SET_MOTION_ROTOR_RPM", 1, 120.0),
-    # FSM-27.060, Advanced Settings: blending acts on the stabilized slipstream.
-    _emit("SET_MOTION_SLIPSTREAM_WAKE_STABILIZATION", 1, "ENABLE", 2),
+    # FSM-27.060 p.359: blending acts on the stabilized slipstream.
+    _emit("SET_MOTION_SLIPSTREAM_WAKE_STABILIZATION", 1, "ENABLE", 1),
     _flow(steady=False, steps=6, dt=0.005),
 )
 _PRINT = "PRINT_ROTOR_INDUCED_VELOCITIES"
@@ -530,6 +532,8 @@ def _rotor_printed(artifacts: ProbeArtifacts) -> bool | None:
     control = _read_control(artifacts)
     trial = (artifacts.log_final() or "").split(artifacts.end_marker)[-1]
     step = "Solving unsteady time-step iteration"
+    if trial.startswith(control) and trial.count(step) > control.count(step):
+        trial = trial[len(control) :]
     if not control or not control.count(step) or control.count(step) != trial.count(step):
         return None
     try:

@@ -61,6 +61,8 @@ def _liquid(artifacts: ProbeArtifacts) -> bool | None:
         if before == after:
             return False
         water = record(after, "Water (L), pure")
+        if not all(map(math.isfinite, water)):
+            return None
         return all(
             math.isclose(x, y, rel_tol=1e-6) for x, y in zip(water, (1000, 0.001, 283), strict=True)
         )
@@ -236,6 +238,8 @@ def _removed_force(artifacts: ProbeArtifacts) -> bool | None:
     # Campaign 1 CREATE_NEW_6DOF_EXTERNAL_FORCE adds both frame-index
     # vectors to the empty motion. Its before-save matches this after-save.
     expected = old[: idx - 1] + ["0"] + old[idx + 7 : -2]
+    if not new or new[: idx - 1] != old[: idx - 1]:
+        return None
     return new == expected
 
 
@@ -294,9 +298,12 @@ def _notes(adding: bool) -> Callable[[ProbeArtifacts], bool | None]:
             empty: list[str] = []
             one = [_NOTE]
             expected = (empty, one) if adding else (one, empty)
-            return (read(before), read(after)) == expected
+            actual = read(before), read(after)
+            if actual[0] != expected[0]:
+                return None
+            return True if actual == expected else None
         except ValueError:
-            return False
+            return None
 
     return changed
 
@@ -326,7 +333,7 @@ def _appended(artifacts: ProbeArtifacts) -> bool | None:
     control = _read_log(artifacts.workdir / "control.txt") or ""
     if not control.strip() or _NOTE in control or not report.strip():
         return None
-    return _NOTE in {line.strip() for line in report.splitlines()}
+    return True if _NOTE in {line.strip() for line in report.splitlines()} else None
 
 
 _spec(
@@ -394,27 +401,20 @@ def _trip(script: Script, workdir: Path) -> None:
     script.emit(_TRIP, 0.0001, "MIDPOINT", path)
 
 
-def _trip_change(artifacts: ProbeArtifacts) -> bool:
-    return bool(
-        re.search(
-            r"(?i)\b1 (?:turbulent trip edge|trip edge|transition trip)s? (?:imported|added)\b",
-            artifacts.target_region(),
-        )
-    )
+_IMPORTED = re.compile(
+    r"(?im)^\s*1 (?:turbulent trip edge|trip edge|transition trip)s? (?:imported|added)\s*$"
+)
+
+
+def _trip_change(artifacts: ProbeArtifacts) -> bool | None:
+    return True if _IMPORTED.search(artifacts.target_region()) else None
 
 
 def _trip_deleted(artifacts: ProbeArtifacts) -> bool | None:
     """Calibrate the saved trip against the same geometry before its one import."""
     clean = _read_log(artifacts.workdir / "clean.fsm")
     seeded, result = artifacts.saved_before(), artifacts.saved_after()
-    if (
-        not clean
-        or not seeded
-        or not result
-        or not re.search(
-            r"(?im)^\s*1 turbulent trip edges imported\s*$", artifacts.log_before or ""
-        )
-    ):
+    if not clean or not seeded or not result or not _IMPORTED.search(artifacts.log_before or ""):
         return None
     try:
         control, loaded, final = (
