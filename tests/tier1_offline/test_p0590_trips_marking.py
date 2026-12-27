@@ -315,3 +315,27 @@ def test_p0590_trips_reject_a_quad_diagonal(tmp_path):
     (tmp_path / "upper.txt").write_text("METER\n0,0,0,1,1,0\n")
     with pytest.raises(InputArtifactError, match="upper.txt.*line 2.*edge"):
         plan_mark_boundaries(mesh)
+
+
+@pytest.mark.requirement("FR-3851")
+@pytest.mark.parametrize("layer", ["TURBULENT", "LAMINAR"])
+def test_p0590_trips_plan_warning(tmp_path, layer):
+    from types import SimpleNamespace
+
+    from pyflightstream.run._matrix_warnings import _warn_matrix_inputs
+    from tests.tier1_offline.test_workflows import steady_case
+
+    mesh = tmp_path / "wing.fsm"
+    mesh.write_text("synthetic mesh")
+    mesh.with_suffix(".mark.json").write_text(
+        '{"inputs":{}, "fs_build":"27.060","transition_trips":[{"label":"upper"}]}'
+    )
+    case = steady_case(geometry=str(mesh))
+    case = case.model_copy(
+        update={"solver": case.solver.model_copy(update={"boundary_layer": layer})}
+    )
+    resolved = SimpleNamespace(
+        campaign=SimpleNamespace(sims=[case], fs_version="27.060"), row_builds=[], conditions={}
+    )
+    with pytest.warns(UserWarning, match=rf"{layer}.*trip"):
+        _warn_matrix_inputs(resolved)

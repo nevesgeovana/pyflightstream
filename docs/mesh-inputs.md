@@ -232,3 +232,7 @@ the reflection.
 For a rotor, `sector-to-wheel` copies each trip to every blade. Repitch, hub rings,
 collapse-te and refinement discard the table and warn because they change mesh edges.
 Locate the edges again on the result before marking.
+
+The plan warns when a marked mesh contains trips and a row sets `boundary_layer`
+to `LAMINAR` or `TURBULENT`. Both choices ignore the saved trips. Set the layer to
+`TRANSITIONAL` to use the markings (FSM-27.060 p. 212).
