@@ -956,8 +956,9 @@ def apply_mark_boundaries(
         )
     saved = plan.work / plan.outputs[0].name
     try:
-        if plan.declarations.transition_trips:
-            _check_trip_counts(plan.trips, log.read_text(encoding="utf-8", errors="replace"))
+        staged_trips = getattr(plan, "trips", ())
+        if staged_trips:
+            _check_trip_counts(staged_trips, log.read_text(encoding="utf-8", errors="replace"))
         summary = _read_back(plan, saved)
         refuse_mark_boundaries(plan, overwrite=overwrite)
     except (OSError, ValueError, PyflightstreamError) as error:
