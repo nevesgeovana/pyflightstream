@@ -286,6 +286,11 @@ def test_p0590_curves_gained(tmp_path, command):
     target = tmp_path / "curve.ccs"
     target.write_text(before, encoding="utf-8")
     assert spec.assert_effect is not None
+    if command == "CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS":
+        assert spec.assert_effect(artifacts) is None
+        (tmp_path / "planar.ccs").write_text(
+            "".join(f"CrossSection;{x};1;0;{x};0;1;{x};-1;0\n" for x in (-0.5, 0.0, 0.5))
+        )
     assert spec.assert_effect(artifacts) is False
     if command == "CAD_CREATE_SELF_MEDIAN_FROM_CURVES":
         return  # The closed and open controls are in test_p0590_probes_second.

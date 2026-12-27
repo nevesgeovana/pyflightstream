@@ -342,17 +342,21 @@ def _median_replaced(artifacts: ProbeArtifacts) -> bool | None:
 
 
 def _spindle(script: Script, workdir: Path) -> None:
-    """Revolve a closed meridian about the reference X axis (metres)."""
+    """Give concentric cuts an open bore and a closed wall around the X axis."""
 
-    def point(i: int, j: int) -> tuple[float, float, float]:
-        angle = tau * j / 32
-        return (float(i), cos(angle), sin(angle))
+    def point(x: float, radius: float, j: int) -> tuple[float, float, float]:
+        angle = tau * (j % 32) / 32
+        return x, radius * cos(angle), radius * sin(angle)
 
+    # A solid cylinder offers only one radius along its barrel. This hollow
+    # duct has a finite range of radii with an upstream and downstream rim.
+    wall = ((-1.0, 0.3), (1.0, 0.3), (1.0, 1.0), (-1.0, 1.0), (-1.0, 0.3))
     triangles = []
-    for j in range(32):
-        a, b = point(-1, j), point(-1, j + 1)
-        c, d = point(1, j), point(1, j + 1)
-        triangles.extend([(a, b, c), (b, d, c), ((-1.0, 0.0, 0.0), b, a), ((1.0, 0.0, 0.0), c, d)])
+    for first, last in zip(wall[:-1], wall[1:], strict=True):
+        for j in range(32):
+            a, b = point(*first, j), point(*first, j + 1)
+            c, d = point(*last, j), point(*last, j + 1)
+            triangles.extend([(a, b, c), (b, d, c)])
     path = write_stl(np.asarray(triangles), workdir / "spindle.stl", name="Spindle")
     script.emit("NEW_SIMULATION")
     script.emit("IMPORT", "METER", "STL", path, clear=True)
@@ -363,6 +367,13 @@ def _curve_count_increased(artifacts: ProbeArtifacts) -> bool | None:
     after = _ccs_sections(artifacts.workdir / "curve.ccs")
     if not before or not after or not all(before) or not all(after):
         return None
+    if before == after:
+        # A line alone demonstrates line export only. Require the same mesh
+        # to yield planar cuts before calling an empty annular result a failure.
+        control = _ccs_sections(artifacts.workdir / "planar.ccs")
+        if len(control) < 2 or not all(len(section) >= 3 for section in control):
+            return None
+        return False
     return (
         len(before) == 1
         and len(after) == 4
@@ -388,17 +399,23 @@ _spec(
 
 _spec(
     command="CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS",
+    preconditions=("CAD_CREATE_AUTO_CROSS_SECTIONS",),
     prelude=_seq(
         _spindle,
         _emit("CAD_CREATE_INITIALIZE"),
+        _emit("CAD_CREATE_AUTO_CROSS_SECTIONS", 1, "X", 3, 1, "1", 1.0, "NONE", "MESH"),
+        _emit("CAD_CREATE_CURVE_SELECT", -1),
+        _export_ccs("planar.ccs"),
+        _emit("CAD_CREATE_CURVE_DELETE_ALL"),
         _emit("CAD_CREATE_CURVE_LINE", 2.0, 0.0, 0.0, 3.0, 0.0, 0.0),
         _emit("CAD_CREATE_CURVE_SELECT", -1),
         _export_ccs("reference.ccs"),
+        _emit("CAD_CREATE_CURVE_UNSELECT", -1),
     ),
     build_target=_emit("CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS", 1, 3, 1),
     epilogue=_export_curves,
     assert_effect=_curve_count_increased,
-    effect_note="three annular sections join the reference line on the spindle",
+    effect_note="three annular sections join the reference line on the hollow duct",
     timeout_s=30.0,
 )
 

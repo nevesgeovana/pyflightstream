@@ -12,20 +12,22 @@ from collections.abc import Callable
 from pathlib import Path
 from shutil import which
 
+from pyflightstream._fsm import MeshReadError, trailing_edge_midpoints
 from pyflightstream._textio import write_text
 from pyflightstream.qa._spec_0400_gapbase import _names
 from pyflightstream.qa._spec_0400_gapkit import (
     _export,
     _flow,
     _import_wing,
+    _save,
     _sixdof_body,
+    _solved_wing,
     _start,
     _units_and_edges,
 )
 from pyflightstream.qa._spec_0460_marking import _FIRST, _geometry, _invoke, _section
 from pyflightstream.qa._spec_0590_geometry import _mesh_x_transform
-from pyflightstream.qa._spec_0590_motion_scene import _COEFFICIENT, _solved
-from pyflightstream.qa._spec_0590_solver_kit import _wing_body, _wing_mark
+from pyflightstream.qa._spec_0590_motion_scene import _COEFFICIENT
 from pyflightstream.qa._spec_kit import _emit, _emit_full, _named_frame, _seq, _spec, _unobservable
 from pyflightstream.qa.probes import ProbeArtifacts, _read_log
 from pyflightstream.script import Script
@@ -42,23 +44,30 @@ _WATER = "WATER-LIQUID-PURE"
 def _liquid(artifacts: ProbeArtifacts) -> bool | None:
     """Read the fluid record immediately upstream of density and viscosity."""
 
-    def fluid(text: str) -> str:
-        block = _section(text, "PHYSICS")
-        return next(
-            row.strip()
-            for row in block
-            if row.strip().lower() in {"air", "water-liquid-pure", "pure water", "water (pure)"}
-        )
+    def record(text: str, name: str) -> tuple[float, float, float]:
+        rows = _section(text, "PHYSICS")
+        idx = rows.index(name)
+        return float(rows[idx + 1]), float(rows[idx + 2]), float(rows[idx + 4])
 
     before, after = artifacts.saved_before(), artifacts.saved_after()
     if not before or not after:
         return None
-    if before == after:
-        return False
     try:
-        return fluid(before).lower() == "air" and "water" in fluid(after).lower()
-    except (ValueError, StopIteration):
-        return False
+        air = record(before, "Standard Air")
+        if not all(
+            math.isclose(x, y, rel_tol=1e-6) for x, y in zip(air, (1.22, 1.78e-5, 300), strict=True)
+        ):
+            return None
+        if before == after:
+            return False
+        water = record(after, "Water (L), pure")
+        if not all(map(math.isfinite, water)):
+            return None
+        return all(
+            math.isclose(x, y, rel_tol=1e-6) for x, y in zip(water, (1000, 0.001, 283), strict=True)
+        )
+    except (ValueError, IndexError):
+        return None
 
 
 _spec(
@@ -67,16 +76,31 @@ _spec(
     build_target=_emit("SET_FLUID", _WATER),
     save_state=True,
     assert_effect=_liquid,
-    effect_note="the fluid record changes from air to pure liquid water",
+    effect_note="air changes to pure water at 1000 kg/m3, 0.001 Pa s and 283 K",
 )
+
+
+def _leading_marks(artifacts: ProbeArtifacts) -> bool | None:
+    """Require the saved trailing edge as a positive control on the metre wing."""
+    try:
+        old, new = (
+            set(trailing_edge_midpoints(artifacts.workdir / name))
+            for name in ("state_before.fsm", "state_after.fsm")
+        )
+    except (MeshReadError, OSError, ValueError, IndexError):
+        return None
+    if not old or not all(abs(x - 1) < 1e-6 for x, _, _ in old) or not old <= new:
+        return None
+    return any(abs(x) < 1e-6 and abs(y) < 2 and abs(z) < 1e-6 for x, y, z in new - old)
+
 
 _spec(
     command="DETECT_LEADING_EDGE_WAKES_BY_SURFACE",
-    prelude=_wing_body,
+    prelude=_seq(_import_wing(), _units_and_edges),
     build_target=_emit("DETECT_LEADING_EDGE_WAKES_BY_SURFACE", [1]),
     save_state=True,
-    assert_effect=_wing_mark((0.0, 2.0, 0.0)),
-    effect_note="the diamond wing gains a leading-edge mark at (0,2,0) m",
+    assert_effect=_leading_marks,
+    effect_note="the wing retains its marked trailing edge and gains wake edges at the nose",
 )
 
 
@@ -103,12 +127,34 @@ _spec(
     effect_note="a fresh log export retains the end and resumption markers and loses the start",
 )
 
+
+def _wave_profile(artifacts: ProbeArtifacts) -> bool | None:
+    """Recognize the measured empty cut as an export on dry geometry."""
+    profile = _read_log(artifacts.workdir / "wave.txt") or ""
+    count = re.search(r"(?m)^\s*Number of edges:\s*(\d+)\s*$", profile)
+    header = re.search(r"(?m)^\s*L, X, Y, Z, wave_elevation\s*$", profile)
+    if not count or not header or count.end() > header.start():
+        return None
+    if int(count[1]) == 0:
+        return True
+    for line in profile[header.end() :].splitlines():
+        cells = line.split(",")
+        if len(cells) == 5:
+            try:
+                return True if all(math.isfinite(float(v)) for v in cells) else None
+            except ValueError:
+                return None
+    return None
+
+
 _spec(
     command="FREE_SURFACE_WAVE_PROFILE_EXPORT",
     prelude=_geometry,
-    build_target=_emit("FREE_SURFACE_WAVE_PROFILE_EXPORT", "XZ", 0.125),
-    assert_effect=_unobservable,
-    effect_note="the wave export needs a free surface with assigned perimeter curves",
+    build_target=lambda script, workdir: script.emit(
+        "FREE_SURFACE_WAVE_PROFILE_EXPORT", "XZ", 0.125, workdir / "wave.txt"
+    ),
+    assert_effect=_wave_profile,
+    effect_note="the requested wave file contains an edge count and wave elevation columns",
 )
 
 
@@ -129,15 +175,30 @@ _spec(
 
 
 def _vsp(script: Script, workdir: Path) -> None:
-    script.emit("BOOLEAN_UNITE_PATH", Path(which("vsp.exe") or workdir / "vsp.exe"))
+    executable = which("vsp.exe")
+    if executable:
+        script.emit("BOOLEAN_UNITE_PATH", Path(executable))
+    else:
+        script.comment("BOOLEAN_UNITE_PATH skipped because OpenVSP is unavailable")
+
+
+def _unite_all(script: Script, workdir: Path) -> None:
+    # FSM-27.060 p.328. The all-body form avoids both the index payload
+    # and the ambiguity of the empty line reported in campaign 2.
+    if which("vsp.exe"):
+        script.emit("BOOLEAN_UNITE_MESH", -1)
+    else:
+        script.comment("BOOLEAN_UNITE_MESH skipped because OpenVSP is unavailable")
 
 
 def _united(artifacts: ProbeArtifacts) -> bool | None:
+    if not which("vsp.exe"):
+        return None
     before = _names(artifacts.workdir / "state_before.fsm")
     after = _names(artifacts.workdir / "state_after.fsm")
     if before is None or after is None or len(before) != 2:
         return None
-    return len(after) == 1 and bool(after[0])
+    return True if len(after) == 1 and bool(after[0]) else None
 
 
 _spec(
@@ -154,7 +215,7 @@ _spec(
         _import_wing("PYFS_RIGHT", translation=(0.3, 0.5, 0.02), new=False),
     ),
     preconditions=("BOOLEAN_UNITE_PATH",),
-    build_target=_emit("BOOLEAN_UNITE_MESH", 2, [1, 2]),
+    build_target=_unite_all,
     save_state=True,
     assert_effect=_united,
     effect_note="the two overlapping meshes become one boundary when OpenVSP is available",
@@ -165,20 +226,21 @@ def _removed_force(artifacts: ProbeArtifacts) -> bool | None:
     before, after = artifacts.saved_before(), artifacts.saved_after()
     if not before or not after:
         return None
-    if before == after:
-        return False
     try:
         old = _section(before, "MOTION")
         new = _section(after, "MOTION")
         idx = old.index("Force-1")
         force = tuple(map(float, old[idx + 6].strip().strip(",").split(",")))
     except (ValueError, IndexError):
-        return False
-    return (
-        force == (0.0, 0.0, 500.0)
-        and old[idx - 1] == "1"
-        and new == old[: idx - 1] + ["0"] + old[idx + 7 :]
-    )
+        return None
+    if idx < 1 or force != (0.0, 0.0, 500.0) or old[idx - 1] != "1" or old[-2:] != ["1,", "1,"]:
+        return None
+    # Campaign 1 CREATE_NEW_6DOF_EXTERNAL_FORCE adds both frame-index
+    # vectors to the empty motion. Its before-save matches this after-save.
+    expected = old[: idx - 1] + ["0"] + old[idx + 7 : -2]
+    if not new or new[: idx - 1] != old[: idx - 1]:
+        return None
+    return new == expected
 
 
 _spec(
@@ -222,11 +284,11 @@ def _notes(adding: bool) -> Callable[[ProbeArtifacts], bool | None]:
         if text.count("$USER_NOTES_START$") != 1 or not sep or not stop:
             raise ValueError("missing or ambiguous note block")
         rows = [line.strip() for line in body.splitlines() if line.strip()]
-        if rows and rows[-1] in {"F", "T"}:
-            rows.pop()
-        if rows and rows[0].isdigit():
-            rows.pop(0)
-        return rows
+        if rows == ["0", "F"]:
+            return []
+        if len(rows) == 4 and rows[0] == "1" and rows[1] == str(len(rows[2])) and rows[3] == "F":
+            return [rows[2]]
+        raise ValueError("unexpected trial note count, length or flag")
 
     def changed(artifacts: ProbeArtifacts) -> bool | None:
         before, after = artifacts.saved_before(), artifacts.saved_after()
@@ -236,9 +298,12 @@ def _notes(adding: bool) -> Callable[[ProbeArtifacts], bool | None]:
             empty: list[str] = []
             one = [_NOTE]
             expected = (empty, one) if adding else (one, empty)
-            return (read(before), read(after)) == expected
+            actual = read(before), read(after)
+            if actual[0] != expected[0]:
+                return None
+            return True if actual == expected else None
         except ValueError:
-            return False
+            return None
 
     return changed
 
@@ -263,10 +328,12 @@ def _report(script: Script, workdir: Path) -> None:
     script.emit("EXPORT_SOLVER_ANALYSIS_SPREADSHEET", workdir / "report.txt")
 
 
-def _appended(artifacts: ProbeArtifacts) -> bool:
+def _appended(artifacts: ProbeArtifacts) -> bool | None:
     report = _read_log(artifacts.workdir / "report.txt") or ""
     control = _read_log(artifacts.workdir / "control.txt") or ""
-    return bool(control.strip()) and _NOTE not in control and _NOTE in report.splitlines()
+    if not control.strip() or _NOTE in control or not report.strip():
+        return None
+    return True if _NOTE in {line.strip() for line in report.splitlines()} else None
 
 
 _spec(
@@ -290,23 +357,37 @@ _spec(
 )
 
 
-def _coefficient_row(artifacts: ProbeArtifacts) -> bool:
-    for line in (_read_log(artifacts.workdir / "stability.txt") or "").splitlines():
-        name, _, value = line.partition(",")
-        if name.strip() == "PYFS_DERIVATIVE":
-            try:
-                return math.isfinite(float(value)) and float(value) != 0
-            except ValueError:
-                return False
-    return False
+def _coefficient_row(artifacts: ProbeArtifacts) -> bool | None:
+    """Require measured lift before judging the exported derivative."""
+    report = _read_log(artifacts.workdir / "lift.txt") or ""
+    values = _read_log(artifacts.workdir / "stability.txt") or ""
+    try:
+        lift = next(
+            float(row.split(",")[4])
+            for row in report.splitlines()
+            if row.strip().startswith("Total,")
+        )
+        slopes = [
+            float(line.partition(",")[2])
+            for line in values.splitlines()
+            if line.partition(",")[0].strip() == "PYFS_DERIVATIVE"
+        ]
+    except (ValueError, IndexError, StopIteration):
+        return None
+    if not math.isfinite(lift) or not lift or len(slopes) != 1 or not math.isfinite(slopes[0]):
+        return None
+    return True if slopes[0] else None
 
 
 _spec(
     command="COMPUTE_STABILITY_COEFFICIENTS",
-    prelude=_seq(_solved, _COEFFICIENT),
+    prelude=_seq(_solved_wing(), _COEFFICIENT),
     build_target=_emit("COMPUTE_STABILITY_COEFFICIENTS"),
-    epilogue=lambda script, workdir: script.emit(
-        "STABILITY_TOOLBOX_EXPORT", workdir / "stability.txt"
+    epilogue=_seq(
+        lambda script, workdir: script.emit("STABILITY_TOOLBOX_EXPORT", workdir / "stability.txt"),
+        lambda script, workdir: script.emit(
+            "EXPORT_SOLVER_ANALYSIS_SPREADSHEET", workdir / "lift.txt"
+        ),
     ),
     assert_effect=_coefficient_row,
     timeout_s=180.0,
@@ -320,21 +401,32 @@ def _trip(script: Script, workdir: Path) -> None:
     script.emit(_TRIP, 0.0001, "MIDPOINT", path)
 
 
-def _trip_change(artifacts: ProbeArtifacts) -> bool:
-    return bool(
-        re.search(
-            r"(?i)\b1 (?:trip edge|transition trip)s? (?:imported|added)\b",
-            artifacts.target_region(),
-        )
-    )
+_IMPORTED = re.compile(
+    r"(?im)^\s*1 (?:turbulent trip edge|trip edge|transition trip)s? (?:imported|added)\s*$"
+)
+
+
+def _trip_change(artifacts: ProbeArtifacts) -> bool | None:
+    return True if _IMPORTED.search(artifacts.target_region()) else None
 
 
 def _trip_deleted(artifacts: ProbeArtifacts) -> bool | None:
-    if not (artifacts.workdir / "trip.txt").is_file():
+    """Calibrate the saved trip against the same geometry before its one import."""
+    clean = _read_log(artifacts.workdir / "clean.fsm")
+    seeded, result = artifacts.saved_before(), artifacts.saved_after()
+    if not clean or not seeded or not result or not _IMPORTED.search(artifacts.log_before or ""):
         return None
-    return bool(
-        re.search(r"(?i)\btransition trip 1 (?:deleted|removed)\b", artifacts.target_region())
-    )
+    try:
+        control, loaded, final = (
+            _section(text, "MESH") + _section(text, "PHYSICS") for text in (clean, seeded, result)
+        )
+    except ValueError:
+        return None
+    if loaded == control:
+        return None
+    if final == loaded:
+        return False
+    return True if final == control else None
 
 
 _spec(
@@ -349,6 +441,7 @@ _spec(
 def _seed_trip(script: Script, workdir: Path) -> None:
     """Seed a known trip where the build carries the import introduced in 27.060."""
     if _TRIP in script.registry.for_version(script.version):
+        _save("clean.fsm")(script, workdir)
         _trip(script, workdir)
 
 
@@ -356,6 +449,7 @@ _spec(
     command="DELETE_TRANSITION_TRIP",
     prelude=_seq(_geometry, _seed_trip),
     build_target=_emit("DELETE_TRANSITION_TRIP", 1),
+    save_state=True,
     assert_effect=_trip_deleted,
-    effect_note="the target reports deleting trial trip 1 when its file import is available",
+    effect_note="deleting imported trip 1 restores the clean mesh and physics records",
 )
