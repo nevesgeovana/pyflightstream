@@ -613,9 +613,8 @@ class GmshKernel:
         return tuple(Face(int(t)) for t in up)
 
     def area(self, face: Face) -> float:
-        """Return the exact area of ``face``, in square metres."""
-        self._model()
-        return float(self._g.model.occ.getMass(2, face.tag))
+        """Measure the trimmed area of ``face`` in square metres."""
+        return _face_area(self._model(), face.tag)
 
     def centroid(self, face: Face) -> Point:
         """Return the center of mass of ``face``."""
@@ -872,6 +871,56 @@ class GmshKernel:
         )
 
 
+def _full_rectangle(model: Any, tag: int, low: np.ndarray, span: np.ndarray) -> bool:
+    """Require four complete isoparametric sides, with no inner wire or cut corner."""
+    edges = model.getBoundary([(2, tag)], combined=False, oriented=False)
+    if len(edges) != 4 or np.any(span <= 0):
+        return False
+    sides = set()
+    for _, edge in edges:
+        start, end = model.getParametrizationBounds(1, edge)
+        samples = np.linspace(start[0], end[0], 17)
+        uv = np.asarray(model.reparametrizeOnSurface(1, edge, samples, tag)).reshape(-1, 2)
+        scaled = (uv - low) / span
+        for axis in (0, 1):
+            for side in (0, 1):
+                if np.max(np.abs(scaled[:, axis] - side)) > 1e-8:
+                    continue
+                ends = np.sort(scaled[[0, -1], 1 - axis])
+                if np.allclose(ends, [0, 1], atol=1e-8, rtol=0):
+                    sides.add((axis, side))
+    return len(sides) == 4
+
+
+def _face_area(model: Any, tag: int) -> float:
+    """Integrate the surface Jacobian on full patches, preserving arbitrary trims."""
+    if model.getType(2, tag) == "Plane":
+        return float(model.occ.getMass(2, tag))
+    low, high = model.getParametrizationBounds(2, tag)
+    span = np.asarray(high) - low
+    if not _full_rectangle(model, tag, low, span):
+        return float(model.occ.getMass(2, tag))
+
+    # OCC's default mass integration can miss a narrow rounded tip. Refine the
+    # surface integral well inside the 0.001 physical read-back limit.
+    from scipy.integrate import cubature
+
+    def jacobian(uv: np.ndarray) -> np.ndarray:
+        d = np.asarray(model.getDerivative(2, tag, uv.ravel())).reshape(-1, 2, 3)
+        return np.linalg.norm(np.cross(d[:, 0], d[:, 1]), axis=1)
+
+    # A collapsed patch has zero physical area and no relative accuracy.
+    result = cubature(jacobian, low, high, rtol=1e-6, atol=1e-16)
+    area = float(result.estimate)
+    if np.isfinite(area) and area >= 0 and result.status == "converged":
+        return area
+    raise InputArtifactError(
+        f"Face {tag}: area {area:.8g} m2 has estimated error {result.error:.8g} m2. "
+        "Check the surface derivatives and split the face before exporting again.",
+        kind="geometry",
+    )
+
+
 def _topology(gmsh: Any, named: Sequence[str], centres: np.ndarray) -> FileTopology:
     """Return the faces and edges of the current model, each face named from ``named``."""
     model, occ = gmsh.model, gmsh.model.occ
@@ -896,7 +945,7 @@ def _topology(gmsh: Any, named: Sequence[str], centres: np.ndarray) -> FileTopol
         edges.append((samples, tuple(index[int(t)] for t in up if int(t) in index)))
     return FileTopology(
         names=tuple(names),
-        areas=tuple(float(occ.getMass(2, t)) for t in faces),
+        areas=tuple(_face_area(model, t) for t in faces),
         perimeters=tuple(perimeters),
         edges=tuple(edges),
     )

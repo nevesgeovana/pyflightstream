@@ -1,7 +1,7 @@
 """FR-405: a polar whose setup states ``unsteady_solver_actions`` joins a grouped job (0.35.1).
 
 Until 0.35.0 the grouped plan left such a polar out ("a user action cannot be withdrawn
-between polars"). The measurements behind the rule of 0.35.1 (RPT-141, Test 2): an action
+between polars"). The rule of 0.35.1 (FR-405) follows the measured behavior. An action
 registered on the instance survives ``REMOVE_INITIALIZATION`` and ``NEW_SIMULATION``, a
 second registration runs it twice a step, and the command database documents no command
 that withdraws one (``SET_NEW_UNSTEADY_SOLVER_ACTION`` is the only action command of

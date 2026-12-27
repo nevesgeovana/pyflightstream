@@ -45,6 +45,7 @@ def test_p0570_g3_a_planted_failure_stops_the_run_and_names_stage_and_check(tmp_
     monkeypatch.setitem(_geom_run.STAGE_FUNCTIONS, "S4", _failing_at("S4"))
     report = _geom_run.run_geometry(BODY, out=tmp_path, until="S9")
     assert report["status"] == "failed"
+    assert "law.monotonic" in report["message"] and "S4.json" in report["message"]
     assert (report["stage"], report["check"]) == ("S4", "law.monotonic")
     assert (report["measured"], report["limit"], report["where"]) == (2.5, 1.0, {"x": 3})
     assert [s["stage"] for s in report["stages"]] == ["S0", "S1", "S2", "S3", "S4"]

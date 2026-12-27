@@ -276,3 +276,34 @@ def test_no_coefficient_over_a_dynamic_pressure_at_a_static_point():
     row = dict(zip(rcoef.columns, rcoef.rows[0], strict=True))
     assert row["ETA"] == "NA" and row["TC"] == "NA" and row["MCA"] == "NA"
     assert row["T"] == pytest.approx(10.0) and not math.isnan(float(row["CT"]))
+
+
+@pytest.mark.requirement("FR-1062")
+@pytest.mark.parametrize(
+    ("group", "kind", "expected"),
+    [
+        ("TOTAL", "ACOEF", True),
+        ("AIRFRAME", "ACOEF", True),
+        ("g01", "ACOEF", True),
+        (None, "ACOEF", False),
+        ("TOTAL", "DIM", False),
+        ("PROP", "RCOEF", False),
+    ],
+)
+def test_p0590_farfield_targets_in_each_group_coefficient_file(group, kind, expected):
+    from types import SimpleNamespace
+
+    from pyflightstream.post._family_polar import PolarFile
+    from pyflightstream.post._polar_stage import _with_the_farfield_cells
+
+    ctx = SimpleNamespace(
+        farfield_super={"alpha": {"CL_FF_A_W": 0.45, "CDI_FF_B_TOTAL": 0.03}},
+        farfield_off_window=[],
+    )
+    polar = PolarFile("polar.csv", kind, group, ("POINT", "MESH_FACES"), [("alpha", 100)])
+    result = _with_the_farfield_cells(ctx, polar)
+    if expected:
+        assert result.columns == ("POINT", "CL_FF_A_W", "CDI_FF_B_TOTAL", "MESH_FACES")
+        assert result.rows == [("alpha", 0.45, 0.03, 100)]
+    else:
+        assert result == polar

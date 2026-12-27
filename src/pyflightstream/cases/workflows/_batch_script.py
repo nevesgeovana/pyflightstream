@@ -533,7 +533,7 @@ def _refuse_a_motion_created_again(
     the FIRST rotor's speed and carries the later rotors' whole motions. The
     model objects stay loaded across REMOVE_INITIALIZATION, so those would be
     created a second time beside the first (the design was measured on one
-    rotor, RPT-141 arms A and D).
+    rotor, see FR-352 and the grouped script tests).
     """
     created = [
         at + 1
@@ -1167,7 +1167,7 @@ def _job_user_actions(polars: Sequence[JobPolar]) -> tuple[UserAction, ...]:
     """Return the one set of setup actions every point of the job states, or refuse (FR-405).
 
     An action registered on the instance survives ``REMOVE_INITIALIZATION`` and
-    ``NEW_SIMULATION`` (RPT-141, Test 2), a second registration runs it twice a
+    ``NEW_SIMULATION`` (FR-405), a second registration runs it twice a
     step, and no command withdraws one, so a job can run a set of user actions on
     exactly the points that state it only when every point states the same set.
     """

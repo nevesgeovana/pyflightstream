@@ -413,10 +413,6 @@ def resume_hint(argv: Sequence[str]) -> str:
     return f"To continue with the points that are new, run:\n  {line}"
 
 
-#: The records, storage and query verbs ``pyfs-workspace`` holds.
-WORKSPACE_VERBS = _WORKSPACE_VERBS
-
-
 def _build_parser() -> argparse.ArgumentParser:
     return _kept(
         _every_verb(
@@ -424,12 +420,12 @@ def _build_parser() -> argparse.ArgumentParser:
             "Run-matrix tooling: the matrix is a first-class interface of the "
             "file-managed modality, with the matrix as the sole campaign declaration.",
         ),
-        lambda name: name not in WORKSPACE_VERBS,
+        lambda name: name not in _WORKSPACE_VERBS,
     )
 
 
 def records_parser() -> argparse.ArgumentParser:
-    """Return the parser of the ``pyfs-workspace`` verbs that :data:`WORKSPACE_VERBS` names.
+    """Build the ``pyfs-workspace`` parser for :data:`~pyflightstream._cli.WORKSPACE_VERBS`.
 
     Built by the same builders as the ``pyfs-matrix`` parser, under the program name
     ``pyfs-workspace``, with the same global flags.
@@ -444,7 +440,7 @@ def records_parser() -> argparse.ArgumentParser:
             "pyfs-workspace",
             "The records, storage and query verbs of a campaign workspace.",
         ),
-        lambda name: name in WORKSPACE_VERBS,
+        lambda name: name in _WORKSPACE_VERBS,
     )
 
 
