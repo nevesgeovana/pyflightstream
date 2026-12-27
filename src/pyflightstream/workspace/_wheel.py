@@ -106,6 +106,7 @@ _CARRIED = frozenset(
         "mesh_faces",
         "mesh_sha256",
         "trailing_edges",
+        "transition_trips",
     }
 )
 #: Pairs a neighbour search may compare: a node of a seam has one partner per copy and a cell a
@@ -885,6 +886,27 @@ class _Written:
         return reserve_name(self.taken, stem, body, role)
 
 
+def _trip_tables(
+    obj: Path, declarations: Any, opts: Options, unit: str | None, metres: float, out: _Written
+) -> None:
+    """Expand each source trip into one midpoint file per blade in mesh axes."""
+    from pyflightstream.workspace.wake_edges import _matched_trip_points
+
+    for trip in declarations.transition_trips:
+        points = _matched_trip_points(trip, obj, unit or "METER") / metres
+        for k in range(opts.copies):
+            label = f"{trip.label}_{k + 1}"
+            name = out.reserve(opts.out.stem, f"{label}.trip.txt", "transition_trip")
+            copied = _copy_points(points, opts, k, 0.0)
+            out.points[opts.out.with_name(name)] = ("METER", copied * metres)
+            out.lines += [
+                "",
+                _table("transition_trips", label),
+                f"file = {toml_value(name)}",
+                f"tolerance = {trip.tolerance!r}",
+            ]
+
+
 def _rim_tables(
     rims: list[_Rim],
     surfaces: list[_Surface],
@@ -1192,7 +1214,10 @@ def _load(path: Path) -> tuple[ObjMesh, Any, str | None]:
     declarations = read_boundary_declarations(found[0])
     table = found[1].get("import")
     unit = table.get("units") if isinstance(table, dict) else None
-    skipped = sorted(set(found[1]) - _CARRIED)
+    ignored = set(found[1]) - _CARRIED
+    if declarations.transition_trips:
+        ignored.discard("mesh_frame")
+    skipped = sorted(ignored)
     if isinstance(table, dict) and table.get("operations"):
         skipped.insert(0, "import.operations")
     if skipped:
@@ -1258,6 +1283,7 @@ def _obj_route(path: Path, opts: Options) -> WheelResult:
     if declarations is not None:
         _rim_tables(rims, surfaces, opts, obj=path, tol=tol, out=written)
         _base_tables(surfaces, declared, opts, obj=path, tol=tol, out=written)
+        _trip_tables(path, declarations, opts, unit, metres, written)
     return _write_obj(path, opts, (nodes, groups), report, (written, declarations, unit))
 
 
@@ -1291,6 +1317,12 @@ def _write_obj(
     ]
     if declarations is not None and declarations.fs_build:
         top.append(f"fs_build = {toml_value(declarations.fs_build)}")
+    if declarations is not None and declarations.transition_trips:
+        from pyflightstream.workspace.sidecars import read_mesh_frame
+
+        frame = read_mesh_frame(inventory_sidecar(path, "obj"))
+        if frame is not None:
+            top.append(f"mesh_frame = {toml_value(frame)}")
     top += ["boundaries = [", *[f"    {toml_value(n)}," for n, _ in groups], "]"]
     top += face_count_lines(out, len(groups), obj=True)
     if declarations is not None and unit:

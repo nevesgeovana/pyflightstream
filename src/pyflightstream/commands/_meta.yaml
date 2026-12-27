@@ -83,7 +83,7 @@ versions:
     prints: "26.1"
   - canonical: "26.101"
     alias: "26.1"
-    # GEO-106-PYFLIGHTSTREAM-INTERNAL-REPORTS/reports/physics/PHY-26100_2026-07-21_smi01-triage-rerun.yaml, whose
+    # The licensed triage rerun of 2026-07-21 (report PHY-26100), whose
     # fs_version reads 26.101 since the renumbering. The file name keeps
     # its original id because ids are cited elsewhere, so the stem and
     # the version it records deliberately disagree here; the report's own
@@ -198,8 +198,8 @@ versions:
     # assumed: the manual in its package is byte-identical to FSM-26.123 (one
     # sha256, 417 pages, one creation date), and so are the release notes,
     # the EULA, the three libraries and the sample script. Only the
-    # executable differs. The digests of every file of both packages are in
-    # GEO-106-PYFLIGHTSTREAM-INTERNAL-REPORTS/reports/RPT-050_the-26124-package-against-26123_2026-09-15.md. So its
+    # executable differs. The digests of every file of both packages were
+    # recorded on 2026-09-15. So its
     # documented rows are carried forward from
     # 26.123 citing FSM-26.124, and nothing is inherited from the 26.120 base:
     # a build is answered for by what was read or run on IT, and what was
@@ -208,7 +208,7 @@ versions:
   - canonical: "26.125"
     alias: "26.12"
     # Fifth hotfix of 26.12 (FR-423). build and prints come from solver footers
-    # in GEO-106-PYFLIGHTSTREAM-INTERNAL-REPORTS/reports/probes/RPT-160_2026-10-05_evidence.yaml.
+    # recorded in the probe evidence of 2026-10-05.
     # That evidence covers six 26.124-campaign points solved on 26.125. Its
     # footer says Simcenter Flightstream, version 2612 and build 10052026; these
     # are formatted at run time rather than literal executable strings. The
@@ -237,7 +237,7 @@ versions:
     # The vendor's end-of-October 26.12 build (frozen 2026-10-30), the corrected
     # package that starts without the licence dialog of the first one. build and
     # prints come from its log, which names Simcenter Flightstream version 2612,
-    # build #10282026 (GEO-109 arrival-26126.md).
+    # build #10282026.
     #
     # Its package ships an OLDER manual edition (created 2026-04-24, 409 pages,
     # 363 commands, the pre-26.125 names) than FSM-26.125 (2026-09-25), so its
@@ -384,9 +384,8 @@ manual_editions:
     every page outside seventeen is text-identical, measured by hashing
     the extracted text of all 417 pages of each rather than by sampling,
     so the set of changed pages is complete for extractable text. The
-    measurement tool is archived under GEO-106-PYFLIGHTSTREAM-INTERNAL-REPORTS,
-    cl-fin-tool-consumers/scripts/measure_edition_page_delta.py.
-    That command prints the set, and it prints TWO sets because the
+    measurement tool is not part of this package.
+    It prints the set, and it prints TWO sets because the
     answer depends on the comparison method. By
     text content, 17 pages differ and the list is exactly the one this
     note rests on. By raw bytes, 18 do: p.236 differs in the position of

@@ -157,15 +157,12 @@ AUTO_DETECT_WAKE_TERMINATION_NODES:
       status: verified
       note: >-
         FSM-26.125 p.331 prints the by-surface form only. The 26.125 solver
-        accepted this name in the L4 licensed run (namespace
-        56c681b8cc27218a38b80d4a184f681e4acfc918-63503b6a211c4733b4ca067cf44ca9bd,
-        file PFS-2131.001-C/reports/compat/CMP-26124-26125_L4_PFS-2131.001-C.yaml
-        under GeoverseArtifacts/pyflightstream/GEO-105-PYFLIGHTSTREAM-RELEASE-RECORDS, licensed/receipts):
-        it marked one strand proximal to termination nodes, as on 26.124, and
+        accepted this name in the L4 licensed run of
+        PFS-2131.001: it marked one strand proximal to termination nodes, as on 26.124, and
         the run gave the same lift as 26.124 to seven digits, where the
         by-surface form with -1 marked none and lowered the lift by 5.2 percent
-    "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.331 prints the by-surface form only. The 26.125 solver accepted this name in the L4 licensed run (namespace 56c681b8cc27218a38b80d4a184f681e4acfc918-63503b6a211c4733b4ca067cf44ca9bd, file PFS-2131.001-C/reports/compat/CMP-26124-26125_L4_PFS-2131.001-C.yaml under GeoverseArtifacts/pyflightstream/GEO-105-PYFLIGHTSTREAM-RELEASE-RECORDS, licensed/receipts): it marked one strand proximal to termination nodes, as on 26.124, and the run gave the same lift as 26.124 to seven digits, where the by-surface form with -1 marked none and lowered the lift by 5.2 percent"}
-    "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-11-06_marking.yaml", note: "Neither FSM-26.125 nor FSM-26.127 prints it; FSM-26.125 p.331 prints the by-surface form only. Ran on 26.127 (reports/compat/CMP-26127_2026-11-06_marking.yaml): the wing-body probe's saved termination count went from 0 to 1 against an unchanged control. The 26.125 solver accepted this name in the L4 licensed run (namespace 56c681b8cc27218a38b80d4a184f681e4acfc918-63503b6a211c4733b4ca067cf44ca9bd, file PFS-2131.001-C/reports/compat/CMP-26124-26125_L4_PFS-2131.001-C.yaml under GeoverseArtifacts/pyflightstream/GEO-105-PYFLIGHTSTREAM-RELEASE-RECORDS, licensed/receipts): it marked one strand proximal to termination nodes, as on 26.124, and the run gave the same lift as 26.124 to seven digits, where the by-surface form with -1 marked none and lowered the lift by 5.2 percent"}
+    "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.331 prints the by-surface form only. The 26.125 solver accepted this name in the L4 licensed run of PFS-2131.001: it marked one strand proximal to termination nodes, as on 26.124, and the run gave the same lift as 26.124 to seven digits, where the by-surface form with -1 marked none and lowered the lift by 5.2 percent"}
+    "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-11-06_marking.yaml", note: "Neither FSM-26.125 nor FSM-26.127 prints it; FSM-26.125 p.331 prints the by-surface form only. Ran on 26.127 (reports/compat/CMP-26127_2026-11-06_marking.yaml): the wing-body probe's saved termination count went from 0 to 1 against an unchanged control. The 26.125 solver accepted this name in the L4 licensed run of PFS-2131.001: it marked one strand proximal to termination nodes, as on 26.124, and the run gave the same lift as 26.124 to seven digits, where the by-surface form with -1 marked none and lowered the lift by 5.2 percent"}
     "27.060": {status: documented, note: "Carried from 26.127: neither FSM-26.127 nor FSM-27.060 prints this heading. No run on 27.060."}
   notes: >
     Finds and marks all wake termination nodes in the geometry.

@@ -247,6 +247,7 @@ def expected_tables() -> dict[tuple[str, str], set[str]]:
         # --- the geometry sidecar -------------------------------------------
         ("geometry", "Top-level keys and tables"): {
             "ports",
+            "transition_trips",
             "boundaries",
             "file",
             # FR-348 (0.34.0): the face count the inventory takes, and its digest.

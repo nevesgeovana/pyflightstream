@@ -42,6 +42,14 @@ def _warn_matrix_inputs(resolved: ResolvedMatrix) -> None:
         record = read_marking_record(case.geometry)
         row_build = resolved.row_builds[index] if index < len(resolved.row_builds) else None
         build = row_build or resolved.campaign.fs_version
+        layer = case.solver.boundary_layer
+        if record and record.get("transition_trips") and layer in {"LAMINAR", "TURBULENT"}:
+            warn(
+                f"POL {case.sim_id}: boundary_layer = {layer} ignores every transition trip "
+                f"saved in {case.geometry}. Choose TRANSITIONAL to use the marked edges.",
+                PyflightstreamWarning,
+                stacklevel=3,
+            )
         if record and record.get("fs_build") != build:
             rows.append(
                 f"POL {case.sim_id}: FS_BUILD {build}, marked build {record.get('fs_build')}"
