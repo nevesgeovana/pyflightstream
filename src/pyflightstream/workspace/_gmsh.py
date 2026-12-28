@@ -905,14 +905,25 @@ def _face_area(model: Any, tag: int) -> float:
     # surface integral well inside the 0.001 physical read-back limit.
     from scipy.integrate import cubature
 
-    def jacobian(uv: np.ndarray) -> np.ndarray:
-        d = np.asarray(model.getDerivative(2, tag, uv.ravel())).reshape(-1, 2, 3)
-        return np.linalg.norm(np.cross(d[:, 0], d[:, 1]), axis=1)
+    def strip(u: np.ndarray) -> np.ndarray:
+        """Return the area per unit of the first parameter, at each of its values."""
 
+        def jacobian(v: np.ndarray) -> np.ndarray:
+            uv = np.column_stack([np.tile(u[:, 0], len(v)), np.repeat(v[:, 0], len(u))])
+            d = np.asarray(model.getDerivative(2, tag, uv.ravel())).reshape(-1, 2, 3)
+            return np.linalg.norm(np.cross(d[:, 0], d[:, 1]), axis=1).reshape(len(v), len(u))
+
+        inner = cubature(jacobian, low[1:], high[1:], rtol=1e-7, atol=1e-16)
+        converged.append(inner.status == "converged")
+        return np.asarray(inner.estimate)
+
+    # One direction at a time: a crease of the surface lies on one parameter line,
+    # where halving an interval converges and halving a rectangle does not.
     # A collapsed patch has zero physical area and no relative accuracy.
-    result = cubature(jacobian, low, high, rtol=1e-6, atol=1e-16)
+    converged: list[bool] = []
+    result = cubature(strip, low[:1], high[:1], rtol=1e-6, atol=1e-16)
     area = float(result.estimate)
-    if np.isfinite(area) and area >= 0 and result.status == "converged":
+    if np.isfinite(area) and area >= 0 and all(converged) and result.status == "converged":
         return area
     raise InputArtifactError(
         f"Face {tag}: area {area:.8g} m2 has estimated error {result.error:.8g} m2. "
