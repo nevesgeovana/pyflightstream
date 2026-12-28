@@ -116,6 +116,8 @@ def with_coupling(
         )
         warnings = [*(warnings or []), warning]
     elif calls == limit and residual is None:
+        if status is RunStatus.CONVERGED:
+            status = RunStatus.COMPLETED_MAX_ITER
         warning = (
             f"Steady coupling reached its limit of {limit} calls and its last coupling residual "
             f"is not a finite number. Structural convergence to {target} is not shown."

@@ -49,9 +49,7 @@ def test_p0590_coupling_details(tmp_path, make, limit):
     assert result.residual < 1e-5
 
 
-@pytest.mark.parametrize(
-    "calls", [None, "", _calls(30) + RESTART_MARKER + "\n", _calls(30, "*****")]
-)
+@pytest.mark.parametrize("calls", [None, "", _calls(30) + RESTART_MARKER + "\n"])
 def test_p0590_coupling_unknown(tmp_path, calls):
     result = _assess(tmp_path, _threshold(wing(tmp_path), 0.001), calls)
     assert result.status is RunStatus.CONVERGED, result.error
@@ -113,3 +111,43 @@ def test_p0590_coupling_unspecified(tmp_path, make, limit, key):
     assert len(result.warnings) == 1
     warning = result.warnings[0]
     assert key in warning and str(limit) in warning and "0.0031398" in warning
+
+
+@pytest.mark.requirement("FR-3912")
+@pytest.mark.parametrize("last", ["NaN", "inf", "*******"])
+def test_p0590_unreadable_residual_at_limit(tmp_path, last):
+    result = _assess(tmp_path, _threshold(wing(tmp_path), 0.001), _calls(30, last))
+    assert result.status is RunStatus.COMPLETED_MAX_ITER
+    assert result.warnings == [
+        "Steady coupling reached its limit of 30 calls and its last coupling residual "
+        "is not a finite number. Structural convergence to 0.001 is not shown."
+    ]
+
+
+@pytest.mark.requirement("FR-3912")
+def test_p0590_unreadable_residual_below_limit_and_without_threshold(tmp_path):
+    case = wing(tmp_path)
+    below = _assess(tmp_path, _threshold(case, 0.001), _calls(29, "NaN"))
+    assert below.status is RunStatus.CONVERGED
+    no_threshold = _assess(tmp_path, case, _calls(30, "NaN"))
+    assert no_threshold.status is RunStatus.CONVERGED
+
+
+@pytest.mark.requirement("FR-3912")
+@pytest.mark.parametrize("flow_status", [RunStatus.COMPLETED_MAX_ITER, RunStatus.MAX_ITER_REACHED])
+def test_p0590_unreadable_residual_preserves_other_flow_statuses(tmp_path, flow_status):
+    from pyflightstream.run._coupling import with_coupling
+
+    log = tmp_path / "coupling.log"
+    log.write_text(_calls(30, "NaN"))
+    result = with_coupling(
+        _threshold(wing(tmp_path), 0.001),
+        "steady",
+        log,
+        flow_status,
+        residual_note=None,
+        warnings=None,
+    )
+    assert result is not None
+    assert result.status is flow_status
+    assert any("not a finite number" in warning for warning in result.warnings or [])

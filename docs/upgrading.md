@@ -18,7 +18,7 @@ can continue it. A row with `FSI` is the exception: its `RESTART` is refused, be
 solver loses the coupling data when it reopens the simulation. Run it from the start.
 
 A steady coupled point whose flow converged now records `COMPLETED_MAX_ITER` instead of
-`CONVERGED` when its coupling residual is still above your threshold at the call limit. If a
+`CONVERGED` when its coupling residual is above your threshold or unreadable at the call limit. If a
 script selects points by status, include both. Without a threshold the status does not
 change, and one warning gives the last residual. See
 [how the steady coupling ended](fsi-external.md#how-the-steady-coupling-ended).
