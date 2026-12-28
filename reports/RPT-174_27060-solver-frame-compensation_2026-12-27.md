@@ -1,4 +1,4 @@
-# RPT-083: solver-frame compensation on 27.060
+# RPT-174: solver-frame compensation on 27.060
 
 FlightStream 27.060, build 20261216-093b8967. Measured on 2026-12-27.
 
@@ -44,6 +44,10 @@ of the beam run against the rigid twin at the same step. NA: the run had ended.
 | one sixth of the rotor with hub and nacelle, Direct RIGID | 10 | NA | -0.69 |
 | one sixth of the rotor with hub and nacelle, Direct RIGID | 11 | NA | -0.67 |
 | one sixth of the rotor with hub and nacelle, Direct RIGID | 12 | NA | -0.71 |
+
+With the compensation, the blade alone stayed within 0.06 degrees of its prescribed azimuth
+on both routes. The largest displacements of the two routes differed by at most 0.0013 mm at
+the same step.
 
 Azimuths from 20 to 60 degrees, rotation about +X. A full revolution and the opposite
 rotation were not measured with the compensation.

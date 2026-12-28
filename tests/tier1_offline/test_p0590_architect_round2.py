@@ -29,14 +29,9 @@ def test_assembled_history_reads_the_version_a_named_build_declares(tmp_path, pr
     assert bool(said) is (printed == "8172026"), said
 
 
-def test_a_newly_measured_build_admits_the_modal_program(monkeypatch):
-    from types import SimpleNamespace
-
+def test_a_newly_measured_build_admits_the_modal_program(tmp_path, monkeypatch):
     from pyflightstream.cases import _fsi_external as wiring
+    from tests.tier1_offline.test_p0590_modal_point import validate, wing
 
-    monkeypatch.setattr(wiring, "_MEASURED_MODAL", frozenset({"27.060", "28.000"}))
-    case = SimpleNamespace(
-        sim_id="1", variables={}, geometry="wing.obj", inventory=["Wing"], fluid=object()
-    )
-    script = SimpleNamespace(version=SimpleNamespace(canonical="28.000"))
-    wiring._validate_modal(case, script, "steady")
+    monkeypatch.setattr(wiring, "_MEASURED_MODAL", frozenset({"26.126", "27.060"}))
+    validate(wing(tmp_path), "26.126")

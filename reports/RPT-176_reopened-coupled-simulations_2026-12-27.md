@@ -1,11 +1,18 @@
-# RPT-085: coupled simulations reopened by the solver
+# RPT-176: coupled simulations reopened by the solver
 
 FlightStream 26.127 and 27.060. Measured on 2026-12-27.
 
-A coupled rotor run was saved, reopened with its solver initialization, and marched on.
-`base` changes nothing after the reopening and `uncoupled` removes the coupling. The other
-forms write the coupling again in different ways. A vertex row is finite when no coordinate
-or force in it is NaN. Each route was reopened on both builds from a save of the same build.
+A coupled rotor run was saved, reopened with its solver initialization, and asked for
+three more steps.
+`base` changes nothing after the reopening and `uncoupled` removes the coupling. Each
+other form changes one thing. `morph` writes the Direct line again and `rigid` writes it as
+RIGID. `block` writes the whole coupling again, `toggle` after switching it off, `late` after
+one uncoupled step and `resave` after saving uncoupled and reopening. `disp` restores the last
+displacement file. A vertex row is finite when no coordinate
+or force in it is NaN. The number of steps is the length of the run
+before the save. Each save of 12 steps was reopened on the build that wrote it. The save of
+160 steps is from 26.127 and was reopened on both builds. The save of 288 steps is from
+27.060 and was reopened there.
 
 | Route | Build | Form | Vertex rows, finite of all | Load on the structure after the reopening | Matrix errors | Aborted |
 | --- | --- | --- | ---: | --- | ---: | --- |

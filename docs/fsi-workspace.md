@@ -257,7 +257,7 @@ Direct routes left the blade at its prescribed azimuth and their largest
 displacements agreed within 0.002 mm. At step 12, thrust on RIGID was 0.8%
 below the rigid twin with compensation and 10.5% above without it. On DEFLECTED
 it was 0.8% below with compensation and 0.9% below without it. The thrust of
-each step is in `reports/RPT-083_27060-solver-frame-compensation_2026-12-27.md`.
+each step and the displacement comparison are in `reports/RPT-174_27060-solver-frame-compensation_2026-12-27.md`.
 
 With the same beam on one sixth of the rotor, including spinner and nacelle,
 RIGID without compensation diverged at step 4 and ended at step 5. With

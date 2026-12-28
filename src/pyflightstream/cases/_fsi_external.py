@@ -51,7 +51,7 @@ __all__ = [
 ]
 
 
-# Only a licensed measurement of this complete route admits a build. RPT-086 holds both.
+# Only a licensed measurement of this complete route admits a build. RPT-177 holds both.
 _MEASURED_MODAL: frozenset[str] = frozenset({"26.127", "27.060"})
 _MEASURED_MODAL_MIRROR: frozenset[str] = frozenset({"26.127", "27.060"})
 

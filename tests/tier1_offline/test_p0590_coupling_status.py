@@ -98,6 +98,7 @@ def test_p0590_coupling_at_threshold(tmp_path):
     assert "30 of 30" in (result.residual_note or "")
 
 
+@pytest.mark.requirement("FR-3916")
 @pytest.mark.parametrize(
     ("make", "limit", "key"),
     [

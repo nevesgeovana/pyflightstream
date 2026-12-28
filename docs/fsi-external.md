@@ -38,7 +38,7 @@ Supply node coordinates in the reference frame.
 
 **Availability.** Use 26.127 or 27.060. Planning refuses every other build. The
 complete exchange was measured on both with a straight wing
-(`reports/RPT-086_external-modal-program-wing_2026-12-27.md`). You must hold a licence for your own
+(`reports/RPT-177_external-modal-program-wing_2026-12-27.md`). You must hold a licence for your own
 external modal program. Install it outside the workspace, which you may share.
 
 Use one straight fixed wing in steady flow, one family, one section distribution, an OBJ mesh
@@ -54,7 +54,8 @@ The mirror was measured on 26.127 and 27.060. The solver writes twice the share
 of the panel force at the vertices on the mirror plane. On the measured wing the
 first force was 0.36 to 0.37 percent above the rigid run, most of it from this
 double share at the clamped root
-(`reports/RPT-086_external-modal-program-wing_2026-12-27.md`). The package passes the solver's forces on unchanged.
+(`reports/RPT-177_external-modal-program-wing_2026-12-27.md`). The package passes
+the solver's forces on unchanged.
 
 Mesh one half with an open root in the XZ plane at `y = 0`. Keep sideslip
 at zero. The package treats a vertex within 0.000001 m of the plane as

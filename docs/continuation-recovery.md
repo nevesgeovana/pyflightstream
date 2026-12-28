@@ -63,8 +63,8 @@ Use `RESTART: {FINISH_PENDING}` to finish the steps owed after a wall clock stop
 to add twelve steps. The eligibility table below applies to all three forms.
 **Every build and morphing route is refused at present**, because FlightStream
 loses the coupling data when it reopens a saved coupled simulation
-(`reports/RPT-085_reopened-coupled-simulations_2026-12-27.md`). On 26.127 and
-27.060 a Direct route aborts with every mesh point at zero, and the RBF route
+(`reports/RPT-176_reopened-coupled-simulations_2026-12-27.md`). On 26.127 and
+27.060 a Direct route aborts with no finite mesh point (NaN), and the RBF route
 marches while the structure receives no load. The same files continue normally
 without the coupling. Run a coupled row from the start, with a wall clock that
 holds the whole march. The rest of this section says what the package will do on

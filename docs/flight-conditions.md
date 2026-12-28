@@ -54,7 +54,7 @@ solver_model = "INCOMPRESSIBLE"
 
 Both speeds use the same sea water. FlightStream selects the preset with
 `SET_FLUID` (FSM-27.060 p.342). The package holds the state
-measured for each preset on that build (`reports/RPT-084_27060-fluid-presets_2026-12-27.md`),
+measured for each preset on that build (`reports/RPT-175_27060-fluid-presets_2026-12-27.md`),
 listed below. A build without a measurement for the selected water preset fails at plan.
 
 | Preset | Density (kg/m³) | Temperature (K) | Pressure (Pa) |

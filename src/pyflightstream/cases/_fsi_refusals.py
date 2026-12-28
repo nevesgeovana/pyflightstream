@@ -2,7 +2,7 @@
 
 ``check_continuation_route`` refuses a coupled continuation on every build and
 morphing route that is not in the accepted set. The set is empty, because the
-solver loses the coupling when it reopens the saved run (RPT-085). The workspace
+solver loses the coupling when it reopens the saved run (RPT-176). The workspace
 adapter and the run layer both ask it.
 ``_refuse_a_frame_other_than_the_reference`` checks the frame a cut is made in,
 for the built-in routes and for the external structural program.
@@ -25,7 +25,7 @@ _AXES_TOLERANCE = 1.0e-12
 _ORIGIN_TOLERANCE_M = 1.0e-9
 
 
-# No pair works: the solver loses the coupling when it reopens the saved run (RPT-085).
+# No pair works: the solver loses the coupling when it reopens the saved run (RPT-176).
 _MEASURED_CONTINUATIONS: frozenset[tuple[str, str]] = frozenset()
 
 
@@ -35,7 +35,7 @@ def check_continuation_route(build: str, route: str, *, licensed_probe: bool = F
         raise CampaignConfigError(
             f"Coupled continuation is refused on {build} with {route}: when FlightStream reopens "
             "a coupled simulation it loses the coupling data. Measured on 26.127 and 27.060: with "
-            "a Direct route the mesh points become zero and the run aborts; with RBF the run "
+            "a Direct route the mesh points become NaN and the run aborts; with RBF the run "
             "marches but the structure receives no load. Remove RESTART and run from the start."
         )
 

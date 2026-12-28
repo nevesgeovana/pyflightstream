@@ -5,11 +5,11 @@
   version. The load reader accepts reference speed and area with or without
   a colon in `FSInodes.txt`. For an offset moment reference point, the message
   explains how to move it to the origin or use a structural node file.
-  Missing or failed calls fail the point. Both candidate builds require
-  licensed verification before use.
+  Missing or failed calls fail the point. Builds 26.127
+  and 27.060 were measured with a straight wing (RPT-177).
 - A steady wing with an external modal program can specify `SYMMETRY`
-  as `MIRROR` with `SYMMETRY_LOADS` set to `false`. Each build needs
-  separate licensed verification for this half-wing exchange.
+  as `MIRROR` with `SYMMETRY_LOADS` set to `false`. The half-wing
+  exchange was measured on 26.127 and 27.060 (RPT-177).
   Planning identifies the offending OBJ vertex if the wing crosses the
   plane or misses it at the root.
   Each call checks the exported vertex count and records the maximum
