@@ -411,9 +411,17 @@ def test_p0580_filtering_preserves_the_order_of_mixed_names_and_positions(tmp_pa
 
 
 def test_p0590_the_glossary_offers_no_refused_boundary_form():
+    from typing import get_args
+
+    from pyflightstream.cases.mesh import TrailingEdgeSet
+    from pyflightstream.workspace.sidecars import GEOMETRY_SIDECAR_KEYS
     from pyflightstream.workspace.sidecars import RAW_MESH_CONDITION_KEYS as KEYS
 
-    assert "required, no default" in KEYS["trailing_edges"]["type"].values
+    kinds = get_args(TrailingEdgeSet.model_fields["edge_type"].annotation)
+    stated = KEYS["trailing_edges"]["type"].values
+    assert "required, no default" in stated
+    assert len(kinds) == 4 and all(f'"{kind}"' in stated for kind in kinds)
+    assert "SET_BASE_REGION_TRAILING_EDGES" in GEOMETRY_SIDECAR_KEYS["base_regions"].command
     assert "refuses" in KEYS["trailing_edges"]["files"].meaning
     for table in ("wake_termination", "base_regions"):
         for key, entry in KEYS[table].items():

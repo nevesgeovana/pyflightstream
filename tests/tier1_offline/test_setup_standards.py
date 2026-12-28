@@ -165,7 +165,8 @@ def test_typed_boundary_controls_reach_setup_phase():
     assert "DETECT_LEADING_EDGES_WAKES_BY_SURFACE" in text
     assert "MARK_WAKE_TERMINATION_NODES" not in text
     with pytest.raises(
-        CampaignConfigError, match=r"wake_termination_nodes on a \[trailing_edges\.<label>\]"
+        CampaignConfigError,
+        match=r"\[trailing_edges\.<label>\] .* the name of a points file",
     ):
         _settings(
             case.model_copy(update={"solver": SolverSettings(mark_wake_termination_nodes=True)}),

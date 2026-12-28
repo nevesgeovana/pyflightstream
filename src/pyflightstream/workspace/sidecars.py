@@ -1363,7 +1363,8 @@ GEOMETRY_SIDECAR_KEYS: Mapping[str, InputKey] = {
         "A raw mesh's base regions, declared one [base_regions.<family>] table per family.",
         'named [base_regions.<family>] tables, each with trailing_edges = "auto" or a '
         "file and type",
-        "CREATE_NEW_BASE_REGION",
+        "CREATE_NEW_BASE_REGION, SET_BASE_REGION_CP, SET_BASE_REGION_TRAILING_EDGES, "
+        "IMPORT_WAKE_EDGES_FROM_FILE",
     ),
 }
 
@@ -1393,7 +1394,8 @@ RAW_MESH_CONDITION_KEYS: Mapping[str, Mapping[str, InputKey]] = {
         ),
         "type": InputKey(
             "The edge type every point of the file is given.",
-            '`"STANDARD"` or `"VORTEX_SHEDDING"`; required, no default',
+            '`"STANDARD"`, `"RELAXED"`, `"JET_OUTFLOW"` or `"VORTEX_SHEDDING"`; required, '
+            'no default; detection accepts only `"STANDARD"`',
             "IMPORT_WAKE_EDGES_FROM_FILE",
         ),
         "tolerance": InputKey(

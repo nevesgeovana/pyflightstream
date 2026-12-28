@@ -273,7 +273,7 @@ def _settings(
         raise CampaignConfigError(
             "mark_wake_termination_nodes = true selects no node; "
             "write wake_termination_nodes on a [trailing_edges.<label>] entry of the "
-            "geometry's boundaries file"
+            'geometry\'s boundaries file, as "auto" or the name of a points file beside it'
         )
     for inlet in solver.delete_inlets or ():
         script.emit("DELETE_INLET", inlet)
