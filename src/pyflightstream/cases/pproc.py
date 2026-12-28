@@ -1677,8 +1677,8 @@ class ProductsSpec(_SuggestsKeys):
     #: Raw VTK boundary-layer integral quantities and markers at recorded section cuts.
     #: Retains original cell association; this does not request a velocity profile.
     boundary_layer_integrals: bool = False
-    #: A separate wall-normal velocity profile request. Unavailable until a build
-    #: proves unattended EXPORT_BL_VELOCITY_PROFILE execution (RPT-027/RPT-075).
+    #: A separate wall-normal velocity profile request. Unavailable on every build: the
+    #: command is verified on 26.127 and 27.060 only, and no reader of its file exists.
     boundary_layer_velocity_profile: bool = False
     #: FR-419: the numeric settings table of the campaign and its legend. ON by
     #: default; ``false`` turns it off and
@@ -1726,8 +1726,9 @@ class ProductsSpec(_SuggestsKeys):
         if value:
             raise InputValueError(
                 "boundary_layer_velocity_profile is unavailable: EXPORT_BL_VELOCITY_PROFILE "
-                "is interactive on 26.122 (RPT-027) and stalls on 26.124 (RPT-075); "
-                "no supported build has a proved unattended route. Integrals are a "
+                "is interactive on 26.122 (RPT-027) and stalls on 26.124 (RPT-075). It is "
+                "verified unattended on 26.127 and 27.060, but the package does not read its file "
+                "yet. Set the flag to false. Integrals are a "
                 "separate request and never substitute for the velocity profile."
             )
         return value

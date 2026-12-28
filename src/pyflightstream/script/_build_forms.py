@@ -188,8 +188,8 @@ def detect_every_boundary(script: Script, kind: str) -> str:
         indices = script.entities.boundary_indices()
         if not indices:
             raise CommandArgumentError(
-                "automatic trailing-edge detection on 26.125 needs a declared boundary "
-                "inventory; the solver has marked zero edges with SURFACES -1. "
+                f"automatic trailing-edge detection on {script.version.canonical} needs a "
+                "declared boundary inventory; 26.125 marked zero edges with SURFACES -1. "
                 "Declare the boundaries or select explicit surface indices"
             )
         arguments = (len(indices), list(indices))
@@ -918,7 +918,7 @@ def _rotation_emission(
 def _broken_command_texts(entry: Any, where: str, observed: str, record: Any) -> tuple[str, str]:
     """Return what a broken record says, and the Python way through it, as two sentences."""
     finding = (
-        f"{entry.name} is recorded broken in {where}: {observed}. The evidence is "
+        f"{entry.name} is recorded broken in {where}: {observed.rstrip('.')}. The evidence is "
         f"{record.report} ({entry.citation})."
     )
     advice = (

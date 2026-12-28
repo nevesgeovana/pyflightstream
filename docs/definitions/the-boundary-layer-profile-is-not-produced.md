@@ -7,7 +7,8 @@ on 26.122 it opens a modal window that waits for a person, and on
 The command remains `broken` on 26.124: a row writing it raw is refused at
 plan, naming the report. The separate typed request
 `products.boundary_layer_velocity_profile = true` is also refused before
-execution while positive unattended-profile evidence is absent.
+execution on every build. On 26.127 and 27.060 a probe wrote a profile without a
+dialog, but the package does not read this file yet.
 The boundary-layer quantities of the surface come from the VTK export instead
 The independent `products.boundary_layer_integrals` request writes these actual
 cell quantities at configured section cuts; it never substitutes them for a

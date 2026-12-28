@@ -156,3 +156,43 @@ def test_p0590_an_equation_value_with_no_rotor_row_is_named(monkeypatch):
     with pytest.warns(UserWarning, match="no row for POINT_ID 1"):
         stage._equations(ctx, files, [{"FX_PROP": 1.0}, {"FX_PROP": 2.0}], [])
     assert any("no row for POINT_ID 1," in line for line in ctx.skipped.values())
+
+
+@pytest.mark.parametrize(
+    ("build", "lines"),
+    [
+        ("26.127", ["DETECT_LEADING_EDGES_WAKES_BY_SURFACE", "SURFACES 1", "2"]),
+        ("27.060", ["DETECT_LEADING_EDGE_WAKES_BY_SURFACE 2"]),
+    ],
+)
+def test_p0590_leading_edge_wakes_use_the_name_of_the_build(tmp_path, build, lines):
+    """27.060 refuses the earlier name (CMP-27060_2026-12-28_final) and has the new one."""
+    from tests.tier1_offline.test_goal031_g08_glossary_claims import SETTING_VARIATIONS
+    from tests.tier1_offline.test_workflows import rendered
+
+    case = SETTING_VARIATIONS["leading_edge_wake_boundaries"].second(tmp_path)
+    text = rendered(case, build).splitlines()
+    at = next(i for i, line in enumerate(text) if line.startswith("DETECT_LEADING_EDGE"))
+    assert text[at : at + len(lines)] == lines
+
+
+@pytest.mark.requirement("FR-3870")
+@pytest.mark.parametrize(
+    ("status", "update", "window", "failed"),
+    [
+        ("CONVERGED", {"time_steps": 40}, None, True),
+        ("FAILED_DIVERGED", {}, {"time_iterations": 40}, False),
+    ],
+    ids=["the steps of the log", "a point that already failed"],
+)
+def test_p0590_the_steps_a_collected_structure_is_held_to(tmp_path, status, update, window, failed):
+    """The log's steps are the last resort, and the window judges only a completed point."""
+    from pyflightstream.run._coupling import judge_collected_structure
+    from pyflightstream.workspace import RunStatus
+
+    (tmp_path / "state.json").write_text('{"step_count":161,"call_count":161}')
+    plan = {"structure": {"solver_step": 160, "warnings": []}}
+    before = RunStatus[status]
+    after = judge_collected_structure(tmp_path, plan, update, before, None, window=window)
+    assert after is (RunStatus.FAILED_EXECUTION if failed else before)
+    assert ("39 missing calls" in str(update.get("error"))) is failed

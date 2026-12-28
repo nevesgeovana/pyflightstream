@@ -571,7 +571,7 @@ def test_p0560_r1_mark_009_the_merge_refusal_lists_the_measured_builds_once(tmp_
     wheel_of(built, wheel)
     with pytest.raises(InputArtifactError) as caught:
         plan_mark_boundaries(wheel)
-    assert "measured on FlightStream 26.124, 26.125 and 26.127 only" in str(caught.value)
+    assert "measured on FlightStream 26.124, 26.125, 26.127 and 27.060 only" in str(caught.value)
 
 
 def test_p0560_r1_mark_010_no_blank_line_splits_an_unreleased_changelog_list() -> None:

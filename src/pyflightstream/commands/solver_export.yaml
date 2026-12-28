@@ -321,6 +321,7 @@ EXPORT_BL_VELOCITY_PROFILE:
     same modal restriction is measured by CMP-26125_2026-10-16_bl-profile:
     the harness terminated the modal without clicking, no END sentinel appeared,
     and no profile was written. The measurement does not extend to 26.123.
+    On 26.127 and 27.060 the probe wrote a profile and the script went on.
 
     No 26.122 status is written from RPT-027. It is a fact about the interface
     rather than a refusal by the solver, which is a different claim from

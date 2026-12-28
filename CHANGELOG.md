@@ -11,7 +11,7 @@ FlightStream versions.
 
 ### Added
 
-FlightStream 27.060 (alias 27.06) is registered with build `20261216-093b8967`. The banner prints `2706`, and the program filename still contains 2612. Scripts can select a fluid, import transition trips and manage user notes (FSM-27.060 pp.341, 342 and 391). The command database has 390 rows for this build. Probes on the solver verified 322 commands, found 1 without the documented effect and 9 that the solver refuses. 57 rows rest on the manual, and 1 command was withdrawn before this build. migration: select it with `--fs-version 27.060` or `FS_BUILD: 27.060`. On 27.060, set `vortex_breakdown` on axial vortex assignments (`axial_vortex_separation`). Stratford bulk assignments (`stratford_bulk_separation`) accept `pressure_coefficient` (default 0.0). Omit both on earlier builds (FSM-27.060 p.356 and FSM-26.127 p.354).
+FlightStream 27.060 (alias 27.06) is registered with build `20261216-093b8967`. The banner prints `2706`, and the program filename still contains 2612. Scripts can select a fluid, import transition trips and manage user notes (FSM-27.060 pp.341, 342 and 391). The command database has 390 rows for this build. Probes on the solver verified 322 commands, found 1 without the documented effect and 9 that the solver refuses. 57 rows rest on the manual, and 1 command was withdrawn before this build. The setup key `leading_edge_wake_boundaries` writes the new name of its command on 27.060. The setup key `vorticity_lift_model` and the `[streamlines]` keys `length_m` and `unrestricted` are refused there: remove them. The [upgrade page](docs/upgrading.md) names each refused command. migration: select it with `--fs-version 27.060` or `FS_BUILD: 27.060`. On 27.060, set `vortex_breakdown` on axial vortex assignments (`axial_vortex_separation`). Stratford bulk assignments (`stratford_bulk_separation`) accept `pressure_coefficient` (default 0.0). Omit both on earlier builds (FSM-27.060 p.356 and FSM-26.127 p.354).
 
 A setup selects air or a measured water preset with `fluid`; the water presets need 27.060 and the incompressible solver (RPT-175). The run block adds `FLUID` between `BETA` and `MACH`, so later columns move one place, and water Mach entries read `NA`. migration: read tables by column name.
 
@@ -39,7 +39,7 @@ The probes also read more back (FR-49): saved angles, roughness in meters, sweep
 
 A steady coupled point records the structural call count, call limit, final coupling residual and stated threshold in `residual_note`. A point whose flow converged but whose coupling residual stayed above the stated threshold at the call limit now records `COMPLETED_MAX_ITER` instead of `CONVERGED`. With no coupling threshold, reaching the call limit keeps the flow status and adds one warning with the last residual and the input key. migration: state `[coupling] convergence_threshold` (external program) or `aeroelastic_convergence_threshold` (setup) to have the structural residual judged.
 
-FlightStream 26.127 now uses the argument forms of FSM-26.127 pp.299-301, 338, 346-347, 353, 363-364 and 380. Offline probes can emit the revised commands even when a previous run recorded the command as broken. migration: on 26.127, specify `CAD` or `MESH` for sections and `ENABLE` or `DISABLE` for free-surface symmetry. Text curve imports default to a new curve (-1). External forces need origin and force frames. Streamline seeds take a frame and direction, and distributions take a frame and the actual count (at least two). Use `FREE_SURFACE` for the water colormap. Airfoil separation also accepts `LOW_SWEEP` and `HIGH_SWEEP`.
+FlightStream 26.127 now uses the argument forms of FSM-26.127 pp.299-301, 338, 346-347, 353, 363-364 and 380. Offline probes can emit the revised commands even when a previous run recorded the command as broken. migration: on 26.127, specify `CAD` or `MESH` for sections and `ENABLE` or `DISABLE` for free-surface symmetry. Text curve imports default to a new curve (-1). External forces need origin and force frames. Streamline seeds take a frame and direction, and distributions take a frame and the actual count (at least two). Use `FREE_SURFACE` for the water colormap. Airfoil separation also accepts `LOW_SWEEP` and `HIGH_SWEEP`. With these forms, 26.127 accepts the text curve import, the automatic cross sections, the free-surface mesh, the 6DOF external force and both streamline seed commands, which 0.58.2 refused. `CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS` is now refused on 26.127 and 27.060, because the probe did not observe its effect.
 
 The opt-in Direct solver-frame compensation now applies on FlightStream 27.060 as well as 26.127 (FR-3415, RPT-174). It remains off by default.
 
@@ -67,7 +67,7 @@ On FlightStream 26.127 and 27.060, SIXDOF external forces now name the body fram
 
 FlightStream 27.060 now checks the automatic cross-section source against `CAD` and `MESH`, and off-body streamtubes accept axis indices 1, 2 and 3 alongside `X`, `Y` and `Z` (FSM-27.060 pp.302 and 382).
 
-`FREE_SURFACE_WAVE_PROFILE_EXPORT` now writes its output path on the line after the plane and offset. The command census includes it on 26.127, where that layout is inferred from 27.060.
+`FREE_SURFACE_WAVE_PROFILE_EXPORT` now writes its output path on the line after the plane and offset. The command census includes it on 26.127. The probes verified that layout on 26.127 and 27.060.
 
 A refused `SET_OUTFLOW_TRAILING_EDGES` on FlightStream 27.060 now names `SET_OUTLET_TRAILING_EDGES` as its successor.
 
@@ -4425,7 +4425,8 @@ archives remain available for recovery. (no requirement: preserve records during
   seven public names of `pyflightstream.workspace`; `pyflightstream.workspace._degenerate`
   stays importable.
 
-[Unreleased]: https://github.com/nevesgeovana/pyflightstream/compare/v0.58.2...HEAD
+[Unreleased]: https://github.com/nevesgeovana/pyflightstream/compare/v0.59.0...HEAD
+[0.59.0]: https://github.com/nevesgeovana/pyflightstream/compare/v0.58.2...v0.59.0
 [0.58.2]: https://github.com/nevesgeovana/pyflightstream/compare/v0.58.1...v0.58.2
 [0.58.1]: https://github.com/nevesgeovana/pyflightstream/compare/v0.58.0...v0.58.1
 [0.58.0]: https://github.com/nevesgeovana/pyflightstream/compare/v0.57.0...v0.58.0

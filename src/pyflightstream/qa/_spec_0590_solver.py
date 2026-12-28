@@ -670,7 +670,9 @@ _spec(
 )
 
 
-# The switch leaves no trace in a saved simulation, so the loads of a solution judge it.
+# The saved simulation does not judge this switch: one save on 27.060 changed
+# (CMP-27060_2026-12-27_campaign-1) and the same probe repeated there saw no change. The
+# loads of a solution judge it.
 _FIELD_GRID = "SET_ADAPTIVE_FIELD_GRID_REFINEMENT"
 
 

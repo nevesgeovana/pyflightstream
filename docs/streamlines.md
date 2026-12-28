@@ -17,7 +17,6 @@ the `PPROC` column like `[sections]` and `[[probes]]`.
 [streamlines]
 surface = true              # surface friction lines, and their export
 direction = "downstream"    # every off-body line: "downstream" or "upstream"
-length_m = 6.0              # or: unrestricted = true (until it leaves the domain)
 vtk = true                  # the package VTK polyline product (default true)
 
 # A seed line: count streamlines, evenly from start to end.
@@ -43,8 +42,8 @@ scale = "rotor_radius"
 |---|---|
 | `surface` | Trace the surface friction lines (where the flow separates and attaches) and export them. |
 | `direction` | Which way every off-body line propagates; left out, the solver's own default. |
-| `length_m` | How far every off-body line propagates, in metres. |
-| `unrestricted` | Propagate every off-body line until it leaves the domain. Not together with `length_m`. |
+| `length_m` | How far every off-body line propagates, in metres. No registered build has this command verified, so the plan refuses the key. |
+| `unrestricted` | Propagate every off-body line until it leaves the domain. Not together with `length_m`; refused for the same reason. |
 | `vtk` | Write the VTK polyline product of the off-body lines. |
 | `[[streamlines.lines]]` | `frame`, `start`, `end` (three numbers each), `count` (two or more), `scale`. |
 | `[[streamlines.tubes]]` | `frame`, `axis` (`X`, `Y` or `Z` of that frame), `origin`, `radius`, `radial`, `circular`, `scale`. |
@@ -80,8 +79,8 @@ from them and says so in `post.log`.
   alternatives without saying what the solver does with both.
 - A table that traces nothing, and `direction`, `length_m` or `unrestricted`
   without a seed line or tube.
-- A seed line of one streamline: the single seed command aborts the solver on
-  the current builds, so a line of two or more is the remedy.
+- A seed line of one streamline: a line needs two or more on every build. The single seed command
+  aborts the solver on 26.120 to 26.126. It runs on 26.127 and 27.060, but the table does not use it.
 - Off-body lines or tubes on a `qsteady_rotor` row, where the blade is held still
   and the free stream turns about the shaft: what the solver traces through that
   rotor-fixed field is unmeasured. Surface lines stay allowed there.
@@ -90,6 +89,8 @@ from them and says so in `post.log`.
 - A frame the run does not create.
 - A build on which a streamline command is still recorded from the manual only,
   with no licensed run behind it: the plan names the command.
+- `length_m` or `unrestricted` on 26.124, 26.125 and 27.060, whose solver refuses
+  `SET_OFF_BODY_STREAMLINE_LENGTH`. Remove the key.
 
 ## In an additional pproc
 

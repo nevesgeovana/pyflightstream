@@ -12,6 +12,7 @@ from __future__ import annotations
 from pyflightstream.cases import CampaignConfigError, SimCase
 from pyflightstream.cases._skipped_families import leave_out_what_the_row_cannot_take
 from pyflightstream.cases.pproc import StreamlineLine, StreamlinesSpec, StreamlineTube
+from pyflightstream.commands import Status
 from pyflightstream.script import Script
 
 from ._frames import _a_rotor_frame_the_row_leaves_out, _pproc_frame
@@ -173,6 +174,25 @@ def _emit_tube(
     )
 
 
+def _refuse_a_length_the_solver_refuses(
+    case: SimCase, script: Script, spec: StreamlinesSpec
+) -> None:
+    """Refuse a propagation length on a build whose solver was measured refusing the command."""
+    if not spec.off_body or (spec.length_m is None and not spec.unrestricted):
+        return
+    command = "SET_OFF_BODY_STREAMLINE_LENGTH"
+    record = script.registry.commands[command].status_in(script.version)
+    if record is None or record.status is not Status.REMOVED:
+        return
+    key = "length_m" if spec.length_m is not None else "unrestricted"
+    raise CampaignConfigError(
+        f"case {case.sim_id!r}: the pproc artifact {case.pproc_id!r} states {key} in "
+        f"[streamlines], and FlightStream {script.version.canonical} refuses {command} as an "
+        f"unrecognised command ({record.probe_ref or record.report}). Remove {key}; the "
+        "off-body lines then take the solver's own default length."
+    )
+
+
 def _pproc_streamlines(
     case: SimCase,
     script: Script,
@@ -220,6 +240,7 @@ def _pproc_streamlines(
     rendered = script.render()
     again = reopened or "GENERATE_ALL_SURFACE_STREAMLINES" in rendered
     again = again or "GENERATE_ALL_OFF_BODY_STREAMLINES" in rendered
+    _refuse_a_length_the_solver_refuses(case, script, spec)
     refuse_unprobed_commands(
         case, script, streamline_commands(spec, reopened=again), capability="[streamlines]"
     )

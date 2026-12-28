@@ -2322,6 +2322,7 @@ END = "\nEnd user notes.\n"
 
 
 @pytest.mark.requirement("FR-3856")
+@pytest.mark.requirement("FR-3917")
 @pytest.mark.parametrize(
     "reader,filename",
     [

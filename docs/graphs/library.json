@@ -5594,6 +5594,11 @@
     },
     {
       "source": "pyflightstream.cases.workflows._streamlines",
+      "target": "pyflightstream.commands",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.cases.workflows._streamlines",
       "target": "pyflightstream.script",
       "kind": "module"
     },

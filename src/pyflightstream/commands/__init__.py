@@ -566,7 +566,7 @@ class VersionView:
             successor = (
                 f"Use {record.successor} instead."
                 if record.successor
-                else "No direct successor is recorded."
+                else f"No direct successor is recorded. Remove {name}."
             )
             last, later = self._documented_around(entry)
             if last is not None:

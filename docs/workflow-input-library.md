@@ -252,8 +252,9 @@ refused at plan, having no time step for the coupling to begin at. A value
 that is not `true`, `false`, `ENABLE` or `DISABLE`, or a step below 1, is
 refused when the preset is read.
 
-!!! warning "Neither runs on 26.124, and the coupling step runs on 25.100 and 26.000 alone"
- 26.124 answers both command names as it answers a name no edition
+!!! warning "`vorticity_lift_model` is refused on 26.124, 26.126, 26.127 and 27.060, and the coupling step runs on 25.100 and 26.000 alone"
+ 26.126, 26.127 and 27.060 refuse `SET_VORTICITY_LIFT_MODEL`, each measured; remove the key
+ there. 26.124 answers both command names as it answers a name no edition
  documents, `Unrecognized command`, and the script stops at that line
 The command database records that answer, so a row on 26.124
  whose preset states either key is refused **at plan**, naming the build

@@ -35,3 +35,32 @@ def test_a_newly_measured_build_admits_the_modal_program(tmp_path, monkeypatch):
 
     monkeypatch.setattr(wiring, "_MEASURED_MODAL", frozenset({"26.126", "27.060"}))
     validate(wing(tmp_path), "26.126")
+
+
+def test_explicit_nodes_cross_a_merge_on_27060(tmp_path):
+    """The SURFACE_COMBINE probe of 27.060 saved the mark on the same vertex."""
+    import json
+    from pathlib import Path
+
+    import yaml
+
+    from pyflightstream.workspace import plan_mark_boundaries
+    from pyflightstream.workspace._mark_boundaries import MERGED_NODE_EVIDENCE
+    from tests.tier1_offline.test_p0560_wheel_terminations import terminated_sector, wheel_of
+
+    report = yaml.safe_load(
+        (Path(__file__).resolve().parents[2] / MERGED_NODE_EVIDENCE["27.060"]).read_text(
+            encoding="utf-8"
+        )
+    )
+    probe = report["commands"]["SURFACE_COMBINE"]
+    read = json.loads(probe["observation"])["M3_without_INITIALIZE_SOLVER"]
+    assert probe["outcome"] == "verified"
+    assert read["record_survives"] and read["same_vertex"]
+    built, _ = terminated_sector(tmp_path, "27.060")
+    wheel = tmp_path / "wheel.obj"
+    wheel_of(built, wheel)
+    lines = plan_mark_boundaries(wheel).script.splitlines()
+    marks = [n for n, line in enumerate(lines) if line.startswith("MARK_WAKE_TERMINATION_NODES")]
+    merges = [n for n, line in enumerate(lines) if line.startswith("SURFACE_COMBINE")]
+    assert marks and merges and max(marks) < min(merges)

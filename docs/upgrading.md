@@ -80,6 +80,15 @@ Select FlightStream 27.060 with `--fs-version 27.060` or set `FS_BUILD` to
 The program filename still contains 2612. Check the banner when choosing
 the executable. The command database has 390 rows for this build. Probes on the solver verified 322 commands, found 1 without the documented effect and 9 that the solver refuses. 57 rows rest on the manual, and 1 command was withdrawn before this build.
 
+The solver of 27.060 refuses nine command names, and a script that uses one is refused when it is
+built: `DETECT_LEADING_EDGES_WAKES_BY_SURFACE` (use `DETECT_LEADING_EDGE_WAKES_BY_SURFACE`),
+`SET_OFF_BODY_STREAMLINE_LENGTH`, `SET_VORTICITY_LIFT_MODEL`, `SET_MOTION_FSI_EXECUTABLE`,
+`SET_MOTION_FSI_STRUCTURAL_NODES`, `WRAPPER_SET_VERTEX_PROJECTION`,
+`WRAPPER_CREATE_LOCAL_CONTROL`, `WRAPPER_EDIT_LOCAL_CONTROL` and
+`WRAPPER_DELETE_ALL_LOCAL_CONTROLS`. `CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS` ran without the
+documented effect, so it needs `Script.allow_broken`. In a workspace on 27.060, remove
+`vorticity_lift_model` from the setup, and `length_m` and `unrestricted` from `[streamlines]`.
+
 On 27.060, specify `vortex_breakdown` as a boolean in each `axial_vortex_separation`
 assignment. Each `stratford_bulk_separation` assignment accepts `pressure_coefficient`
 with a default of 0.0. Both values precede the boundary list in the script. Leave

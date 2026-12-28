@@ -1034,7 +1034,7 @@
   "pyflightstream.qa.compat": 4,
   "pyflightstream.qa.cost": 1,
   "pyflightstream.qa.matrix": 4,
-  "pyflightstream.qa.probes": 5,
+  "pyflightstream.qa.probes": 6,
   "pyflightstream.reference": 9,
   "pyflightstream.results.tables": 5,
   "pyflightstream.run._alias": 1,
@@ -1099,7 +1099,7 @@
   "pyflightstream.workspace.storage": 6,
   "pyflightstream.workspace.wake_edges": 1
  },
- "monkeypatch_targets": 172,
+ "monkeypatch_targets": 173,
  "monkeypatch_targets_by_module": {
   "pyflightstream._cli": 1,
   "pyflightstream._digest": 1,
@@ -1135,6 +1135,7 @@
   "pyflightstream.post.series": 5,
   "pyflightstream.probes.geometry": 1,
   "pyflightstream.qa._spec_0400_gapkit": 2,
+  "pyflightstream.qa._spec_0590_second": 1,
   "pyflightstream.qa.cli": 4,
   "pyflightstream.qa.compat": 1,
   "pyflightstream.qa.matrix": 6,

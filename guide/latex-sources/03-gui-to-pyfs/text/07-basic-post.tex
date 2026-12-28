@@ -77,7 +77,7 @@ Sum the loads of groups of surfaces into polars & pproc tables \code{[groups]} a
 \guihead
 Average an unsteady run over its last steps, per blade and at each azimuth & row keys \code{LAST\_ITERS\_AVG} or \code{LAST\_REVS\_AVG}, and \code{BLADES}; pproc tables \code{[phase\_locked]}, \code{[equations]}, \code{[glossary]} and \code{[names]}, and pproc key \code{blade\_pattern} & none \\
 Post-process a saved simulation again, without solving it again & row key \code{ADDITIONAL\_PPROC}, naming a second pproc of sections, sectional loads and surface exports, which \code{pyfs-matrix post --additional-pproc} extracts from each recorded point's final \code{.fsm} with no solve & 26.124, except one \\
-Export a boundary-layer velocity profile & Separate pproc \code{[products]} flag \code{boundary\_layer\_velocity\_profile}; currently refused by name before execution. Integral products are not a substitute. The command has no positive unattended-build evidence: it opens a modal dialog on 26.122 and is broken on 26.124 & none \\
+Export a boundary-layer velocity profile & Separate pproc \code{[products]} flag \code{boundary\_layer\_velocity\_profile}; currently refused by name before execution. Integral products are not a substitute. The command wrote a profile unattended on 26.127 and 27.060; the package does not write or read this file yet. It opens a modal dialog on 26.122 and 26.125 and is broken on 26.124 & none \\
 Probe a surface property through an unsteady run & pproc table \code{[[surface\_probes]]}, one per named point, parameter and frame & none \\
 \bottomrule
 \end{tabularx}}

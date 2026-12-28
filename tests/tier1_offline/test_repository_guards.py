@@ -105,9 +105,9 @@ TESTS_UNGUARDED_SPAWNS = 5
 #: 0.59.0 budgets the evidence of 27.060 and of the forms measured again on 26.127: ten probe
 #: reports (reports/compat/CMP-26127_2026-12-27 and -28, CMP-27060_2026-12-27 and -28, yaml and
 #: md) and RPT-174 to RPT-177, with the modules and tests of the release and its 26 change
-#: notes folded: 2477 files, 145 reports, 265206 report lines, measured.
+#: notes folded: 2478 files, 145 reports, 265206 report lines, measured.
 LEAN_CAPS = {
-    "tracked_files": 2477,
+    "tracked_files": 2478,
     "reports_files": 145,
     "reports_lines": 265206,
     # PFS-2177 (the owner, 2026-10-26: "sobre o limites de testes, pode abrir para o tanto

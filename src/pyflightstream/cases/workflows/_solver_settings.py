@@ -30,6 +30,7 @@ from pyflightstream.cases._setup_link import (
 )
 from pyflightstream.cases.mesh import thin_boundaries_of
 from pyflightstream.commands import (
+    CommandNotInVersionError,
     Phase,
 )
 from pyflightstream.script import (
@@ -267,8 +268,7 @@ def _settings(
     for index in solver.disabled_wake_trailing_edges or ():
         script.emit("DISABLE_WAKE_NODES_ON_TRAILING_EDGE", index)
     if solver.leading_edge_wake_boundaries is not None:
-        boundaries = solver.leading_edge_wake_boundaries
-        script.emit("DETECT_LEADING_EDGES_WAKES_BY_SURFACE", len(boundaries), boundaries)
+        _leading_edge_wakes(script, solver.leading_edge_wake_boundaries)
     if solver.mark_wake_termination_nodes:
         raise CampaignConfigError(
             "mark_wake_termination_nodes = true selects no node; "
@@ -423,13 +423,32 @@ def _lift_and_coupling(case: SimCase, script: Script) -> None:
                 PyflightstreamWarning,
                 stacklevel=2,
             )
-        script.emit(
-            "SET_VORTICITY_LIFT_MODEL", "ENABLE" if solver.vorticity_lift_model else "DISABLE"
-        )
+        _vorticity_lift(case, script)
     if solver.unsteady_viscous_coupling_iteration is not None:
         script.emit(
             "SET_UNSTEADY_VISCOUS_COUPLING_ITERATION", solver.unsteady_viscous_coupling_iteration
         )
+
+
+def _leading_edge_wakes(script: Script, boundaries: list[int | str]) -> None:
+    """Detect leading-edge wakes with the command name the build takes."""
+    renamed = "DETECT_LEADING_EDGE_WAKES_BY_SURFACE"
+    if renamed in script.registry.for_version(script.version):
+        # 27.060 refuses the earlier name and takes the selection alone (FSM-27.060 p.331).
+        script.emit(renamed, boundaries)
+    else:
+        script.emit("DETECT_LEADING_EDGES_WAKES_BY_SURFACE", len(boundaries), boundaries)
+
+
+def _vorticity_lift(case: SimCase, script: Script) -> None:
+    """State the vorticity lift model, naming the setup key where the build refuses it."""
+    state = "ENABLE" if case.solver.vorticity_lift_model else "DISABLE"
+    try:
+        script.emit("SET_VORTICITY_LIFT_MODEL", state)
+    except CommandNotInVersionError as error:
+        raise CampaignConfigError(
+            f"case {case.sim_id!r}: remove vorticity_lift_model from its setup. {error}"
+        ) from error
 
 
 def _refuse_a_coupling_step_without_a_clock(case: SimCase) -> None:

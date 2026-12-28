@@ -1685,6 +1685,14 @@ def _judge(
     return _judge_effect(spec, artifacts, common, "")
 
 
+def _target_was_written(spec: ProbeSpec, artifacts: ProbeArtifacts) -> bool:
+    """Say whether a script of the probe holds the command; True where no script was kept."""
+    if not (artifacts.workdir / _SCRIPT_NAME).is_file():
+        return True
+    line = re.compile(rf"^{re.escape(spec.command)}\b", re.MULTILINE)
+    return any(line.search(_read_log(path) or "") for path in artifacts.workdir.glob("*.txt"))
+
+
 def _judge_effect(
     spec: ProbeSpec, artifacts: ProbeArtifacts, common: dict[str, object], epilogue_note: str
 ) -> ProbeResult:
@@ -1718,6 +1726,16 @@ def _judge_effect(
         )
     reading = "" if observed is None else f". The instrument read: {observed}"
     common = {**common, "expected": spec.effect_note, "observation": observed}
+    if effect is None and not _target_was_written(spec, artifacts):
+        return ProbeResult(
+            outcome=ProbeOutcome.UNPROBED,
+            detail=(
+                "the probe did not write the command, because a program or file that it needs "
+                f"is missing; the solver did not run it. Asserted effect: {spec.effect_note}"
+            ),
+            effect=None,
+            **common,
+        )
     if effect is None:
         return ProbeResult(
             outcome=ProbeOutcome.UNPROBED,

@@ -233,3 +233,22 @@ def test_every_link_lands_on_a_page_and_a_heading():
         elif anchor and anchor not in _anchors(page):
             broken.append(f"{target} (no heading)")
     assert not broken, f"docs/gui-to-pyfs.md links nowhere: {broken}"
+
+
+def test_no_line_leaves_out_a_build_the_database_verifies():
+    """The column lists every build with a probe run of each command, so none may be missing."""
+    database = CommandRegistry.load().commands
+    versions = {str(version): version for version in known_versions()}
+    missing = []
+    for stage, row in _stage_rows():
+        builds, excepted = _claimed_builds(row["Verified on"])
+        commands = set(_TICKED.findall(row["Solver commands"])) - excepted
+        for name, version in versions.items():
+            rows = [database[command].status_in(version) for command in commands]
+            if (
+                rows
+                and name not in builds
+                and all(found is not None and found.status is Status.VERIFIED for found in rows)
+            ):
+                missing.append(f"{name} ({stage}: {row['In the GUI']})")
+    assert not missing, f"docs/gui-to-pyfs.md leaves out builds the database verifies: {missing}"
