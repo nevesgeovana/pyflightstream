@@ -51,3 +51,24 @@ the same step.
 
 Azimuths from 20 to 60 degrees, rotation about +X. A full revolution and the opposite
 rotation were not measured with the compensation.
+
+## RBF, for comparison
+
+The compensation does not apply to RBF. The table counts the steps with a structural field
+after which the solver placed the blade at the azimuth of the imported mesh, and not at the
+azimuth of the step.
+
+| Case | Build | Steps with a field | Blade at the import azimuth |
+| --- | --- | ---: | ---: |
+| synthetic blade, prescribed field | 26.127 | 9 | 9 |
+| one blade, prescribed field | 26.127 | 6 | 6 |
+| one sixth of the rotor with hub and nacelle, prescribed field | 26.127 | 6 | 6 |
+| one blade, beam | 26.127 | 9 | 9 |
+| one sixth of the rotor with hub and nacelle, beam | 26.127 | 2 | 1 |
+| synthetic blade, prescribed field | 27.060 | 9 | 9 |
+| one blade, prescribed field | 27.060 | 6 | 6 |
+| one sixth of the rotor with hub and nacelle, prescribed field | 27.060 | 6 | 6 |
+| one blade, beam | 27.060 | 9 | 9 |
+| one sixth of the rotor with hub and nacelle, beam | 27.060 | 2 | 1 |
+
+The sector with the beam diverged. No position was read after its last step.

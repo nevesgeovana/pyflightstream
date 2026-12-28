@@ -270,7 +270,8 @@ The RBF route (the default, through the structural nodes) of an
 the morphed blade at its import azimuth once a non-zero field is written, and
 Direct DEFLECTED with this compensation (`solver_frame_compensation = true` in
 the FSI input's `[config]`) is the route that keeps the blade in place, deformed
-by the beam. The compensation itself does not apply to RBF.
+by the beam. The compensation itself does not apply to RBF. The steps measured on
+both builds are in `reports/RPT-174_27060-solver-frame-compensation_2026-12-27.md`.
 
 Refused by the plan, each naming the remedy: a direct route on `steady` and
 `unsteady` (a fixed wing couples through its structural nodes), on a wheel, in
