@@ -1,8 +1,9 @@
 """The refusals of a coupled row that do not depend on how it is wired.
 
-``check_continuation_route`` holds back a coupled continuation until a build and
-a morphing route have been measured. The workspace adapter and the run layer both
-ask it, so it lives here with the evidence it reads.
+``check_continuation_route`` refuses a coupled continuation on every build and
+morphing route that is not in the accepted set. The set is empty, because the
+solver loses the coupling when it reopens the saved run (RPT-085). The workspace
+adapter and the run layer both ask it.
 ``_refuse_a_frame_other_than_the_reference`` checks the frame a cut is made in,
 for the built-in routes and for the external structural program.
 ``_check_output_attachment`` holds back products that would have to follow the

@@ -230,3 +230,8 @@ def test_pfs_2116_009_template_equations_resolve_against_the_template_plot_colum
                 )
                 is not None
             ), (symbol, columns)
+
+
+def test_p0590_no_generated_guide_names_the_retired_average_file(tmp_path):
+    for page in write_pproc_guides(tmp_path):
+        assert "uns_avg" not in page.read_text(encoding="utf-8"), page.name

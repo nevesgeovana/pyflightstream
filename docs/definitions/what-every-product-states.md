@@ -28,7 +28,7 @@ row reads `-2.0;0.0` under `SWEEP_VALUES` and `MACH:0.2; REmi:2.3; ALPHA:sweep`
 under `FLIGHT_CONDITION`. A double quote is written as a single one, and a line
 break as a space
 
-**The columns a row states as `IDENTIFIERS` follow `POL`.** A row of the run
+**The columns a row states as `IDENTIFIERS` have a fixed place.** A row of the run
 matrix writes `IDENTIFIERS: {FLAP:0,TESTE:10}` in its `VAR_NAMES_VALUES` cell, and
 every table the post writes for that row's polar holds a column of each name with
 the value as text, read from the current matrix at each post. In a table
@@ -143,7 +143,7 @@ row's `IDENTIFIERS` read from the current matrix. Both files are listed with kin
 placed a coupled blade.** It is written for every coupled `unsteady_rotor`
 point whose run exported its section cuts at each step
 (`<stem>_cp_iteration=<k>.txt`), and listed with kind `placement_check`. It
-opens with `POL` and the condition block, then one row per blade and step:
+opens with [the run block](the-run-block.md#the-run-block), then one row per blade and step:
 
 | column | unit | what it is |
 |---|---|---|

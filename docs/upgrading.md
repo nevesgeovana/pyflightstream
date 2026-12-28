@@ -14,7 +14,20 @@ On 27.060 you can [run in water](flight-conditions.md#a-sweep-in-sea-water),
 A local run stopped by its wall clock now collects the exports of the stop step. When all
 required outputs are present and the run passes its checks, the record reads
 `WALLTIME_REACHED` and [`RESTART`](continuation-recovery.md#what-a-restart-row-continues)
-can continue it.
+can continue it. A row with `FSI` is the exception: its `RESTART` is refused, because the
+solver loses the coupling data when it reopens the simulation. Run it from the start.
+
+A steady coupled point whose flow converged now records `COMPLETED_MAX_ITER` instead of
+`CONVERGED` when its coupling residual is still above your threshold at the call limit. If a
+script selects points by status, include both. Without a threshold the status does not
+change, and one warning gives the last residual. See
+[how the steady coupling ended](fsi-external.md#how-the-steady-coupling-ended).
+
+If you write 26.127 scripts through the Python commands, update these arguments. State `CAD`
+or `MESH` for sections and `ENABLE` or `DISABLE` for free-surface symmetry. Give external
+forces an origin frame and a force frame. Give streamline seeds a frame and a direction, and
+streamline distributions a frame and the actual count, at least two. Use `FREE_SURFACE` for
+the water colormap. A text curve import now makes a new curve unless you name one.
 
 In [products.json](pproc/products-json.md), look up the file's `column_kind`
 when present, otherwise its `kind`. The entry in `kinds` now describes

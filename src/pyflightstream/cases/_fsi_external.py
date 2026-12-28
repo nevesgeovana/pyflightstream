@@ -92,15 +92,14 @@ def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
             )
         if build not in _MEASURED_MODAL_MIRROR:
             raise CampaignConfigError(
-                f"{where}: MIRROR on {build}: the half-wing vertex count, first force sum and root "
-                "motion have not been measured with the external modal program."
+                f"{where}: MIRROR with the external modal program is measured on 26.127 and 27.060 "
+                f"only, and this row runs on {build}. Set FS_BUILD to one of them."
             )
         return
     if build not in {"26.127", "27.060"} or build not in _MEASURED_MODAL:
         raise CampaignConfigError(
-            f"{where}: the external modal program requires licensed proof "
-            f"for Direct RIGID on {build}. "
-            "Only 26.127 and 27.060 are candidates. Use the package beam until verified."
+            f"{where}: the external modal program runs on 26.127 and 27.060 only, and this row "
+            f"runs on {build}. Set FS_BUILD to one of them, or use the package beam."
         )
 
 

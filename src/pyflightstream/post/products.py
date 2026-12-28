@@ -15,7 +15,7 @@ record, so any spreadsheet or dataframe reads them with nothing else:
 * a SECTIONS table per point, ``sections/<point>_sections.csv``: the
   sectional loads export re-tabled, when the run defined sections at all;
 * the FLOW-FIELD SAMPLES of a point under ``probes/`` (FR-87), whatever the run type was:
-``probes/<point>_plots.csv``, the
+``time_history/<point>_plots.csv``, the
   unsteady plots export re-tabled with its coefficient columns brought
   from the solver's reference velocity to the free stream, and
   ``probes/<point>_probes.csv``, the probe-points export of a steady row or the

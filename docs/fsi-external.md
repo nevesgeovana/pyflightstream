@@ -50,9 +50,10 @@ Swept wings have no validation here.
 ### Half wing with a mirror at the root
 
 The mirror was measured on 26.127 and 27.060. The solver writes twice the share
-of the panel force at the vertices on the mirror plane. On the measured wing
-this raised the total vertical force by 0.3 percent, at the clamped root. The
-package passes the solver's forces on unchanged.
+of the panel force at the vertices on the mirror plane. On the measured wing the
+first force was 0.36 to 0.37 percent above the rigid run, most of it from this
+double share at the clamped root
+(`reports/RPT-086_external-modal-program-wing_2026-12-27.md`). The package passes the solver's forces on unchanged.
 
 Mesh one half with an open root in the XZ plane at `y = 0`. Keep sideslip
 at zero. The package treats a vertex within 0.000001 m of the plane as

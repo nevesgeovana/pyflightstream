@@ -7,7 +7,7 @@ package WP5), written by the post stage of
 * the SECTIONS table of a point, ``sections/<point>_sections.csv``, the
   sectional loads export re-tabled with the point's condition and the
   rotor each section belongs to (:func:`write_sections_table`);
-* the PLOTS table of a point, ``probes/<point>_plots.csv``, the unsteady
+* the PLOTS table of a point, ``time_history/<point>_plots.csv``, the unsteady
   plots export re-tabled with its coefficients brought to the free stream
   (:func:`write_plots_table`);
 * the PROBES table of a point, ``probes/<point>_probes.csv``: the probe

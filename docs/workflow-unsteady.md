@@ -95,8 +95,8 @@ MOTIONS: {ALIAS: FLAP / TABLE: flap.txt / TABLE_TYPE: POSITION-TIME} / CLOCK_MOT
 - `TABLE_TYPE` is `POSITION-TIME` or `VELOCITY-TIME`, the solver's own
   tokens, and has no default: the two kinds read the same columns as
   different quantities.
-- Optional `FRAME` names a coordinate system created by the row. For
-  example, add `/ FRAME: MRP` inside the braces to use the moment point
+- Optional `FRAME` names a coordinate system created by the row, or
+  `REFERENCE` for the reference frame of the simulation. For example, add `/ FRAME: MRP` inside the braces to use the moment point
   defined by the reference. The script sets the coordinate system on
   this motion before assigning its boundaries.
 - The row states `CLOCK_MOTION`, naming the table motion, and `DELTA_TIME`,

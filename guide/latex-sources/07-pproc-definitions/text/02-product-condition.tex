@@ -88,9 +88,9 @@ A reference beside a coefficient must be the reference that divided it.
   \item The steady polar already carries \code{ALPHA}, \code{BETA},
         \code{MACH} and \code{RE} among its twenty-four columns. It adds
         the rest beside them.
-  \item \code{probes/<point>\_plots.csv} states \textbf{no condition}.
-        It keeps the export's own header.
-  \item Reductions read every column of that plots table back as a plotted
-        quantity.
+  \item \code{time\_history/<point>\_plots.csv} opens with the run block.
+        The columns of the solver's export follow it.
+  \item Reductions read those columns of the plots table as the plotted
+        quantities.
 \end{itemize}
 \end{frame}
