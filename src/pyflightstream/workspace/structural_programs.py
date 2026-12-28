@@ -1,6 +1,6 @@
 """Resolve an installed structural program before planning an external FSI run."""
 
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -105,7 +105,8 @@ def resolve_program(inputs: Path, name: str) -> tuple[Path, str]:
         raise FsiInputError(f"{registry}: invalid registration for {name!r}: {error}") from error
     if entry.interface != "modal":
         raise FsiInputError(f"{registry}: {name!r} requires interface = 'modal'.")
-    if not Path(entry.path).is_absolute():
+    # The registry travels with the workspace; the overlay holds the path of this machine.
+    if not any(kind(entry.path).is_absolute() for kind in (PureWindowsPath, PurePosixPath)):
         raise FsiInputError(f"{registry}: register an absolute path for {name!r}.")
     launcher = Path(local.get(name, entry.path))
     remedy = f"Set {name!r} to the absolute installed path outside the workspace in {overlay}."
