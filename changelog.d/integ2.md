@@ -1,3 +1,0 @@
-- Use the OBJ boundaries file for named inlets and outlets. The command coverage table lists the five creation, remeshing and profile commands under `ports`. Explicit deletions use `delete_inlets` and `delete_outlets` in the setup file.
-- The input template lists `transition_trips` for mesh marking and the optional `vortex_breakdown` and `pressure_coefficient` settings for separation models on 27.060.
-- The command census includes `FREE_SURFACE_WAVE_PROFILE_EXPORT` on 26.127. The output path on a separate line is inferred on that build from the measurement on 27.060.

@@ -54,7 +54,8 @@ def _registries() -> dict[str, set[str]]:
     """Return every key a user states, by the artifact that holds it."""
     return {
         "row": {key for workflow in WORKFLOWS.values() for key in workflow.keys},
-        "setup": {*SolverSettings.model_fields, RAW_TABLE, FLAGS_TABLE},
+        # The notes table is read by resolve_setup, beside the solver settings.
+        "setup": {*SolverSettings.model_fields, RAW_TABLE, FLAGS_TABLE, "notes"},
         "pproc": set(PprocSpec.model_fields),
         # PFS-2256 (0.58.0): thin boundaries are a top-level key of the boundaries file.
         "sidecar": {INVENTORY_KEY, IMPORT_TABLE, *RAW_MESH_CONDITION_TABLES, "thin_boundaries"},

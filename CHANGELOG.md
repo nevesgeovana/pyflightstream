@@ -7,6 +7,84 @@ FlightStream versions.
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-28
+
+### Added
+
+FlightStream 27.060 (alias 27.06) is registered with build `20261216-093b8967`. The banner prints `2706`, and the program filename still contains 2612. Scripts can select a fluid, import transition trips and manage user notes (FSM-27.060 pp.341, 342 and 391). The build has 389 documented commands and awaits solver checks. Command support has manual evidence. migration: select it with `--fs-version 27.060` or `FS_BUILD: 27.060`. On 27.060, set `vortex_breakdown` on axial vortex assignments (`axial_vortex_separation`). Stratford bulk assignments (`stratford_bulk_separation`) accept `pressure_coefficient` (default 0.0). Omit both on earlier builds (FSM-27.060 p.356 and FSM-26.127 p.354).
+
+A setup selects air or a measured water preset with `fluid`; the water presets need 27.060 and the incompressible solver (RPT-175). The run block adds `FLUID` between `BETA` and `MACH`, so later columns move one place, and water Mach entries read `NA`. migration: read tables by column name.
+
+On 27.060, a setup `[notes]` table stores text, an input file and the row description in the simulation; `append_to_outputs = true` labels the final exports. Labelled text exports from 27.060 are read even when the saved simulation appends notes.
+
+Named `[transition_trips.<label>]` files in an OBJ boundaries file are read on 27.060; each row identifies a mesh edge by its midpoint or its two corners. Mark trip edges in the mesh frame and copy them around a wheel; the marking pass checks the imported counts before it saves its outputs. Repitch, hub rings, collapse-te and refinement drop `transition_trips` with a warning, and the matrix plan warns when a fully turbulent or laminar row ignores saved trips.
+
+Declare inlets and outlets in the OBJ boundaries file, one `[ports.<name>]` table per surface, and run `pyfs-mesh mark-boundaries` to save them with the model. Each matrix row supplies every declared velocity and any inlet profile it selects. The command coverage table lists the five creation, remeshing and profile commands under `ports`. Explicit deletions use `delete_inlets` and `delete_outlets` in the setup file. The public module `pyflightstream.cases.ports` writes the declared inlets and outlets into a script.
+
+The input template lists `transition_trips` for mesh marking and the optional `vortex_breakdown` and `pressure_coefficient` settings of the separation models on 27.060.
+
+A periodic sector row that names one rotor can omit `PERIODIC_COPIES` when the full rotor blade count divided by the meshed blade count gives a whole number of copies greater than one.
+
+A table in `MOTIONS` accepts `FRAME` to select a coordinate system: `REFERENCE`, or one that the row creates. Omit it to keep the previous script. The solver's default frame has not been measured.
+
+A steady fixed wing can declare an external modal program, registered in `inputs/structural_programs.toml`, and exchange forces and translations per OBJ vertex, on FlightStream 26.127 and 27.060. Every other build is refused. On both builds the mean tip deflection of a straight half wing was within 5 percent of a private reference. Every run ended at its limit of 30 calls, and the effect of the mesh was not studied (RPT-177). The public module `pyflightstream.workspace.structural_programs` resolves the registered launcher and version, and `pyflightstream.fsi.modal_interface` holds the staging, the preparation and the call checks. The load reader accepts the reference speed and area with or without a colon in `FSInodes.txt`; for an offset moment reference point, the message explains how to move it to the origin or use a structural node file. A missing or failed call fails the point. A half wing states `SYMMETRY` as `MIRROR` with `SYMMETRY_LOADS` set to `false`; planning names the offending OBJ vertex when the wing crosses the plane or misses it at the root, and each call checks the exported vertex count and records the maximum absolute root displacement normal to the plane in meters.
+
+A coupled point records the step and SHA256 of its structural state (`fsi_step`, `fsi_state_sha256`); older run records remain readable. A `RESTART` of a coupled rotor row is refused at plan, and the message states the cause: FlightStream 26.127 and 27.060 lose the coupling data when they reopen a coupled simulation (RPT-176). Run the row from the start.
+
+Command probe specifications, buildable and tested offline, cover coordinate systems; synthetic mesh import; points, lines, arcs and curve deletion and connection; CAD import, conversion boundaries and rotation; mesh, projection, median and annular sections; mesh surface transformations; the mesh wrapper (settings, controls, execution, vertex projection and transfer); scene display, scene contours and color bars; surface index, plot, surface and volume section deletion, wireframe and 2D VTK exports; simulation controls; actuator wakes and profiles; custom motion tables; stability coefficients and settings; Mach sweep settings; unsteady surface probes, plot deletion and animation settings; advanced solver settings; aeroelastic coupling, including a bounded steady case and boundary layer profiles; base regions; inlet and outlet marking; separation models; solver boundary and separation settings; radial remeshing, base face selection and custom inlet profiles; and trailing edges, leading edge wakes and wake termination by surface. A specification is not a solver measurement.
+
+The probes also read more back (FR-49): saved angles, roughness in meters, sweep velocity ratios, translated origins, termination records, imported inlet samples, and on 27.060 the saved fluid properties, force indices, counted notes, note footer and trip import count. They check leading edge wakes on a wing, trip deletion against an imported trip, stability derivatives against measured lift, annular cuts on a hollow duct with a planar section control, and rotor logs with printing disabled and enabled, with loads at two wake blending factors. The wrapper result is transferred before export and the replacement median is measured; annular cuts use a spindle, rotor trials a rotary wing with its span across the shaft, the outlet sits on the marked rim and the animation run has four steps. Marking trials are rendered on 27.060, with separation and CAD arguments from the build grammar. A missing external mesher can leave a trial inconclusive, Boolean union stays unobserved when OpenVSP is missing, and incomplete measurements stay open. On 27.060 a first bluntness request of 51.25 degrees was not stored: the save held 60 degrees before the second request.
+
+### Changed
+
+A steady coupled point records the structural call count, call limit, final coupling residual and stated threshold in `residual_note`. A point whose flow converged but whose coupling residual stayed above the stated threshold at the call limit now records `COMPLETED_MAX_ITER` instead of `CONVERGED`. With no coupling threshold, reaching the call limit keeps the flow status and adds one warning with the last residual and the input key. migration: state `[coupling] convergence_threshold` (external program) or `aeroelastic_convergence_threshold` (setup) to have the structural residual judged.
+
+FlightStream 26.127 now uses the argument forms of FSM-26.127 pp.299-301, 338, 346-347, 353, 363-364 and 380. Offline probes can emit the revised commands even when a previous run recorded the command as broken. migration: on 26.127, specify `CAD` or `MESH` for sections and `ENABLE` or `DISABLE` for free-surface symmetry. Text curve imports default to a new curve (-1). External forces need origin and force frames. Streamline seeds take a frame and direction, and distributions take a frame and the actual count (at least two). Use `FREE_SURFACE` for the water colormap. Airfoil separation also accepts `LOW_SWEEP` and `HIGH_SWEEP`.
+
+The opt-in Direct solver-frame compensation now applies on FlightStream 27.060 as well as 26.127 (FR-3415, RPT-174). It remains off by default.
+
+A coupled `unsteady_rotor` row that morphs with RBF now warns on 27.060 as it does on 26.127: the solver places the blade at its import azimuth. A run record rebuilt from its folder states the FlightStream version that the build registry declares, instead of the text of `FS_BUILD`.
+
+A `[[sections.distributions]]` entry now cuts each selected family separately for each plane, and each distribution covers one rotor, so the table and its `_strips` companion keep the rotor alias. A combined distribution of a 0.26.0 script whose digest matches the run record can still be recovered. migration: where an entry selects several families in one frame, regenerate those scripts and their section exports.
+
+A right-handed `mesh_frame` declared for an OBJ is now accepted on the FSI route and by `pyfs-mesh mark-boundaries`, which convert the OBJ and its trailing-edge and wake-termination coordinates together. migration: supply those points in the OBJ frame; if you converted the files yourself, use their original coordinates beside the declared mesh.
+
+`J_CLOCK` now rounds the derived speed to four decimal places, like `ADVANCE_RATIO`; the speed changes by at most 0.00005 rpm, which can change the time step. A `J_CLOCK` row warns when a rotor block gives a different diameter; the clock still uses `rotor_diameter_m` from `REFERENCE`.
+
+Every table and field dataset has its column definitions in `products.json`, with frame, sign convention and unit; look up a file's `column_kind` when present, otherwise its `kind`. The structure, acoustic, noise, export, GCI and interpolated polar tables now open with the run block, and probe fields, averaged surfaces and streamlines carry the condition in their dataset metadata. ACOEF files state every frame by suffix (wind, stability, body and each declared rotor). The rotor coefficient definitions list the family and group RCOEF headers. migration: read these tables by column name.
+
+The post works on the family and group files. `polars[POL]` in `products.json` resolves the family, group and rotor ids within each reference, and `products.json` describes each recorded blade tip in the DIM and ACOEF group files. `rotor_cn_slope = true` writes `<RCOEF stem>_cn_slope.csv` in 1/deg, from each rotor group's CFZ and shaft advance ratio; the file keeps `ALPHA` in the run block, `NA` where the incidences differ. `merged_polar = true` adds `<group ACOEF stem>_merge.csv` per group, with `CT_PUSHER` even for a single rotor. Equations over one rotor's plots are in that rotor's RCOEF file, and equations over several rotors stay in the TOTAL ACOEF file. Quasi-steady rotor loads are in the FAM and group files, and the post warns about the retired `_rotor.csv` file. migration: update readers to these names; read `ALPHA_LOW` and `ALPHA_HIGH` by name in the slope file.
+
+The automatic cross-section probe checks nine spanwise locations on the QA wing, and recognizes a center section split into six skin fragments and the trailing edge when the saved coordinates account for all seven parts. Free-surface probes are placed above the simulation, and creation and deletion are judged from the saved surface.
+
+The package's public text no longer names private folders or files where a user reads, and a check reads every tracked file for them. Grouped runs now cite the requirements and offline log fixtures of the action and restart rules.
+
+### Fixed
+
+A local run stopped by its wall clock now collects the exports stamped at the stop step. When all required outputs are present and the run passes its checks, the record shows `WALLTIME_REACHED` and `RESTART` can reopen the saved simulation, except on a coupled row. If the clock stops a continuation, the package uses the step recorded by that continuation's clock.
+
+On FlightStream 26.127 and 27.060, SIXDOF external forces now name the body frame for both the application point and the load. Streamline seed lines use the reference frame after coordinate conversion and pass the requested count directly; the workflow still requires at least two seeds per line.
+
+FlightStream 27.060 now checks the automatic cross-section source against `CAD` and `MESH`, and off-body streamtubes accept axis indices 1, 2 and 3 alongside `X`, `Y` and `Z` (FSM-27.060 pp.302 and 382).
+
+`FREE_SURFACE_WAVE_PROFILE_EXPORT` now writes its output path on the line after the plane and offset. The command census includes it on 26.127, where that layout is inferred from 27.060.
+
+A refused `SET_OUTFLOW_TRAILING_EDGES` on FlightStream 27.060 now names `SET_OUTLET_TRAILING_EDGES` as its successor.
+
+`products.json` lists `reports/` and its versioned JSON files in the post tree. Every group ACOEF file, `TOTAL` included, has the far-field targets before `MESH_FACES`. `[names]` applies to plotted quantities in reduction tables; plot histories and family and group polars keep their catalog names.
+
+`products.json` gives the unit and frame of the source for each merged and far-field column, and `ALT` in feet, the unit it always had. An equation value with no row to hold it is named under `skipped`. A point without loads keeps its own number and fluid.
+
+`pyfs-workspace` and `pyfs-matrix` read their command lists from one registry. A run matrix with a `MESH_ROUTE` column is refused with instructions to move each value into `VAR_NAMES_VALUES` and remove the column. The run block states the `J_CLOCK` input rules, the reference diameter and a worked example together.
+
+Geometry export integrates curved patch areas before and after the IGES export; the relative read-back limit stays at 0.001, and a failure report identifies the check and gives a recovery step.
+
+### Removed
+
+`[products] polar_axes` is refused at plan. migration: remove `polar_axes` from `[products]` in the pproc file and read the frame suffix in ACOEF, for example `CLW` for wind and `CLS` for stability.
+
+The setup `[[ports]]` form is refused, with a migration example. migration: move each `[[ports]]` to `[ports.<name>]` in the OBJ boundaries file, replace `port` with the table name, set `boundary` to its surface, keep `kind`, the row variable names and `remesh` there, then run `pyfs-mesh mark-boundaries` again before planning.
+
 ## [0.58.2] - 2026-11-17
 
 ### Added

@@ -1,2 +1,0 @@
-- Name SET_OUTLET_TRAILING_EDGES as the successor when SET_OUTFLOW_TRAILING_EDGES is refused on FlightStream 27.060.
-- Place free-surface probes above the simulation and judge creation and deletion from the saved surface.

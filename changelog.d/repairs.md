@@ -1,8 +1,0 @@
-- `products.json` now lists `reports/` and its versioned JSON files in the post tree.
-- Every group ACOEF file includes the far-field targets before `MESH_FACES`, including the `TOTAL` group.
-- `pyfs-workspace` and `pyfs-matrix` now read their command lists from the same registry.
-- `[names]` applies to plotted quantities in reduction tables. Plot histories and family and group polars keep their catalogue names.
-- When a run matrix has a `MESH_ROUTE` column, the reader explains how to move each value into `VAR_NAMES_VALUES` and remove the column.
-- Grouped runs now cite the requirements and offline log fixtures for the action and restart rules.
-- The run block now gives the `J_CLOCK` input rules, reference diameter and worked example together.
-- Geometry export integrates curved patch areas before and after IGES export. The relative read-back limit stays at 0.001. Failure reports identify the check and give a recovery step.
