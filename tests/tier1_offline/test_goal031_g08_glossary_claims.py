@@ -996,7 +996,7 @@ SETTING_VARIATIONS: dict[str, Variation] = {
         lambda tmp: _plain(tmp).model_copy(
             update={"solver": SolverSettings(mark_wake_termination_nodes=True)}
         ),
-        refusal="[wake_termination] file",
+        refusal="wake_termination_nodes on a [trailing_edges.<label>] entry",
     ),
     # Existing entities by their one-based index, in the declared order.
     **{

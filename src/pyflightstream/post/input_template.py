@@ -705,7 +705,7 @@ _TEMPLATE_SECTIONS: tuple[TemplateSection, ...] = (
         heading="The trailing-edge points file, beside a raw mesh's sidecar",
         intro=(
             "The mid-point of every trailing-edge edge of a raw mesh, named by "
-            "the `file` key of the sidecar's `[trailing_edges]` table and kept "
+            "the `file` key of a `[trailing_edges.<label>]` entry of the sidecar and kept "
             "beside the sidecar. It holds no comment: the first line names the "
             "length unit of the points, one of "
             f"{_in_words(_scaled_units())}, and every later line is one point, "

@@ -158,10 +158,11 @@ worse than no page at all.
   ([mesh inputs](mesh/how-to.md)). The other mesh formats `IMPORT`
   documents are refused by a workflow; a recipe of your own imports them,
   declaring the units itself.
-- **A raw mesh's trailing edge by file runs on 26.124 only, and its wake
-  termination is measured on a steady point only.** The file route was run
-  on that build alone, and the other builds are refused; detection runs on
-  every build that carries it. On the file route the sidecar's
+- **A raw mesh's trailing edge by file runs on 26.100, 26.124, 26.125, 26.127
+  and 27.060, and its wake termination is measured on a steady point only.**
+  The command database records the file route verified on those builds
+  (26.100 marks it with `TRAILING_EDGES_IMPORT`), and the other builds are
+  refused; detection needs a verified record too. On the file route the sidecar's
   `wake_termination_nodes = "auto"` detection runs between two initializations of the
   solver, the order that marked a blade's root node on a steady point; an
   unsteady run takes the same order, not yet measured there

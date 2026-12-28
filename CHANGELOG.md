@@ -61,6 +61,8 @@ The package's public text no longer names private folders or files where a user 
 
 ### Fixed
 
+The messages and pages that sent a reader to the unnamed `[trailing_edges]` and `[wake_termination]` tables now name the form that the reader accepts. Guide decks 03 and 06 cover FlightStream 27.060.
+
 A local run stopped by its wall clock now collects the exports stamped at the stop step. When all required outputs are present and the run passes its checks, the record shows `WALLTIME_REACHED` and `RESTART` can reopen the saved simulation, except on a coupled row. If the clock stops a continuation, the package uses the step recorded by that continuation's clock.
 
 On FlightStream 26.127 and 27.060, SIXDOF external forces now name the body frame for both the application point and the load. Streamline seed lines use the reference frame after coordinate conversion and pass the requested count directly; the workflow still requires at least two seeds per line.

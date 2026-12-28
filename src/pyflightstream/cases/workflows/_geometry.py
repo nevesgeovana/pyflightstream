@@ -442,8 +442,8 @@ def _detect_base_regions(case: SimCase, script: Script) -> None:
     optional input naming mesh families, so the autodetect runs on those
     surfaces only. Naming none emits nothing, which is every golden and
     every recorded script; AUTO_DETECT_BASE_REGIONS, the whole-geometry
-    form, is what a raw mesh's sidecar asks for when it writes
-    ``[base_regions] detect = "auto"``, or a recipe of your own calls, and
+    form, is for a recipe of your own to call (a raw mesh's boundaries
+    file declares each base family in ``[base_regions.<family>]``), and
     this package never decides on its own which surfaces have a base.
 
     THE NAMED BOUNDARY IS THE ONE THAT BECOMES THE BASE (RPT-066, 26.124).

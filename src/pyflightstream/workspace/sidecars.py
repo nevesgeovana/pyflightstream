@@ -1350,17 +1350,18 @@ GEOMETRY_SIDECAR_KEYS: Mapping[str, InputKey] = {
     TRAILING_EDGES_TABLE: InputKey(
         "How a raw mesh's trailing edges are marked, which every raw mesh a workflow "
         "imports declares.",
-        "a table; see `[trailing_edges]` below",
+        "named [trailing_edges.<label>] entries with type, or none = true; see "
+        "`[trailing_edges]` below",
         "IMPORT_WAKE_EDGES_FROM_FILE, AUTO_DETECT_TRAILING_EDGES, DETECT_TRAILING_EDGES_BY_SURFACE",
     ),
     WAKE_TERMINATION_TABLE: InputKey(
-        "Detects a raw mesh's wake-termination nodes, only when written.",
-        "a table; see `[wake_termination]` below",
+        "Retired table: write wake_termination_nodes on a [trailing_edges.<label>] entry.",
+        "refused; see `[wake_termination]` below",
         "AUTO_DETECT_WAKE_TERMINATION_NODES, DETECT_WAKE_TERMINATION_NODES_BY_SURFACE",
     ),
     BASE_REGIONS_TABLE: InputKey(
-        "Detects a raw mesh's base regions over the whole mesh, only when written.",
-        "a table; see `[base_regions]` below",
+        "A raw mesh's base regions, declared one [base_regions.<family>] table per family.",
+        "named [base_regions.<family>] tables; see `[base_regions]` below",
         "AUTO_DETECT_BASE_REGIONS",
     ),
 }

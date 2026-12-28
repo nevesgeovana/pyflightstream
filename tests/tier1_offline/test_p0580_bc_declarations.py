@@ -116,6 +116,14 @@ def test_p0590_the_detection_form_the_refusal_prints_is_read(tmp_path):
     (entry,) = read_boundary_declarations(sidecar).trailing_edges
     assert entry.marking.route == "detect" and entry.wake_termination_nodes == "auto"
 
+    # The script builder's refusal of mark_wake_termination_nodes names the same entry.
+    from tests.tier1_offline import test_goal034_setup_operational_commands as setup
+
+    stated = tmp_path / "stated"
+    stated.mkdir()
+    lines, why = setup._render(setup.ROUTES["MARK_WAKE_TERMINATION_NODES"].stated(stated))
+    assert lines is None and "wake_termination_nodes on a [trailing_edges.<label>] entry" in why
+
 
 def test_p0580_pfs2251_sonic_velocity_is_refused_naming_the_air_state(tmp_path):
     """PFS-2251: the speed of sound follows from the air state; the key is refused at read."""

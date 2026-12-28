@@ -803,7 +803,8 @@ def _sidecar_text(source: Path, mesh: Path, blade: _Blade, root_offset: float) -
         f"# {source.name} (sha256 {file_sha256(source)}) by `pyfs-mesh degenerate` (FR-330).",
         f"# root_offset = {root_offset!r}, in the mesh's own length unit: the root of the",
         "# thin blade is moved outward along the span by it, off the spinner.",
-        "# Add the [trailing_edges] table beneath, as for any raw mesh (docs/mesh-inputs.md).",
+        "# Add a [trailing_edges.<label>] entry beneath, with type and file or detect "
+        "(docs/mesh-inputs.md).",
         f"boundaries = [{json.dumps(blade.boundary, ensure_ascii=False)}]",
     ]
     if blade.unit is None:
