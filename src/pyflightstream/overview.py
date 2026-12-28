@@ -23,8 +23,9 @@ and keep the rule that the workspace never imports the run.
 The workspace record models live in ``workspace/manifest.py``; matrix layout
 and reference-point helpers live in ``workspace/_layout.py``. The root retains
 ``CampaignWorkspace``, its registries and public re-exports. Matrix binding is
-orchestrated by ``workspace/matrix.py`` over ``_matrix_binding.py`` and
-``_matrix_phases.py``; the cases reader uses ``cases/_matrix_layouts.py`` and
+orchestrated by ``workspace/matrix.py`` over ``_matrix_binding.py``,
+``_matrix_phases.py`` and ``_matrix_states.py``; the cases reader uses
+``cases/_matrix_layouts.py`` and
 ``cases/_matrix_upgrade.py``. Run phases stay in ``run/_campaign.py``,
 ``_points.py``, ``_sweep.py`` and ``_assessment.py``. Post phases live in
 ``post/_rotor_plan.py``, ``products.py``, ``_reduction_stage.py`` and

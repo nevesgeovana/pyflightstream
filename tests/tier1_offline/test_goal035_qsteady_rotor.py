@@ -62,9 +62,9 @@ def test_p0430_f1241_qsteady_imports_exception_from_its_defining_module():
 
 
 def test_p0430_f320_velocity_documents_rotorcraft_ratio():
-    from pyflightstream.workspace import _matrix_phases
+    from pyflightstream.workspace import _matrix_states
 
-    source = Path(_matrix_phases.__file__).read_text(encoding="utf-8")
+    source = Path(_matrix_states.__file__).read_text(encoding="utf-8")
     assert "mu = J / pi" in source
     assert "larger by pi/2" not in source
 

@@ -1042,23 +1042,14 @@ def _equations(
         warn(f"{where}: " + "; ".join(notes), PyflightstreamWarning, stacklevel=2)
     if not added:
         return
-    from pyflightstream.post._rotor_plan import plot_owners
+    from pyflightstream.post._rotor_plan import equation_targets, plot_owners
 
     by_point = {
         cells[total.columns.index("POINT_ID")]: value
         for cells, value in zip(total.rows, derived, strict=True)
     }
     owners = plot_owners(ctx, rotors, set().union(*(values.keys() for values in plotted)))
-    targets: dict[str, dict[str, str]] = {}
-    reads: dict[str, set[str]] = {}
-    for name, column in zip(order, added, strict=True):
-        shafts = set()
-        for source in resolved[name].values():
-            shafts.update(reads.get(source, owners.get(source, set())))
-        reads[column] = shafts
-        destination = next(iter(shafts)) if len(shafts) == 1 else "TOTAL"
-        targets.setdefault(destination, {})[name] = column
-
+    targets = equation_targets(dict(zip(order, added, strict=True)), resolved, owners)
     for group, outputs in targets.items():
         names = list(outputs.values())
         kind = "ACOEF" if group == "TOTAL" else "RCOEF"

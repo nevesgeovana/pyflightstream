@@ -36,6 +36,28 @@ if TYPE_CHECKING:
     from pyflightstream.workspace import RunRecord
 
 
+def equation_targets(
+    added: Mapping[str, str],
+    resolved: Mapping[str, Mapping[str, str]],
+    owners: Mapping[str, set[str]],
+) -> dict[str, dict[str, str]]:
+    """Group the equations by the one rotor whose columns they read, or by ``TOTAL``.
+
+    An equation that reads another equation inherits the rotors of that one, so
+    ``added`` keeps the evaluation order.
+    """
+    targets: dict[str, dict[str, str]] = {}
+    reads: dict[str, set[str]] = {}
+    for name, column in added.items():
+        shafts: set[str] = set()
+        for source in resolved[name].values():
+            shafts.update(reads.get(source, owners.get(source, set())))
+        reads[column] = shafts
+        destination = next(iter(shafts)) if len(shafts) == 1 else "TOTAL"
+        targets.setdefault(destination, {})[name] = column
+    return targets
+
+
 def plot_owners(
     ctx: SimContext, rotors: Sequence[PolarRotor], columns: set[str]
 ) -> dict[str, set[str]]:

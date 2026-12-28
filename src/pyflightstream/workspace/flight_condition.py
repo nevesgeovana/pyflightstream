@@ -120,6 +120,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 from pyflightstream._atmosphere import (
     ISA,
@@ -134,7 +135,6 @@ from pyflightstream._atmosphere import density as ideal_gas_density
 from pyflightstream._errors import PyflightstreamError
 from pyflightstream.cases.matrix import VELOCITY_KEYS
 from pyflightstream.versions import UnknownVersionError, resolve
-from pyflightstream.workspace._fluids import MEASURED
 
 __all__ = [
     "DENSITY_KEY",
@@ -552,6 +552,38 @@ def _density_and_pressure(
     return reynolds, density, density_source, pressure
 
 
+class _MeasuredFluid(NamedTuple):
+    """One selected state in SI units, before any explicit pins."""
+
+    density: float
+    viscosity: float
+    sound: float
+    temperature: float
+    pressure: float
+    heat_ratio: float
+
+
+#: The fluid presets measured on 27.060, build 20261216-093b8967, by build and
+#: preset. Source: reports/RPT-084_27060-fluid-presets_2026-12-27.md, the rows
+#: of each preset. The simulation stores the five properties and a solver
+#: sonic velocity. That velocity is an air calculation even for water, so it
+#: cannot supply a reported Mach number.
+_MEASURED_FLUIDS = {
+    ("27.060", "AIR"): _MeasuredFluid(
+        1.2200000286102295, 1.779999911377672e-05, 347.2201618862483, 300.0, 101000.0, 1.4
+    ),
+    ("27.060", "WATER-LIQUID-SEA"): _MeasuredFluid(
+        1022.0, 0.0010000000474974513, 337.238792510334, 283.0, 101000.0, 1.4
+    ),
+    ("27.060", "WATER-LIQUID-PURE"): _MeasuredFluid(
+        1000.0, 0.0010000000474974513, 337.238792510334, 283.0, 101000.0, 1.4
+    ),
+    ("27.060", "WATER-GAS-VAPOR"): _MeasuredFluid(
+        1.2699999809265137, 1.2999999853491317e-05, 337.238792510334, 283.0, 101000.0, 1.4
+    ),
+}
+
+
 def _water(
     stated: dict[str, float],
     defaults: Mapping[str, float],
@@ -567,7 +599,7 @@ def _water(
         build = resolve(build).canonical
     except UnknownVersionError:
         pass  # refused below: an unregistered build has no measured state
-    measured = MEASURED.get((build, fluid))
+    measured = _MEASURED_FLUIDS.get((build, fluid))
     where = f"POL {pol} states fluid = {fluid}"
     if measured is None:
         raise FlightConditionError(
@@ -732,6 +764,26 @@ def resolve_flight_condition(
             length=reference_length_m,
             origin=defaults_origin,
         )
+    return _air(
+        stated,
+        supplied,
+        fluid=fluid,
+        pol=pol,
+        reference_length_m=reference_length_m,
+        defaults_origin=defaults_origin,
+    )
+
+
+def _air(
+    stated: dict[str, float],
+    supplied: Mapping[str, float],
+    *,
+    fluid: str | None,
+    pol: str,
+    reference_length_m: float | None,
+    defaults_origin: str | None,
+) -> ResolvedCondition:
+    """Resolve a condition in air: the atmosphere supplies what neither row nor setup pins."""
     superseded = (
         set(PINNED_KEYS)
         if "ALTFT" in stated or "dISA" in stated

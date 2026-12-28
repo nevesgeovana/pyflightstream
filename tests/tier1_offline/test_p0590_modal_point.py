@@ -183,6 +183,7 @@ def test_p0590_mirror_either_side(tmp_path, monkeypatch, sign):
 def test_p0590_mirror_table(tmp_path, monkeypatch):
     import json
 
+    from pyflightstream._digest import file_sha256
     from pyflightstream.fsi import external
     from pyflightstream.fsi.modal_interface import MANIFEST, PROVENANCE
     from tests.tier1_offline.test_p0590_modal_loads import NODES
@@ -202,7 +203,7 @@ def test_p0590_mirror_table(tmp_path, monkeypatch):
     proof = {
         "inputs_sha256": structure["inputs_sha256"],
         "executable_sha256": structure["executable_sha256"],
-        "manifest_sha256": external._sha256(manifest),
+        "manifest_sha256": file_sha256(manifest),
     }
     (folder / PROVENANCE).write_text(json.dumps(proof))
 

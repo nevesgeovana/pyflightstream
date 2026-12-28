@@ -4730,7 +4730,7 @@ def test_p0470_r2_repeated_blade_cuts_do_not_add_blades(tmp_path):
             "warned and skipped on rows that cannot sample the window",
         ),
         (
-            "src/pyflightstream/post/input_template.py",
+            "src/pyflightstream/post/_template_examples.py",
             "Select this artifact only for an unsteady row",
             "Rows without an unsteady march warn and skip these entries",
         ),

@@ -2890,7 +2890,7 @@
       "parent": "",
       "area": "DEXP",
       "hid": "DEXP-1",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3006",
@@ -2988,7 +2988,7 @@
       "parent": "",
       "area": "SPCM",
       "hid": "SPCM-11",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3029",
@@ -3142,7 +3142,7 @@
       "parent": "",
       "area": "EXEC",
       "hid": "EXEC-6",
-      "status": "implemented"
+      "status": "pending"
     },
     {
       "id": "FR-3062",
@@ -3345,7 +3345,7 @@
       "parent": "",
       "area": "DRED",
       "hid": "DRED-1",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3095",
@@ -3821,14 +3821,14 @@
       "parent": "FR-3094",
       "area": "DRED",
       "hid": "DRED-1.5",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3779",
       "parent": "FR-3094",
       "area": "DRED",
       "hid": "DRED-1.6",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3780",
@@ -3996,14 +3996,14 @@
       "parent": "FR-3028",
       "area": "SPCM",
       "hid": "SPCM-11.6",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3843",
       "parent": "FR-3005",
       "area": "DEXP",
       "hid": "DEXP-1.7",
-      "status": "pending"
+      "status": "implemented"
     },
     {
       "id": "FR-3844",
@@ -4020,10 +4020,94 @@
       "status": "implemented"
     },
     {
+      "id": "FR-3846",
+      "parent": "FR-3061",
+      "area": "EXEC",
+      "hid": "EXEC-6.4",
+      "status": "pending"
+    },
+    {
       "id": "FR-3847",
       "parent": "FR-3032",
       "area": "PHYS",
       "hid": "PHYS-1.9",
+      "status": "implemented"
+    },
+    {
+      "id": "FR-3848",
+      "parent": "FR-3006",
+      "area": "DEXP",
+      "hid": "DEXP-2.4",
+      "status": "implemented"
+    },
+    {
+      "id": "FR-3849",
+      "parent": "FR-3006",
+      "area": "DEXP",
+      "hid": "DEXP-2.5",
+      "status": "implemented"
+    },
+    {
+      "id": "FR-3850",
+      "parent": "FR-3006",
+      "area": "DEXP",
+      "hid": "DEXP-2.6",
+      "status": "implemented"
+    },
+    {
+      "id": "FR-3851",
+      "parent": "FR-3028",
+      "area": "SPCM",
+      "hid": "SPCM-11.7",
+      "status": "implemented"
+    },
+    {
+      "id": "FR-3852",
+      "parent": "FR-3790",
+      "area": "SPCM",
+      "hid": "SPCM-16.5",
+      "status": "implemented"
+    },
+    {
+      "id": "FR-3853",
+      "parent": "FR-3028",
+      "area": "SPCM",
+      "hid": "SPCM-11.8",
+      "status": "implemented"
+    },
+    {
+      "id": "FR-3854",
+      "parent": "FR-3084",
+      "area": "WKSP",
+      "hid": "WKSP-2.3",
+      "status": "implemented"
+    },
+    {
+      "id": "FR-3855",
+      "parent": "FR-3084",
+      "area": "WKSP",
+      "hid": "WKSP-2.4",
+      "status": "implemented"
+    },
+    {
+      "id": "FR-3856",
+      "parent": "FR-3119",
+      "area": "TRST",
+      "hid": "TRST-1.8",
+      "status": "implemented"
+    },
+    {
+      "id": "FR-3861",
+      "parent": "FR-3160",
+      "area": "PHYS",
+      "hid": "PHYS-4.8",
+      "status": "implemented"
+    },
+    {
+      "id": "FR-3862",
+      "parent": "FR-3160",
+      "area": "PHYS",
+      "hid": "PHYS-4.9",
       "status": "implemented"
     },
     {

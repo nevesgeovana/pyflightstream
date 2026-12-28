@@ -72,14 +72,24 @@ def test_f4_a_modal_plan_warns_of_the_validity():
 
 
 def test_f5_a_modal_refusal_names_the_row(tmp_path):
-    from pyflightstream.cases._fsi_external import _validate_modal
+    from pyflightstream.cases._fsi_external import validate_external_fsi
     from pyflightstream.script import Script
 
     case = SimpleNamespace(
-        sim_id="7001", geometry="w.obj", inventory=("Wing",), fluid=object(), variables={}
+        sim_id="7001",
+        geometry="w.obj",
+        inventory=("Wing",),
+        fluid=object(),
+        variables={},
+        fsi=None,
+        fsi_external=SimpleNamespace(modal=object()),
+        raw_commands=(),
+        flags=(),
     )
-    with pytest.raises(CampaignConfigError, match="7001"):
-        _validate_modal(case, Script("26.125"), "steady")
+    script = Script("26.125")
+    script.emit("SET_SIMULATION_LENGTH_UNITS", "METER")
+    with pytest.raises(CampaignConfigError, match="7001.*the external modal program requires"):
+        validate_external_fsi(case, script, workflow="steady", continuation=False)
 
 
 def test_f7_bound_ports_survive_a_round_trip():

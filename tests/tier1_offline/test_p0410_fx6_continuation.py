@@ -106,7 +106,7 @@ def test_p0590_reopen(tmp_path, monkeypatch):
     case = coupled_case(tmp_path)
     path = saved(tmp_path / "prior.fsm")
     row = resume(case, path)
-    with pytest.raises(ValueError, match="not measured.*26.124.*mapped"):
+    with pytest.raises(ValueError, match="refused on 26.124 with mapped"):
         build_script(row, Script("26.124"))
     probe(monkeypatch)
     fresh = Script("26.124")
@@ -152,8 +152,6 @@ def test_p0590_reopen(tmp_path, monkeypatch):
     ],
 )
 def test_p0590_checks(tmp_path, monkeypatch, change, expected):
-    from pyflightstream.run import _continuation
-
     case, previous, path = stopped_rotor(tmp_path)
     probe(monkeypatch)
     state = path.parent / "state.json"
@@ -172,11 +170,48 @@ def test_p0590_checks(tmp_path, monkeypatch, change, expected):
     else:
         previous.inputs_sha256[expected] = "0" * 64
     evidence = {f.name: f.read_bytes() for f in path.parent.iterdir()}
-    assert hasattr(_continuation, "_structural_restart")
     with pytest.raises(ValueError, match=expected) as caught:
-        _continuation._structural_restart(case, previous, path, 3, "26.124")
+        resolve(case, previous, path)
     assert "restore" in str(caught.value).lower() or "start" in str(caught.value).lower()
     assert evidence == {f.name: f.read_bytes() for f in path.parent.iterdir()}
+
+
+def resolve(case, prior, path, form="ADDITIONAL_ITERS=3", expand=False, **recorded):
+    """Resolve the continuation as the plan does, or as the run does with ``expand``.
+
+    The record states that the solver stopped at its first step after step 2, so
+    the continuation starts from solver step 3.
+    """
+    from types import SimpleNamespace
+
+    from pyflightstream.run._continuation import resolve_continuation
+
+    root = path.parent.parent
+    case = case.model_copy(
+        update={"variables": {**case.variables, RESTART_VARIABLE: "{" + form + "}"}}
+    )
+    prior = prior.model_copy(
+        update={
+            "sim_id": case.sim_id,
+            "outputs": [path.relative_to(root).as_posix()],
+            "export_window": {"time_iterations": 7, "step_offset": 2, "step_deg": 5.0},
+            "stopped_at": {"step": 1},
+            **recorded,
+        }
+    )
+    workspace = SimpleNamespace(root=root, sim_dir=lambda sim: root, read_manifest=lambda: [prior])
+    return resolve_continuation(workspace, case, case.point, run_id="probe", expand=expand)
+
+
+def log_header(folder):
+    """Return the head of the convergence log, as the first call of a run writes it."""
+    from pyflightstream.fsi import driver
+    from tests.tier1_offline.test_p0520_norefusal_direct import _call, _stage_unsteady
+
+    _stage_unsteady(folder, "mapped")
+    _call(folder, 1)
+    lines = (folder / driver.LOG_FILE).read_text().splitlines(keepends=True)
+    return "".join(line for line in lines if not line[0].isdigit())
 
 
 def stopped_rotor(tmp_path):
@@ -221,7 +256,7 @@ def test_p0590_stage(tmp_path, monkeypatch, failure):
     from types import SimpleNamespace
 
     from pyflightstream.fsi import driver
-    from pyflightstream.run import _continuation, _points
+    from pyflightstream.run import _points
     from pyflightstream.workspace import RunStatus
 
     case, previous, path = stopped_rotor(tmp_path)
@@ -229,11 +264,11 @@ def test_p0590_stage(tmp_path, monkeypatch, failure):
     archive = path.parent
     work = tmp_path / "point"
     work.mkdir()
-    (archive / driver.LOG_FILE).write_text(driver._LOG_HEADER)
+    (archive / driver.LOG_FILE).write_text(log_header(tmp_path / "other"))
     (archive / driver.DISPLACEMENT_FILE).write_bytes(b"old")
     evidence = {f.name: f.read_bytes() for f in archive.iterdir()}
-    assert hasattr(_continuation, "_structural_restart")
-    plan = _continuation._structural_restart(case, previous, path, 3, "26.124")
+    with pytest.warns(Warning, match="structure stopped at step 3"):
+        plan = resolve(case, previous, path)["structure"]
     assert "log lacks" in plan["warnings"][0]
     assert not list(work.iterdir())
     import shutil
@@ -254,14 +289,12 @@ def test_p0590_stage(tmp_path, monkeypatch, failure):
         work_dir=work,
         sim_dir=tmp_path,
         executor=SimpleNamespace(run_script=launch),
+        script=SimpleNamespace(unsteady_actions=()),
         script_path=tmp_path / "script.txt",
         recovered_continuation={"structure": plan, "saved": str(path)},
         base=_stopped_base(),
         progress=None,
     )
-    monkeypatch.setattr(_points, "start_the_wall_clock", lambda job: None)
-    monkeypatch.setattr(_points, "bind_submission_values", lambda *args: None)
-    monkeypatch.setattr(_points, "acoustic_section_leftovers", lambda *args: None)
     if failure:
         assert _points._run_point_solver(job).status == RunStatus.FAILED_SCRIPT
         assert not (work / driver.STATE_FILE).exists()
@@ -279,51 +312,38 @@ def _stopped_base():
 
 
 @pytest.mark.requirement("FR-3870")
-def test_p0590_missing_calls():
-    from pyflightstream.run import _points
+@pytest.mark.parametrize(
+    ("reached", "failure"),
+    [(8, "2 missing calls"), (10, None), (11, None), (None, "unknown missing calls")],
+)
+def test_p0590_missing_calls(tmp_path, reached, failure):
+    from pyflightstream.run._coupling import judge_collected_structure
+    from pyflightstream.workspace import RunStatus
 
-    assert hasattr(_points, "_missing_structural_calls")
-    assert "2" in _points._missing_structural_calls(10, 8)
-    assert _points._missing_structural_calls(10, 10) is None
-    assert _points._missing_structural_calls(10, 11) is None
-    assert _points._missing_structural_calls(10, None)
+    if reached is not None:
+        (tmp_path / "state.json").write_text(f'{{"step_count":{reached},"call_count":{reached}}}')
+    update = {"action_count": 3}
+    status = judge_collected_structure(
+        tmp_path, {"structure": {"solver_step": 7}}, update, RunStatus.CONVERGED, None
+    )
+    if failure is None:
+        assert status is RunStatus.CONVERGED
+        assert "error" not in update and "status" not in update
+    else:
+        assert status is update["status"] is RunStatus.FAILED_EXECUTION
+        assert failure in update["error"]
 
 
 @pytest.mark.requirement("FR-3846")
 @pytest.mark.parametrize("form", ["FINISH_PENDING", "ADDITIONAL_ITERS=2", "ADDITIONAL_REVS=1"])
 def test_p0590_resolver(tmp_path, monkeypatch, form):
-    from types import SimpleNamespace
-
-    from pyflightstream.run import _continuation
-
     case, prior, path = stopped_rotor(tmp_path)
-    assert hasattr(_continuation, "_structural_restart")
     probe(monkeypatch)
-    case = case.model_copy(
-        update={"variables": {**case.variables, RESTART_VARIABLE: "{" + form + "}"}}
-    )
-    prior = prior.model_copy(
-        update={
-            "sim_id": case.sim_id,
-            "outputs": [path.relative_to(tmp_path).as_posix()],
-            "export_window": {"time_iterations": 7, "step_offset": 2, "step_deg": 5.0},
-            "stopped_at": {"step": 1},
-            "inputs_sha256": prior.inputs_sha256,
-            "fsi_step": None,
-            "fsi_state_sha256": None,
-        }
-    )
-    workspace = SimpleNamespace(
-        root=tmp_path, sim_dir=lambda sim: tmp_path, read_manifest=lambda: [prior]
-    )
-    monkeypatch.setattr(_continuation, "refuse_what_cannot_continue", lambda *args: prior)
-    monkeypatch.setattr(_continuation, "ensure_sim_expanded", lambda *args, **kwargs: None)
+    older = {"fsi_step": None, "fsi_state_sha256": None}
     evidence = {f.name: f.read_bytes() for f in path.parent.iterdir()}
     with pytest.warns(Warning, match="structure stopped at step 3.*solver at step 3.*no digest"):
-        planned = _continuation.resolve_continuation(
-            workspace, case, case.point, run_id="probe", expand=False
-        )
-        resolved = _continuation.resolve_continuation(workspace, case, case.point, run_id="probe")
+        planned = resolve(case, prior, path, form, **older)
+        resolved = resolve(case, prior, path, form, expand=True, **older)
     assert planned == resolved
     assert planned["restart"]["structure"] == resolved["structure"]
     assert planned["step_offset"] == 3

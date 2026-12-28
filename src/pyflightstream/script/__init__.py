@@ -1454,17 +1454,10 @@ class Script(_ScriptRendering):
         )
 
     def _bind(self, entry: CommandEntry, args: tuple, kwargs: dict) -> dict[str, object]:
-        from pyflightstream.script._build_forms import _wake_argument_alias
+        from pyflightstream.script import _build_forms as forms
 
         specs = entry.args
-        # Section lofts create a curve by default (FSM-26.127 p.299, FSM-27.060 p.301).
-        if entry.name == "CAD_CREATE_IMPORT_CURVE_TXT" and any(
-            spec.name == "replace_curve_index" for spec in specs
-        ):
-            if len(args) == 5 and "file" not in kwargs:
-                args = (*args[:4], -1, args[4])
-            elif len(args) <= 4 and "replace_curve_index" not in kwargs:
-                kwargs = {**kwargs, "replace_curve_index": -1}
+        args, kwargs = forms._create_a_curve_by_default(entry, args, kwargs)
         if len(args) > len(specs):
             raise CommandArgumentError(
                 f"{entry.name} takes at most {len(specs)} arguments, got {len(args)} "
@@ -1475,7 +1468,7 @@ class Script(_ScriptRendering):
             bound[spec.name] = value
         known = {spec.name for spec in specs}
         for key, value in kwargs.items():
-            key = _wake_argument_alias(entry, key)
+            key = forms._wake_argument_alias(entry, key)
             if key not in known:
                 raise CommandArgumentError(
                     f"{entry.name} has no argument {key!r}; arguments are "
@@ -1499,17 +1492,8 @@ class Script(_ScriptRendering):
                 checked[spec.name] = _check_list(entry, spec, value)
             else:
                 checked[spec.name] = _check_scalar(entry, spec, value)
-        # The inline form counts seeds, including both ends (FSM-26.127 p.380).
-        if entry.name == "NEW_STREAMLINE_DISTRIBUTION" and "num_streamlines" in checked:
-            count = checked["num_streamlines"]
-            if isinstance(count, int) and count < 2:
-                raise CommandArgumentError(
-                    f"{entry.name} requires at least two streamlines ({entry.citation})"
-                )
         self._check_counts(entry, checked)
-        from pyflightstream.script._build_forms import _check_bound_form
-
-        _check_bound_form(entry, specs, checked)
+        forms._check_bound_form(entry, specs, checked)
         return checked
 
     def _resolve_labels(self, entry: CommandEntry, spec: ArgSpec, value: object) -> object:

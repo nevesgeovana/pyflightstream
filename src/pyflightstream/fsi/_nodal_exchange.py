@@ -5,8 +5,6 @@ import math
 import re
 from pathlib import Path
 
-import numpy as np
-
 from pyflightstream._lengths import SYMMETRY_M
 from pyflightstream.fsi._direct_morphing import AERO_NODES_FILE, _aero_table
 from pyflightstream.fsi.errors import FsiInputError
@@ -118,8 +116,8 @@ def write_loads(folder: Path, structure: ExternalStructure, call: int) -> dict[s
     for index, (vertex, row) in enumerate(zip(grid, rows, strict=True), 1):
         xyz = list(map(float, vertex[1:]))
         # The solver prints 16 significant digits; compare what it can print.
-        printed = [[float(format(v, ".15e")) for v in point] for point in (xyz, row[:3])]
-        if call == 1 and not np.array_equal(*printed):
+        expected, printed = ([float(format(v, ".15e")) for v in point] for point in (xyz, row[:3]))
+        if call == 1 and expected != printed:
             raise FsiInputError(
                 f"{AERO_NODES_FILE}: vertex {index} differs from the OBJ. "
                 "Check the vertex order and mesh units."

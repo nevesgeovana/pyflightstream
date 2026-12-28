@@ -154,7 +154,9 @@ def state_written_columns(out: Path, document: dict[str, Any]) -> None:
         layout = (base, tuple(header))
         if layout not in layouts:
             rotors = tuple(entry.get("rotors") or ())
-            layouts[layout] = _describe(document, path, base, header, known, rotors)
+            layouts[layout] = _describe(
+                document, path, base, header, _with_merged_columns(path, header, known, rotors)
+            )
         name = layouts[layout]
         if entry.get("kind") in (None, name):
             entry["kind"] = name
@@ -163,13 +165,27 @@ def state_written_columns(out: Path, document: dict[str, Any]) -> None:
             entry["column_kind"] = name
 
 
+def _with_merged_columns(
+    path: Path, header: list[str], known: Mapping[str, ColumnSpec], rotors: tuple[str, ...]
+) -> Mapping[str, ColumnSpec]:
+    """Give each merged column the definition of the rotor column that it repeats."""
+    if not path.stem.endswith("_merge"):
+        return known
+    merged = {}
+    for name in header:
+        for alias in rotors:
+            source = known.get(name.removesuffix(f"_{alias}"))
+            if name not in known and name.endswith(f"_{alias}") and source is not None:
+                merged[name] = replace(source, name=name)
+    return {**known, **merged}
+
+
 def _describe(
     document: dict[str, Any],
     path: Path,
     base: str,
     header: list[str],
     known: Mapping[str, ColumnSpec],
-    rotors: tuple[str, ...] = (),
 ) -> str:
     """Resolve a table layout without assuming that two polars share their reference."""
     kinds = document["kinds"]
@@ -185,15 +201,6 @@ def _describe(
     for column in block:
         complete_column(column)
     own = header[n:]
-    if path.stem.endswith("_merge"):
-        # A merged column keeps the definition of the rotor column it repeats.
-        merged = {}
-        for name in own:
-            for alias in rotors:
-                source = known.get(name.removesuffix(f"_{alias}"))
-                if name not in known and name.endswith(f"_{alias}") and source is not None:
-                    merged[name] = replace(source, name=name)
-        known = {**known, **merged}
     definitions = [
         _column_entry(
             product_column(name, path.parent.name, known, installed="_installed" in path.stem)

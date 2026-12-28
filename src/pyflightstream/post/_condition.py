@@ -217,6 +217,23 @@ def clock_rotor_facts(
     return {"alias": alias, "rpm": rpm, "diameter_m": diameter}
 
 
+def _state_the_fluid(condition: dict[str, object], own: PointState | None) -> None:
+    """Name the row's fluid, and state no Mach number where the fluid is not air.
+
+    The solver's sonic velocity is an air calculation in every fluid, so a Mach
+    number of water is ``NA`` under every spelling the row holds, and the
+    Reynolds number is the one of the point's own state.
+    """
+    fluid = getattr(own, "fluid", None) or "AIR"
+    condition["FLUID"] = fluid
+    if fluid == "AIR":
+        return
+    for spelling in [key for key in condition if str(key).upper() == "MACH"]:
+        condition[spelling] = "NA"
+    reynolds = getattr(own, "reynolds", None)
+    condition["RE"] = None if reynolds is None else reynolds / 1e6
+
+
 def point_condition(
     point: PolarPoint,
     *,
@@ -293,14 +310,8 @@ def point_condition(
                 del condition[spelling]
             condition[column] = value
 
-    fluid = getattr(own, "fluid", None) or "AIR"
-    condition["FLUID"] = fluid
     condition.setdefault("MACH", mach)
-    if fluid != "AIR":
-        for spelling in [key for key in condition if str(key).upper() == "MACH"]:
-            condition[spelling] = "NA"
-        re_value = getattr(own, "reynolds", None)
-        condition["RE"] = None if re_value is None else re_value / 1e6
+    _state_the_fluid(condition, own)
     # The divisors: reference velocity comes from the export that normalised
     # the coefficients; air comes from the point's resolved state. Unstated
     # values remain absent and the funnel writes NA.

@@ -2,8 +2,9 @@
 
 Pipeline role: vocabulary, read by :class:`pyflightstream.cases.SolverSettings`
 while the package loads, by the generated input glossary, by the setup
-standards and by the setup-key audit (FR-319). It imports pydantic and the
-command database only, so the package root may import it at load time.
+standards and by the setup-key audit (FR-319). It imports pydantic, the
+command database and modules below the cases only, so the package root may
+import it at load time.
 
 ONE TABLE, THE ONE THE AUDIT WALKS. :data:`SOLVER_SETTING_COMMANDS` names the
 solver command every setup key reaches. The audit of the Solver Settings,
@@ -27,18 +28,24 @@ command never takes is refused at load rather than at the first build.
 
 from __future__ import annotations
 
+import re
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from pyflightstream._errors import InputValueError
+from pyflightstream._retired_names import retired_frame
 from pyflightstream.commands import CommandRegistry, Phase
+from pyflightstream.script.motion import SecondAxis
 
 __all__ = [
     "DEFAULT_MOMENTS_MODEL",
     "SOLVER_SETTING_COMMANDS",
     "TEMPLATE_SETTINGS_LEFT_OUT",
+    "FrameSpec",
     "MomentsModel",
+    "RESERVED_FRAME_NAMES",
+    "RESERVED_FRAME_PATTERN",
     "UnsteadyAction",
     "moments_models",
 ]
@@ -487,5 +494,82 @@ class RawCommand(BaseModel):
                 f"the raw command {line!r} is declared before {self.before!r}, which is not a "
                 f"phase; write one of {', '.join(RAW_PHASES[1:])}, or control for a line at "
                 "the head of the script"
+            )
+        return self
+
+
+#: Frame names the package creates itself (PFS-2030.03.02); a setup may
+#: not define one of these, because the row's rotation and the pproc
+#: definitions resolve them to the package's own frames. The rotor run
+#: type also creates each rotor's ``<ALIAS>_SMRP`` and ``BladeAxis<k>``,
+#: one per record or blade family, refused by pattern below (the
+#: interface lens of REL-0140: a setup defining ROTOR_MRP1 was shadowed).
+#: `ROTOR_MRP` LEFT THIS TUPLE with the frame itself. Reserving
+#: a name no builder creates refused a setup frame for colliding with
+#: nothing, which is a refusal a user cannot act on. A rotor's own frames
+#: are protected by the two-sided guard in `workspace.inputs`, which
+#: composes `<ALIAS>_SMRP` forward rather than reading a shape backward.
+RESERVED_FRAME_NAMES: tuple[str, ...] = ("MRP",)
+RESERVED_FRAME_PATTERN = re.compile(r"^BLADEAXIS\d+$")
+
+
+class FrameSpec(BaseModel):
+    """One custom coordinate system the reference's ``[[frames]]`` defines (PFS-2034.01, FR-72).
+
+    The row's rotation names an axis as ``<frame>-<X|Y|Z>``, and the frame
+    is one the reference defines here or one the package creates (``MRP``). The origin
+    is in the geometry's own frame, the solver's reference frame, in metres, and the two
+    axes are direction vectors in that frame, free in length, refused when zero, parallel
+    or not orthogonal (cosine beyond 1e-8), naming the frame and both vectors; the third
+    axis is their right-handed cross product, as
+    :func:`pyflightstream.script.helpers.coordinate_frame` computes it.
+
+    Attributes
+    ----------
+    name : str
+        The frame's name, which a row's ``AXIS`` and a pproc entry's
+        ``frame`` cite.
+    origin : tuple of three floats
+        The frame's origin, in the geometry's own frame, in metres.
+    x_axis : tuple of three floats
+        The direction of the frame's first axis.
+    y_axis : tuple of three floats
+        The direction of the frame's second axis; the third is their
+        right-handed cross product.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    origin: tuple[float, float, float]
+    x_axis: tuple[float, float, float] = (1.0, 0.0, 0.0)
+    y_axis: SecondAxis = Field(default=(0.0, 1.0, 0.0), validate_default=True)
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def _stripped(cls, value: object) -> object:
+        # The name the solver shows and a row's AXIS token cites, stored as
+        # validated (the architecture lens of REL-0140: " NAC " passed and
+        # no token could then resolve it).
+        return value.strip() if isinstance(value, str) else value
+
+    @model_validator(mode="after")
+    def _a_name_of_its_own(self) -> FrameSpec:
+        name = self.name
+        if not name:
+            raise InputValueError("a frame needs a name")
+        retired = retired_frame(name)
+        if retired is not None:
+            # REFUSED WHERE IT IS WRITTEN, not only where it is cited. A reference
+            # may not declare a retired frame spelling such as PROP_MRP and then
+            # encounter the retirement only when another artifact cites it.
+            raise InputValueError(retired.message(wrote=name))
+        if name.upper() in RESERVED_FRAME_NAMES or RESERVED_FRAME_PATTERN.match(name.upper()):
+            raise InputValueError(
+                f"the frame name {self.name!r} is one the package creates itself "
+                f"({', '.join(RESERVED_FRAME_NAMES)}, and BladeAxis<k> on a rotor "
+                "row); choose another name. A rotor's own frames are protected "
+                "separately, by the guard that composes <ALIAS>_SMRP forward from the "
+                "rotors the reference declares"
             )
         return self

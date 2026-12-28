@@ -476,7 +476,9 @@ class SolverSettings(BaseModel):
 
     @model_validator(mode="wrap")
     @classmethod
-    def _restore_bound_ports(cls, data: object, handler: ModelWrapValidatorHandler) -> object:
+    def _restore_bound_ports(
+        cls, data: object, handler: ModelWrapValidatorHandler[SolverSettings]
+    ) -> SolverSettings:
         """Read ports that already carry a velocity; a setup's own [[ports]] is refused."""
         if not isinstance(data, Mapping) or not data.get("ports"):
             return handler(data)
