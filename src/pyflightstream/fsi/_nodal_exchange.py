@@ -88,8 +88,12 @@ def write_loads(folder: Path, structure: ExternalStructure, call: int) -> dict[s
     if len(rows) > structure.node_count:
         raise FsiInputError(
             f"{AERO_NODES_FILE}: the solver exported {len(rows)} vertices for "
-            f"{structure.node_count} OBJ vertices. MIRROR exported mirrored vertices. "
-            "Set SYMMETRY_LOADS to false and export the meshed half only."
+            f"{structure.node_count} OBJ vertices. The extra rows may be mirrored vertices, "
+            "which this exchange cannot read. Mesh the full span and set SYMMETRY to NONE."
+            if MIRROR_ROOT in structure.inputs_sha256
+            else f"{AERO_NODES_FILE}: the solver exported {len(rows)} vertices for "
+            f"{structure.node_count} OBJ vertices. Check that the solver opened the OBJ that "
+            "the plan staged, without mirrored vertices."
         )
     if len(rows) != structure.node_count:
         raise FsiInputError(f"Expected {structure.node_count} vertices, read {len(rows)}.")

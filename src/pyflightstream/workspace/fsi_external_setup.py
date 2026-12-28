@@ -246,7 +246,7 @@ def resolve_external_fsi(path: str | Path) -> ExternalStructure:
         try:
             modal = ModalProgram(version=version, settings=table.checked_settings(inputs))
         except FsiInputError as error:
-            raise FsiExternalSetupError(str(error)) from error
+            raise FsiExternalSetupError(f"{source}: {error}") from error
     return ExternalStructure(
         source=str(source),
         source_sha256=hashlib.sha256(raw).hexdigest(),

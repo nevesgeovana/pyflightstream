@@ -16,7 +16,8 @@ convergence threshold you specified. The `residual` field holds the flow residua
 If the log has no coupling line for this run, the coupling residual is unknown.
 
 Set `convergence_threshold` under `[coupling]` for an external program, or
-`aeroelastic_convergence_threshold` in the solver setup. When the flow has
+`aeroelastic_convergence_threshold` in the solver setup. Both need FlightStream
+26.125 or later. When the flow has
 converged and the last coupling residual still exceeds that threshold at
 the call limit, the point records `COMPLETED_MAX_ITER`. If you omit the
 threshold, the flow verdict stands. At the call limit you get one warning

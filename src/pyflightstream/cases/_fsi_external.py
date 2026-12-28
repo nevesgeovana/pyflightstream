@@ -92,14 +92,14 @@ def _validate_modal(case: SimCase, script: Script, workflow: str) -> None:
             )
         if build not in _MEASURED_MODAL_MIRROR:
             raise CampaignConfigError(
-                f"{where}: MIRROR with the external modal program is measured on 26.127 and 27.060 "
-                f"only, and this row runs on {build}. Set FS_BUILD to one of them."
+                f"{where}: MIRROR with the external modal program has no measurement on {build}. "
+                f"Set FS_BUILD to {' or '.join(sorted(_MEASURED_MODAL_MIRROR))}."
             )
         return
-    if build not in {"26.127", "27.060"} or build not in _MEASURED_MODAL:
+    if build not in _MEASURED_MODAL:
         raise CampaignConfigError(
-            f"{where}: the external modal program runs on 26.127 and 27.060 only, and this row "
-            f"runs on {build}. Set FS_BUILD to one of them, or use the package beam."
+            f"{where}: the external modal program has no measurement on {build}. Set FS_BUILD to "
+            f"{' or '.join(sorted(_MEASURED_MODAL))}, or use the package beam."
         )
 
 
@@ -314,7 +314,7 @@ def wire_external_fsi(
     frame = _section_frame(case, script, family)
     boundaries = aeroelastic_surface_ids(case, script, [family], context="external FSI family")
     post = aeroelastic_post(script.version, exports=exports, updates=updates)
-    manifest = structure.model_dump_json(indent=2, by_alias=True) + "\n"
+    manifest = structure.model_dump_json(indent=2) + "\n"
     payloads: dict[str, str | bytes] = {
         **modal_files,
         EXTERNAL_MANIFEST: manifest,

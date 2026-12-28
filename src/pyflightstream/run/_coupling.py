@@ -111,7 +111,8 @@ def with_coupling(
         )
         warning = (
             f"Steady coupling reached its limit of {limit} calls with coupling residual "
-            f"{reading}. Set {key} to check structural convergence."
+            f"{reading}. Set {key} to check structural convergence. "
+            "The key needs FlightStream 26.125 or later."
         )
         warnings = [*(warnings or []), warning]
     return CouplingVerdict(status, note, warnings)

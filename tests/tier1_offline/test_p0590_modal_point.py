@@ -36,7 +36,7 @@ def test_p0590_build(tmp_path, build):
     case = wing(tmp_path)
     script = Script(build)
     script._simulation_length_unit = "METER"
-    with pytest.raises(CampaignConfigError, match="runs on 26.127 and 27.060 only"):
+    with pytest.raises(CampaignConfigError, match="no measurement on"):
         wiring.validate_external_fsi(case, script, workflow="steady", continuation=False)
 
 
@@ -122,7 +122,7 @@ def test_p0590_mirror_gate(tmp_path, monkeypatch, build):
     monkeypatch.setattr(wiring, "_MEASURED_MODAL", frozenset(BUILDS))
     other = frozenset(BUILDS) - {build}
     monkeypatch.setattr(wiring, "_MEASURED_MODAL_MIRROR", other, raising=False)
-    with pytest.raises(CampaignConfigError, match=rf"MIRROR.*measured.*this row runs on {build}"):
+    with pytest.raises(CampaignConfigError, match=rf"MIRROR.*no measurement on {build}"):
         validate(case, build)
     monkeypatch.setattr(wiring, "_MEASURED_MODAL_MIRROR", frozenset({build}))
     monkeypatch.setattr(wiring, "_MEASURED_MODAL", other)

@@ -28,7 +28,7 @@ import time
 from collections.abc import Iterable
 from pathlib import Path
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 import pyflightstream._textio as _textio
 from pyflightstream._digest import one_file_key
@@ -99,18 +99,8 @@ class ModalProgram(BaseModel):
 
     version: str = Field(min_length=1)
     settings: dict[str, object]
-    density_kg_m3: float | None = Field(
-        default=None,
-        gt=0.0,
-        validation_alias=AliasChoices("density_kg_m3", "density"),
-        serialization_alias="density",
-        description="Fluid density of the steady point in kg/m^3.",
-    )
-
-    @property
-    def density(self) -> float | None:
-        """Fluid density in kg/m^3, absent until the steady point is staged."""
-        return self.density_kg_m3
+    #: Fluid density in kg/m^3, absent until the steady point is staged.
+    density_kg_m3: float | None = Field(default=None, gt=0.0)
 
 
 class ExternalStructure(BaseModel):

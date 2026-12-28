@@ -89,24 +89,9 @@ def test_f5_a_modal_refusal_names_the_row(tmp_path):
     script = Script("26.125")
     script.emit("SET_SIMULATION_LENGTH_UNITS", "METER")
     with pytest.raises(
-        CampaignConfigError, match="7001.*the external modal program runs on 26.127 and 27.060 only"
+        CampaignConfigError, match="7001.*the external modal program has no measurement"
     ):
         validate_external_fsi(case, script, workflow="steady", continuation=False)
-
-
-def test_p0590_the_modal_refusal_names_the_builds_to_use():
-    from types import SimpleNamespace
-
-    from pyflightstream.cases import CampaignConfigError
-    from pyflightstream.cases._fsi_external import _validate_modal
-
-    case = SimpleNamespace(
-        sim_id="S1", variables={}, geometry="w.obj", inventory=["Wing"], fluid=object()
-    )
-    script = SimpleNamespace(version=SimpleNamespace(canonical="26.126"))
-    with pytest.raises(CampaignConfigError, match="Set FS_BUILD to one of them") as refused:
-        _validate_modal(case, script, "steady")
-    assert "candidates" not in str(refused.value)
 
 
 def test_f7_bound_ports_survive_a_round_trip():

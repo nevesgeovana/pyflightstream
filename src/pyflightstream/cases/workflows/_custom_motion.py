@@ -207,6 +207,15 @@ def refuse_a_table_motion_without_its_clock(case: SimCase) -> None:
         )
 
 
+def _frame_index(name: str, frames: Frames) -> int | None:
+    """Return the index of a coordinate system: a frame of the row first, then ``REFERENCE``."""
+    for key, value in frames.items():
+        if key.casefold() == name.casefold():
+            return value if isinstance(value, int) else None
+    # The reference frame of the simulation, which the script never creates.
+    return 1 if name.casefold() == "reference" else None
+
+
 def emit_custom_motions(
     case: SimCase, script: Script, stepping: TimeStepping, frames: Frames
 ) -> None:
@@ -248,19 +257,13 @@ def emit_custom_motions(
         frame: int | None = None
         if "FRAME" in record:
             name = record["FRAME"].strip()
-            index = (
-                1  # the simulation's reference frame, which the script never creates
-                if name.casefold() == "reference"
-                else next(
-                    (value for key, value in frames.items() if key.casefold() == name.casefold()),
-                    None,
-                )
-            )
+            index = _frame_index(name, frames)
             if not isinstance(index, int):
                 raise CampaignConfigError(
                     f"case {case.sim_id!r}: {written_record(record)} needs one coordinate "
-                    f"system named {name!r}. State FRAME: MRP with a reference moment point "
-                    "or name a frame created in setup."
+                    f"system named {name!r}. State FRAME: REFERENCE for the solver's reference "
+                    "frame, FRAME: MRP with a reference moment point, or a frame that the "
+                    "reference file declares in [[frames]]."
                 )
             frame = index
         planned.append((record, payload, _the_boundaries_it_moves(case, record, labels), frame))
