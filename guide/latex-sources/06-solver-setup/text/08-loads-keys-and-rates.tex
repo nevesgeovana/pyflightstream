@@ -2,7 +2,7 @@
 %
 \section{Loads keys and body rates}
 
-\begin{frame}{Loads analysis keys on steady rows}
+\begin{frame}{Loads analysis keys}
 \relax
 {\ftstablesize
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.20\linewidth}>{\RaggedRight\arraybackslash}p{0.30\linewidth}>{\RaggedRight\arraybackslash}X@{}}
@@ -15,9 +15,10 @@
 \bottomrule
 \end{tabularx}}
 \begin{itemize}\small
-  \item Stated after \code{START\_SOLVER} on every point. The solver's own
+  \item On a steady row, stated after \code{START\_SOLVER} on every point. The solver's own
         spellings (\code{set\_loads\_and\_moments\_units}, ...) are aliases.
-  \item A row of an unsteady run type stating one is \textbf{refused at plan}.
+  \item On an unsteady row they are stated \textbf{before}
+        \code{START\_SOLVER}, and the plan warns.
   \item A point whose loads table is not in \code{COEFFICIENTS} writes
         \textbf{no product row}; its export is still collected and hashed, and
         the post names the unit.

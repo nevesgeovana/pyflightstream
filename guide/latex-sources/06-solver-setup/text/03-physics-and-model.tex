@@ -102,13 +102,12 @@
         emits \code{SET\_SIGNIFICANT\_DIGITS} in setup. The command database
         describes output precision from 1 to 8; the model has no upper bound.
         The model's comment records the solver default as 4 decimals.
-  \item \code{symmetry\_loads}: toggle, default \code{None}; emits
-        \code{SET\_ANALYSIS\_SYMMETRY\_LOADS} before solving.
-        It moved to the row's \code{SYMMETRY\_LOADS} column, with the
-        preset still accepted as a fallback.
-  \item A stated row value wins; disagreement with the setup warns.
-        True includes the whole wheel, false the meshed sector. If neither
-        states it, no line is emitted.
+  \item Symmetry loads are not a setup key: the row's
+        \code{SYMMETRY\_LOADS} column is the one route to
+        \code{SET\_ANALYSIS\_SYMMETRY\_LOADS}, stated before solving. A setup
+        stating \code{symmetry\_loads} is refused.
+  \item True includes the whole wheel, false the meshed sector. If the row
+        does not state it, no line is emitted.
 \end{itemize}
 \setupsources{\code{cases/\_\_init\_\_.py}; \code{workspace/matrix/};
   \code{cases/workflows/}, \code{\_row\_symmetry\_loads};

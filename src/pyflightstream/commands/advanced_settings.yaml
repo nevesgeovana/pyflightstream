@@ -481,7 +481,7 @@ SET_JET_WAKE_DECAY_NORMALIZED_LENGTH:
     "26.125": {status: documented, default: 10.0, default_ref: "FSM-26.125 p.358", note: "FSM-26.125 p.358, read against FSM-26.124 p.351: the grammar is unchanged and the documented default decay length moves from 100 to 10 jet diameters (minimum still 1); the entry-level default records the earlier editions' value"}
     "26.126": {"status": "documented", "default": 10.0, "default_ref": "FSM-26.125 p.358", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.358, read against FSM-26.124 p.351: the grammar is unchanged and the documented default decay length moves from 100 to 10 jet diameters (minimum still 1); the entry-level default records the earlier editions' value"}
     "26.127": {"status": "documented", "note": "FSM-26.127 p.358, unchanged from FSM-26.125 p.358", "default": 10.0, "default_ref": "FSM-26.125 p.358"}
-    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.360, unchanged from FSM-26.127 p.358"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.360, unchanged from FSM-26.127 p.358", default: 10.0, default_ref: "FSM-27.060 p.360"}
   default: 100.0
   default_ref: "FSM-26.120 p.346"
   notes: >

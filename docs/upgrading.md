@@ -434,7 +434,7 @@ name, naming its new command. Replace the program and keep the rest of the line.
 | `pyfs-workspace archive ROOT SIM_ID` | `archive SIM_ID --workspace ROOT` |
 | `sector_to_wheel(hub=...)`, `pyfs-mesh sector-to-wheel --hub` | `center=...`, `--center X Y Z` |
 | `pyfs-matrix run --sweep-csv`, `run_matrix(..., sweep_csv=...)`, `run_campaign(..., sweep_csv=...)`, `pyflightstream.run.SWEEP_TABLE_NAME` | none: the run writes no campaign table; join the `TOTAL` group files of the polars ([joining polars](pproc/index.md#joining-polars)) |
-| setup `physics_auto_trailing_edges`, `physics_auto_wake_nodes` | the boundaries file: `[trailing_edges] detect = "auto"` and `[wake_termination] detect = "auto"` (`wake_termination_nodes = "auto"` on a named entry) ([one home per condition](boundary-conditions.md#one-home-per-condition)) |
+| setup `physics_auto_trailing_edges`, `physics_auto_wake_nodes` | the boundaries file: a `[trailing_edges.<label>]` entry with `detect = "auto"` and `type = "STANDARD"`, and `wake_termination_nodes = "auto"` on that entry ([one home per condition](boundary-conditions.md#one-home-per-condition)) |
 | setup `sonic_velocity_m_per_s` | nothing: the speed of sound follows from the air state of the flight-condition columns |
 | setup `symmetry_loads` | the run matrix row's `SYMMETRY_LOADS` column (`true` or `false`) |
 | pproc `base_regions` | `[base_regions.<family>]` in the boundaries file, or the row's `BASE_REGIONS` column for a per-row choice |
@@ -1240,7 +1240,8 @@ their original names. This removes ambiguous duplicate headers (F-783).
 ### Wake-termination nodes
 
 `mark_wake_termination_nodes = true` is now refused, because it selects no node. Name the
-nodes in a `[wake_termination] file` in the mesh sidecar; see [the mesh reference](mesh/reference.md).
+nodes with `wake_termination_nodes` on a named `[trailing_edges.<label>]` entry of
+the mesh sidecar; see [the mesh reference](mesh/reference.md).
 
 ### Refinement levels
 
@@ -1319,6 +1320,10 @@ name.
   ```text
   the [trailing_edges] table states file = 'wing.te.txt' and no type, and the edge type has no default: VORTEX_SHEDDING and STANDARD mark different edges. Add type = "VORTEX_SHEDDING" or type = "STANDARD" beside file.
   ```
+
+  Since 0.58.0 the boundaries file that `pyfs-mesh mark-boundaries` reads takes named
+  `[trailing_edges.<label>]` entries, each with its `type`, and refuses the unnamed table
+  with `file` or `detect`.
 
 - A `WakeEdgeImport` now needs `edge_type`; its former default was `VORTEX_SHEDDING`, so pass
   `edge_type="VORTEX_SHEDDING"` to keep the 0.42.0 import.

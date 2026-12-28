@@ -162,7 +162,7 @@ worse than no page at all.
   termination is measured on a steady point only.** The file route was run
   on that build alone, and the other builds are refused; detection runs on
   every build that carries it. On the file route the sidecar's
-  `[wake_termination]` detection runs between two initializations of the
+  `wake_termination_nodes = "auto"` detection runs between two initializations of the
   solver, the order that marked a blade's root node on a steady point; an
   unsteady run takes the same order, not yet measured there
   ([mesh inputs](mesh/reference.md#the-boundary-conditions-of-a-raw-mesh)).

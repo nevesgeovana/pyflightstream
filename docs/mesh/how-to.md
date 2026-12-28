@@ -311,7 +311,7 @@ points file. The points come back in the MESH's own reference frame and length
 units, because they are mid-points of mesh edges and nothing transforms them.
 The rotor axis and hub you pass in are what the CRITERION is computed in, not
 what the output is expressed in. The file it writes is the file a
-`[trailing_edges]` table names, `file = "blade.te.txt"`, and the marking pass saves these edges before a row runs.
+`[trailing_edges.<label>]` entry names, with `file = "blade.te.txt"` and its `type`, and the marking pass saves these edges before a row runs.
 
 <!-- skip: next -->
 ```python

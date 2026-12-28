@@ -207,8 +207,8 @@ base region. On a body whose flat base is its own boundary, 20_BODY's
 `AUTO_DETECT_BASE_REGIONS` marks, and `BASE_REGIONS: Body` marks nothing and
 says nothing. A row naming the body therefore solves with no
 base region and no error; name the base boundary. A pproc's `base_regions`
-list follows the same rule. A raw mesh's sidecar can ask for the whole-mesh
-detection instead, `[base_regions] detect = "auto"`
+list follows the same rule. A raw mesh's boundaries file declares each base
+family instead, one `[base_regions.<family>]` table each
 ([mesh inputs](mesh/reference.md#the-boundary-conditions-of-a-raw-mesh)).
 
 **A WORKFLOW ROW STATES ONLY WHAT THE SCRIPT WILL CARRY.** Each run type

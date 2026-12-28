@@ -712,9 +712,9 @@ _PROBE_KINDS = (
 )
 _ONE_OUTPUT_FLAG = "The written file is named by --out on every command that writes one."
 _THE_DETECTION_HOME = (
-    'the detection in the boundaries file: [trailing_edges] detect = "auto" for the '
-    'trailing edges and [wake_termination] detect = "auto" (wake_termination_nodes = '
-    '"auto" on a named entry) for the wake-termination nodes'
+    "the detection in the boundaries file: a [trailing_edges.<label>] entry with "
+    'detect = "auto" and type = "STANDARD" for the trailing edges, and '
+    'wake_termination_nodes = "auto" on that entry for the wake-termination nodes'
 )
 _THE_PHYSICS_COMMAND = (
     "The PHYSICS command has no row on the current builds, and the detection is declared "

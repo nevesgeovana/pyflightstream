@@ -95,8 +95,26 @@ def test_p0580_pfs2250_physics_switches_are_refused_naming_the_detection(tmp_pat
         _python_refusal(**{key: False}),
     ):
         assert key in said and "no longer accepted" in said, said
-        assert '[trailing_edges] detect = "auto"' in said, said
-        assert '[wake_termination] detect = "auto"' in said, said
+        assert "[trailing_edges.<label>]" in said, said
+        assert 'wake_termination_nodes = "auto"' in said, said
+
+
+def test_p0590_the_detection_form_the_refusal_prints_is_read(tmp_path):
+    """PFS-2285: the entry and keys the refusal names make a sidecar the reader takes."""
+    import re
+
+    from pyflightstream.workspace.sidecars import read_boundary_declarations
+
+    said = _setup_refusal(tmp_path, "physics_auto_wake_nodes = true\n")
+    header = re.search(r"\[trailing_edges\.<label>\]", said)
+    keys = dict(re.findall(r'(detect|type|wake_termination_nodes) = ("[^"]*")', said))
+    assert header and set(keys) == {"detect", "type", "wake_termination_nodes"}, said
+    rows = ['fs_build = "26.125"', 'boundaries = ["Wing"]', "[trailing_edges.wing]"]
+    rows += [f"{key} = {value}" for key, value in keys.items()]
+    sidecar = tmp_path / "wing.obj.boundaries.toml"
+    sidecar.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    (entry,) = read_boundary_declarations(sidecar).trailing_edges
+    assert entry.marking.route == "detect" and entry.wake_termination_nodes == "auto"
 
 
 def test_p0580_pfs2251_sonic_velocity_is_refused_naming_the_air_state(tmp_path):
