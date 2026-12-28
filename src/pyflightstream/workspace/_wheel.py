@@ -441,7 +441,9 @@ def _invariance(
     """Count the nodes and faces a turn by an angle maps onto the wheel's own."""
     image = nearest(rotate(nodes, axis, hub, degrees), nodes, tol)
     flat = image[faces.flat]
-    ok = numpy.add.reduceat((flat < 0).astype(int), faces.starts) == 0 if len(faces) else []
+    ok: NDArray[numpy.bool_] | list[bool] = (
+        numpy.add.reduceat((flat < 0).astype(int), faces.starts) == 0 if len(faces) else []
+    )
     known = {tuple(sorted(f)) for f in faces.lists()}
     mapped = sum(
         1

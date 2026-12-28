@@ -264,7 +264,7 @@ def turns(pts: Points, before: int, at: int, after: int) -> bool:
     """Return whether the path before -> at -> after turns by more than :data:`CORNER_DEGREES`."""
     u, w = pts[at] - pts[before], pts[after] - pts[at]
     cos = float(u @ w) / max(float(numpy.linalg.norm(u) * numpy.linalg.norm(w)), 1e-300)
-    return cos < numpy.cos(numpy.radians(CORNER_DEGREES))
+    return bool(cos < numpy.cos(numpy.radians(CORNER_DEGREES)))
 
 
 def _single_loop(faces: Faces) -> list[int]:

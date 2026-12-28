@@ -115,10 +115,10 @@ def warn_shared_edges(declared, autos, source, unit) -> None:
 def _move_copies(copies, operation: Any, unit: str):
     """Apply one affine operation to all copies of a point, in metres."""
     if operation.op == "mirror":
-        axis = {"YZ": 0, "XZ": 1, "XY": 2}[operation.plane]
+        mirror_axis = {"YZ": 0, "XZ": 1, "XY": 2}[operation.plane]
         reflected = [xyz.copy() for xyz in copies]
         for xyz in reflected:
-            xyz[axis] *= -1
+            xyz[mirror_axis] *= -1
         return copies + reflected
     if operation.op == "scale":
         return [xyz * operation.factors for xyz in copies]
