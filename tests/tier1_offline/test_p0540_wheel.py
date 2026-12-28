@@ -405,3 +405,21 @@ def test_p0540_a_tolerance_that_reaches_too_many_pairs_is_refused_before_it_allo
         neighbour_pairs(points, points, 1.0)
     with pytest.raises(InputValueError, match="--tolerance"):
         merge_nodes(points, 1.0)
+
+
+@pytest.mark.requirement("FR-3462")
+def test_p0540_the_symmetry_of_a_wheel_without_faces_counts_no_face():
+    from pyflightstream.workspace._wheel import Faces, wheel_symmetry
+
+    nodes = np.array([[0.0, 1.0, 0.0], [0.0, -1.0, 0.0]])
+    turn = wheel_symmetry(
+        nodes, Faces.of([]), np.array([1.0, 0.0, 0.0]), np.zeros(3), copies=2, tol=1e-7
+    )
+    assert turn["invariance"] == {
+        "angle_deg": 180.0,
+        "nodes": 2,
+        "nodes_mapped": 2,
+        "faces": 0,
+        "faces_mapped": 0,
+    }
+    assert turn["control"]["nodes_mapped"] == 0

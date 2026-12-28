@@ -114,3 +114,23 @@ def test_p0540_the_indexed_placement_equals_the_every_point_against_every_edge_l
     placed = marking._placed_points(points, mesh, spec, 1e-4)
     assert placed == _reference_placed_points(points, mesh, spec, 1e-4)
     assert len(placed) > len(points)
+
+
+@pytest.mark.requirement("FR-3478")
+@pytest.mark.parametrize(
+    ("plane", "expected"),
+    [("YZ", [-1.0, 2.0, 3.0]), ("XZ", [1.0, -2.0, 3.0]), ("XY", [1.0, 2.0, -3.0])],
+)
+def test_p0540_a_mirror_keeps_the_point_and_negates_the_coordinate_normal_to_its_plane(
+    plane, expected
+):
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from pyflightstream.workspace import _mark_rims as marking
+
+    copies = marking._move_copies(
+        [np.array([1.0, 2.0, 3.0])], SimpleNamespace(op="mirror", plane=plane), "METER"
+    )
+    assert [xyz.tolist() for xyz in copies] == [[1.0, 2.0, 3.0], expected]
