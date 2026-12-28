@@ -1328,8 +1328,8 @@
     {
      "name": "CL_ROTOR_PUSHER",
      "unit": "-",
-     "frame": "ROTOR",
-     "quantity": "CL of PUSHER",
+     "frame": "as recorded",
+     "quantity": "CL of ROTOR_PUSHER",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive up"
     },
@@ -1418,8 +1418,8 @@
     {
      "name": "CL_ROTOR_PUSHER",
      "unit": "-",
-     "frame": "ROTOR",
-     "quantity": "CL of PUSHER",
+     "frame": "as recorded",
+     "quantity": "CL of ROTOR_PUSHER",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive up"
     },
@@ -1474,8 +1474,8 @@
     {
      "name": "CL_ROTOR_PUSHER_DRIFT_PCT",
      "unit": "-",
-     "frame": "ROTOR",
-     "quantity": "CL of PUSHER_DRIFT_PCT",
+     "frame": "as recorded",
+     "quantity": "CL of ROTOR_PUSHER_DRIFT_PCT",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive up"
     },
@@ -1565,13 +1565,22 @@
      "quantity": "sideslip as written"
     },
     {
+     "name": "FLUID",
+     "unit": "-",
+     "source": "solver fluid preset, AIR where omitted",
+     "definition": "docs/definitions/the-run-block.md#fluid",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "solver fluid preset, AIR where omitted"
+    },
+    {
      "name": "MACH",
      "unit": "-",
-     "source": "the point's Mach number",
+     "source": "the point's Mach number in air, NA in water",
      "definition": "docs/definitions/the-run-block.md#mach",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "the point's Mach number"
+     "quantity": "the point's Mach number in air, NA in water"
     },
     {
      "name": "RE",
@@ -1638,12 +1647,12 @@
     },
     {
      "name": "ALT",
-     "unit": "m",
-     "source": "altitude of the resolved atmosphere",
+     "unit": "ft",
+     "source": "the altitude the row states",
      "definition": "docs/definitions/the-run-block.md#alt",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "altitude of the resolved atmosphere"
+     "quantity": "the altitude the row states"
     },
     {
      "name": "RHO",
@@ -3415,13 +3424,22 @@
    "quantity": "sideslip as written"
   },
   {
+   "name": "FLUID",
+   "unit": "-",
+   "source": "solver fluid preset, AIR where omitted",
+   "definition": "docs/definitions/the-run-block.md#fluid",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "solver fluid preset, AIR where omitted"
+  },
+  {
    "name": "MACH",
    "unit": "-",
-   "source": "the point's Mach number",
+   "source": "the point's Mach number in air, NA in water",
    "definition": "docs/definitions/the-run-block.md#mach",
    "frame": null,
    "sign": "unsigned or as written",
-   "quantity": "the point's Mach number"
+   "quantity": "the point's Mach number in air, NA in water"
   },
   {
    "name": "RE",
@@ -3488,12 +3506,12 @@
   },
   {
    "name": "ALT",
-   "unit": "m",
-   "source": "altitude of the resolved atmosphere",
+   "unit": "ft",
+   "source": "the altitude the row states",
    "definition": "docs/definitions/the-run-block.md#alt",
    "frame": null,
    "sign": "unsigned or as written",
-   "quantity": "altitude of the resolved atmosphere"
+   "quantity": "the altitude the row states"
   },
   {
    "name": "RHO",

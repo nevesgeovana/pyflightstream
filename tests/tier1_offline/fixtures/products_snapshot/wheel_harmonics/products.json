@@ -104,7 +104,7 @@
     "camp/sim_7001/DP"
    ],
    "kind": "instant",
-   "column_kind": "sections@6e8714572f7a"
+   "column_kind": "sections@f3ee1391e3eb"
   },
   "reductions/DP_harmonics.csv": {
    "sim_id": "7001",
@@ -1308,7 +1308,7 @@
     "STEP"
    ]
   },
-  "sections@6e8714572f7a": {
+  "sections@f3ee1391e3eb": {
    "run_block": true,
    "columns": [
     {
@@ -1742,13 +1742,22 @@
    "quantity": "sideslip as written"
   },
   {
+   "name": "FLUID",
+   "unit": "-",
+   "source": "solver fluid preset, AIR where omitted",
+   "definition": "docs/definitions/the-run-block.md#fluid",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "solver fluid preset, AIR where omitted"
+  },
+  {
    "name": "MACH",
    "unit": "-",
-   "source": "the point's Mach number",
+   "source": "the point's Mach number in air, NA in water",
    "definition": "docs/definitions/the-run-block.md#mach",
    "frame": null,
    "sign": "unsigned or as written",
-   "quantity": "the point's Mach number"
+   "quantity": "the point's Mach number in air, NA in water"
   },
   {
    "name": "RE",
@@ -1815,12 +1824,12 @@
   },
   {
    "name": "ALT",
-   "unit": "m",
-   "source": "altitude of the resolved atmosphere",
+   "unit": "ft",
+   "source": "the altitude the row states",
    "definition": "docs/definitions/the-run-block.md#alt",
    "frame": null,
    "sign": "unsigned or as written",
-   "quantity": "altitude of the resolved atmosphere"
+   "quantity": "the altitude the row states"
   },
   {
    "name": "RHO",

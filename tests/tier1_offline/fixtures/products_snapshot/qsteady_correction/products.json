@@ -501,7 +501,7 @@
     "LAMBDA_I"
    ],
    "rotor": "PROP",
-   "column_kind": "corrected@4070de9c6a70"
+   "column_kind": "corrected@510693399eb3"
   },
   "time_history/POLAR-6002_M14AL+000BE+000J+170_plots.csv": {
    "sim_id": "6002",
@@ -539,7 +539,7 @@
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
    "kind": "instant",
-   "column_kind": "FAM-DIM@5b44ac98259b"
+   "column_kind": "FAM-DIM@ef94c45843c5"
   },
   "polars/FAM-ACOEF-P6002.csv": {
    "sim_id": "6002",
@@ -549,7 +549,7 @@
     "camp/sim_6002/M144RE438AL+000BE+000J+170"
    ],
    "kind": "instant",
-   "column_kind": "FAM-ACOEF@8e3085fffe06"
+   "column_kind": "FAM-ACOEF@f58c7c236b17"
   },
   "polars/P6002-TOTAL-DIM.csv": {
    "sim_id": "6002",
@@ -560,7 +560,7 @@
    ],
    "kind": "instant",
    "group": "TOTAL",
-   "column_kind": "DIM@adfe76d0fdbc"
+   "column_kind": "DIM@04511b157bdd"
   },
   "polars/P6002-TOTAL-ACOEF.csv": {
    "sim_id": "6002",
@@ -571,7 +571,7 @@
    ],
    "kind": "instant",
    "group": "TOTAL",
-   "column_kind": "ACOEF@4aa97325f2e3"
+   "column_kind": "ACOEF@3b249b0892d1"
   },
   "polars/P6002-AIRFRAME-DIM.csv": {
    "sim_id": "6002",
@@ -582,7 +582,7 @@
    ],
    "kind": "instant",
    "group": "AIRFRAME",
-   "column_kind": "DIM@adfe76d0fdbc"
+   "column_kind": "DIM@04511b157bdd"
   },
   "polars/P6002-AIRFRAME-ACOEF.csv": {
    "sim_id": "6002",
@@ -593,7 +593,7 @@
    ],
    "kind": "instant",
    "group": "AIRFRAME",
-   "column_kind": "ACOEF@4aa97325f2e3"
+   "column_kind": "ACOEF@3b249b0892d1"
   },
   "polars/P6002-g01-DIM.csv": {
    "sim_id": "6002",
@@ -604,7 +604,7 @@
    ],
    "kind": "instant",
    "group": "g01",
-   "column_kind": "DIM@adfe76d0fdbc"
+   "column_kind": "DIM@04511b157bdd"
   },
   "polars/P6002-g01-ACOEF.csv": {
    "sim_id": "6002",
@@ -615,7 +615,7 @@
    ],
    "kind": "instant",
    "group": "g01",
-   "column_kind": "ACOEF@4aa97325f2e3"
+   "column_kind": "ACOEF@3b249b0892d1"
   },
   "polars/P6002-g02-DIM.csv": {
    "sim_id": "6002",
@@ -626,7 +626,7 @@
    ],
    "kind": "instant",
    "group": "g02",
-   "column_kind": "DIM@adfe76d0fdbc"
+   "column_kind": "DIM@04511b157bdd"
   },
   "polars/P6002-g02-ACOEF.csv": {
    "sim_id": "6002",
@@ -637,7 +637,7 @@
    ],
    "kind": "instant",
    "group": "g02",
-   "column_kind": "ACOEF@4aa97325f2e3"
+   "column_kind": "ACOEF@3b249b0892d1"
   },
   "settings/matriz_settings.csv": {
    "kind": "settings_codebook",
@@ -2537,7 +2537,7 @@
     {
      "name": "FX_PROP",
      "unit": "N",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -2545,7 +2545,7 @@
     {
      "name": "FY_PROP",
      "unit": "N",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -2553,7 +2553,7 @@
     {
      "name": "FZ_PROP",
      "unit": "N",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -2561,7 +2561,7 @@
     {
      "name": "MX_PROP",
      "unit": "N m",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -2569,7 +2569,7 @@
     {
      "name": "MY_PROP",
      "unit": "N m",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -2577,7 +2577,7 @@
     {
      "name": "MZ_PROP",
      "unit": "N m",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -2601,7 +2601,7 @@
     {
      "name": "FX_W",
      "unit": "N",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -2609,7 +2609,7 @@
     {
      "name": "FY_W",
      "unit": "N",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -2617,7 +2617,7 @@
     {
      "name": "FZ_W",
      "unit": "N",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -2625,7 +2625,7 @@
     {
      "name": "MX_W",
      "unit": "N m",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -2633,7 +2633,7 @@
     {
      "name": "MY_W",
      "unit": "N m",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -2641,7 +2641,7 @@
     {
      "name": "MZ_W",
      "unit": "N m",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -2665,7 +2665,7 @@
     {
      "name": "FX_B",
      "unit": "N",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -2673,7 +2673,7 @@
     {
      "name": "FY_B",
      "unit": "N",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -2681,7 +2681,7 @@
     {
      "name": "FZ_B",
      "unit": "N",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -2689,7 +2689,7 @@
     {
      "name": "MX_B",
      "unit": "N m",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -2697,7 +2697,7 @@
     {
      "name": "MY_B",
      "unit": "N m",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -2705,7 +2705,7 @@
     {
      "name": "MZ_B",
      "unit": "N m",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -2884,7 +2884,7 @@
     {
      "name": "FX_PROP",
      "unit": "N",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -2892,7 +2892,7 @@
     {
      "name": "FY_PROP",
      "unit": "N",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -2900,7 +2900,7 @@
     {
      "name": "FZ_PROP",
      "unit": "N",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -2908,7 +2908,7 @@
     {
      "name": "MX_PROP",
      "unit": "N m",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -2916,7 +2916,7 @@
     {
      "name": "MY_PROP",
      "unit": "N m",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -2924,7 +2924,7 @@
     {
      "name": "MZ_PROP",
      "unit": "N m",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -2948,7 +2948,7 @@
     {
      "name": "FX_W",
      "unit": "N",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -2956,7 +2956,7 @@
     {
      "name": "FY_W",
      "unit": "N",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -2964,7 +2964,7 @@
     {
      "name": "FZ_W",
      "unit": "N",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -2972,7 +2972,7 @@
     {
      "name": "MX_W",
      "unit": "N m",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -2980,7 +2980,7 @@
     {
      "name": "MY_W",
      "unit": "N m",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -2988,7 +2988,7 @@
     {
      "name": "MZ_W",
      "unit": "N m",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -3012,7 +3012,7 @@
     {
      "name": "FX_B",
      "unit": "N",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -3020,7 +3020,7 @@
     {
      "name": "FY_B",
      "unit": "N",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -3028,7 +3028,7 @@
     {
      "name": "FZ_B",
      "unit": "N",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -3036,7 +3036,7 @@
     {
      "name": "MX_B",
      "unit": "N m",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -3044,7 +3044,7 @@
     {
      "name": "MY_B",
      "unit": "N m",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -3052,7 +3052,7 @@
     {
      "name": "MZ_B",
      "unit": "N m",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -3421,7 +3421,7 @@
     "ROTOR_ID"
    ]
   },
-  "corrected@4070de9c6a70": {
+  "corrected@510693399eb3": {
    "run_block": true,
    "columns": [
     {
@@ -3571,7 +3571,7 @@
     {
      "name": "FX_PROP",
      "unit": "N",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -3579,7 +3579,7 @@
     {
      "name": "FY_PROP",
      "unit": "N",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -3587,7 +3587,7 @@
     {
      "name": "FZ_PROP",
      "unit": "N",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -3595,7 +3595,7 @@
     {
      "name": "MX_PROP",
      "unit": "N m",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -3603,7 +3603,7 @@
     {
      "name": "MY_PROP",
      "unit": "N m",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -3611,7 +3611,7 @@
     {
      "name": "MZ_PROP",
      "unit": "N m",
-     "frame": "PROP",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -3635,7 +3635,7 @@
     {
      "name": "FX_W",
      "unit": "N",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -3643,7 +3643,7 @@
     {
      "name": "FY_W",
      "unit": "N",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -3651,7 +3651,7 @@
     {
      "name": "FZ_W",
      "unit": "N",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -3659,7 +3659,7 @@
     {
      "name": "MX_W",
      "unit": "N m",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -3667,7 +3667,7 @@
     {
      "name": "MY_W",
      "unit": "N m",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -3675,7 +3675,7 @@
     {
      "name": "MZ_W",
      "unit": "N m",
-     "frame": "W",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -3699,7 +3699,7 @@
     {
      "name": "FX_B",
      "unit": "N",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -3707,7 +3707,7 @@
     {
      "name": "FY_B",
      "unit": "N",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -3715,7 +3715,7 @@
     {
      "name": "FZ_B",
      "unit": "N",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -3723,7 +3723,7 @@
     {
      "name": "MX_B",
      "unit": "N m",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -3731,7 +3731,7 @@
     {
      "name": "MY_B",
      "unit": "N m",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -3739,7 +3739,7 @@
     {
      "name": "MZ_B",
      "unit": "N m",
-     "frame": "B",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -3822,8 +3822,8 @@
     {
      "name": "CL_ROTOR_PUSHER",
      "unit": "-",
-     "frame": "ROTOR",
-     "quantity": "CL of PUSHER",
+     "frame": "as recorded",
+     "quantity": "CL of ROTOR_PUSHER",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive up"
     },
@@ -3913,13 +3913,22 @@
      "quantity": "sideslip as written"
     },
     {
+     "name": "FLUID",
+     "unit": "-",
+     "source": "solver fluid preset, AIR where omitted",
+     "definition": "docs/definitions/the-run-block.md#fluid",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "solver fluid preset, AIR where omitted"
+    },
+    {
      "name": "MACH",
      "unit": "-",
-     "source": "the point's Mach number",
+     "source": "the point's Mach number in air, NA in water",
      "definition": "docs/definitions/the-run-block.md#mach",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "the point's Mach number"
+     "quantity": "the point's Mach number in air, NA in water"
     },
     {
      "name": "RE",
@@ -3986,12 +3995,12 @@
     },
     {
      "name": "ALT",
-     "unit": "m",
-     "source": "altitude of the resolved atmosphere",
+     "unit": "ft",
+     "source": "the altitude the row states",
      "definition": "docs/definitions/the-run-block.md#alt",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "altitude of the resolved atmosphere"
+     "quantity": "the altitude the row states"
     },
     {
      "name": "RHO",
@@ -4175,8 +4184,8 @@
     {
      "name": "CL_ROTOR_PUSHER",
      "unit": "-",
-     "frame": "ROTOR",
-     "quantity": "CL of PUSHER",
+     "frame": "as recorded",
+     "quantity": "CL of ROTOR_PUSHER",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive up"
     },
@@ -4231,8 +4240,8 @@
     {
      "name": "CL_ROTOR_PUSHER_DRIFT_PCT",
      "unit": "-",
-     "frame": "ROTOR",
-     "quantity": "CL of PUSHER_DRIFT_PCT",
+     "frame": "as recorded",
+     "quantity": "CL of ROTOR_PUSHER_DRIFT_PCT",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive up"
     },
@@ -4322,13 +4331,22 @@
      "quantity": "sideslip as written"
     },
     {
+     "name": "FLUID",
+     "unit": "-",
+     "source": "solver fluid preset, AIR where omitted",
+     "definition": "docs/definitions/the-run-block.md#fluid",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "solver fluid preset, AIR where omitted"
+    },
+    {
      "name": "MACH",
      "unit": "-",
-     "source": "the point's Mach number",
+     "source": "the point's Mach number in air, NA in water",
      "definition": "docs/definitions/the-run-block.md#mach",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "the point's Mach number"
+     "quantity": "the point's Mach number in air, NA in water"
     },
     {
      "name": "RE",
@@ -4395,12 +4413,12 @@
     },
     {
      "name": "ALT",
-     "unit": "m",
-     "source": "altitude of the resolved atmosphere",
+     "unit": "ft",
+     "source": "the altitude the row states",
      "definition": "docs/definitions/the-run-block.md#alt",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "altitude of the resolved atmosphere"
+     "quantity": "the altitude the row states"
     },
     {
      "name": "RHO",
@@ -4521,7 +4539,7 @@
     }
    ]
   },
-  "FAM-DIM@5b44ac98259b": {
+  "FAM-DIM@ef94c45843c5": {
    "run_block": true,
    "columns": [
     {
@@ -4659,13 +4677,22 @@
      "quantity": "sideslip as written"
     },
     {
+     "name": "FLUID",
+     "unit": "-",
+     "source": "solver fluid preset, AIR where omitted",
+     "definition": "docs/definitions/the-run-block.md#fluid",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "solver fluid preset, AIR where omitted"
+    },
+    {
      "name": "MACH",
      "unit": "-",
-     "source": "the point's Mach number",
+     "source": "the point's Mach number in air, NA in water",
      "definition": "docs/definitions/the-run-block.md#mach",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "the point's Mach number"
+     "quantity": "the point's Mach number in air, NA in water"
     },
     {
      "name": "RE",
@@ -4732,12 +4759,12 @@
     },
     {
      "name": "ALT",
-     "unit": "m",
-     "source": "altitude of the resolved atmosphere",
+     "unit": "ft",
+     "source": "the altitude the row states",
      "definition": "docs/definitions/the-run-block.md#alt",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "altitude of the resolved atmosphere"
+     "quantity": "the altitude the row states"
     },
     {
      "name": "RHO",
@@ -4867,7 +4894,7 @@
     }
    ]
   },
-  "FAM-ACOEF@8e3085fffe06": {
+  "FAM-ACOEF@f58c7c236b17": {
    "run_block": true,
    "columns": [
     {
@@ -5117,13 +5144,22 @@
      "quantity": "sideslip as written"
     },
     {
+     "name": "FLUID",
+     "unit": "-",
+     "source": "solver fluid preset, AIR where omitted",
+     "definition": "docs/definitions/the-run-block.md#fluid",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "solver fluid preset, AIR where omitted"
+    },
+    {
      "name": "MACH",
      "unit": "-",
-     "source": "the point's Mach number",
+     "source": "the point's Mach number in air, NA in water",
      "definition": "docs/definitions/the-run-block.md#mach",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "the point's Mach number"
+     "quantity": "the point's Mach number in air, NA in water"
     },
     {
      "name": "RE",
@@ -5190,12 +5226,12 @@
     },
     {
      "name": "ALT",
-     "unit": "m",
-     "source": "altitude of the resolved atmosphere",
+     "unit": "ft",
+     "source": "the altitude the row states",
      "definition": "docs/definitions/the-run-block.md#alt",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "altitude of the resolved atmosphere"
+     "quantity": "the altitude the row states"
     },
     {
      "name": "RHO",
@@ -5325,7 +5361,7 @@
     }
    ]
   },
-  "DIM@adfe76d0fdbc": {
+  "DIM@04511b157bdd": {
    "run_block": true,
    "columns": [
     {
@@ -5463,13 +5499,22 @@
      "quantity": "sideslip as written"
     },
     {
+     "name": "FLUID",
+     "unit": "-",
+     "source": "solver fluid preset, AIR where omitted",
+     "definition": "docs/definitions/the-run-block.md#fluid",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "solver fluid preset, AIR where omitted"
+    },
+    {
      "name": "MACH",
      "unit": "-",
-     "source": "the point's Mach number",
+     "source": "the point's Mach number in air, NA in water",
      "definition": "docs/definitions/the-run-block.md#mach",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "the point's Mach number"
+     "quantity": "the point's Mach number in air, NA in water"
     },
     {
      "name": "RE",
@@ -5536,12 +5581,12 @@
     },
     {
      "name": "ALT",
-     "unit": "m",
-     "source": "altitude of the resolved atmosphere",
+     "unit": "ft",
+     "source": "the altitude the row states",
      "definition": "docs/definitions/the-run-block.md#alt",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "altitude of the resolved atmosphere"
+     "quantity": "the altitude the row states"
     },
     {
      "name": "RHO",
@@ -5671,7 +5716,7 @@
     }
    ]
   },
-  "ACOEF@4aa97325f2e3": {
+  "ACOEF@3b249b0892d1": {
    "run_block": true,
    "columns": [
     {
@@ -5921,13 +5966,22 @@
      "quantity": "sideslip as written"
     },
     {
+     "name": "FLUID",
+     "unit": "-",
+     "source": "solver fluid preset, AIR where omitted",
+     "definition": "docs/definitions/the-run-block.md#fluid",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "solver fluid preset, AIR where omitted"
+    },
+    {
      "name": "MACH",
      "unit": "-",
-     "source": "the point's Mach number",
+     "source": "the point's Mach number in air, NA in water",
      "definition": "docs/definitions/the-run-block.md#mach",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "the point's Mach number"
+     "quantity": "the point's Mach number in air, NA in water"
     },
     {
      "name": "RE",
@@ -5994,12 +6048,12 @@
     },
     {
      "name": "ALT",
-     "unit": "m",
-     "source": "altitude of the resolved atmosphere",
+     "unit": "ft",
+     "source": "the altitude the row states",
      "definition": "docs/definitions/the-run-block.md#alt",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "altitude of the resolved atmosphere"
+     "quantity": "the altitude the row states"
     },
     {
      "name": "RHO",
@@ -7780,13 +7834,22 @@
    "quantity": "sideslip as written"
   },
   {
+   "name": "FLUID",
+   "unit": "-",
+   "source": "solver fluid preset, AIR where omitted",
+   "definition": "docs/definitions/the-run-block.md#fluid",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "solver fluid preset, AIR where omitted"
+  },
+  {
    "name": "MACH",
    "unit": "-",
-   "source": "the point's Mach number",
+   "source": "the point's Mach number in air, NA in water",
    "definition": "docs/definitions/the-run-block.md#mach",
    "frame": null,
    "sign": "unsigned or as written",
-   "quantity": "the point's Mach number"
+   "quantity": "the point's Mach number in air, NA in water"
   },
   {
    "name": "RE",
@@ -7889,12 +7952,12 @@
   },
   {
    "name": "ALT",
-   "unit": "m",
-   "source": "altitude of the resolved atmosphere",
+   "unit": "ft",
+   "source": "the altitude the row states",
    "definition": "docs/definitions/the-run-block.md#alt",
    "frame": null,
    "sign": "unsigned or as written",
-   "quantity": "altitude of the resolved atmosphere"
+   "quantity": "the altitude the row states"
   },
   {
    "name": "RHO",

@@ -109,7 +109,7 @@
    ],
    "window_from": "the plots table cut into complete revolutions of 4 solver steps",
    "steps_per_revolution": 4.0,
-   "kind": "reductions@c5e9cda84424"
+   "kind": "reductions@66a55e916402"
   },
   "polars/FAM-DIM-P7001.csv": {
    "sim_id": "7001",
@@ -2139,7 +2139,7 @@
     {
      "name": "FX_HUB_PUSHER",
      "unit": "N",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -2147,7 +2147,7 @@
     {
      "name": "FY_HUB_PUSHER",
      "unit": "N",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -2155,7 +2155,7 @@
     {
      "name": "FZ_HUB_PUSHER",
      "unit": "N",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -2163,7 +2163,7 @@
     {
      "name": "MX_HUB_PUSHER",
      "unit": "N m",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -2171,7 +2171,7 @@
     {
      "name": "MY_HUB_PUSHER",
      "unit": "N m",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -2179,7 +2179,7 @@
     {
      "name": "MZ_HUB_PUSHER",
      "unit": "N m",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -2245,7 +2245,7 @@
     {
      "name": "FX_HUB_PUSHER",
      "unit": "N",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -2253,7 +2253,7 @@
     {
      "name": "FY_HUB_PUSHER",
      "unit": "N",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -2261,7 +2261,7 @@
     {
      "name": "FZ_HUB_PUSHER",
      "unit": "N",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -2269,7 +2269,7 @@
     {
      "name": "MX_HUB_PUSHER",
      "unit": "N m",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -2277,7 +2277,7 @@
     {
      "name": "MY_HUB_PUSHER",
      "unit": "N m",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -2285,7 +2285,7 @@
     {
      "name": "MZ_HUB_PUSHER",
      "unit": "N m",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -2369,13 +2369,22 @@
      "quantity": "sideslip as written"
     },
     {
+     "name": "FLUID",
+     "unit": "-",
+     "source": "solver fluid preset, AIR where omitted",
+     "definition": "docs/definitions/the-run-block.md#fluid",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "solver fluid preset, AIR where omitted"
+    },
+    {
      "name": "MACH",
      "unit": "-",
-     "source": "the point's Mach number",
+     "source": "the point's Mach number in air, NA in water",
      "definition": "docs/definitions/the-run-block.md#mach",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "the point's Mach number"
+     "quantity": "the point's Mach number in air, NA in water"
     },
     {
      "name": "RE",
@@ -2478,12 +2487,12 @@
     },
     {
      "name": "ALT",
-     "unit": "m",
-     "source": "altitude of the resolved atmosphere",
+     "unit": "ft",
+     "source": "the altitude the row states",
      "definition": "docs/definitions/the-run-block.md#alt",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "altitude of the resolved atmosphere"
+     "quantity": "the altitude the row states"
     },
     {
      "name": "RHO",
@@ -2640,7 +2649,7 @@
     }
    ]
   },
-  "reductions@c5e9cda84424": {
+  "reductions@66a55e916402": {
    "run_block": true,
    "columns": [
     {
@@ -2678,7 +2687,7 @@
     {
      "name": "FX_HUB_PUSHER",
      "unit": "N",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +x"
@@ -2686,7 +2695,7 @@
     {
      "name": "FY_HUB_PUSHER",
      "unit": "N",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +y"
@@ -2694,7 +2703,7 @@
     {
      "name": "FZ_HUB_PUSHER",
      "unit": "N",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "force",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "positive along +z"
@@ -2702,7 +2711,7 @@
     {
      "name": "MX_HUB_PUSHER",
      "unit": "N m",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about x"
@@ -2710,7 +2719,7 @@
     {
      "name": "MY_HUB_PUSHER",
      "unit": "N m",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about y"
@@ -2718,7 +2727,7 @@
     {
      "name": "MZ_HUB_PUSHER",
      "unit": "N m",
-     "frame": "HUB",
+     "frame": "as recorded",
      "quantity": "moment",
      "definition": "docs/pproc/products-json.md#column-conventions",
      "sign": "right-hand about z"
@@ -2866,13 +2875,22 @@
      "quantity": "sideslip as written"
     },
     {
+     "name": "FLUID",
+     "unit": "-",
+     "source": "solver fluid preset, AIR where omitted",
+     "definition": "docs/definitions/the-run-block.md#fluid",
+     "frame": null,
+     "sign": "unsigned or as written",
+     "quantity": "solver fluid preset, AIR where omitted"
+    },
+    {
      "name": "MACH",
      "unit": "-",
-     "source": "the point's Mach number",
+     "source": "the point's Mach number in air, NA in water",
      "definition": "docs/definitions/the-run-block.md#mach",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "the point's Mach number"
+     "quantity": "the point's Mach number in air, NA in water"
     },
     {
      "name": "RE",
@@ -2975,12 +2993,12 @@
     },
     {
      "name": "ALT",
-     "unit": "m",
-     "source": "altitude of the resolved atmosphere",
+     "unit": "ft",
+     "source": "the altitude the row states",
      "definition": "docs/definitions/the-run-block.md#alt",
      "frame": null,
      "sign": "unsigned or as written",
-     "quantity": "altitude of the resolved atmosphere"
+     "quantity": "the altitude the row states"
     },
     {
      "name": "RHO",
@@ -3194,13 +3212,22 @@
    "quantity": "sideslip as written"
   },
   {
+   "name": "FLUID",
+   "unit": "-",
+   "source": "solver fluid preset, AIR where omitted",
+   "definition": "docs/definitions/the-run-block.md#fluid",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "solver fluid preset, AIR where omitted"
+  },
+  {
    "name": "MACH",
    "unit": "-",
-   "source": "the point's Mach number",
+   "source": "the point's Mach number in air, NA in water",
    "definition": "docs/definitions/the-run-block.md#mach",
    "frame": null,
    "sign": "unsigned or as written",
-   "quantity": "the point's Mach number"
+   "quantity": "the point's Mach number in air, NA in water"
   },
   {
    "name": "RE",
@@ -3303,12 +3330,12 @@
   },
   {
    "name": "ALT",
-   "unit": "m",
-   "source": "altitude of the resolved atmosphere",
+   "unit": "ft",
+   "source": "the altitude the row states",
    "definition": "docs/definitions/the-run-block.md#alt",
    "frame": null,
    "sign": "unsigned or as written",
-   "quantity": "altitude of the resolved atmosphere"
+   "quantity": "the altitude the row states"
   },
   {
    "name": "RHO",

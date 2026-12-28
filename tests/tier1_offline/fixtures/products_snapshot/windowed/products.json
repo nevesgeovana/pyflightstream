@@ -52,7 +52,7 @@
     "delta_time_s": 0.01,
     "step_deg": 30.0
    },
-   "kind": "series@ebe02be0b9f3"
+   "kind": "series@6efd7e909fa0"
   },
   "series/AL-020_probes_series.csv": {
    "sim_id": "7001",
@@ -73,7 +73,7 @@
     "delta_time_s": 0.01,
     "step_deg": 30.0
    },
-   "kind": "series@a83f716efd8d"
+   "kind": "series@1f30c251f426"
   },
   "../../sims/sim_7001/AL-020_iteration=3.dat": {
    "sim_id": "7001",
@@ -1461,7 +1461,7 @@
     "STEP"
    ]
   },
-  "series@ebe02be0b9f3": {
+  "series@6efd7e909fa0": {
    "run_block": true,
    "columns": [
     {
@@ -1576,7 +1576,7 @@
     "STEP"
    ]
   },
-  "series@a83f716efd8d": {
+  "series@1f30c251f426": {
    "run_block": true,
    "columns": [
     {
@@ -1804,13 +1804,22 @@
    "quantity": "sideslip as written"
   },
   {
+   "name": "FLUID",
+   "unit": "-",
+   "source": "solver fluid preset, AIR where omitted",
+   "definition": "docs/definitions/the-run-block.md#fluid",
+   "frame": null,
+   "sign": "unsigned or as written",
+   "quantity": "solver fluid preset, AIR where omitted"
+  },
+  {
    "name": "MACH",
    "unit": "-",
-   "source": "the point's Mach number",
+   "source": "the point's Mach number in air, NA in water",
    "definition": "docs/definitions/the-run-block.md#mach",
    "frame": null,
    "sign": "unsigned or as written",
-   "quantity": "the point's Mach number"
+   "quantity": "the point's Mach number in air, NA in water"
   },
   {
    "name": "RE",
@@ -1877,12 +1886,12 @@
   },
   {
    "name": "ALT",
-   "unit": "m",
-   "source": "altitude of the resolved atmosphere",
+   "unit": "ft",
+   "source": "the altitude the row states",
    "definition": "docs/definitions/the-run-block.md#alt",
    "frame": null,
    "sign": "unsigned or as written",
-   "quantity": "altitude of the resolved atmosphere"
+   "quantity": "the altitude the row states"
   },
   {
    "name": "RHO",
