@@ -114,6 +114,11 @@ EXCLUDED_EXTERNAL_METADATA = (
 #: package for every ``hashlib`` call and fails on a module absent here,
 #: so a new digest cannot enter with its canonical form unstated.
 CANONICAL_FORMS = {
+    "fsi/modal_interface.py": (
+        "the exact payload bytes of each staged modal input before writing: the vertex "
+        "table, the UTF-8 YAML configuration and, for a mirrored wing, the UTF-8 JSON mirror "
+        "root; no decoding, normalization, path or filesystem metadata is added."
+    ),
     "geometry/_identity.py": (
         "the ASCII encoding of canonical JSON: sorted keys, compact separators, ensure_ascii, "
         "every number written by float.hex with a positive zero. parameter_id hashes the resolved "

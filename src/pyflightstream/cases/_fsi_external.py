@@ -23,6 +23,7 @@ from pathlib import Path, PurePath
 
 from pyflightstream._digest import one_file_key
 from pyflightstream.cases import CampaignConfigError, SimCase
+from pyflightstream.cases._fsi_refusals import _refuse_a_frame_other_than_the_reference
 from pyflightstream.cases.fsi_workspace import (
     CALLBACK_FILE,
     DIRECT_MORPHING_COMMAND,
@@ -30,7 +31,6 @@ from pyflightstream.cases.fsi_workspace import (
     FIXED_WING_WORKFLOWS,
     POST_FILE,
     STEADY_AEROELASTIC_ITERATIONS,
-    _refuse_a_frame_other_than_the_reference,
     aeroelastic_post,
     aeroelastic_surface_ids,
     emit_aeroelastic_rbf_type,

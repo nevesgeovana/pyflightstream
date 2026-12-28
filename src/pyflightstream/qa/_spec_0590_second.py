@@ -15,7 +15,7 @@ from shutil import which
 import numpy as np
 
 from pyflightstream._fsm import MeshReadError, trailing_edge_midpoints
-from pyflightstream._textio import write_text
+from pyflightstream._textio import _read_log, write_text
 from pyflightstream.qa._spec_0400_gapbase import _names
 from pyflightstream.qa._spec_0400_gapkit import (
     _export,
@@ -33,7 +33,7 @@ from pyflightstream.qa._spec_0590_motion_scene import _COEFFICIENT
 from pyflightstream.qa._spec_26125 import _FREE_SURFACE
 from pyflightstream.qa._spec_kit import _emit, _emit_full, _named_frame, _seq, _spec, _unobservable
 from pyflightstream.qa.geometry import write_stl
-from pyflightstream.qa.probes import ProbeArtifacts, Requires, _read_log
+from pyflightstream.qa.probes import ProbeArtifacts, Requires
 from pyflightstream.script import Script
 from pyflightstream.script.helpers import render_wake_edge_node_file
 

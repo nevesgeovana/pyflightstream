@@ -57,6 +57,7 @@ import pyflightstream
 import pyflightstream._textio as _textio
 from pyflightstream._digest import optional_file_sha256, text_sha256
 from pyflightstream._errors import PyflightstreamError
+from pyflightstream._textio import _read_log
 from pyflightstream.commands import CommandNotInVersionError, CommandRegistry
 from pyflightstream.options import get_option
 from pyflightstream.qa.errors import QaEvidenceError
@@ -1393,18 +1394,6 @@ def _fresh_dir(workdir: Path) -> Path:
     workdir.mkdir(parents=True)
     _textio.write_text(workdir / _OWNED_MARKER, "made by the pyflightstream probe harness\n")
     return workdir
-
-
-def _read_log(path: Path) -> str | None:
-    """Read an exported log, scrubbing the stray NUL bytes of hidden mode.
-
-    Real 26.120 hidden-mode exports carry NUL bytes between lines
-    (RPT-001 finding 2); they are scrubbed here exactly as in
-    ``parse_residual_history``.
-    """
-    if not path.is_file():
-        return None
-    return path.read_text(encoding="utf-8", errors="replace").replace("\x00", "")
 
 
 def _newest_build_recording(

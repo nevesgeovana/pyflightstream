@@ -484,10 +484,10 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 
 <details id="pyflightstream.post.acoustics"><summary><code>pyflightstream.post.acoustics</code></summary><ul>
 <li>&rarr; <a href="#pyflightstream._errors">pyflightstream._errors</a> (module)</li>
+<li>&rarr; <a href="#pyflightstream._textio">pyflightstream._textio</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.cases.acoustics">pyflightstream.cases.acoustics</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.post._stage">pyflightstream.post._stage</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.post._tables">pyflightstream.post._tables</a> (module)</li>
-<li>&rarr; <a href="#pyflightstream.results.core">pyflightstream.results.core</a> (module)</li>
 </ul></details>
 
 <details id="pyflightstream.post.axes"><summary><code>pyflightstream.post.axes</code></summary><ul>
@@ -1021,6 +1021,7 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 </ul></details>
 
 <details id="pyflightstream.qa._spec_0590_geometry"><summary><code>pyflightstream.qa._spec_0590_geometry</code></summary><ul>
+<li>&rarr; <a href="#pyflightstream._textio">pyflightstream._textio</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.qa._spec_0400_gapbase">pyflightstream.qa._spec_0400_gapbase</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.qa._spec_0400_gapkit">pyflightstream.qa._spec_0400_gapkit</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.qa._spec_0590_solver_kit">pyflightstream.qa._spec_0590_solver_kit</a> (module)</li>
@@ -1059,6 +1060,7 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 </ul></details>
 
 <details id="pyflightstream.qa._spec_0590_solver"><summary><code>pyflightstream.qa._spec_0590_solver</code></summary><ul>
+<li>&rarr; <a href="#pyflightstream._textio">pyflightstream._textio</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.qa._spec_0400_gapkit">pyflightstream.qa._spec_0400_gapkit</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.qa._spec_0460_marking">pyflightstream.qa._spec_0460_marking</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.qa._spec_0590_solver_kit">pyflightstream.qa._spec_0590_solver_kit</a> (module)</li>
@@ -2210,6 +2212,13 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 <li>&rarr; <a href="#pyflightstream.workspace.sidecars">pyflightstream.workspace.sidecars</a> (module)</li>
 </ul></details>
 
+<details id="pyflightstream.workspace._edge_points"><summary><code>pyflightstream.workspace._edge_points</code></summary><ul>
+<li>&rarr; <a href="#pyflightstream._lengths">pyflightstream._lengths</a> (module)</li>
+<li>&rarr; <a href="#pyflightstream.commands">pyflightstream.commands</a> (module)</li>
+<li>&rarr; <a href="#pyflightstream.script">pyflightstream.script</a> (module)</li>
+<li>&rarr; <a href="#pyflightstream.workspace.inputs">pyflightstream.workspace.inputs</a> (module)</li>
+</ul></details>
+
 <details id="pyflightstream.workspace._effective"><summary><code>pyflightstream.workspace._effective</code></summary><ul>
 <li>&rarr; <a href="#pyflightstream.results.tables">pyflightstream.results.tables</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.workspace">pyflightstream.workspace</a> (module)</li>
@@ -3013,6 +3022,7 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 <details id="pyflightstream.workspace._trip_points"><summary><code>pyflightstream.workspace._trip_points</code></summary><ul>
 <li>&rarr; <a href="#pyflightstream._digest">pyflightstream._digest</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.cases.mesh">pyflightstream.cases.mesh</a> (module)</li>
+<li>&rarr; <a href="#pyflightstream.workspace._edge_points">pyflightstream.workspace._edge_points</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.workspace._mesh_frame">pyflightstream.workspace._mesh_frame</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.workspace._refine._obj">pyflightstream.workspace._refine._obj</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.workspace.inputs">pyflightstream.workspace.inputs</a> (module)</li>
@@ -3450,6 +3460,7 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 <li>&rarr; <a href="#pyflightstream.commands">pyflightstream.commands</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.script">pyflightstream.script</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.script.helpers">pyflightstream.script.helpers</a> (module)</li>
+<li>&rarr; <a href="#pyflightstream.workspace._edge_points">pyflightstream.workspace._edge_points</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.workspace._mesh_frame">pyflightstream.workspace._mesh_frame</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.workspace._refine._obj">pyflightstream.workspace._refine._obj</a> (deferred)</li>
 <li>&rarr; <a href="#pyflightstream.workspace._refine._prepare">pyflightstream.workspace._refine._prepare</a> (deferred)</li>
@@ -3490,12 +3501,19 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 <details id="pyflightstream.cases._fsi_external"><summary><code>pyflightstream.cases._fsi_external</code></summary><ul>
 <li>&rarr; <a href="#pyflightstream._digest">pyflightstream._digest</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.cases">pyflightstream.cases</a> (module)</li>
+<li>&rarr; <a href="#pyflightstream.cases._fsi_refusals">pyflightstream.cases._fsi_refusals</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.cases.fsi_workspace">pyflightstream.cases.fsi_workspace</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.cases.workflows">pyflightstream.cases.workflows</a> (deferred)</li>
 <li>&rarr; <a href="#pyflightstream.commands">pyflightstream.commands</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.fsi.errors">pyflightstream.fsi.errors</a> (deferred)</li>
 <li>&rarr; <a href="#pyflightstream.fsi.external">pyflightstream.fsi.external</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.fsi.modal_interface">pyflightstream.fsi.modal_interface</a> (deferred)</li>
+<li>&rarr; <a href="#pyflightstream.script">pyflightstream.script</a> (module)</li>
+</ul></details>
+
+<details id="pyflightstream.cases._fsi_refusals"><summary><code>pyflightstream.cases._fsi_refusals</code></summary><ul>
+<li>&rarr; <a href="#pyflightstream._errors">pyflightstream._errors</a> (module)</li>
+<li>&rarr; <a href="#pyflightstream.cases">pyflightstream.cases</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.script">pyflightstream.script</a> (module)</li>
 </ul></details>
 
@@ -3647,6 +3665,7 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 <li>&rarr; <a href="#pyflightstream._lengths">pyflightstream._lengths</a> (deferred)</li>
 <li>&rarr; <a href="#pyflightstream._mesh">pyflightstream._mesh</a> (deferred)</li>
 <li>&rarr; <a href="#pyflightstream.cases">pyflightstream.cases</a> (module)</li>
+<li>&rarr; <a href="#pyflightstream.cases._fsi_refusals">pyflightstream.cases._fsi_refusals</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.cases._fsi_surface_ids">pyflightstream.cases._fsi_surface_ids</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.cases._unsteady_actions">pyflightstream.cases._unsteady_actions</a> (deferred)</li>
 <li>&rarr; <a href="#pyflightstream.commands">pyflightstream.commands</a> (module)</li>
@@ -4714,6 +4733,7 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 
 <details id="pyflightstream.fsi._nodal_exchange"><summary><code>pyflightstream.fsi._nodal_exchange</code></summary><ul>
 <li>&rarr; <a href="#pyflightstream._lengths">pyflightstream._lengths</a> (module)</li>
+<li>&rarr; <a href="#pyflightstream._textio">pyflightstream._textio</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.fsi._direct_morphing">pyflightstream.fsi._direct_morphing</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.fsi.errors">pyflightstream.fsi.errors</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.fsi.external">pyflightstream.fsi.external</a> (module)</li>
@@ -4811,6 +4831,7 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 </ul></details>
 
 <details id="pyflightstream.fsi.modal_interface"><summary><code>pyflightstream.fsi.modal_interface</code></summary><ul>
+<li>&rarr; <a href="#pyflightstream._textio">pyflightstream._textio</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.fsi._nodal_exchange">pyflightstream.fsi._nodal_exchange</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.fsi.errors">pyflightstream.fsi.errors</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.fsi.external">pyflightstream.fsi.external</a> (module)</li>
@@ -4922,12 +4943,14 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 </ul></details>
 
 <details id="pyflightstream.results.exports"><summary><code>pyflightstream.results.exports</code></summary><ul>
+<li>&rarr; <a href="#pyflightstream._textio">pyflightstream._textio</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.results.core">pyflightstream.results.core</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.results.loads">pyflightstream.results.loads</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.versions">pyflightstream.versions</a> (module)</li>
 </ul></details>
 
 <details id="pyflightstream.results.loads"><summary><code>pyflightstream.results.loads</code></summary><ul>
+<li>&rarr; <a href="#pyflightstream._textio">pyflightstream._textio</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.results.core">pyflightstream.results.core</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.versions">pyflightstream.versions</a> (module)</li>
 </ul></details>
@@ -4944,6 +4967,7 @@ This is the architecture guard's AST walk, including deferred and type-checking 
 
 <details id="pyflightstream.results.sectional_loads"><summary><code>pyflightstream.results.sectional_loads</code></summary><ul>
 <li>&rarr; <a href="#pyflightstream._errors">pyflightstream._errors</a> (module)</li>
+<li>&rarr; <a href="#pyflightstream._textio">pyflightstream._textio</a> (module)</li>
 <li>&rarr; <a href="#pyflightstream.results.core">pyflightstream.results.core</a> (module)</li>
 </ul></details>
 

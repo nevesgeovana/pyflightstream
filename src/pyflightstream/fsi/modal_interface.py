@@ -7,6 +7,7 @@ from typing import Any
 
 import yaml
 
+from pyflightstream._textio import write_text
 from pyflightstream.fsi import external
 from pyflightstream.fsi._nodal_exchange import GRID, LOADS, MIRROR_ROOT, mirror_root, vertex_table
 from pyflightstream.fsi.errors import FsiInputError
@@ -197,7 +198,7 @@ def prepare_modal(folder: Path, structure: ExternalStructure) -> None:
     }
     if reason := external._verify_digests(folder, structure):
         raise FsiInputError(f"prep: {reason}")
-    (folder / PROVENANCE).write_bytes((json.dumps(record, indent=2) + "\n").encode())
+    write_text(folder / PROVENANCE, json.dumps(record, indent=2) + "\n")
 
 
 def call_failure(folder: Path) -> str | None:

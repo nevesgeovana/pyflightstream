@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from pyflightstream._lengths import SYMMETRY_M
+from pyflightstream._textio import write_text
 from pyflightstream.fsi._direct_morphing import AERO_NODES_FILE, _aero_table
 from pyflightstream.fsi.errors import FsiInputError
 from pyflightstream.fsi.external import ExternalStructure
@@ -129,7 +130,7 @@ def write_loads(folder: Path, structure: ExternalStructure, call: int) -> dict[s
             ", ".join(["1", str(index), *vertex[1:], *map(str, row[3:6]), *map(str, force)])
         )
     lines.extend([rule, "Force Units: Newtons"])
-    (folder / LOADS).write_bytes(("\n".join(lines) + "\n").encode())
+    write_text(folder / LOADS, "\n".join(lines) + "\n")
     return {
         "density_kg_m3": modal.density_kg_m3,
         "velocity_m_s": speed,

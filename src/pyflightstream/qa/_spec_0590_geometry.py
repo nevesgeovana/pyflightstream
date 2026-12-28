@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from pyflightstream._textio import write_text
 from pyflightstream.qa._spec_0400_gapbase import _ccs_sections, _names, _obj
 from pyflightstream.qa._spec_0400_gapkit import (
     _ROOT_3D,
@@ -248,7 +249,7 @@ _spec(
 
 def _cad_target(script: Script, workdir: Path) -> None:
     path = workdir / "two_sheets.igs"
-    path.write_text(iges_two_sheets_text(), encoding="utf-8")
+    write_text(path, iges_two_sheets_text())
     script.emit("IMPORT_CAD", "MEDIUM", "TRUE", 20, path)
 
 

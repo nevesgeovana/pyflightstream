@@ -977,7 +977,6 @@
   "pyflightstream._cli": 1,
   "pyflightstream._progress": 3,
   "pyflightstream.cases._fsi_external": 2,
-  "pyflightstream.cases.fsi_workspace": 1,
   "pyflightstream.cases.matrix": 13,
   "pyflightstream.cases.qsteady": 1,
   "pyflightstream.cases.setup_surfaces": 1,

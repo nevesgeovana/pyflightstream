@@ -26,6 +26,11 @@ functions fix the one thing the ``csv`` module decides on its own, its
 default record terminator, which is CRLF whatever the handle does.
 
 
+TWO READING SCRUBS live here too, because more than one layer needs each and
+this module sits below them all. ``_read_log`` reads a file the solver exported
+and drops the stray NUL bytes of hidden mode. ``_without_user_notes`` cuts the
+free text of user notes from an export before a parser looks for a marker.
+
 THE EXTENDED-LENGTH SPELLING. Windows refuses a file operation on a path of 260
 characters or more unless the path is spelled ``\\?\`` followed by the absolute path
 (``\\?\UNC\`` followed by the share for a network path). A workspace passes that
@@ -39,6 +44,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import re
 import stat
 import sys
 import threading
@@ -510,3 +516,25 @@ def replace_content(handle: IO[bytes], text: str) -> None:
         data = data[handle.write(data) or 0 :]
     handle.truncate()
     os.fsync(handle.fileno())
+
+
+def _read_log(path: Path) -> str | None:
+    """Read an exported log, scrubbing the stray NUL bytes of hidden mode.
+
+    Real 26.120 hidden-mode exports carry NUL bytes between lines
+    (RPT-001 finding 2); they are scrubbed here exactly as in
+    ``parse_residual_history``.
+    """
+    if not path.is_file():
+        return None
+    return path.read_text(encoding="utf-8", errors="replace").replace("\x00", "")
+
+
+def _without_user_notes(text: str) -> str:
+    """Cut the first notes heading and all that follows (27.060, M3).
+
+    A saved simulation can enable notes on any step. A note can itself
+    contain either marker, a table or a software footer.
+    """
+    heading = re.search(r"^[ \t]*Begin user notes:[ \t]*\r?$", text, re.MULTILINE)
+    return text if heading is None else text[: heading.start()]

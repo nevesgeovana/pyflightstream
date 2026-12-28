@@ -43,6 +43,7 @@ from pathlib import Path
 import numpy as np
 
 from pyflightstream._errors import ProductError
+from pyflightstream._textio import _without_user_notes
 
 # ACOUSTICS_DIR, the folder of the acoustic products under the products folder,
 # has its one home in cases.acoustics, which names the input folder the same
@@ -54,7 +55,6 @@ from pyflightstream.cases.acoustics import (
 )
 from pyflightstream.post._stage import _a_name_a_file_may_carry
 from pyflightstream.post._tables import _one_refusal, write_csv_table
-from pyflightstream.results.core import _without_user_notes
 
 __all__ = [
     "ACOUSTICS_DIR",

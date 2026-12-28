@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from pyflightstream._textio import write_text
+from pyflightstream._textio import _read_log, write_text
 from pyflightstream.qa._spec_0400_gapbase import _AFTER, _BEFORE, _faces, _names
 from pyflightstream.qa._spec_0400_gapkit import (
     _NODES,
@@ -23,7 +23,7 @@ from pyflightstream.qa._spec_0460_marking import (
     _tokens,
 )
 from pyflightstream.qa.geometry import wing_triangles
-from pyflightstream.qa.probes import ProbeArtifacts, _read_log, file_effect
+from pyflightstream.qa.probes import ProbeArtifacts, file_effect
 from pyflightstream.script import Script
 from pyflightstream.script.helpers import initialize_solver
 

@@ -1454,7 +1454,7 @@ class Script(_ScriptRendering):
         )
 
     def _bind(self, entry: CommandEntry, args: tuple, kwargs: dict) -> dict[str, object]:
-        from pyflightstream.script import _build_forms as forms
+        import pyflightstream.script._build_forms as forms
 
         specs = entry.args
         args, kwargs = forms._create_a_curve_by_default(entry, args, kwargs)

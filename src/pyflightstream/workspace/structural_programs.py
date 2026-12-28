@@ -12,7 +12,7 @@ from pyflightstream.workspace.sidecars import load_toml
 __all__ = ["resolve_program"]
 
 
-class _ModalTable(BaseModel):
+class ModalTable(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
     program: str = Field(min_length=1)

@@ -141,6 +141,11 @@
       "path": "cases/_fsi_external.py"
     },
     {
+      "id": "pyflightstream.cases._fsi_refusals",
+      "layer": 3,
+      "path": "cases/_fsi_refusals.py"
+    },
+    {
       "id": "pyflightstream.cases._fsi_surface_ids",
       "layer": 3,
       "path": "cases/_fsi_surface_ids.py"
@@ -1956,6 +1961,11 @@
       "path": "workspace/_degenerate.py"
     },
     {
+      "id": "pyflightstream.workspace._edge_points",
+      "layer": 2,
+      "path": "workspace/_edge_points.py"
+    },
+    {
       "id": "pyflightstream.workspace._effective",
       "layer": 2,
       "path": "workspace/_effective.py"
@@ -2904,6 +2914,11 @@
     },
     {
       "source": "pyflightstream.cases._fsi_external",
+      "target": "pyflightstream.cases._fsi_refusals",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.cases._fsi_external",
       "target": "pyflightstream.cases.fsi_workspace",
       "kind": "module"
     },
@@ -2934,6 +2949,21 @@
     },
     {
       "source": "pyflightstream.cases._fsi_external",
+      "target": "pyflightstream.script",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.cases._fsi_refusals",
+      "target": "pyflightstream._errors",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.cases._fsi_refusals",
+      "target": "pyflightstream.cases",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.cases._fsi_refusals",
       "target": "pyflightstream.script",
       "kind": "module"
     },
@@ -3365,6 +3395,11 @@
     {
       "source": "pyflightstream.cases.fsi_workspace",
       "target": "pyflightstream.cases",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.cases.fsi_workspace",
+      "target": "pyflightstream.cases._fsi_refusals",
       "kind": "module"
     },
     {
@@ -6139,6 +6174,11 @@
     },
     {
       "source": "pyflightstream.fsi._nodal_exchange",
+      "target": "pyflightstream._textio",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.fsi._nodal_exchange",
       "target": "pyflightstream.fsi._direct_morphing",
       "kind": "module"
     },
@@ -6425,6 +6465,11 @@
     {
       "source": "pyflightstream.fsi.materials",
       "target": "pyflightstream.fsi.errors",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.fsi.modal_interface",
+      "target": "pyflightstream._textio",
       "kind": "module"
     },
     {
@@ -9379,6 +9424,11 @@
     },
     {
       "source": "pyflightstream.post.acoustics",
+      "target": "pyflightstream._textio",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.post.acoustics",
       "target": "pyflightstream.cases.acoustics",
       "kind": "module"
     },
@@ -9390,11 +9440,6 @@
     {
       "source": "pyflightstream.post.acoustics",
       "target": "pyflightstream.post._tables",
-      "kind": "module"
-    },
-    {
-      "source": "pyflightstream.post.acoustics",
-      "target": "pyflightstream.results.core",
       "kind": "module"
     },
     {
@@ -11479,6 +11524,11 @@
     },
     {
       "source": "pyflightstream.qa._spec_0590_geometry",
+      "target": "pyflightstream._textio",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_geometry",
       "target": "pyflightstream.qa._spec_0400_gapbase",
       "kind": "module"
     },
@@ -11620,6 +11670,11 @@
     {
       "source": "pyflightstream.qa._spec_0590_second",
       "target": "pyflightstream.script.helpers",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.qa._spec_0590_solver",
+      "target": "pyflightstream._textio",
       "kind": "module"
     },
     {
@@ -12449,6 +12504,11 @@
     },
     {
       "source": "pyflightstream.results.exports",
+      "target": "pyflightstream._textio",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.results.exports",
       "target": "pyflightstream.results.core",
       "kind": "module"
     },
@@ -12460,6 +12520,11 @@
     {
       "source": "pyflightstream.results.exports",
       "target": "pyflightstream.versions",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.results.loads",
+      "target": "pyflightstream._textio",
       "kind": "module"
     },
     {
@@ -12495,6 +12560,11 @@
     {
       "source": "pyflightstream.results.sectional_loads",
       "target": "pyflightstream._errors",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.results.sectional_loads",
+      "target": "pyflightstream._textio",
       "kind": "module"
     },
     {
@@ -16798,6 +16868,26 @@
       "kind": "module"
     },
     {
+      "source": "pyflightstream.workspace._edge_points",
+      "target": "pyflightstream._lengths",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.workspace._edge_points",
+      "target": "pyflightstream.commands",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.workspace._edge_points",
+      "target": "pyflightstream.script",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.workspace._edge_points",
+      "target": "pyflightstream.workspace.inputs",
+      "kind": "module"
+    },
+    {
       "source": "pyflightstream.workspace._effective",
       "target": "pyflightstream.results.tables",
       "kind": "module"
@@ -19354,6 +19444,11 @@
     },
     {
       "source": "pyflightstream.workspace._trip_points",
+      "target": "pyflightstream.workspace._edge_points",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.workspace._trip_points",
       "target": "pyflightstream.workspace._mesh_frame",
       "kind": "module"
     },
@@ -20890,6 +20985,11 @@
     {
       "source": "pyflightstream.workspace.wake_edges",
       "target": "pyflightstream.script.helpers",
+      "kind": "module"
+    },
+    {
+      "source": "pyflightstream.workspace.wake_edges",
+      "target": "pyflightstream.workspace._edge_points",
       "kind": "module"
     },
     {

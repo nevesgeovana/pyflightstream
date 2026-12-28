@@ -34,11 +34,11 @@ from typing import Protocol
 import numpy as np
 
 from pyflightstream._errors import FsiInputError, PyflightstreamError
+from pyflightstream._textio import _without_user_notes
 from pyflightstream.results.core import (
     AnchorNotFoundError,
     IncompleteOutputError,
     MalformedOutputError,
-    _without_user_notes,
     delimited_table,
     labeled_value,
     parse_count,

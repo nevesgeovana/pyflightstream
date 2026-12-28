@@ -26,7 +26,7 @@ from pyflightstream.fsi.external import (
     count_structural_nodes,
     step_name_collisions,
 )
-from pyflightstream.workspace.structural_programs import _ModalTable, resolve_program
+from pyflightstream.workspace.structural_programs import ModalTable, resolve_program
 
 __all__ = [
     "ExternalFsiInput",
@@ -63,7 +63,7 @@ class _CouplingTable(BaseModel):
 
 def _external_form(value: object) -> str:
     """Read a table naming ``program`` as the registered form, any other as the node-file form."""
-    registered = "program" in value if isinstance(value, dict) else isinstance(value, _ModalTable)
+    registered = "program" in value if isinstance(value, dict) else isinstance(value, ModalTable)
     return "program" if registered else "executable"
 
 
@@ -85,7 +85,7 @@ class ExternalFsiInput(BaseModel):
 
     mode: Literal["external"]
     external: Annotated[
-        Annotated[_ExternalTable, Tag("executable")] | Annotated[_ModalTable, Tag("program")],
+        Annotated[_ExternalTable, Tag("executable")] | Annotated[ModalTable, Tag("program")],
         Discriminator(_external_form),
     ]
     coupling: _CouplingTable
@@ -146,7 +146,7 @@ def _refuse_the_beam_keys(source: Path, data: dict[str, object]) -> None:
 
 
 def _external_inputs(
-    source: Path, table: _ExternalTable | _ModalTable
+    source: Path, table: _ExternalTable | ModalTable
 ) -> tuple[dict[str, str], dict[str, str]]:
     """Map staged names to their paths and digests, refusing ambiguous modal names."""
     root = source.parent
@@ -154,14 +154,14 @@ def _external_inputs(
     digests: dict[str, str] = {}
     staged_keys: set[str] = set()
     for stated in table.inputs:
-        if isinstance(table, _ModalTable) and (
+        if isinstance(table, ModalTable) and (
             Path(stated).is_absolute() or ".." in Path(stated).parts
         ):
             raise FsiExternalSetupError(
                 f"{source}: use a relative name under inputs/fsi: {stated!r}"
             )
         found = _under(root, stated, what="declared input", source=source)
-        if isinstance(table, _ModalTable) and found.name.casefold() in staged_keys:
+        if isinstance(table, ModalTable) and found.name.casefold() in staged_keys:
             raise FsiExternalSetupError(f"{source}: duplicate staged input: {found.name}")
         staged_keys.add(found.name.casefold())
         if found.name in inputs:
@@ -217,7 +217,7 @@ def resolve_external_fsi(path: str | Path) -> ExternalStructure:
         )
     table = spec.external
     modal = None
-    if isinstance(table, _ModalTable):
+    if isinstance(table, ModalTable):
         from pyflightstream.fsi.modal_interface import CONFIG
 
         try:
@@ -240,7 +240,7 @@ def resolve_external_fsi(path: str | Path) -> ExternalStructure:
         outputs = list(table.outputs)
     inputs, digests = _external_inputs(source, table)
     _refuse_the_declared_names(source, list(inputs), outputs)
-    if isinstance(table, _ModalTable):
+    if isinstance(table, ModalTable):
         if not inputs:
             raise FsiExternalSetupError(f"{source}: declare structural inputs in external.inputs.")
         try:

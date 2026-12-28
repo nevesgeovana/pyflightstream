@@ -229,9 +229,9 @@ tables' entries (`validity_files`, relative to the products folder).
 A quasi-steady point writes `FAM-DIM-P<POL>.csv`, `FAM-ACOEF-P<POL>.csv` and
 `FAM-RCOEF-P<POL>.csv` in `polars/`, plus the group files. A wheel uses the mean
 over clockings. Read its rotor coefficients in `P<POL>-<alias>-RCOEF.csv` and its
-speed in `RPM<id>`. The post warns about an earlier `P<POL>-<alias>_rotor.csv`
-and leaves it in place. The clocking and average tables keep their own names.
-Read the validity columns in the validity file.
+speed in `RPM<id>`. The post warns about an earlier, retired `P<POL>-<alias>_rotor.csv`
+and leaves it in place. The clocking and average tables keep their own
+names. Read the validity columns in the validity file.
 
 **A point whose quasi-steady record cannot be read** (missing, not JSON, of a
 schema other than the one the package writes, or holding a key it does not
