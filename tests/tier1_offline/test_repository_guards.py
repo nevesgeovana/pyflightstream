@@ -106,6 +106,7 @@ TESTS_UNGUARDED_SPAWNS = 5
 #: reports (reports/compat/CMP-26127_2026-12-27 and -28, CMP-27060_2026-12-27 and -28, yaml and
 #: md) and RPT-174 to RPT-177, with the modules and tests of the release and its 26 change
 #: notes folded: 2478 files, 145 reports, 265206 report lines, measured.
+#: Owner decision, 2026-12-28: raise to these three measured values for 0.59.0.
 LEAN_CAPS = {
     "tracked_files": 2478,
     "reports_files": 145,
