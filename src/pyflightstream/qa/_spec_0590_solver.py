@@ -6,6 +6,7 @@ Pipeline role: register self-contained settings probes in the shared catalog.
 import math
 import re
 from collections.abc import Callable, Sequence
+from functools import partial
 from pathlib import Path
 
 from pyflightstream._textio import write_text
@@ -44,6 +45,7 @@ from pyflightstream.qa._spec_0590_solver_kit import (
 from pyflightstream.qa._spec_kit import _emit, _emit_full, _seq, _spec, _unobservable
 from pyflightstream.qa.probes import ProbeArtifacts, file_effect, fsm_changed, fsm_gained
 from pyflightstream.script import Script
+from pyflightstream.script.helpers import initialize_solver
 
 __all__: list[str] = []
 
@@ -69,7 +71,6 @@ for _command in (
     "KUTTA_JOUKOWSKI_LIFT_FORCES",
     "LAMINAR_SEPARATION",
     "REYNOLDS_AVERAGED_DRAG_FORCES",
-    "SET_ADAPTIVE_FIELD_GRID_REFINEMENT",
     "SET_WAKE_ON_WAKE_INDUCTION",
     "SOLVER_SET_MESH_INDUCED_WAKE_VELOCITY",
     "SOLVER_UNSTEADY_PRESSURE_AND_KUTTA",
@@ -665,5 +666,81 @@ _spec(
     preconditions=(_PRINT,),
     effect_note="induced speeds or loads at 0.25 and 0.73 differ by more than two equal "
     "solves at 0.25 differ",
+    timeout_s=300.0,
+)
+
+
+# The switch leaves no trace in a saved simulation, so the loads of a solution judge it.
+_FIELD_GRID = "SET_ADAPTIVE_FIELD_GRID_REFINEMENT"
+
+
+def _transonic_wing(script: Script, workdir: Path) -> None:
+    script.allow_broken(_FIELD_GRID, reason="field grid probe: measure the loads it changes")
+    _seq(
+        _import_wing(),
+        _units_and_edges,
+        _flow(steady=True, velocity=240.0),
+        _emit("SOLVER_SET_AOA", 3.0),
+        _emit(_FIELD_GRID, "DISABLE"),
+    )(script, workdir)
+
+
+def _transonic_solve(loads: str) -> Callable[[Script, Path], None]:
+    def build(script: Script, workdir: Path) -> None:
+        initialize_solver(script, solver_model="TRANSONIC_FIELD_PANEL")
+        script.emit("START_SOLVER")
+        script.emit("EXPORT_SOLVER_ANALYSIS_SPREADSHEET", workdir / loads)
+
+    return build
+
+
+def _nested(build: Callable[[Script, Path], None], workdir: Path, script: Script) -> None:
+    build(script, workdir)
+
+
+def _field_grid_controls(script: Script, workdir: Path) -> None:
+    """Solve twice with the switch off, then prepare the same point for the trial."""
+    for name in ("repeat", "control"):
+        solve = _seq(_transonic_wing, _transonic_solve(f"{name}_loads.txt"))
+        _invoke(script, workdir, f"{name}_wing", partial(_nested, solve, workdir))
+    _transonic_wing(script, workdir)
+
+
+def _field_grid_readings(artifacts: ProbeArtifacts) -> tuple[float, float] | None:
+    """Return the largest load change between the two equal solves and that of the trial."""
+    before = _total_loads(artifacts.workdir / "control_loads.txt")
+    same = _total_loads(artifacts.workdir / "repeat_loads.txt")
+    after = _total_loads(artifacts.workdir / "loads.txt")
+    if not before or not same or not after or not any(before) or not any(after):
+        return None
+    noise, change = (
+        max(abs(a - b) for a, b in zip(before, other, strict=True)) for other in (same, after)
+    )
+    return noise, change
+
+
+def _field_grid_acted(artifacts: ProbeArtifacts) -> bool | None:
+    readings = _field_grid_readings(artifacts)
+    return None if readings is None else readings[1] > readings[0]
+
+
+def _field_grid_observed(artifacts: ProbeArtifacts) -> str:
+    readings = _field_grid_readings(artifacts)
+    if readings is None:
+        return "no comparable control, repeated control and trial"
+    noise, change = readings
+    return f"largest total coefficient change {change:g} against {noise:g} between equal solves"
+
+
+_spec(
+    command=_FIELD_GRID,
+    prelude=_field_grid_controls,
+    preconditions=(_FIELD_GRID,),
+    build_target=_emit(_FIELD_GRID, "ENABLE"),
+    epilogue=_transonic_solve("loads.txt"),
+    assert_effect=_field_grid_acted,
+    observe=_field_grid_observed,
+    effect_note="the total loads of a transonic solution with the switch on differ from those "
+    "with it off by more than two equal solutions differ",
     timeout_s=300.0,
 )

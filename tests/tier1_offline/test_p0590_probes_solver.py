@@ -41,10 +41,38 @@ def test_p0590_advanced_builds_and_detects_change(command, tmp_path):
     assert spec.assert_effect is not None
     if command in {"PRINT_ROTOR_INDUCED_VELOCITIES", "ROTOR_INDUCED_VELOCITY_BLENDING"}:
         return  # Measured from the march log.
+    if command == "SET_ADAPTIVE_FIELD_GRID_REFINEMENT":
+        return  # Measured from the loads of a solution, below.
     same = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: "old")
     changed = SimpleNamespace(saved_before=lambda: "old", saved_after=lambda: "new")
     assert spec.assert_effect(same) is False
     assert spec.assert_effect(changed) is True
+
+
+def test_p0590_field_grid_is_judged_by_transonic_loads(tmp_path):
+    """The switch is not in a saved simulation: only a solution shows that it acts."""
+    spec = PROBE_SPECS["SET_ADAPTIVE_FIELD_GRID_REFINEMENT"]
+    text = generate_probe_script(spec, "27.060", tmp_path, fsm=tmp_path / "input.fsm").render()
+    assert text.index("REFINEMENT ENABLE") < text.index("TRANSONIC_FIELD_PANEL")
+    for name in ("repeat_wing.txt", "control_wing.txt"):
+        control = (tmp_path / name).read_text(encoding="utf-8")
+        assert "REFINEMENT DISABLE" in control and "ENABLE" not in control
+        assert control.index("TRANSONIC_FIELD_PANEL") < control.index("START_SOLVER")
+    artifacts = SimpleNamespace(workdir=tmp_path)
+
+    def loads(name, value):
+        (tmp_path / name).write_text(f"  Total,0,0,0,{value},0,0,0,0,0\n", encoding="utf-8")
+
+    loads("control_loads.txt", 0.1791)
+    loads("loads.txt", 0.1886)
+    assert spec.assert_effect(artifacts) is None  # no repeated control
+    loads("repeat_loads.txt", 0.1791)
+    assert spec.assert_effect(artifacts) is True
+    loads("loads.txt", 0.1791)
+    assert spec.assert_effect(artifacts) is False
+    loads("repeat_loads.txt", 0.1700)
+    loads("loads.txt", 0.1800)
+    assert spec.assert_effect(artifacts) is False  # inside the scatter of equal solutions
 
 
 AEROELASTIC = {
