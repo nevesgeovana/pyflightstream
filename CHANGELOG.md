@@ -7,6 +7,10 @@ FlightStream versions.
 
 ## [Unreleased]
 
+### Changed
+
+`CITATION.cff` records the DOIs of 0.59.0, 0.58.2, 0.58.1, 0.45.0 to 0.54.0 and 0.2.0. migration: none.
+
 ## [0.59.0] - 2026-12-28
 
 ### Added

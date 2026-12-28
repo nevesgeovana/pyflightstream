@@ -38,3 +38,26 @@ def test_p0580_citation_lists_the_archive_of_release_0_58_2():
 
 def test_p0580_citation_lists_the_archive_of_release_0_59_0():
     assert _archives().get("v0.59.0") == "10.5281/zenodo.25730317"
+
+
+def test_p0580_citation_lists_the_archives_of_0_2_0_and_of_0_45_0_to_0_54_0():
+    expected = {
+        "v0.54.0": "10.5281/zenodo.23912160",
+        "v0.53.0": "10.5281/zenodo.23875007",
+        "v0.52.1": "10.5281/zenodo.23840548",
+        "v0.52.0": "10.5281/zenodo.23824649",
+        "v0.51.0": "10.5281/zenodo.23815008",
+        "v0.50.3": "10.5281/zenodo.23807082",
+        "v0.50.2": "10.5281/zenodo.23795276",
+        "v0.50.1": "10.5281/zenodo.23781707",
+        "v0.50.0": "10.5281/zenodo.23779301",
+        "v0.49.0": "10.5281/zenodo.23756059",
+        "v0.48.0": "10.5281/zenodo.23721468",
+        "v0.47.0": "10.5281/zenodo.23701882",
+        "v0.46.0": "10.5281/zenodo.23680582",
+        "v0.45.1": "10.5281/zenodo.23653821",
+        "v0.45.0": "10.5281/zenodo.23625096",
+        "v0.2.0": "10.5281/zenodo.21482925",
+    }
+    archives = _archives()
+    assert {release: archives.get(release) for release in expected} == expected

@@ -39,6 +39,51 @@ identifiers:
     value: 10.5281/zenodo.23963364
     description: "Zenodo archive of release v0.55.0"
   - type: doi
+    value: 10.5281/zenodo.23912160
+    description: "Zenodo archive of release v0.54.0"
+  - type: doi
+    value: 10.5281/zenodo.23875007
+    description: "Zenodo archive of release v0.53.0"
+  - type: doi
+    value: 10.5281/zenodo.23840548
+    description: "Zenodo archive of release v0.52.1"
+  - type: doi
+    value: 10.5281/zenodo.23824649
+    description: "Zenodo archive of release v0.52.0"
+  - type: doi
+    value: 10.5281/zenodo.23815008
+    description: "Zenodo archive of release v0.51.0"
+  - type: doi
+    value: 10.5281/zenodo.23807082
+    description: "Zenodo archive of release v0.50.3"
+  - type: doi
+    value: 10.5281/zenodo.23795276
+    description: "Zenodo archive of release v0.50.2"
+  - type: doi
+    value: 10.5281/zenodo.23781707
+    description: "Zenodo archive of release v0.50.1"
+  - type: doi
+    value: 10.5281/zenodo.23779301
+    description: "Zenodo archive of release v0.50.0"
+  - type: doi
+    value: 10.5281/zenodo.23756059
+    description: "Zenodo archive of release v0.49.0"
+  - type: doi
+    value: 10.5281/zenodo.23721468
+    description: "Zenodo archive of release v0.48.0"
+  - type: doi
+    value: 10.5281/zenodo.23701882
+    description: "Zenodo archive of release v0.47.0"
+  - type: doi
+    value: 10.5281/zenodo.23680582
+    description: "Zenodo archive of release v0.46.0"
+  - type: doi
+    value: 10.5281/zenodo.23653821
+    description: "Zenodo archive of release v0.45.1"
+  - type: doi
+    value: 10.5281/zenodo.23625096
+    description: "Zenodo archive of release v0.45.0"
+  - type: doi
     value: 10.5281/zenodo.23599119
     description: "Zenodo archive of release v0.44.0"
   - type: doi
@@ -188,6 +233,9 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.21515614
     description: "Zenodo archive of release v0.3.0"
+  - type: doi
+    value: 10.5281/zenodo.21482925
+    description: "Zenodo archive of release v0.2.0"
   - type: doi
     value: 10.5281/zenodo.21482924
     description: "Zenodo concept DOI (resolves to the latest version)"
