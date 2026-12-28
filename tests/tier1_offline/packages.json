@@ -62,6 +62,7 @@
       "tests/tier1_offline/test_p0590_api_review_restart.py",
       "tests/tier1_offline/test_p0590_api_review_two.py",
       "tests/tier1_offline/test_p0590_architect_review.py",
+      "tests/tier1_offline/test_p0590_architect_round2.py",
       "tests/tier1_offline/test_p0590_coupling_review.py",
       "tests/tier1_offline/test_p0590_coupling_status.py",
       "tests/tier1_offline/test_p0590_guards_coupling.py",

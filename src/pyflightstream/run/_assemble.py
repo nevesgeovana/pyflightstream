@@ -672,7 +672,7 @@ def _assembled_record(
         },
         aliases={alias: list(members) for alias, members in reference.aliases.items()},
         motions=[dict(motion) for motion in row.motions],
-        reductions=_reductions(row, export, companions, steps_per_revolution),
+        reductions=_reductions(row, export, companions, steps_per_revolution, requested=requested),
         outputs=[path.relative_to(sim_dir).as_posix() for path in (loads, *companions)],
         status=RunStatus.SUBMITTED,
         warnings=[ASSEMBLED_NOTE],
@@ -707,6 +707,8 @@ def _reductions(
     export: str,
     companions: Sequence[Path],
     steps_per_revolution: float | None,
+    *,
+    requested: str,
 ) -> dict[str, object] | None:
     """Return the reductions plan of a point with a time history, cut from the row."""
     plots = next((path for path in companions if classify_outputs([path.name]).get("plots")), None)
@@ -735,7 +737,7 @@ def _reductions(
     try:
         history = parse_unsteady_plots(
             plots.read_text(encoding="utf-8"),
-            requested_version=row.fs_build if row.fs_build not in UNSTATED_CELLS else None,
+            requested_version=requested if row.fs_build not in UNSTATED_CELLS else None,
         )
         clock = history.series(_CLOCK_COLUMN)
     except (PyflightstreamError, ValueError) as error:
