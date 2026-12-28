@@ -1,6 +1,7 @@
 """Registration, input and plan refusals for the external modal program."""
 
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -51,14 +52,14 @@ def test_p0590_program(tmp_path):
 )
 def test_p0590_owned(tmp_path, key):
     row = ROW.replace("[coupling]", f'[external.settings]\n{key} = "override"\n[coupling]')
-    with pytest.raises(ValueError, match=key):
+    with pytest.raises(ValueError, match=f"Remove .*{re.escape(key)}"):
         resolve_external_fsi(modal_input(tmp_path, row))
 
 
 @pytest.mark.parametrize(
     ("old", "new", "reason"),
     [
-        ('wing.pch"', '../wing.pch"', "inputs"),
+        ('wing.pch"', '../wing.pch"', "use a relative name"),
         ('"wing.pch"\n[coupling]', '"other.pch"\n[coupling]', "other.pch"),
         ('"Wing"', '"Wing","Tail"', "famil"),
         ("program =", 'structural_nodes = "wing.pch"\nprogram =', "structural_nodes"),
