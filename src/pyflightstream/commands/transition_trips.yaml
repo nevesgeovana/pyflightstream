@@ -21,7 +21,7 @@ DELETE_TRANSITION_TRIP:
     "26.125": {status: documented, note: "FSM-26.125 p.339, unchanged from FSM-26.124 p.332"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.339, unchanged from FSM-26.124 p.332"}
     "26.127": {status: documented, note: "FSM-26.127 p.339, unchanged from FSM-26.125 p.339"}
-    "27.060": {status: documented, note: "FSM-27.060 p.341, unchanged from FSM-26.127 p.339"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.341, unchanged from FSM-26.127 p.339"}
   notes: >
     Deletes one set of boundary-layer transition trip edges by its
     1-based index. The manual requires an index greater than zero and
@@ -46,7 +46,7 @@ IMPORT_TRIP_EDGES_FROM_FILE:
       own_line: true
   manual_ref: "FSM-27.060 p.341"
   versions:
-    "27.060": {status: documented, note: "FSM-27.060 p.341, read from the command heading and example."}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.341, read from the command heading and example."}
   notes: >
     Matches a trip to the mesh using a distance tolerance and a node convention.
     The input path follows on the next line.

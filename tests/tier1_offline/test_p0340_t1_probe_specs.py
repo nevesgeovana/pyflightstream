@@ -140,7 +140,7 @@ def test_p0590_probe_arguments(tmp_path, build, name, line):
     ],
 )
 def test_p0590_forms26127_distribution_can_seed_another_probe(tmp_path, name, seed):
-    """The distribution is also a prerequisite, with its own recorded failure."""
+    """The distribution is a prerequisite, verified on 26.127, so the seed needs no waiver."""
     from pyflightstream.qa.probes import generate_probe_script
 
     fsm = tmp_path / "wing.fsm"
@@ -148,7 +148,7 @@ def test_p0590_forms26127_distribution_can_seed_another_probe(tmp_path, name, se
     spec = specs.PROBE_SPECS[name]
     script = generate_probe_script(spec, "26.127", tmp_path, fsm=fsm)
     assert f"NEW_STREAMLINE_DISTRIBUTION {seed}" in script.render().splitlines()
-    assert "NEW_STREAMLINE_DISTRIBUTION" in {use.command for use in script.waived_commands}
+    assert "NEW_STREAMLINE_DISTRIBUTION" not in {use.command for use in script.waived_commands}
 
 
 def emitted_by_the_goldens() -> dict[str, set[str]]:

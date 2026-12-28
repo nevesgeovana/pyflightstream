@@ -617,8 +617,10 @@ def test_p0520_every_26126_command_has_a_26127_row_read_or_carried_with_its_gram
             continue
         if name in additions:
             assert name in on127 and new.note.startswith(additions[name]), name
-            assert new.report is None and str(new.status) == "documented", name
-            read += 1
+            # Its own run of 2026-12-27 judged it; the page omits the output path.
+            assert new.report.startswith("reports/compat/CMP-26127_"), name
+            assert str(new.status) == "verified", name
+            judged += 1
             continue
         if name in on126 and name in on127:
             before, after = on126[name], on127[name]
@@ -658,8 +660,8 @@ def test_p0520_26127_is_operational_on_its_own_runs():
 
 
 def test_p0520_the_commands_26127_refuses_are_recorded_by_name():
-    """FR-3406: the probe campaigns on 26.127 measured three names refused and six commands
-    that stop the script or miss their effect; each is recorded so on 26.127 and cites a
+    """FR-3406: the probe campaigns on 26.127 measured three names refused and one command
+    that misses its effect; each is recorded so on 26.127 and cites a
     26.127 run. The Acoustics Toolbox, which FSM-26.127 no longer prints, ran.
 
     Control: the rotor and solver commands the unsteady rotor workflow emits are verified.
@@ -669,12 +671,7 @@ def test_p0520_the_commands_26127_refuses_are_recorded_by_name():
     commands = CommandRegistry.load().commands
     v127 = resolve("26.127")
     expected = {
-        "CAD_CREATE_IMPORT_CURVE_TXT": "broken",
-        "CAD_CREATE_AUTO_CROSS_SECTIONS": "broken",
-        "CREATE_NEW_6DOF_EXTERNAL_FORCE": "broken",
-        "NEW_STREAMLINE_DISTRIBUTION": "broken",
-        "CREATE_FREE_SURFACE_TFI_MESH": "broken",
-        "NEW_OFF_BODY_STREAMLINE": "broken",
+        "CAD_CREATE_AUTO_ANNULAR_CROSS_SECTIONS": "broken",
         "SET_MOTION_FSI_EXECUTABLE": "removed",
         "SET_MOTION_FSI_STRUCTURAL_NODES": "removed",
         "SET_VORTICITY_LIFT_MODEL": "removed",
@@ -707,11 +704,19 @@ def test_p0590_command_evidence_starts_over_on_27060():
             assert new is not None, name
         if new is None:
             continue
-        assert new.report is None and new.probe_ref is None, name
-        expected = "removed" if name == "SET_OUTFLOW_TRAILING_EDGES" else "documented"
-        assert str(new.status) == expected, name
-        assert new.note and new.note.startswith(("FSM-27.060 p.", "Carried from 26.127")), name
-        if old is not None and str(old.status) != "removed" and name not in changed:
+        if str(new.status) in ("verified", "broken") or new.report:
+            assert new.report and "/CMP-27060_" in new.report, name
+        else:
+            assert new.report is None and new.probe_ref is None, name
+            expected = "removed" if name == "SET_OUTFLOW_TRAILING_EDGES" else "documented"
+            assert str(new.status) == expected, name
+        refused = str(new.status) == "removed" and new.report is not None
+        opening = ("FSM-27.060 p.", "Carried from 26.127")
+        assert new.note, name
+        assert new.note.startswith(opening) or (refused and "the solver refused" in new.note), name
+        if refused:
+            assert name not in after, name
+        elif old is not None and str(old.status) != "removed" and name not in changed:
             assert after[name].args == before[name].args, name
             assert after[name].layout == before[name].layout, name
     # FREE_SURFACE_WAVE_PROFILE_EXPORT (FSM-26.127 p.338) also has a 26.127 row.

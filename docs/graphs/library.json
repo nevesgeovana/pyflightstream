@@ -11708,6 +11708,11 @@
       "kind": "module"
     },
     {
+      "source": "pyflightstream.qa._spec_0590_solver",
+      "target": "pyflightstream.script.helpers",
+      "kind": "module"
+    },
+    {
       "source": "pyflightstream.qa._spec_0590_solver_kit",
       "target": "pyflightstream._textio",
       "kind": "module"

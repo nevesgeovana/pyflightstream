@@ -46,7 +46,7 @@ DEFAULT_CCS_FUSELAGE_MESH_SETTINGS:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.311, unchanged from FSM-26.124 p.305"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.311, unchanged from FSM-26.124 p.305"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.311, unchanged from FSM-26.125 p.311"}
-    "27.060": {status: documented, note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
   notes: >
     Resets every mesh setting of the CCS fuselage in one parametric
     direction: subdivisions, growth scheme, growth rate and periodicity.
@@ -73,7 +73,7 @@ CCS_FUSELAGE_MESH_SUBDIVISIONS:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.311, unchanged from FSM-26.124 p.305"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.311, unchanged from FSM-26.124 p.305"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.311, unchanged from FSM-26.125 p.311"}
-    "27.060": {status: documented, note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
   notes: >
     Grid node count along the named direction of the lofted fuselage.
 
@@ -125,7 +125,7 @@ CCS_FUSELAGE_MESH_GROWTH_RATE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.311, unchanged from FSM-26.124 p.305"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.311, unchanged from FSM-26.124 p.305"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.311, unchanged from FSM-26.125 p.311"}
-    "27.060": {status: documented, note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
   notes: >
     Ratio between the sizes of consecutive cells under the clustering
     scheme of the same direction. The manual states the value must be
@@ -154,7 +154,7 @@ CCS_FUSELAGE_MESH_PERIODICITY:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.311, unchanged from FSM-26.124 p.305"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.311, unchanged from FSM-26.124 p.305"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.311, unchanged from FSM-26.125 p.311"}
-    "27.060": {status: documented, note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
   notes: >
     Number of times the clustering pattern repeats along the direction,
     so a value of 2 clusters the nodes twice over the same span. The
@@ -184,7 +184,7 @@ NEW_CCS_FUSELAGE_REFINEMENT_ZONE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.311, read against FSM-26.124 p.305: the parameter table differs in layout spacing only"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.311, read against FSM-26.124 p.305: the parameter table differs in layout spacing only"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.311, unchanged from FSM-26.125 p.311"}
-    "27.060": {status: documented, note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
   notes: >
     Inserts extra grid nodes over an axial parametric interval. U0 and
     U1 are parametric positions between 0 and 1 with U1 greater than U0,
@@ -210,7 +210,7 @@ DELETE_CCS_FUSELAGE_REFINEMENT_ZONES:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.312, unchanged from FSM-26.124 p.306"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.312, unchanged from FSM-26.124 p.306"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.312, unchanged from FSM-26.125 p.312"}
-    "27.060": {status: documented, note: "FSM-27.060 p.314, unchanged from FSM-26.127 p.312"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.314, unchanged from FSM-26.127 p.312"}
   notes: >
     Deletes one axial refinement zone by its 1-based index, or every one
     of them when passed -1. The -1 is recorded here and not declared as
@@ -328,7 +328,7 @@ EXPORT_FUSELAGE_CCS_FILE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.312, read against FSM-26.124 p.306: the parameter table differs in layout spacing only and the sample passes CLOSED for the end closure, a token the entry already lists"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.312, read against FSM-26.124 p.306: the parameter table differs in layout spacing only and the sample passes CLOSED for the end closure, a token the entry already lists"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.312, unchanged from FSM-26.125 p.312"}
-    "27.060": {status: documented, note: "FSM-27.060 p.314, unchanged from FSM-26.127 p.312"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.314, unchanged from FSM-26.127 p.312"}
   notes: >
     Writes the lofted fuselage to a file instead of into the simulation.
     LOFT_TYPE_U is RADIAL here and LOFT_TYPE_V is AXIAL, which is not
@@ -368,7 +368,7 @@ ASSIGN_SELECTED_CURVES_TO_CCS_FUSELAGE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.311, the first edition to document it"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.311, the first edition to document it"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.311, unchanged from FSM-26.125 p.311"}
-    "27.060": {status: documented, note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.313, unchanged from FSM-26.127 p.311"}
   notes: >
     Assigns the selected curves to the CCS fuselage component. The page
     asks for it before any command that adds a refinement zone or a

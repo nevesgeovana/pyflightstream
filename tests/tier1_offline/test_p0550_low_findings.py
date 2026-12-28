@@ -101,9 +101,14 @@ def test_p0550_the_cad_create_notes_end_in_a_complete_clause() -> None:
     for name in ("CAD_CREATE_IMPORT_CURVE_TXT", "CAD_CREATE_AUTO_CROSS_SECTIONS"):
         for build, row in commands[name].versions.items():
             assert "[...]" not in (row.note or ""), (name, build)
-    for build in ("26.126", "26.127"):
+    ends = {
+        "26.126": "before=0, after=15, control=0; expected 0,9,0",
+        # Judged again in 0.59.0: the note names the report that supersedes the broken row.
+        "26.127": "supersedes broken (reports/compat/CMP-26127_2026-12-27_forms-and-bugs.yaml).",
+    }
+    for build, end in ends.items():
         note = commands["CAD_CREATE_AUTO_CROSS_SECTIONS"].versions[build].note
-        assert note.endswith("before=0, after=15, control=0; expected 0,9,0"), build
+        assert note.endswith(end), build
         assert "The 26.125 note: FSM-26.125 p.301" not in note, build
     sentinel = commands["CAD_CREATE_IMPORT_CURVE_TXT"].versions["26.125"].note
     assert sentinel.endswith("(END sentinel missing)")

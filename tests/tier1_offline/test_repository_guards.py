@@ -102,10 +102,14 @@ TESTS_UNGUARDED_SPAWNS = 5
 #: 2405 tracked files, measured; the cap follows that final count.
 #: CONT3 extracts the retirement data module (+1): 2406 final tracked files,
 #: measured, within the owner's approved final-count decision.
+#: 0.59.0 budgets the evidence of 27.060 and of the forms measured again on 26.127: ten probe
+#: reports (reports/compat/CMP-26127_2026-12-27 and -28, CMP-27060_2026-12-27 and -28, yaml and
+#: md) and RPT-174 to RPT-177, with the modules and tests of the release and its 26 change
+#: notes folded: 2477 files, 145 reports, 265206 report lines, measured.
 LEAN_CAPS = {
-    "tracked_files": 2406,
-    "reports_files": 121,
-    "reports_lines": 208338,
+    "tracked_files": 2477,
+    "reports_files": 145,
+    "reports_lines": 265206,
     # PFS-2177 (the owner, 2026-10-26: "sobre o limites de testes, pode abrir para o tanto
     # que voce precisar ... por enquanto segue sem esse limite"): the measured 0.58.0 values.
     "tests_files": 1298,

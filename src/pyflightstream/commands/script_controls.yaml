@@ -21,7 +21,7 @@ STOP:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.290, unchanged from FSM-26.124 p.285"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.290, unchanged from FSM-26.124 p.285"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.289, unchanged from FSM-26.125 p.290"}
-    "27.060": {status: documented, note: "FSM-27.060 p.291, unchanged from FSM-26.127 p.289"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.291, unchanged from FSM-26.127 p.289"}
   notes: >
     Halts script processing at this location; the manual suggests it
     for debugging partial scripts (FSM-26.120 p.280).
@@ -47,7 +47,7 @@ PRINT:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.290, unchanged from FSM-26.124 p.285"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.290, unchanged from FSM-26.124 p.285"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.289, unchanged from FSM-26.125 p.290"}
-    "27.060": {status: documented, note: "FSM-27.060 p.291, unchanged from FSM-26.127 p.289"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.291, unchanged from FSM-26.127 p.289"}
   notes: >
     Writes a user-defined message to the log window; useful as a
     sentinel marker in probe scripts.
@@ -72,7 +72,7 @@ RUN_SCRIPT:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.290, unchanged from FSM-26.124 p.285"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.290, unchanged from FSM-26.124 p.285"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.289, unchanged from FSM-26.125 p.290"}
-    "27.060": {status: documented, note: "FSM-27.060 p.291, unchanged from FSM-26.127 p.289"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.291, unchanged from FSM-26.127 p.289"}
   notes: >
     Calls another script file from within the running script.
 
@@ -83,7 +83,7 @@ ADD_USER_NOTE:
     - {name: text, type: str, own_line: true}
   manual_ref: "FSM-27.060 p.391"
   versions:
-    "27.060": {status: documented, note: "FSM-27.060 p.391, read from the command heading and example."}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.391, read from the command heading and example."}
   notes: >
     Stores a single line of text with the simulation.
 
@@ -94,7 +94,7 @@ IMPORT_USER_NOTE:
     - {name: file, type: path, own_line: true}
   manual_ref: "FSM-27.060 p.391"
   versions:
-    "27.060": {status: documented, note: "FSM-27.060 p.391, read from the command heading and example."}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.391, read from the command heading and example."}
   notes: >
     Reads a note from the file named on the next line.
 
@@ -105,7 +105,7 @@ USER_NOTES_APPEND_TO_OUTPUT:
     - {name: append, type: enum, values: [ENABLE, DISABLE]}
   manual_ref: "FSM-27.060 p.391"
   versions:
-    "27.060": {status: documented, note: "FSM-27.060 p.391, read from the command heading and example."}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.391, read from the command heading and example."}
   notes: >
     Controls whether exported results include the note.
 
@@ -115,6 +115,6 @@ DELETE_USER_NOTE:
   args: []
   manual_ref: "FSM-27.060 p.391"
   versions:
-    "27.060": {status: documented, note: "FSM-27.060 p.391, read from the command heading and example."}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.391, read from the command heading and example."}
   notes: >
     Clears the current simulation note.

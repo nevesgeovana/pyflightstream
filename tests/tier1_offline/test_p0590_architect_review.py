@@ -57,8 +57,13 @@ def test_calls_are_judged_in_call_order(tmp_path, monkeypatch):
     assert call_failure(tmp_path) is None
 
 
-def test_trips_await_evidence(tmp_path):
+def test_trips_are_gated_and_their_probe_opens_the_gate(tmp_path):
     from pyflightstream.workspace import plan_mark_boundaries
+    from pyflightstream.workspace._mark_boundaries import EVIDENCE_GATED
     from tests.tier1_offline.test_p0590_trips_marking import _wing
 
-    assert "IMPORT_TRIP_EDGES_FROM_FILE" in plan_mark_boundaries(_wing(tmp_path)).awaiting_evidence
+    assert "IMPORT_TRIP_EDGES_FROM_FILE" in EVIDENCE_GATED
+    plan = plan_mark_boundaries(_wing(tmp_path))
+    assert "IMPORT_TRIP_EDGES_FROM_FILE" in plan.script
+    # Verified on 27.060 by CMP-27060_2026-12-28_final.
+    assert "IMPORT_TRIP_EDGES_FROM_FILE" not in plan.awaiting_evidence

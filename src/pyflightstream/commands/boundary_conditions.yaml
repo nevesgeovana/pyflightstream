@@ -69,7 +69,7 @@ SET_TRAILING_EDGE_TYPE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.329, unchanged from FSM-26.124 p.323"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign-fsm.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign-fsm; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.329, unchanged from FSM-26.124 p.323"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign-fsm.yaml", note: "FSM-26.127 p.329, unchanged from FSM-26.125 p.329"}
-    "27.060": {status: documented, note: "FSM-27.060 p.331, unchanged from FSM-26.127 p.329"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.331, unchanged from FSM-26.127 p.329"}
   notes: >
     STANDARD sheds the full net circulation (Kutta factor 1.0);
     RELAXED sheds half, approximating body carryover at non-lifting
@@ -129,7 +129,7 @@ DISABLE_WAKE_NODES_ON_TRAILING_EDGE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.329, unchanged from FSM-26.124 p.323"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign-fsm.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign-fsm; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.329, unchanged from FSM-26.124 p.323"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign-fsm.yaml", note: "FSM-26.127 p.329, unchanged from FSM-26.125 p.329"}
-    "27.060": {status: documented, note: "FSM-27.060 p.331, unchanged from FSM-26.127 p.329"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.331, unchanged from FSM-26.127 p.329"}
 
 AUTO_DETECT_WAKE_TERMINATION_NODES:
   layout: bare
@@ -163,7 +163,7 @@ AUTO_DETECT_WAKE_TERMINATION_NODES:
         by-surface form with -1 marked none and lowered the lift by 5.2 percent
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.331 prints the by-surface form only. The 26.125 solver accepted this name in the L4 licensed run of PFS-2131.001: it marked one strand proximal to termination nodes, as on 26.124, and the run gave the same lift as 26.124 to seven digits, where the by-surface form with -1 marked none and lowered the lift by 5.2 percent"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-11-06_marking.yaml", note: "Neither FSM-26.125 nor FSM-26.127 prints it; FSM-26.125 p.331 prints the by-surface form only. Ran on 26.127 (reports/compat/CMP-26127_2026-11-06_marking.yaml): the wing-body probe's saved termination count went from 0 to 1 against an unchanged control. The 26.125 solver accepted this name in the L4 licensed run of PFS-2131.001: it marked one strand proximal to termination nodes, as on 26.124, and the run gave the same lift as 26.124 to seven digits, where the by-surface form with -1 marked none and lowered the lift by 5.2 percent"}
-    "27.060": {status: documented, note: "Carried from 26.127: neither FSM-26.127 nor FSM-27.060 prints this heading. No run on 27.060."}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "Carried from 26.127: neither FSM-26.127 nor FSM-27.060 prints this heading."}
   notes: >
     Finds and marks all wake termination nodes in the geometry.
 
@@ -309,7 +309,7 @@ FLUID_PROPERTIES:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.340, unchanged from FSM-26.124 p.333"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.340, unchanged from FSM-26.124 p.333"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.340, unchanged from FSM-26.125 p.340"}
-    "27.060": {status: documented, note: "FSM-27.060 p.342, unchanged from FSM-26.127 p.340"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.342, unchanged from FSM-26.127 p.340"}
   notes: >
     Sets the working fluid state as KEY VALUE lines. Sonic velocity is
     derived from temperature and specific heat ratio; it is no longer
@@ -356,7 +356,7 @@ AIR_ALTITUDE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-05_probe-campaign.yaml", note: "FSM-26.125 p.340, unchanged from FSM-26.124 p.333"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.340, unchanged from FSM-26.124 p.333"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.340, unchanged from FSM-26.125 p.340"}
-    "27.060": {status: documented, note: "FSM-27.060 p.342, unchanged from FSM-26.127 p.340"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.342, unchanged from FSM-26.127 p.340"}
   notes: >
     Sets the air properties from a standard-atmosphere altitude.
 
@@ -433,7 +433,7 @@ DETECT_TRAILING_EDGES_BY_SURFACE:
           required: false
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.329 adds a second sample, SURFACES -1 with no index line after it, which checks every surface; the counted form of FSM-26.124 p.323 is unchanged", "args": [{"name": "surfaces", "cites": null}, {"name": "surface_indices", "cites": "boundaries", "required": false}]}
     "26.127": {"status": "documented", "note": "FSM-26.127 p.329, unchanged from FSM-26.125 p.329", "args": [{"name": "surfaces", "cites": null}, {"name": "surface_indices", "cites": "boundaries", "required": false}]}
-    "27.060": {status: documented, note: "FSM-27.060 p.331, unchanged from FSM-26.127 p.329", args: [{name: surfaces, cites: null}, {name: surface_indices, cites: boundaries, required: false}]}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.331, unchanged from FSM-26.127 p.329", args: [{"name": "surfaces", "cites": null}, {"name": "surface_indices", "cites": "boundaries", "required": false}]}
   notes: >
     Runs trailing-edge detection on a named set of boundaries rather
     than the whole geometry, using the sweep and bluntness thresholds.
@@ -557,7 +557,7 @@ DETECT_WAKE_TERMINATION_NODES_BY_SURFACE:
           all_sentinel: -1
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.331 adds -1, every boundary, to the surface index FSM-26.124 p.325 took as one surface, and its second sample passes it", "args": [{"name": "surface_id", "cites": "boundaries", "all_sentinel": -1}]}
     "26.127": {"status": "documented", "note": "FSM-26.127 p.331, unchanged from FSM-26.125 p.331", "args": [{"name": "surface_id", "cites": "boundaries", "all_sentinel": -1}]}
-    "27.060": {status: documented, note: "FSM-27.060 p.333, unchanged from FSM-26.127 p.331", args: [{name: surface_id, cites: boundaries, all_sentinel: -1}]}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.333, unchanged from FSM-26.127 p.331", args: [{"name": "surface_id", "cites": "boundaries", "all_sentinel": -1}]}
   notes: >
     Detects wake termination nodes on one boundary, where
     AUTO_DETECT_WAKE_TERMINATION_NODES does the whole geometry. Through
@@ -578,7 +578,7 @@ MARK_WAKE_TERMINATION_NODES:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-26_marking.yaml", note: "FSM-26.125 p.331, unchanged from FSM-26.124 p.325"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.331, unchanged from FSM-26.124 p.325"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-11-06_marking.yaml", note: "FSM-26.127 p.331, unchanged from FSM-26.125 p.331"}
-    "27.060": {status: documented, note: "FSM-27.060 p.333, unchanged from FSM-26.127 p.331"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.333, unchanged from FSM-26.127 p.331"}
   notes: >
     Marks the currently SELECTED mesh nodes as wake termination nodes,
     which is the manual route where the two detection commands are the
@@ -702,7 +702,7 @@ DETECT_LEADING_EDGES_WAKES_BY_SURFACE:
     "26.125": {status: documented, note: "FSM-26.125 p.329, unchanged from FSM-26.124 p.323"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.329, unchanged from FSM-26.124 p.323"}
     "26.127": {"status": "documented", "note": "Carried from 26.126: FSM-26.127 does not document it, so FSM-26.125 stays its reading; no run on 26.127 yet. The 26.126 note: Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.329, unchanged from FSM-26.124 p.323"}
-    "27.060": {status: documented, note: "Carried from 26.127: neither FSM-26.127 nor FSM-27.060 prints this heading. No run on 27.060."}
+    "27.060": {status: removed, successor: DETECT_LEADING_EDGE_WAKES_BY_SURFACE, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "the solver refused the name as an unrecognised command, so this build does not carry it; measured, not read off an edition's silence. FSM-27.060 p.331 prints DETECT_LEADING_EDGE_WAKES_BY_SURFACE in its place"}
 
 IMPORT_WAKE_EDGES_FROM_FILE:
   layout: inline
@@ -857,7 +857,7 @@ IMPORT_WAKE_EDGES_FROM_FILE:
           own_line: true
     "26.126": {"layout": "mixed_inline", "status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.329 prints the third token 26.124 was measured to require (RPT-061) and names it: EDGE_TYPE, 1 when the file lists edge mid-points and 2 when it lists edge corner nodes, with the node file's path on the line after the command. FSM-26.124 p.323 printed two values and no path", "args": [{"name": "type"}, {"name": "tolerance"}, {"name": "edge_type", "type": "enum", "values": ["1", "2"]}, {"name": "file", "type": "path", "own_line": true}]}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-11-06_marking.yaml", note: "Ran on 26.127 in the FSM-26.125 reading this row keeps (reports/compat/CMP-26127_2026-11-06_marking.yaml): a second import added its edges against an unchanged control. FSM-26.127 describes it differently at p.328 (against FSM-26.125 p.329: args, sample, parameters, description), a difference not read yet. FSM-26.125 p.329 prints the third token 26.124 was measured to require (RPT-061) and names it: EDGE_TYPE, 1 when the file lists edge mid-points and 2 when it lists edge corner nodes, with the node file's path on the line after the command. FSM-26.124 p.323 printed two values and no path", layout: "mixed_inline", args: [{"name": "type"}, {"name": "tolerance"}, {"name": "edge_type", "type": "enum", "values": ["1", "2"]}, {"name": "file", "type": "path", "own_line": true}]}
-    "27.060": {status: documented, note: "FSM-27.060 p.331, unchanged from FSM-26.127 p.329", layout: mixed_inline, args: [{name: type}, {name: tolerance}, {name: edge_type, type: enum, values: ['1', '2']}, {name: file, type: path, own_line: true}]}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.331, unchanged from FSM-26.127 p.329", layout: "mixed_inline", args: [{"name": "type"}, {"name": "tolerance"}, {"name": "edge_type", "type": "enum", "values": ["1", "2"]}, {"name": "file", "type": "path", "own_line": true}]}
 
 SET_FLUID:
   layout: inline
@@ -868,7 +868,7 @@ SET_FLUID:
       values: [AIR, WATER-LIQUID-SEA, WATER-LIQUID-PURE, WATER-GAS-VAPOR]
   manual_ref: "FSM-27.060 p.342"
   versions:
-    "27.060": {status: documented, note: "FSM-27.060 p.342, read from the command heading and example."}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.342, read from the command heading and example."}
   notes: >
     Selects the working medium by its preset identifier.
 
@@ -883,7 +883,7 @@ DETECT_LEADING_EDGE_WAKES_BY_SURFACE:
       all_sentinel: -1
   manual_ref: "FSM-27.060 p.331"
   versions:
-    "27.060": {status: documented, note: "FSM-27.060 p.331, read from the command heading and example."}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.331, read from the command heading and example."}
   notes: >
     Selects surfaces for leading-edge wake detection. The example uses a
     space-separated selection or a single -1 for the full mesh.

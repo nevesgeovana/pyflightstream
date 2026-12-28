@@ -26,7 +26,7 @@ CAD_BODY_DELETE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.296, unchanged from FSM-26.124 p.291"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.296, unchanged from FSM-26.124 p.291"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.295, unchanged from FSM-26.125 p.296"}
-    "27.060": {status: documented, note: "FSM-27.060 p.297, unchanged from FSM-26.127 p.295"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.297, unchanged from FSM-26.127 p.295"}
   notes: >
     Deletes one CAD body by its 1-based index; -1 deletes every one of
     them (FSM-26.120 p.287). The parameter table row for this index is the
@@ -55,7 +55,7 @@ CAD_BODY_MIRROR:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.296, unchanged from FSM-26.124 p.291"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.296, unchanged from FSM-26.124 p.291"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.295, unchanged from FSM-26.125 p.296"}
-    "27.060": {status: documented, note: "FSM-27.060 p.297, unchanged from FSM-26.127 p.295"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.297, unchanged from FSM-26.127 p.295"}
   notes: >
     Mirrors one CAD body across a plane OF THE REFERENCE COORDINATE
     SYSTEM, not of a frame the caller chooses: this command takes no
@@ -86,7 +86,7 @@ CAD_BODY_ROTATE:
     "26.125": {status: documented, note: "FSM-26.125 p.296, unchanged from FSM-26.124 p.291"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.296, unchanged from FSM-26.124 p.291"}
     "26.127": {status: documented, note: "FSM-26.127 p.295, unchanged from FSM-26.125 p.296"}
-    "27.060": {status: documented, note: "FSM-27.060 p.297, unchanged from FSM-26.127 p.295"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.297, unchanged from FSM-26.127 p.295"}
   notes: >
     Rotates one CAD body about an axis of the reference coordinate
     system. The angle is in DEGREES, which the manual states and which
@@ -127,7 +127,7 @@ CAD_BODY_SCALE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.296, unchanged from FSM-26.124 p.291"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.296, unchanged from FSM-26.124 p.291"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.295, unchanged from FSM-26.125 p.296"}
-    "27.060": {status: documented, note: "FSM-27.060 p.297, unchanged from FSM-26.127 p.295"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.297, unchanged from FSM-26.127 p.295"}
   notes: >
     Uniform scale factor, dimensionless and greater than zero
     (FSM-26.120 p.287). It scales the BODY, so a body scaled after its
@@ -160,7 +160,7 @@ CAD_BODY_TRANSLATE:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.296, unchanged from FSM-26.124 p.291"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.296, unchanged from FSM-26.124 p.291"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.295, unchanged from FSM-26.125 p.296"}
-    "27.060": {status: documented, note: "FSM-27.060 p.297, unchanged from FSM-26.127 p.295"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.297, unchanged from FSM-26.127 p.295"}
   notes: >
     Translation vector in the reference coordinate system, with its own
     UNITS argument rather than the simulation length units: this command
@@ -198,7 +198,7 @@ CAD_BODY_SELECT_BY_THRESHOLD:
     "26.125": {status: verified, report: "reports/compat/CMP-26125_2026-10-12_gap-probes.yaml", note: "FSM-26.125 p.297, unchanged from FSM-26.124 p.292"}
     "26.126": {status: verified, report: "reports/compat/CMP-26126_2026-10-30_probe-campaign.yaml", note: "Judged on 26.126 by CMP-26126_2026-10-30_probe-campaign; FSM-26.125 is the reading (the 26.126 package ships an older edition dated 2026-04-24). The 26.125 note: FSM-26.125 p.297, unchanged from FSM-26.124 p.292"}
     "26.127": {status: verified, report: "reports/compat/CMP-26127_2026-10-30_probe-campaign.yaml", note: "FSM-26.127 p.296, unchanged from FSM-26.125 p.297"}
-    "27.060": {status: documented, note: "FSM-27.060 p.298, unchanged from FSM-26.127 p.296"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.298, unchanged from FSM-26.127 p.296"}
   notes: >
     Selects or deletes the CAD faces on one side of a coordinate
     threshold. FRAME is the 1-based index of the coordinate system the
@@ -264,7 +264,7 @@ IMPORT_CAD:
     "26.125": {status: documented, note: "FSM-26.125 p.295, unchanged from FSM-26.124 p.290"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.295, unchanged from FSM-26.124 p.290"}
     "26.127": {status: documented, note: "FSM-26.127 p.294, unchanged from FSM-26.125 p.295"}
-    "27.060": {status: documented, note: "FSM-27.060 p.296, unchanged from FSM-26.127 p.294"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.296, unchanged from FSM-26.127 p.294"}
   notes: >
     Imports a CAD file, the path on the line after the inline arguments.
     The result is a CAD body, not a mesh: CONVERT_CAD_TO_MESH is what
@@ -305,7 +305,7 @@ CONVERT_CAD_TO_MESH:
     "26.125": {status: documented, note: "FSM-26.125 p.295, unchanged from FSM-26.124 p.290"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.295, unchanged from FSM-26.124 p.290"}
     "26.127": {status: documented, note: "FSM-26.127 p.294, unchanged from FSM-26.125 p.295"}
-    "27.060": {status: documented, note: "FSM-27.060 p.296, unchanged from FSM-26.127 p.294"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.296, unchanged from FSM-26.127 p.294"}
   notes: >
     Transfers a CAD body into the simulation's mesh, which is the step
     that makes an imported CAD file something the solver acts on, and

@@ -479,7 +479,15 @@ _spec(
 )
 
 _wrapper_wing = _import_wing("PYFS_WRAP")
-_local_control = _seq(_wrapper_wing, _emit("WRAPPER_CREATE_LOCAL_CONTROL"))
+
+
+def _local_control(script: Script, workdir: Path) -> None:
+    """Create a control where the build has the command; elsewhere judge the name alone."""
+    _wrapper_wing(script, workdir)
+    if "WRAPPER_CREATE_LOCAL_CONTROL" in script.registry.for_version(script.version):
+        script.emit("WRAPPER_CREATE_LOCAL_CONTROL")
+
+
 _volume_control = _emit(
     "WRAPPER_NEW_VOLUME_CONTROL", 1, -1.0, -1.0, -1.0, 2.0, 2.0, 2.0, 0.2371, "PYFS_VOLUME"
 )

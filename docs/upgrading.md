@@ -78,7 +78,7 @@ Read quasi-steady rotor loads from the FAM and group files. The post warns about
 Select FlightStream 27.060 with `--fs-version 27.060` or set `FS_BUILD` to
 `27.060` in your matrix. The banner prints `2706` and build `20261216-093b8967`.
 The program filename still contains 2612. Check the banner when choosing
-the executable. Command support has manual evidence.
+the executable. The command database has 390 rows for this build. Probes on the solver verified 322 commands, found 1 without the documented effect and 9 that the solver refuses. 57 rows rest on the manual, and 1 command was withdrawn before this build.
 
 On 27.060, specify `vortex_breakdown` as a boolean in each `axial_vortex_separation`
 assignment. Each `stratford_bulk_separation` assignment accepts `pressure_coefficient`

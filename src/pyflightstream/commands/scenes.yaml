@@ -150,7 +150,7 @@ SAVE_SCENE_AS_IMAGE:
     "26.125": {status: documented, note: "FSM-26.125 p.294, unchanged from FSM-26.124 p.361"}
     "26.126": {"status": "documented", "note": "Carried from 26.125: FSM-26.125 is the newest 26.12 edition (the 26.126 package ships an older edition dated 2026-04-24); no run on 26.126 yet. FSM-26.125 p.294, unchanged from FSM-26.124 p.361"}
     "26.127": {status: documented, note: "FSM-26.127 p.293, unchanged from FSM-26.125 p.294"}
-    "27.060": {status: documented, note: "FSM-27.060 p.295, unchanged from FSM-26.127 p.293"}
+    "27.060": {status: verified, report: "reports/compat/CMP-27060_2026-12-28_final.yaml", note: "FSM-27.060 p.295, unchanged from FSM-26.127 p.293"}
   notes: >
     Writes the current scene to an image file, the destination on the
     line after the command and nothing on the command's own line. The

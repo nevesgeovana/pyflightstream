@@ -326,7 +326,11 @@ def test_p0590_campaign_catalog(command, version, tmp_path):
     script = Script(version)
     grammar = script.registry.for_version(script.version)
     assert command in PROBE_SPECS
-    if version == "27.060" or command in grammar:
+    if command not in grammar:
+        # A name the edition prints and the build refuses is out of the grammar by its own run.
+        row = script.registry.commands[command].versions.get("27.060")
+        assert version == "26.127" or (str(row.status) == "removed" and row.report)
+    else:
         text = generate_probe_script(
             PROBE_SPECS[command], version, tmp_path, fsm=tmp_path / "case.fsm"
         ).render()
@@ -340,6 +344,20 @@ def test_p0590_campaign_catalog(command, version, tmp_path):
             assert any(command in path.read_text() for path in tmp_path.glob("*.txt"))
         else:
             assert sum(line.split()[:1] == [command] for line in region.splitlines()) == 1
+
+
+def test_p0590_local_control_probe_asks_for_the_name_where_create_is_refused(tmp_path):
+    """A refused prerequisite must not hide the verdict on the probed name."""
+    from pyflightstream.commands import CommandNotInVersionError
+    from pyflightstream.qa._spec_0590_geometry import _local_control
+    from pyflightstream.script import Script
+
+    for version, created in (("26.127", True), ("27.060", False)):
+        script = Script(version)
+        _local_control(script, tmp_path)
+        assert ("WRAPPER_CREATE_LOCAL_CONTROL" in script.render()) is created
+    with pytest.raises(CommandNotInVersionError):
+        Script("27.060").emit("WRAPPER_CREATE_LOCAL_CONTROL")
 
 
 def test_p0590_cleared_transcript(tmp_path):

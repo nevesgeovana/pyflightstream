@@ -151,7 +151,9 @@ EMITTABLE = {
     # FREE_SURFACE_WAVE_PROFILE_EXPORT (FSM-26.127 p.338) adds one emittable row.
     "26.127": 379,
     # Only the earlier documentary withdrawal stays removed on the new line.
-    "27.060": 389,  # 381 carried or read plus eight entries from this edition.
+    # 381 carried or read plus eight entries from this edition: 389. Then -9: the solver
+    # refused nine names (CMP-27060_2026-12-28_final and -local-controls): 380.
+    "27.060": 380,
 }
 
 #: Rows recording `verified` per build, measured the same day. Pinned
@@ -264,8 +266,12 @@ VERIFIED = {
     # and -fsm): 182.
     # +1 on 2026-11-05: EXPORT_SURFACE_MESH by the 0.56.0 export probe
     # (CMP-26127_2026-11-05_export-surface): 183.
-    "26.127": 191,  # +8: the marking commands, CMP-26127_2026-11-06_marking.yaml (0.56.0)
-    "27.060": 0,  # A new release line needs its own runs.
+    # +8: the marking commands, CMP-26127_2026-11-06_marking.yaml (0.56.0): 191.
+    # +15 in 0.59.0: the forms measured again (CMP-26127_2026-12-27_campaign-3, _campaign-4,
+    # _forms-and-bugs and CMP-26127_2026-12-28_final): 206.
+    "26.127": 206,
+    # A new release line needs its own runs: CMP-27060_2026-12-28_final.
+    "27.060": 322,
 }
 
 #: 388 at v0.5.0, then +16 on 2026-08-10 for the commands only the
