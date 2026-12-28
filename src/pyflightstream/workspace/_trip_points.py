@@ -9,15 +9,11 @@ import numpy
 
 from pyflightstream._digest import file_sha256
 from pyflightstream.cases.mesh import BoundaryDeclarations
+from pyflightstream.workspace._edge_points import _as_written, _match_midpoints, _read_edge_points
 from pyflightstream.workspace._mesh_frame import frame_matrix
 from pyflightstream.workspace._refine._obj import edge_midpoints, read_obj
 from pyflightstream.workspace.inputs import InputArtifactError
-from pyflightstream.workspace.wake_edges import (
-    _as_written,
-    _match_midpoints,
-    _read_edge_points,
-    length_scale,
-)
+from pyflightstream.workspace.wake_edges import length_scale
 
 
 def bind_trip_points(

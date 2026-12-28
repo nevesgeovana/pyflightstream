@@ -257,7 +257,7 @@ def _structural_restart(
 ) -> dict[str, Any]:
     """Verify the stopped structure and its mapping before the campaign archives anything."""
     from pyflightstream.cases.fsi_workspace import (
-        _check_continuation_route,
+        check_continuation_route,
         saved_callback_command,
     )
     from pyflightstream.cases.workflows import effective_fsi_config, select_workflow
@@ -273,7 +273,7 @@ def _structural_restart(
             "Remove RESTART and run from the start."
         )
     route = case.fsi.morphing
-    _check_continuation_route(script.version.canonical, route)
+    check_continuation_route(script.version.canonical, route)
     from pyflightstream.fsi.config import config_sha256
     from pyflightstream.fsi.driver import STATE_FILE, alignment_plan
 

@@ -8,6 +8,7 @@ import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from pyflightstream._textio import write_text
 from pyflightstream.qa._spec_0400_gapkit import (
     _STANDIN_LOG,
     _aero_frame,
@@ -98,7 +99,7 @@ _spec(
 
 def _nodes(script: Script, workdir: Path) -> None:
     path = workdir / "nodes.csv"
-    path.write_text("0.125,0.25,0.375\n0.625,0.75,0.875\n", encoding="utf-8")
+    write_text(path, "0.125,0.25,0.375\n0.625,0.75,0.875\n")
     script.emit("IMPORT_AEROELASTIC_STRUCTURAL_NODES", 2, "ENABLE", path)
 
 
@@ -150,7 +151,7 @@ def _path_setting(command: str, name: str, token: str) -> None:
     def control(script: Script, workdir: Path) -> None:
         path = workdir / ("control_" + name)
         if name.endswith(".txt"):
-            path.write_text("", encoding="utf-8")
+            write_text(path, "")
         else:
             path.mkdir(exist_ok=True)
         script.emit(command, path)
@@ -158,7 +159,7 @@ def _path_setting(command: str, name: str, token: str) -> None:
     def target(script: Script, workdir: Path) -> None:
         path = workdir / name
         if name.endswith(".txt"):
-            path.write_text("", encoding="utf-8")
+            write_text(path, "")
         else:
             path.mkdir(exist_ok=True)
         script.emit(command, path)

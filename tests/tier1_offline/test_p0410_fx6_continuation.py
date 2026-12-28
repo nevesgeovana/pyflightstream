@@ -92,11 +92,11 @@ def resume(case, path):
 def probe(monkeypatch):
     import functools
 
-    check = getattr(fsi_workspace, "_check_continuation_route", None)
+    check = getattr(fsi_workspace, "check_continuation_route", None)
     if check:
         monkeypatch.setattr(
             fsi_workspace,
-            "_check_continuation_route",
+            "check_continuation_route",
             functools.partial(check, licensed_probe=True),
         )
 

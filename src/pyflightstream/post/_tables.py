@@ -902,7 +902,7 @@ def _mach_code(mach: float) -> int:
 # --- the post's one CSV reader (AD-10: moved from post.products) ---
 
 
-def read_group_table(path: Path) -> tuple[tuple[str, ...], list[dict[str, str]]]:
+def _read_group_table(path: Path) -> tuple[tuple[str, ...], list[dict[str, str]]]:
     """Read a group polar in CSV or the blank-separated legacy format."""
     with path.open(encoding="utf-8") as handle:
         first = handle.readline()

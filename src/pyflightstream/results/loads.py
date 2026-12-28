@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from pyflightstream._textio import _without_user_notes
 from pyflightstream.results.core import (
     DASHED_LINE,
     SOFTWARE_LINE,
@@ -27,7 +28,6 @@ from pyflightstream.results.core import (
     FieldNotInExportError,
     IncompleteOutputError,
     MalformedOutputError,
-    _without_user_notes,
     cross_check_version,
     delimited_table,
     labeled_value,

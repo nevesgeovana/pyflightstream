@@ -10,7 +10,7 @@ from pyflightstream._errors import NotApplicableWarning, warn
 from pyflightstream._identifier_columns import stated_identifiers
 from pyflightstream._tokens import POLAR_ID_COLUMN, ROTOR_ID_COLUMN
 from pyflightstream.post._stage import POLARS_DIR
-from pyflightstream.post._tables import read_group_table, write_csv_table
+from pyflightstream.post._tables import _read_group_table, write_csv_table
 
 if TYPE_CHECKING:
     from pyflightstream.post._sim import SimContext
@@ -176,7 +176,7 @@ def merged_polar_products(ctx: SimContext) -> None:
     # These tables already carry their identifiers in the point block.
     with stated_identifiers({}):
         tables = [
-            (str(entry["rotor"]), *read_group_table(ctx.out / name))
+            (str(entry["rotor"]), *_read_group_table(ctx.out / name))
             for name, entry in ctx.written_names.items()
             if name.startswith(f"{POLARS_DIR}/P{ctx.sim_id}-")
             and name.endswith("-RCOEF.csv")
@@ -191,7 +191,7 @@ def _write_merged_polar(
 ) -> None:
     """Match by POINT_ID within POL, even when a rotor omitted an earlier point."""
     source = ctx.out / name
-    columns, rows = read_group_table(source)
+    columns, rows = _read_group_table(source)
     tables = []
     for alias, names, records in sources:
         added = {column: f"{column}_{alias}" for column in names if column not in columns}
