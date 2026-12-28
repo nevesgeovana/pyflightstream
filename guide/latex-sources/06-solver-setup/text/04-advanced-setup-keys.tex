@@ -5,17 +5,17 @@
 \begin{frame}{Convergence and pressure floor}
 \small All commands here are inline, in phase \code{init}. Package default:
 \code{None} for every key below. Floats must be finite.
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 {\ftstablesize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.18\linewidth}>{\RaggedRight\arraybackslash}p{0.18\linewidth}>{\RaggedRight\arraybackslash}p{0.26\linewidth}>{\RaggedRight\arraybackslash}p{0.07\linewidth}>{\RaggedRight\arraybackslash}p{0.10\linewidth}>{\RaggedRight\arraybackslash}X@{}}
 \toprule
-\textbf{Key} & \textbf{Alias} & \textbf{Solver command} & \textbf{Type} & \textbf{Solver default} & \textbf{26.123 / 26.124} \\
+\textbf{Key} & \textbf{Alias} & \textbf{Solver command} & \textbf{Type} & \textbf{Solver default} & \textbf{26.124 / 26.127 / 27.060} \\
 \midrule
-\code{convergence\_\allowbreak iterations} & None & \code{SET\_\allowbreak SOLVER\_\allowbreak CONVERGENCE\_\allowbreak ITERATIONS} & int $\geq 1$ & Not stated & V / V \\
-\code{minimum\_\allowbreak cp} & \code{solver\_\allowbreak minimum\_\allowbreak cp} & \code{SOLVER\_\allowbreak MINIMUM\_\allowbreak CP} & float & -20 & V / V \\
+\code{convergence\_\allowbreak iterations} & None & \code{SET\_\allowbreak SOLVER\_\allowbreak CONVERGENCE\_\allowbreak ITERATIONS} & int $\geq 1$ & Not stated & V / V / V \\
+\code{minimum\_\allowbreak cp} & \code{solver\_\allowbreak minimum\_\allowbreak cp} & \code{SOLVER\_\allowbreak MINIMUM\_\allowbreak CP} & float & -20 & V / V / V \\
 \bottomrule
 \end{tabularx}}
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 \small \textbf{V}: verified on that build. \textbf{D}: documented, not verified on that build.
 \par\vspace{2mm}
 \small The first is the count below the residual threshold required for convergence. The second is the pressure-coefficient floor. An omitted minimum Cp emits the library default \code{-100}; the solver default is \code{-20}.
@@ -27,17 +27,17 @@
 \begin{frame}{Drag and mesh-induced wake velocity}
 \small All commands here are inline, in phase \code{init}. Package default:
 \code{None} for every key below. Floats must be finite.
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 {\ftstablesize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.18\linewidth}>{\RaggedRight\arraybackslash}p{0.18\linewidth}>{\RaggedRight\arraybackslash}p{0.26\linewidth}>{\RaggedRight\arraybackslash}p{0.07\linewidth}>{\RaggedRight\arraybackslash}p{0.10\linewidth}>{\RaggedRight\arraybackslash}X@{}}
 \toprule
-\textbf{Key} & \textbf{Alias} & \textbf{Solver command} & \textbf{Type} & \textbf{Solver default} & \textbf{26.123 / 26.124} \\
+\textbf{Key} & \textbf{Alias} & \textbf{Solver command} & \textbf{Type} & \textbf{Solver default} & \textbf{26.124 / 26.127 / 27.060} \\
 \midrule
-\code{reynolds\_\allowbreak averaged\_\allowbreak drag} & \code{reynolds\_\allowbreak averaged\_\allowbreak drag\_\allowbreak forces} & \code{REYNOLDS\_\allowbreak AVERAGED\_\allowbreak DRAG\_\allowbreak FORCES} & toggle & Not stated & V / D \\
-\code{mesh\_\allowbreak induced\_\allowbreak wake\_\allowbreak velocity} & \code{induced\_\allowbreak wake\_\allowbreak velocity} & \code{SOLVER\_\allowbreak SET\_\allowbreak MESH\_\allowbreak INDUCED\_\allowbreak WAKE\_\allowbreak VELOCITY} & toggle & Not stated & V / D \\
+\code{reynolds\_\allowbreak averaged\_\allowbreak drag} & \code{reynolds\_\allowbreak averaged\_\allowbreak drag\_\allowbreak forces} & \code{REYNOLDS\_\allowbreak AVERAGED\_\allowbreak DRAG\_\allowbreak FORCES} & toggle & Not stated & D / D / V \\
+\code{mesh\_\allowbreak induced\_\allowbreak wake\_\allowbreak velocity} & \code{induced\_\allowbreak wake\_\allowbreak velocity} & \code{SOLVER\_\allowbreak SET\_\allowbreak MESH\_\allowbreak INDUCED\_\allowbreak WAKE\_\allowbreak VELOCITY} & toggle & Not stated & D / D / V \\
 \bottomrule
 \end{tabularx}}
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 \small \textbf{V}: verified on that build. \textbf{D}: documented, not verified on that build.
 \par\vspace{2mm}
 \small \code{reynolds\_averaged\_drag} switches the flat-plate boundary-layer calculations. For these toggles, the database gives no solver default; omission does not assert \code{DISABLE}.
@@ -49,17 +49,17 @@
 \begin{frame}{Farfield and unsteady pressure}
 \small All commands here are inline, in phase \code{init}. Package default:
 \code{None} for every key below. Floats must be finite.
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 {\ftstablesize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.18\linewidth}>{\RaggedRight\arraybackslash}p{0.18\linewidth}>{\RaggedRight\arraybackslash}p{0.26\linewidth}>{\RaggedRight\arraybackslash}p{0.07\linewidth}>{\RaggedRight\arraybackslash}p{0.10\linewidth}>{\RaggedRight\arraybackslash}X@{}}
 \toprule
-\textbf{Key} & \textbf{Alias} & \textbf{Solver command} & \textbf{Type} & \textbf{Solver default} & \textbf{26.123 / 26.124} \\
+\textbf{Key} & \textbf{Alias} & \textbf{Solver command} & \textbf{Type} & \textbf{Solver default} & \textbf{26.124 / 26.127 / 27.060} \\
 \midrule
-\code{farfield\_\allowbreak layers} & None & \code{SOLVER\_\allowbreak SET\_\allowbreak FARFIELD\_\allowbreak LAYERS} & int 1 to 5 & 3 & V / D \\
-\code{unsteady\_\allowbreak pressure\_\allowbreak and\_\allowbreak kutta} & \code{unsteady\_\allowbreak pressure\_\allowbreak kutta} & \code{SOLVER\_\allowbreak UNSTEADY\_\allowbreak PRESSURE\_\allowbreak AND\_\allowbreak KUTTA} & toggle & Not stated & V / D \\
+\code{farfield\_\allowbreak layers} & None & \code{SOLVER\_\allowbreak SET\_\allowbreak FARFIELD\_\allowbreak LAYERS} & int 1 to 5 & 3 & D / D / V \\
+\code{unsteady\_\allowbreak pressure\_\allowbreak and\_\allowbreak kutta} & \code{unsteady\_\allowbreak pressure\_\allowbreak kutta} & \code{SOLVER\_\allowbreak UNSTEADY\_\allowbreak PRESSURE\_\allowbreak AND\_\allowbreak KUTTA} & toggle & Not stated & D / D / V \\
 \bottomrule
 \end{tabularx}}
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 \small \textbf{V}: verified on that build. \textbf{D}: documented, not verified on that build.
 \par\vspace{2mm}
 \small The documented farfield layer range is \textbf{1 to 5}, solver default \textbf{3}; a value above 5 is refused, and every standard setup states \textbf{5}. The pressure toggle controls the unsteady Bernoulli and Kutta terms.
@@ -71,17 +71,17 @@
 \begin{frame}{Wake termination units}
 \small All commands here are inline, in phase \code{init}. Package default:
 \code{None} for every key below. Floats must be finite.
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 {\ftstablesize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.18\linewidth}>{\RaggedRight\arraybackslash}p{0.18\linewidth}>{\RaggedRight\arraybackslash}p{0.26\linewidth}>{\RaggedRight\arraybackslash}p{0.07\linewidth}>{\RaggedRight\arraybackslash}p{0.10\linewidth}>{\RaggedRight\arraybackslash}X@{}}
 \toprule
-\textbf{Key} & \textbf{Alias} & \textbf{Solver command} & \textbf{Type} & \textbf{Solver default} & \textbf{26.123 / 26.124} \\
+\textbf{Key} & \textbf{Alias} & \textbf{Solver command} & \textbf{Type} & \textbf{Solver default} & \textbf{26.124 / 26.127 / 27.060} \\
 \midrule
-\code{wake\_\allowbreak termination\_\allowbreak steps} & None & \code{SET\_\allowbreak WAKE\_\allowbreak TERMINATION\_\allowbreak TIME\_\allowbreak STEPS} & int & Not stated & D / D \\
-\code{wake\_\allowbreak termination\_\allowbreak revolutions} & \code{unsteady\_\allowbreak N\_\allowbreak revolutions\_\allowbreak wake} & \code{SET\_\allowbreak WAKE\_\allowbreak TERMINATION\_\allowbreak TIME\_\allowbreak STEPS} & float & Not stated & D / D \\
+\code{wake\_\allowbreak termination\_\allowbreak steps} & None & \code{SET\_\allowbreak WAKE\_\allowbreak TERMINATION\_\allowbreak TIME\_\allowbreak STEPS} & int & Not stated & V / V / V \\
+\code{wake\_\allowbreak termination\_\allowbreak revolutions} & \code{unsteady\_\allowbreak N\_\allowbreak revolutions\_\allowbreak wake} & \code{SET\_\allowbreak WAKE\_\allowbreak TERMINATION\_\allowbreak TIME\_\allowbreak STEPS} & float & Not stated & V / V / V \\
 \bottomrule
 \end{tabularx}}
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 \small \textbf{V}: verified on that build. \textbf{D}: documented, not verified on that build.
 \par\vspace{2mm}
 \small The command takes integer time steps; revolutions use the rotor clock.
@@ -94,17 +94,17 @@ The alternative length form defaults to 4 rotor radii (row-clock slide).
 \begin{frame}{Wake induction and extra relaxation}
 \small All commands here are inline, in phase \code{init}. Package default:
 \code{None} for every key below. Floats must be finite.
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 {\ftstablesize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.18\linewidth}>{\RaggedRight\arraybackslash}p{0.18\linewidth}>{\RaggedRight\arraybackslash}p{0.26\linewidth}>{\RaggedRight\arraybackslash}p{0.07\linewidth}>{\RaggedRight\arraybackslash}p{0.10\linewidth}>{\RaggedRight\arraybackslash}X@{}}
 \toprule
-\textbf{Key} & \textbf{Alias} & \textbf{Solver command} & \textbf{Type} & \textbf{Solver default} & \textbf{26.123 / 26.124} \\
+\textbf{Key} & \textbf{Alias} & \textbf{Solver command} & \textbf{Type} & \textbf{Solver default} & \textbf{26.124 / 26.127 / 27.060} \\
 \midrule
-\code{wake\_\allowbreak on\_\allowbreak wake\_\allowbreak induction} & None & \code{SET\_\allowbreak WAKE\_\allowbreak ON\_\allowbreak WAKE\_\allowbreak INDUCTION} & toggle & Not stated & V / D \\
-\code{additional\_\allowbreak wake\_\allowbreak relaxation} & \code{additional\_\allowbreak wake\_\allowbreak relaxation\_\allowbreak iteration} & \code{ADDITIONAL\_\allowbreak WAKE\_\allowbreak RELAXATION\_\allowbreak ITERATION} & toggle & Not stated & V / D \\
+\code{wake\_\allowbreak on\_\allowbreak wake\_\allowbreak induction} & None & \code{SET\_\allowbreak WAKE\_\allowbreak ON\_\allowbreak WAKE\_\allowbreak INDUCTION} & toggle & Not stated & D / D / V \\
+\code{additional\_\allowbreak wake\_\allowbreak relaxation} & \code{additional\_\allowbreak wake\_\allowbreak relaxation\_\allowbreak iteration} & \code{ADDITIONAL\_\allowbreak WAKE\_\allowbreak RELAXATION\_\allowbreak ITERATION} & toggle & Not stated & D / D / V \\
 \bottomrule
 \end{tabularx}}
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 \small \textbf{V}: verified on that build. \textbf{D}: documented, not verified on that build.
 \par\vspace{2mm}
 \small The first switches wake-on-wake induced velocity computation. The second requests one additional wake relaxation iteration. Neither command has a stated solver default.

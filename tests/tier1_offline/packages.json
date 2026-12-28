@@ -710,6 +710,7 @@
       "tests/tier1_offline/test_goal035_storage.py",
       "tests/tier1_offline/test_gui_to_pyfs_page.py",
       "tests/tier1_offline/test_guide_api_names.py",
+      "tests/tier1_offline/test_guide_build_columns.py",
       "tests/tier1_offline/test_guide_decks.py",
       "tests/tier1_offline/test_house_style.py",
       "tests/tier1_offline/test_i1_docs_by_task.py",

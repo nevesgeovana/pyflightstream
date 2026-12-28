@@ -6,20 +6,18 @@
 \begin{columns}[T]
 \begin{column}{0.56\textwidth}
 \begin{itemize}\footnotesize
-  \item A GUI session is a sequence of steps: load the geometry, mark where its
-        wakes leave it, place frames and set things turning, state the flight
-        condition and the solver, run, export. The deck takes them in that
-        order, one table per stage.
+  \item A GUI session is a sequence of steps, from loading the geometry to
+        export. The deck takes them in that order, one table per stage.
   \item \textbf{In pyfs} says which file the key lives in: a \emph{row key}
         (a matrix column or the \code{VAR\_NAMES\_VALUES} cell), a
         \emph{setup} key, a \emph{pproc} table, the \emph{reference}, or the
         \emph{sidecar} \code{<stem>.boundaries.toml} beside the geometry.
-  \item \textbf{DB evidence}: builds covered by the database status,
-        including inherited evidence. Inherited status is not a probe run
-        on that build. Consult the command reference for direct evidence.
-        \emph{none}: no verified coverage; \emph{no command}: writes none.
-  \item \textbf{not yet}: no key of its own. The raw route still takes it
-        (last part).
+  \item \textbf{DB evidence}: builds on which the command database records a
+        probe run of every command of the line, apart from the commands it
+        excepts; \emph{none} where it records none. A key is refused, naming
+        the build, where a command it needs does not exist.
+  \item \textbf{not yet}: no key of its own; listed after its stage's tables.
+        The raw route takes a command of one line (last part).
 \end{itemize}
 \end{column}
 \begin{column}{0.40\textwidth}
@@ -28,14 +26,14 @@
 \toprule
 \textbf{Stage} & \textbf{Key} & \textbf{Not yet} \\
 \midrule
-Geometry and mesh & 7 & 6 \\
-Boundary conditions & 14 & 0 \\
-Frames, motion, actuators & 11 & 5 \\
-Flight conditions, solver & 24 & 0 \\
-The run & 12 & 0 \\
-Basic post & 25 & 5 \\
+Geometry and mesh & 11 & 2 \\
+Boundary conditions & 15 & 0 \\
+Frames, motion, actuators & 13 & 3 \\
+Flight conditions, solver & 30 & 0 \\
+The run & 16 & 0 \\
+Basic post & 34 & 3 \\
 \midrule
-\textbf{109 steps} & \textbf{93} & \textbf{16} \\
+\textbf{127 steps} & \textbf{119} & \textbf{8} \\
 \bottomrule
 \end{tabular}}
 \end{column}

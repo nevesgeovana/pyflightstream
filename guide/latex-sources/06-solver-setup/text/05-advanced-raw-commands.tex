@@ -84,18 +84,18 @@
 \begin{frame}{Setup toggles for separation and lift}
 \small These commands have setup keys. Use the keys on a
 supported build; \code{[[raw]]} remains available. Phase: \code{init}.
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 {\ftstablesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.46\linewidth}>{\RaggedRight\arraybackslash}p{0.20\linewidth}>{\RaggedRight\arraybackslash}p{0.12\linewidth}>{\RaggedRight\arraybackslash}X@{}}
 \toprule
-\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.123 / 26.124} \\
+\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.124 / 26.127 / 27.060} \\
 \midrule
-\code{LAMINAR\_\allowbreak SEPARATION} & \code{ENABLE} or \code{DISABLE} & Not stated & D / D \\
-\code{KUTTA\_\allowbreak JOUKOWSKI\_\allowbreak LIFT\_\allowbreak FORCES} & \code{ENABLE} or \code{DISABLE} & Not stated & D / D \\
+\code{LAMINAR\_\allowbreak SEPARATION} & \code{ENABLE} or \code{DISABLE} & Not stated & D / D / V \\
+\code{KUTTA\_\allowbreak JOUKOWSKI\_\allowbreak LIFT\_\allowbreak FORCES} & \code{ENABLE} or \code{DISABLE} & Not stated & D / D / V \\
 \bottomrule
 \end{tabularx}}
-\par\vspace{3mm}
-\small \textbf{D}: documented, not verified on that build.
+\par\vspace{1.5mm}
+\small \textbf{V}: verified on that build. \textbf{D}: documented, not verified on that build.
 \par\vspace{2mm}
 \small Laminar separation is a boundary-layer separation switch. The lift command selects bound-circulation lift instead of surface-pressure integration; the database does not identify every affected output quantity.
 \par\vspace{2mm}{\scriptsize Manual references: [3, p.345]; [3, p.344].}
@@ -106,18 +106,18 @@ supported build; \code{[[raw]]} remains available. Phase: \code{init}.
 \begin{frame}{Setup output and field-grid toggles}
 \small These commands have setup keys. Use the keys on a
 supported build; \code{[[raw]]} remains available. Phase: \code{init}.
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 {\ftstablesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.46\linewidth}>{\RaggedRight\arraybackslash}p{0.20\linewidth}>{\RaggedRight\arraybackslash}p{0.12\linewidth}>{\RaggedRight\arraybackslash}X@{}}
 \toprule
-\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.123 / 26.124} \\
+\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.124 / 26.127 / 27.060} \\
 \midrule
-\code{PRINT\_\allowbreak ROTOR\_\allowbreak INDUCED\_\allowbreak VELOCITIES} & \code{ENABLE} or \code{DISABLE} & Not stated & D / D \\
-\code{SET\_\allowbreak ADAPTIVE\_\allowbreak FIELD\_\allowbreak GRID\_\allowbreak REFINEMENT} & \code{ENABLE} or \code{DISABLE} & Not stated & D / D \\
+\code{PRINT\_\allowbreak ROTOR\_\allowbreak INDUCED\_\allowbreak VELOCITIES} & \code{ENABLE} or \code{DISABLE} & Not stated & D / V / V \\
+\code{SET\_\allowbreak ADAPTIVE\_\allowbreak FIELD\_\allowbreak GRID\_\allowbreak REFINEMENT} & \code{ENABLE} or \code{DISABLE} & Not stated & D / V / V \\
 \bottomrule
 \end{tabularx}}
-\par\vspace{3mm}
-\small \textbf{D}: documented, not verified on that build.
+\par\vspace{1.5mm}
+\small \textbf{V}: verified on that build. \textbf{D}: documented, not verified on that build.
 \par\vspace{2mm}
 \small The print switch writes rotor-induced velocities to the log at every unsteady time step. The refinement note marks the field-grid option as transonic only; no subsonic behavior is established.
 \par\vspace{2mm}{\scriptsize Manual references: [3, p.345].}
@@ -128,19 +128,19 @@ supported build; \code{[[raw]]} remains available. Phase: \code{init}.
 \begin{frame}{Setup wake factors}
 \small These commands have setup keys. Use the keys on a
 supported build; \code{[[raw]]} remains available. Phase: \code{init}.
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 {\ftstablesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.46\linewidth}>{\RaggedRight\arraybackslash}p{0.20\linewidth}>{\RaggedRight\arraybackslash}p{0.12\linewidth}>{\RaggedRight\arraybackslash}X@{}}
 \toprule
-\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.123 / 26.124} \\
+\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.124 / 26.127 / 27.060} \\
 \midrule
-\code{ROTOR\_\allowbreak INDUCED\_\allowbreak VELOCITY\_\allowbreak BLENDING} & \code{<float>} & 0.25 & D / D \\
-\code{SET\_\allowbreak WAKE\_\allowbreak NUMERICAL\_\allowbreak RELAXATION} & \code{<float>} & 0.15 & D / D \\
-\code{SET\_\allowbreak JET\_\allowbreak WAKE\_\allowbreak DECAY\_\allowbreak NORMALIZED\_\allowbreak LENGTH} & \code{<float>} & 100.0 & D / D \\
+\code{ROTOR\_\allowbreak INDUCED\_\allowbreak VELOCITY\_\allowbreak BLENDING} & \code{<float>} & 0.25 & D / V / V \\
+\code{SET\_\allowbreak WAKE\_\allowbreak NUMERICAL\_\allowbreak RELAXATION} & \code{<float>} & 0.15 & D / D / V \\
+\code{SET\_\allowbreak JET\_\allowbreak WAKE\_\allowbreak DECAY\_\allowbreak NORMALIZED\_\allowbreak LENGTH} & \code{<float>} & 100.0 & D / D / V \\
 \bottomrule
 \end{tabularx}}
-\par\vspace{3mm}
-\small \textbf{D}: documented, not verified on that build.
+\par\vspace{1.5mm}
+\small \textbf{V}: verified on that build. \textbf{D}: documented, not verified on that build.
 \par\vspace{2mm}
 \small The two factors are documented from 0 to 1. Jet decay length is in jet-wake diameters, with a documented minimum of 1.0: it is the distance to one tenth of the initial strength. These notes do not enforce the bounds.
 \par\vspace{2mm}{\scriptsize Manual references: [3, p.345]; [3, p.346].}
@@ -151,20 +151,20 @@ supported build; \code{[[raw]]} remains available. Phase: \code{init}.
 \begin{frame}{Setup wake decay and jet induction}
 \small These commands have setup keys. Use the keys on a
 supported build; \code{[[raw]]} remains available. Phase: \code{init}.
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 {\ftstablesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.46\linewidth}>{\RaggedRight\arraybackslash}p{0.20\linewidth}>{\RaggedRight\arraybackslash}p{0.12\linewidth}>{\RaggedRight\arraybackslash}X@{}}
 \toprule
-\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.123 / 26.124} \\
+\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.124 / 26.127 / 27.060} \\
 \midrule
-\code{SET\_\allowbreak WAKE\_\allowbreak DECAY\_\allowbreak CONSTANT} & \code{<float>} & Not stated & D / D \\
-\code{SET\_\allowbreak JET\_\allowbreak WAKE\_\allowbreak FILAMENTS\_\allowbreak GRID\_\allowbreak INDUCTION} & \code{ENABLE} or \code{DISABLE} & Not stated & Refused / refused \\
+\code{SET\_\allowbreak WAKE\_\allowbreak DECAY\_\allowbreak CONSTANT} & \code{<float>} & Not stated & D / D / V \\
+\code{SET\_\allowbreak JET\_\allowbreak WAKE\_\allowbreak FILAMENTS\_\allowbreak GRID\_\allowbreak INDUCTION} & \code{ENABLE} or \code{DISABLE} & Not stated & Refused / refused / refused \\
 \bottomrule
 \end{tabularx}}
-\par\vspace{3mm}
-\small \textbf{D}: documented, not verified on that build.
+\par\vspace{1.5mm}
+\small \textbf{V}: verified on that build. \textbf{D}: documented, not verified on that build. \textbf{Removed}: the database records that the build does not carry the command. \textbf{Refused}: it has no record for the build. A plan refuses both.
 \par\vspace{2mm}
-\small The decay constant is in inverse metres, derived in the database from \code{19.1/L}, with \code{L} in metres. No fixed default is recorded. Jet-filament grid induction has evidence only on 26.101 and 26.120; it is refused on 26.123 and 26.124.
+\small The decay constant is in inverse metres, derived in the database from \code{19.1/L}, with \code{L} in metres. No fixed default is recorded. Jet-filament grid induction has evidence only on 26.101 and 26.120; it is refused on 26.124, 26.127 and 27.060.
 \par\vspace{2mm}{\scriptsize Manual references: [4, p.346]; [3, p.346].}
 
 \setupsources{\code{cases/\_\_init\_\_.py}, \code{SolverSettings}; \code{workspace/matrix/}; \code{cases/workflows/}, \code{\_settings}, \code{\_raw\_commands}; \code{script/solver\_setup.py}, \code{FLAG\_SPECS}; \code{commands/advanced\_settings.yaml}}
@@ -173,20 +173,20 @@ supported build; \code{[[raw]]} remains available. Phase: \code{init}.
 \begin{frame}{Build-limited wake commands}
 \small These commands have setup keys. Use the keys on a
 supported build; \code{[[raw]]} remains available. Phase: \code{init}.
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 {\ftstablesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.46\linewidth}>{\RaggedRight\arraybackslash}p{0.20\linewidth}>{\RaggedRight\arraybackslash}p{0.12\linewidth}>{\RaggedRight\arraybackslash}X@{}}
 \toprule
-\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.123 / 26.124} \\
+\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.124 / 26.127 / 27.060} \\
 \midrule
-\code{SET\_\allowbreak WAKE\_\allowbreak RELAXATION} & \code{ENABLE} or \code{DISABLE} & Not stated & Refused / refused \\
-\code{SET\_\allowbreak WAKE\_\allowbreak STREAMWISE\_\allowbreak AGGLOMERATION} & \code{ENABLE} or \code{DISABLE} & Not stated & Refused / refused \\
+\code{SET\_\allowbreak WAKE\_\allowbreak RELAXATION} & \code{ENABLE} or \code{DISABLE} & Not stated & Removed / refused / refused \\
+\code{SET\_\allowbreak WAKE\_\allowbreak STREAMWISE\_\allowbreak AGGLOMERATION} & \code{ENABLE} or \code{DISABLE} & Not stated & Removed / refused / refused \\
 \bottomrule
 \end{tabularx}}
-\par\vspace{3mm}
-\small \textbf{D}: documented, not verified on that build.
+\par\vspace{1.5mm}
+\small \textbf{D}: documented, not verified on that build. \textbf{Removed}: the database records that the build does not carry the command. \textbf{Refused}: it has no record for the build. A plan refuses both.
 \par\vspace{2mm}
-\small Both are documented on 25.000, 25.100 and 26.000. The database records their removal from later documentation. Neither is available to emit on 26.123 or 26.124; \code{[[raw]]} does not bypass the build check.
+\small Both are documented on 25.000, 25.100 and 26.000. The database records their removal from later documentation. Neither is available to emit on 26.124, 26.127 or 27.060; \code{[[raw]]} does not bypass the build check.
 \par\vspace{2mm}{\scriptsize Manual references: [5, p.319]; [5, p.318].}
 
 \setupsources{\code{cases/\_\_init\_\_.py}, \code{SolverSettings}; \code{workspace/matrix/}; \code{cases/workflows/}, \code{\_settings}, \code{\_raw\_commands}; \code{script/solver\_setup.py}, \code{FLAG\_SPECS}; \code{commands/advanced\_settings.yaml}}
@@ -195,20 +195,20 @@ supported build; \code{[[raw]]} remains available. Phase: \code{init}.
 \begin{frame}{Build-limited boundary-layer and vortex commands}
 \small These commands have setup keys. Use the keys on a
 supported build; \code{[[raw]]} remains available. Phase: \code{init}.
-\par\vspace{3mm}
+\par\vspace{1.5mm}
 {\ftstablesize\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{0.46\linewidth}>{\RaggedRight\arraybackslash}p{0.20\linewidth}>{\RaggedRight\arraybackslash}p{0.12\linewidth}>{\RaggedRight\arraybackslash}X@{}}
 \toprule
-\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.123 / 26.124} \\
+\textbf{Command} & \textbf{Argument form} & \textbf{Solver default} & \textbf{26.124 / 26.127 / 27.060} \\
 \midrule
-\code{SOLVER\_\allowbreak SET\_\allowbreak ADVERSE\_\allowbreak GRADIENT\_\allowbreak BOUNDARY\_\allowbreak LAYER} & \code{ENABLE} or \code{DISABLE} & Not stated & Refused / refused \\
-\code{SOLVER\_\allowbreak VORTEX\_\allowbreak RING\_\allowbreak NORMALIZATION} & \code{ENABLE} or \code{DISABLE} & Not stated & Refused / refused \\
+\code{SOLVER\_\allowbreak SET\_\allowbreak ADVERSE\_\allowbreak GRADIENT\_\allowbreak BOUNDARY\_\allowbreak LAYER} & \code{ENABLE} or \code{DISABLE} & Not stated & Removed / refused / refused \\
+\code{SOLVER\_\allowbreak VORTEX\_\allowbreak RING\_\allowbreak NORMALIZATION} & \code{ENABLE} or \code{DISABLE} & Not stated & Refused / refused / refused \\
 \bottomrule
 \end{tabularx}}
-\par\vspace{3mm}
-\small \textbf{D}: documented, not verified on that build.
+\par\vspace{1.5mm}
+\small \textbf{D}: documented, not verified on that build. \textbf{Removed}: the database records that the build does not carry the command. \textbf{Refused}: it has no record for the build. A plan refuses both.
 \par\vspace{2mm}
-\small Both are documented on 25.000, 25.100 and 26.000 and refused on 26.123 and 26.124. The database gives no definition of the vortex normalization beyond the switch, so no numerical mechanism is asserted here.
+\small Both are documented on 25.000, 25.100 and 26.000 and refused on 26.124, 26.127 and 27.060. The database gives no definition of the vortex normalization beyond the switch, so no numerical mechanism is asserted here.
 \par\vspace{2mm}{\scriptsize Manual references: [5, p.318].}
 
 \setupsources{\code{cases/\_\_init\_\_.py}, \code{SolverSettings}; \code{workspace/matrix/}; \code{cases/workflows/}, \code{\_settings}, \code{\_raw\_commands}; \code{script/solver\_setup.py}, \code{FLAG\_SPECS}; \code{commands/advanced\_settings.yaml}}
@@ -222,7 +222,7 @@ Its argument is one of \code{WENDLAND\_C2}, \code{GAUSSIAN},
 \code{INV\_MULTI\_QUADRATIC}.
 \par\vspace{1mm}
 \small Solver default: \textbf{not stated}. Status: \textbf{documented} on
-both 26.123 and 26.124 [3, pp.345-346]. The manual also describes numbered
+26.124 and 26.127, \textbf{verified} on 27.060 [3, pp.345-346]. The manual also describes numbered
 choices, but the command database's accepted grammar uses the names above.
 Use a quoted name as the setup value.
 \begin{block}{What the choice is}

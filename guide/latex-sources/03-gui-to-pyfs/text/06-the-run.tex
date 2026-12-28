@@ -5,42 +5,57 @@
 % Transcribed from the tables of docs/gui-to-pyfs.md, one row per GUI step:
 % the key that takes it (links and solver commands dropped) and the builds
 % its commands are verified on. When the page changes a row, change the same
-% row here, and the counts of 01-reading.tex with it.
+% row here, and the counts of 01-reading.tex with it. A row whose key is
+% "not yet" is a \notyet item of the stage, not a table row.
 
 \section{The run}
 
-\begin{frame}{The run: what a key takes (1/2)}
+\begin{frame}{The run: what a key takes (1/3)}
 \relax
 {\ftstablesize\renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{@{}JKZ@{}}
 \guihead
-Start the solver & \code{pyfs-matrix plan}, then \code{pyfs-matrix run} & 26.101 to 26.124 \\
-Close FlightStream when the script ends & every run type & 26.100 to 26.124 \\
+Start the solver & \code{pyfs-matrix plan}, then \code{pyfs-matrix run} & 26.101 to 26.127, 27.060 \\
+Close FlightStream when the script ends & every run type & 26.100 to 26.127, 27.060 \\
 Choose the build & the \code{FS\_BUILD} column & none \\
 Run on this machine & \code{pyfs-matrix run}; on Linux with an HPC profile, \code{pyfs-matrix run --local} & none \\
 Submit to a cluster & \code{pyfs-matrix run} on Linux with an HPC profile under \code{inputs/hpc/}, then \code{pyfs-matrix collect}; row keys \code{NCPUS} and \code{WALLTIME} & none \\
-Stop an unsteady run before its wall clock does, so it can be continued & row key \code{WALLTIME}, with its unit; setup key \code{walltime\_margin\_s} & none \\
-Continue an unsteady run where it stopped & row key \code{RESTART}: \code{\{FINISH\_PENDING\}}, \code{\{ADDITIONAL\_ITERS=n\}} or \code{\{ADDITIONAL\_REVS=n\}} & 26.100 to 26.124 \\
+Stop an unsteady run before its wall clock does, so it can be continued & row key \code{WALLTIME}, with its unit; setup key \code{walltime\_\allowbreak margin\_\allowbreak s} & 26.124 to 26.127, 27.060 \\
+Run a script or a shell command of your own after every time step of an unsteady run & setup key \code{unsteady\_\allowbreak solver\_\allowbreak actions}, an array of tables each with \code{type}, \code{name} and \code{filename} & 26.124 to 26.127, 27.060 \\
 \bottomrule
 \end{tabularx}}
 \guisource{The run}
 \end{frame}
 
-\begin{frame}{The run: what a key takes (2/2)}
+\begin{frame}{The run: what a key takes (2/3)}
 \relax
 {\ftstablesize\renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{@{}JKZ@{}}
 \guihead
+Have the solver average the surface flow over a window of time steps (26.125) & setup key \code{solver\_\allowbreak time\_\allowbreak averaging}, the first and the last time iteration as a list of two, unsteady rows only; a build where no run verified the command warns & 26.125 to 26.127, 27.060 \\
+The convergence threshold of an aeroelastic coupling run (26.125) & setup key \code{aeroelastic\_\allowbreak convergence\_\allowbreak threshold} & 26.125 to 26.127, 27.060 \\
+The 26.125 commands no run type writes: free surfaces, the sweeper reset, the stability toolbox angle step & the row's \code{RAW} column, or \code{Script.emit} & 27.060 \\
+Sweep the angle of attack or sideslip with the Sweeper toolbox, and read its spreadsheet & no run type: the workspace sweeps with one matrix row per angle; a hand-written script calls \code{pyflightstream.script.helpers.sweep}, and \code{pyflightstream.results.parse\_\allowbreak sweep\_\allowbreak spreadsheet} reads the spreadsheet the toolbox writes & 26.101 to 26.127, 27.060 \\
+\bottomrule
+\end{tabularx}}
+\guisource{The run}
+\end{frame}
+
+\begin{frame}{The run: what a key takes (3/3)}
+\relax
+{\ftstablesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}JKZ@{}}
+\guihead
+Continue an unsteady run where it stopped, or march a converged one further (see Continuation and recovery) & row key \code{RESTART}: \code{\{FINISH\_\allowbreak PENDING\}}, \code{\{ADDITIONAL\_\allowbreak ITERS=n\}} or \code{\{ADDITIONAL\_\allowbreak REVS=n\}} & 26.100 to 26.127, 27.060 \\
 Limit one point's wall clock on this machine & setup key \code{timeout\_s}, which pyfs enforces around the solver process & none \\
 Run only the points not run yet & \code{pyfs-matrix run --resume} & none \\
 Redo a point already run & \code{pyfs-matrix run --force-rerun \textless{}point\textgreater{}} & none \\
-Run several points of a polar, or several polars, in one solver session & \code{pyfs-matrix plan --polar-sweep} (one job per polar) or \code{--batch N} (N jobs), then \code{pyfs-matrix run} with the same option, then \code{pyfs-matrix collect}; the plan names each polar it leaves out & 26.124 \\
-Skip or refuse a family the mesh does not carry & \code{--ignore-missing-families} of \code{plan} and \code{run}, which reaches each case as row key \code{IGNORE\_MISSING\_FAMILIES} & none \\
+Skip or refuse a family the mesh does not carry & \code{--ignore-missing-families} of \code{plan} and \code{run}, which reaches each case as row key \code{IGNORE\_\allowbreak MISSING\_\allowbreak FAMILIES} & none \\
 \bottomrule
 \end{tabularx}}
 \par\vspace{1mm}
 \begin{takeaway}
-Every run step listed here has a workspace key.
+Not every run step has a key of its own: the Sweeper toolbox has no run type, and some commands are reached only by the row's \code{RAW} column or \code{Script.emit}.
 \end{takeaway}
 \guisource{The run}
 \end{frame}

@@ -5,36 +5,49 @@
 % Transcribed from the tables of docs/gui-to-pyfs.md, one row per GUI step:
 % the key that takes it (links and solver commands dropped) and the builds
 % its commands are verified on. When the page changes a row, change the same
-% row here, and the counts of 01-reading.tex with it.
+% row here, and the counts of 01-reading.tex with it. A row whose key is
+% "not yet" is a \notyet item of the stage, not a table row.
 
 \section{Frames, motion and actuators}
 
-\begin{frame}{Frames, motion and actuators: what a key takes (1/2)}
+\begin{frame}{Frames, motion and actuators: what a key takes (1/3)}
 \relax
 {\ftstablesize\renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{@{}JKZ@{}}
 \guihead
-Create a coordinate system & reference table \code{[[frames]]} & 26.120 to 26.124 \\
-Create a rotor's hub and blade frames & reference block \code{kind = "rotor"}: its hub, \code{axis} and \code{families\_blades} & 26.120 to 26.124 \\
-Turn a rotor: a rotary motion about its axis, at its speed, moving its blades and frames & row key \code{RPM} or \code{ADVANCE\_RATIO}; the rotor's reference block gives its hub, axis, hand (\code{rpm\_sign}) and blades, and a row stating \code{RPM\_SIGN} is refused & none \\
-Hold the blades still and turn the free stream about the shaft & \code{WORKFLOW} \code{qsteady\_rotor}: a sector where the row states periodic symmetry, else the whole wheel; \code{PASSAGE\_POSITIONS} for a wheel at incidence or in a custom inflow & none \\
-Turn several rotors in one run & row keys \code{MOTIONS} and \code{CLOCK\_MOTION}: one record per rotor, and the rotor whose turn sets the time step & none \\
+Create a coordinate system & reference table \code{[[frames]]} & 26.120 to 26.127, 27.060 \\
+Create a rotor's hub and blade frames & reference block \code{kind = "rotor"}: its hub, \code{axis} and \code{families\_blades} & 26.120 to 26.127, 27.060 \\
+Turn a rotor: a rotary motion about its axis, at its speed, moving its blades and frames & row keys \code{RPM} or \code{ADVANCE\_RATIO}, \code{ROTOR\_AXIS}, \code{ROTOR\_ORIGIN} and \code{MOVING\_\allowbreak BOUNDARIES}; the hand of the rotation is the rotor block's \code{rpm\_sign} in the reference, and a row stating row key \code{RPM\_SIGN} is refused at plan whether or not it agrees with the block & none \\
 \bottomrule
 \end{tabularx}}
 \guisource{Frames, motion and actuators}
 \end{frame}
 
-\begin{frame}{Frames, motion and actuators: what a key takes (2/2)}
+\begin{frame}{Frames, motion and actuators: what a key takes (2/3)}
 \relax
 {\ftstablesize\renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{@{}JKZ@{}}
 \guihead
-Choose the direction a rotor's relaxed wake sheds & row key \code{ROTOR\_SHEDDING}, refused whatever its value: no workflow command applies the direction, so a row stating it is refused rather than run with a wake it did not ask for & none \\
+Hold the blades still and turn the free stream about the shaft: a rotor solved steady & the \code{WORKFLOW} column \code{qsteady\_rotor}, for an isolated, axisymmetric rotor: a sector where the row states row key \code{SYMMETRY} periodic with row key \code{PERIODIC\_COPIES}, else the whole wheel; row key \code{PASSAGE\_\allowbreak POSITIONS}, mandatory for a wheel at an angle or in a custom inflow, the number of clockings inside one blade passage & none \\
+Turn several rotors in one run & row keys \code{MOTIONS} and \code{CLOCK\_MOTION}: one record per rotor, and the rotor whose turn sets the time step & 26.124 to 26.125 \\
+Set the shedding digit in an imported CCS component file & row key \code{CCS\_SHEDDING} on the CCS file-import route; \code{ROTOR\_SHEDDING} is refused and this is not a general rotor wake-direction switch & 26.124 to 26.127, 27.060 \\
 Turn the free stream: a roll, pitch or yaw rate & row keys \code{roll\_rate}, \code{pitch\_rate} and \code{yaw\_rate} in the \code{FLIGHT\_CONDITION} cell; reference table \code{[body\_axes]} & none \\
-Create an actuator disc: its axis, radius, speed and swirl & reference block \code{kind = "actuator"}; row keys \code{ACTUATOR} and \code{ACTUATOR\_RPM} & 26.121 to 26.124, except one \\
+\bottomrule
+\end{tabularx}}
+\guisource{Frames, motion and actuators}
+\end{frame}
+
+\begin{frame}{Frames, motion and actuators: what a key takes (3/3)}
+\relax
+{\ftstablesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}JKZ@{}}
+\guihead
+Create an actuator disc: its axis, radius, speed and swirl & reference block \code{kind = "actuator"}; row keys \code{ACTUATOR} and \code{ACTUATOR\_RPM} & 26.121 to 26.127, 27.060, except one \\
 Load the disc by its thrust & row key \code{ACTUATOR\_THRUST} & none \\
-Load the disc by a radial profile & row key \code{PROFILE}, a file of \code{inputs/profiles/} & none \\
-Rename or delete a disc & setup key \code{actuator\_operations}, each naming one disc by its exact current name & 26.120 to 26.124 \\
+Load the disc by a radial profile & row key \code{PROFILE}, a file of \code{inputs/profiles/} & 27.060 \\
+Rename or delete a disc & setup key \code{actuator\_\allowbreak operations}, each naming one disc by its exact current name & 26.120 to 26.127, 27.060 \\
+Enable or disable a disc, or change its wake & setup key \code{actuator\_\allowbreak operations} with \code{op} set to \code{enable} or \code{disable} (\code{disable} is refused on a build whose command database does not carry \code{DISABLE\_ACTUATOR}, which only the earlier editions document); the wake is the reference block's \code{wake\_type}, \code{RIGID} or \code{RELAXED} & none \\
+A motion of six degrees of freedom, with its mass, forces and gravity & row key \code{SIXDOF}, naming a motion artifact on an unsteady row & none \\
 \bottomrule
 \end{tabularx}}
 \guisource{Frames, motion and actuators}
@@ -42,12 +55,9 @@ Rename or delete a disc & setup key \code{actuator\_operations}, each naming one
 
 \begin{frame}{Frames, motion and actuators: not yet}
 \begin{itemize}\small
-  \item The actuator wake type is available through the actuator declaration.
-        Disabling a disc uses the raw command route where no workspace key is documented.
-  \item Duplicate, mirror or delete a coordinate system (\code{DUPLICATE\_COORDINATE\_SYSTEM}, \code{MIRROR\_COORDINATE\_SYSTEM}, \code{DELETE\_COORDINATE\_SYSTEM}).
-  \item A motion of six degrees of freedom, with its mass, forces and gravity (\code{CREATE\_NEW\_MOTION\_6DOF}, \code{SET\_MOTION\_MASS\_PROPERTIES}, \code{CREATE\_NEW\_6DOF\_EXTERNAL\_FORCE}, \code{SET\_MOTION\_GRAVITY}).
-  \item A prescribed motion: a velocity, an acceleration, or a table in time (\code{CREATE\_NEW\_MOTION\_EUCLIDEAN}, \code{SET\_MOTION\_VELOCITY}, \code{SET\_MOTION\_ACCELERATION}, \code{CREATE\_NEW\_MOTION\_CUSTOM}, \code{SET\_MOTION\_CUSTOM\_TABLE}).
-  \item Start a motion after the run has started (\code{SET\_MOTION\_START\_TIME}).
+  \notyet{Duplicate, mirror or delete a coordinate system}{\code{DUPLICATE\_\allowbreak COORDINATE\_\allowbreak SYSTEM}, \code{MIRROR\_\allowbreak COORDINATE\_\allowbreak SYSTEM}, \code{DELETE\_\allowbreak COORDINATE\_\allowbreak SYSTEM}}{setup table \code{[[raw]]}}
+  \notyet{A prescribed motion: a velocity, an acceleration, or a table in time}{\code{CREATE\_\allowbreak NEW\_\allowbreak MOTION\_\allowbreak EUCLIDEAN}, \code{SET\_\allowbreak MOTION\_\allowbreak VELOCITY}, \code{SET\_\allowbreak MOTION\_\allowbreak ACCELERATION}, \code{CREATE\_\allowbreak NEW\_\allowbreak MOTION\_\allowbreak CUSTOM}, \code{SET\_\allowbreak MOTION\_\allowbreak CUSTOM\_\allowbreak TABLE}}{setup table \code{[[raw]]}}
+  \notyet{Start a motion after the run has started}{\code{SET\_\allowbreak MOTION\_\allowbreak START\_\allowbreak TIME}}{setup table \code{[[raw]]}}
 \end{itemize}
 \begin{alertblock}{The rates' sense is measured (26.124)}
 \small Roll and yaw take the sign of their body axis: \code{roll\_rate:40} writes \code{ROTATION <frame> X -6.667} [2].

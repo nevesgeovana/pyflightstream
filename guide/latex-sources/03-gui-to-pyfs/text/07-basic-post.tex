@@ -5,93 +5,140 @@
 % Transcribed from the tables of docs/gui-to-pyfs.md, one row per GUI step:
 % the key that takes it (links and solver commands dropped) and the builds
 % its commands are verified on. When the page changes a row, change the same
-% row here, and the counts of 01-reading.tex with it.
+% row here, and the counts of 01-reading.tex with it. A row whose key is
+% "not yet" is a \notyet item of the stage, not a table row.
 
 \section{Basic post}
 
-\begin{frame}{Basic post: what a key takes (1/5)}
+\begin{frame}{Basic post: what a key takes (1/9)}
 \relax
 {\ftstablesize\renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{@{}JKZ@{}}
 \guihead
-Export the loads table & pproc table \code{[exports]}: \code{loads}, always on & 26.101 to 26.124 \\
-Save the solved simulation & pproc table \code{[exports]}: \code{simulation}, always on & 26.100 to 26.124 \\
-Place the moment reference point and take the loads about it & reference table \code{[moment\_point]}, which creates the frame \code{MRP} & 26.121 to 26.124 \\
-Report the loads of the meshed half or sector, or of the whole & row key \code{SYMMETRY\_LOADS}, or setup key \code{symmetry\_loads} & 26.120, 26.122, 26.123 \\
-Take the induced drag from the vorticity of the surfaces you name & setup key \code{vorticity\_drag\_families}; setup key \code{clear\_vorticity\_drag\_boundaries} clears the selection after a steady solve & 26.121 to 26.124, except one \\
-Loads in newtons rather than coefficients, inviscid loads, or boundaries left out of the loads (steady rows) & setup keys \code{load\_units}, \code{inviscid\_loads} and \code{analysis\_families} & 26.120, 26.122, 26.123, except one \\
+Export the loads table & pproc table \code{[exports]}: \code{loads}, always on & 26.101 to 26.127, 27.060 \\
+Save the solved simulation & pproc table \code{[exports]}: \code{simulation}, always on & 26.100 to 26.127, 27.060 \\
+Place the moment reference point and take the loads about it & reference table \code{[moment\_point]}, which creates the frame \code{MRP} & 26.121 to 26.127, 27.060 \\
+Report the loads of the meshed half or sector, or of the whole & row key \code{SYMMETRY\_LOADS}, the one route & none \\
+Take the induced drag from the vorticity of the surfaces you name & setup key \code{vorticity\_\allowbreak drag\_\allowbreak families}; setup key \code{clear\_\allowbreak vorticity\_\allowbreak drag\_\allowbreak boundaries} clears the selection (after a steady solve, before an unsteady one) & 26.121 to 26.127, 27.060, except one \\
 \bottomrule
 \end{tabularx}}
 \guisource{Basic post}
 \end{frame}
 
-\begin{frame}{Basic post: what a key takes (2/5)}
+\begin{frame}{Basic post: what a key takes (2/9)}
 \relax
 {\ftstablesize\renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{@{}JKZ@{}}
 \guihead
-Print more significant digits & setup key \code{significant\_digits} & none \\
-Export the surface solution as Tecplot, VTK or CSV, with the VTK variables you choose & pproc table \code{[exports]}: \code{tecplot} (on unless switched off), \code{vtk} and \code{csv} (off unless switched on); pproc key \code{vtk\_variables}. The package preserves VTK cell values; pproc key \code{singularity\_strength} (off unless set to true) adds same-step native nodal \code{Singularity\_strength} after a unique geometry/topology match & 26.120 to 26.124, except one \\
-Export the force distribution, panel by panel & pproc table \code{[exports]}: \code{force\_distributions}, off unless switched on & 26.120 to 26.124 \\
-Average the surface solution over the last steps of an unsteady run & pproc table \code{[time\_averaging]}: the row exports its surface at every step of the window and \code{pyfs-matrix post} averages them, cell by cell & none \\
+Compute the moments by surface pressure or by vorticity & setup key \code{moments\_model}, PRESSURE unless stated; on a row turning a rotor whose setup states \code{vorticity\_\allowbreak drag\_\allowbreak families}, an unstated model follows them to VORTICITY and PRESSURE is refused & 26.121 to 26.127, 27.060 \\
+Delete surfaces of the mesh, by the names you give them & setup key \code{delete\_surfaces} & 26.124 to 26.127, 27.060 \\
+Switch the slipstream wake stabilization of a rotor motion on or off & setup key \code{slipstream\_\allowbreak wake\_\allowbreak stabilization} & 26.125 to 26.127, 27.060 \\
+Loads in newtons rather than coefficients, inviscid loads, or boundaries left out of the loads (after the solve on a steady row, before it on an unsteady row, which the plan warns) & setup keys \code{load\_units}, \code{inviscid\_loads} and \code{analysis\_\allowbreak families}; inviscid loads on 26.122 remain documented with inconclusive effect evidence & 26.120, 26.123, except one \\
 \bottomrule
 \end{tabularx}}
 \guisource{Basic post}
 \end{frame}
 
-\begin{frame}{Basic post: what a key takes (3/5)}
+\begin{frame}{Basic post: what a key takes (3/9)}
 \relax
 {\ftstablesize\renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{@{}JKZ@{}}
 \guihead
-Read boundary-layer integrals along configured cuts & pproc \code{[products]}: \code{boundary\_layer\_integrals = true}; original VTK cell values at recorded section cuts. A fixed-frame native comparison exists on 26.124; other conventions need their own evidence & none \\
+Print more significant digits & setup key \code{significant\_\allowbreak digits} & 27.060 \\
+Export the surface solution as Tecplot, VTK or CSV, with the VTK variables you choose & pproc table \code{[exports]}: \code{tecplot} (on unless switched off), \code{vtk} and \code{csv} (off unless switched on); pproc key \code{vtk\_variables}. The package preserves VTK cell values; pproc key \code{singularity\_\allowbreak strength} (off unless set to true) adds same-step native nodal \code{Singularity\_\allowbreak strength} after a unique geometry/topology match & 26.120 to 26.127, 27.060, except one \\
+Export the force distribution, panel by panel & pproc table \code{[exports]}: \code{force\_\allowbreak distributions}, off unless switched on & 26.120 to 26.127, 27.060 \\
+Average the surface solution over the last steps of an unsteady run & pproc table \code{[time\_averaging]}: the row exports its surface at every step of the window and \code{pyfs-matrix post} averages them, cell by cell & 26.124 to 26.127, 27.060 \\
+\bottomrule
+\end{tabularx}}
+\guisource{Basic post}
+\end{frame}
+
+\begin{frame}{Basic post: what a key takes (4/9)}
+\relax
+{\ftstablesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}JKZ@{}}
+\guihead
+Read boundary-layer integrals along configured cuts & pproc \code{[products]}: \code{boundary\_\allowbreak layer\_\allowbreak integrals = true}; original VTK cell values at recorded section cuts. A fixed-frame native comparison exists on 26.124; other conventions need their own evidence & none \\
 Write sampled velocity fields as VTK, Tecplot or reusable inflow & pproc \code{[[probes]]}: \code{field\_formats} and \code{reusable\_inflow}; volume sections use the same probe sampling route. Evidence is specific to the export, the build and the unit; the guide states it & none \\
-Cut surface sections and export their Cp and sectional loads & pproc table \code{[sections]} & 26.120 to 26.124, except one \\
-Sample a flow-field plane and export velocity & pproc table \code{[volume\_section]}; steady probes or unsteady/rotor fluid plots become package-written point fields; evidence is specific to the export, the build and the unit & 26.124, except one \\
+Cut surface sections and export their Cp and sectional loads & pproc table \code{[sections]} & 26.120 to 26.127, 27.060, except one \\
+Sample a flow-field plane and export velocity & pproc table \code{[volume\_section]}; steady probes or unsteady/rotor fluid plots become package-written point fields; evidence is specific to the export, the build and the unit & 26.124 to 26.127, 27.060, except one \\
 \bottomrule
 \end{tabularx}}
 \guisource{Basic post}
 \end{frame}
 
-\begin{frame}{Basic post: what a key takes (4/5)}
+\begin{frame}{Basic post: what a key takes (5/9)}
 \relax
 {\ftstablesize\renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{@{}JKZ@{}}
 \guihead
-Probe the flow at points and along lines (steady rows) & pproc table \code{[[probes]]} & 26.101 to 26.124, except one \\
-Probe the flow through an unsteady run & pproc table \code{[[probes]]}, sampled as fluid plots & 26.124 \\
-Plot the forces through an unsteady run & pproc table \code{[plots]} & 26.124 \\
-Save residual, load and final section Cp plots & pproc table \code{[exports]}: \code{plot\_residuals}, \code{plot\_loads} and \code{plot\_sections\_cp}; section Cp is exported once after the march, never at every STEP & 26.124 \\
-Export the solver log & pproc table \code{[exports]}: \code{log}; row key \code{EXPORT\_LOG}, which the HPC profile's \code{[log]} table writes, and row key \code{LOG\_OUTPUT} from Python alone & 26.100 to 26.124 \\
-Export at every step of an unsteady run, from a step on & row keys \code{EXPORT\_UNSTEADY\_AFTER\_ITER} and \code{EXPORT\_UNSTEADY\_AFTER\_REV} & none \\
+Probe the flow at points and along lines (steady rows) & pproc table \code{[[probes]]} & 26.101 to 26.127, 27.060, except one \\
+Probe the flow through an unsteady run & pproc table \code{[[probes]]}, sampled as fluid plots & 26.124 to 26.127, 27.060 \\
+Plot the forces through an unsteady run & pproc table \code{[plots]} & 26.124 to 26.127, 27.060 \\
+Save residual, load and final section Cp plots & pproc table \code{[exports]}: \code{plot\_residuals}, \code{plot\_loads} and \code{plot\_sections\_cp}; section Cp is exported once after the march, never at every STEP & 26.124, 27.060 \\
+Export the solver log & pproc table \code{[exports]}: \code{log}; row key \code{EXPORT\_LOG}, which the HPC profile's \code{[log]} table writes, and row key \code{LOG\_OUTPUT} from Python alone & 26.100 to 26.127, 27.060 \\
+\bottomrule
+\end{tabularx}}
+\guisource{Basic post}
+\end{frame}
+
+\begin{frame}{Basic post: what a key takes (6/9)}
+\relax
+{\ftstablesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}JKZ@{}}
+\guihead
+Export at every step of an unsteady run, from a step on & row keys \code{EXPORT\_\allowbreak UNSTEADY\_\allowbreak AFTER\_\allowbreak ITER} and \code{EXPORT\_\allowbreak UNSTEADY\_\allowbreak AFTER\_\allowbreak REV}; counted back from the end of the run, row keys \code{EXPORT\_\allowbreak UNSTEADY\_\allowbreak LAST\_\allowbreak ITER} and \code{EXPORT\_\allowbreak UNSTEADY\_\allowbreak LAST\_\allowbreak REV} & 26.124 to 26.127, 27.060 \\
 Sum the loads of groups of surfaces into polars & pproc tables \code{[groups]} and \code{[products]} & none \\
+Average an unsteady run over its last steps, per blade and at each azimuth & row keys \code{LAST\_ITERS\_AVG} or \code{LAST\_REVS\_AVG}, and \code{BLADES}; pproc tables \code{[phase\_locked]}, \code{[equations]}, \code{[glossary]} and \code{[names]}, and pproc key \code{blade\_pattern} & none \\
+Check that a rotor's load has settled from one revolution to the next & pproc table \code{[per\_revolution]}, whose \code{drift\_limit\_pct} is the warning threshold & none \\
 \bottomrule
 \end{tabularx}}
 \guisource{Basic post}
 \end{frame}
 
-\begin{frame}{Basic post: what a key takes (5/5)}
+\begin{frame}{Basic post: what a key takes (7/9)}
 \relax
 {\ftstablesize\renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\linewidth}{@{}JKZ@{}}
 \guihead
-Average an unsteady run over its last steps, per blade and at each azimuth & row keys \code{LAST\_ITERS\_AVG} or \code{LAST\_REVS\_AVG}, and \code{BLADES}; pproc tables \code{[phase\_locked]}, \code{[equations]}, \code{[glossary]} and \code{[names]}, and pproc key \code{blade\_pattern} & none \\
-Post-process a saved simulation again, without solving it again & row key \code{ADDITIONAL\_PPROC}, naming a second pproc of sections, sectional loads and surface exports, which \code{pyfs-matrix post --additional-pproc} extracts from each recorded point's final \code{.fsm} with no solve & 26.124, except one \\
-Export a boundary-layer velocity profile & Separate pproc \code{[products]} flag \code{boundary\_layer\_velocity\_profile}; currently refused by name before execution. Integral products are not a substitute. The command wrote a profile unattended on 26.127 and 27.060; the package does not write or read this file yet. It opens a modal dialog on 26.122 and 26.125 and is broken on 26.124 & none \\
-Probe a surface property through an unsteady run & pproc table \code{[[surface\_probes]]}, one per named point, parameter and frame & none \\
+Correct a quasi-steady wheel's loads with a calibration of your own, beside the raw products, or look at the Theodorsen and Sears functions of each station (not validated) & pproc key \code{qsteady\_\allowbreak correction}, the table \code{[qsteady\_\allowbreak correction]} naming a route, a calibration file of \code{inputs/calibrations/} and a diagnostic & none \\
+Post-process a saved simulation again, without solving it again & row key \code{ADDITIONAL\_PPROC}, naming a second pproc of sections, sectional loads and surface exports, which \code{pyfs-matrix post --additional-pproc} extracts from each recorded point's final \code{.fsm} with no solve & 26.120 to 26.127, 27.060, except one \\
+Trace streamlines, on the surface or through the field & pproc table \code{[streamlines]}, with surface families, seed lines or tubes; commands require verified evidence on the selected build & none \\
+Compute far-field forces and conservation ledgers & pproc \code{[[farfields]]} entries, one per analysis & none \\
 \bottomrule
 \end{tabularx}}
 \guisource{Basic post}
 \end{frame}
 
-\begin{frame}{Basic post: additional routes and limits}
+\begin{frame}{Basic post: what a key takes (8/9)}
+\relax
+{\ftstablesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}JKZ@{}}
+\guihead
+Export a boundary-layer velocity profile & Separate pproc \code{[products]} flag \code{boundary\_\allowbreak layer\_\allowbreak velocity\_\allowbreak profile}; currently refused by name before execution. Integral products are not a substitute. The command wrote a profile unattended on 26.127 and 27.060 (one probe on each build); the package does not write or read this file yet. It opens a modal dialog on 26.122 and 26.125 and stops the script on 26.124 & 26.127, 27.060 \\
+Import probe points from a file & pproc table \code{[[probes]]}, whose \code{points\_file} names a file of \code{inputs/profiles/}: a steady row imports it, an unsteady row turns its points into fluid-plot vertices & 26.101 to 26.127, 27.060 \\
+Probe a surface property through an unsteady run & pproc table \code{[[surface\_\allowbreak probes]]}, one per named point, parameter and frame & 27.060 \\
+\bottomrule
+\end{tabularx}}
+\guisource{Basic post}
+\end{frame}
+
+\begin{frame}{Basic post: what a key takes (9/9)}
+\relax
+{\ftstablesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}JKZ@{}}
+\guihead
+Compute the acoustic signal at observer points, or on a grid of them, from an unsteady run & row keys \code{ACOUSTIC\_SOURCES}, \code{ACOUSTIC\_\allowbreak OBSERVERS}, \code{ACOUSTIC\_\allowbreak OBSERVERS\_\allowbreak FILE}, \code{ACOUSTIC\_\allowbreak OBSERVER\_\allowbreak TIME} and \code{ACOUSTIC\_SECTION} on an \code{unsteady} or \code{unsteady\_rotor} row & 26.124 to 26.127, 27.060 \\
+\bottomrule
+\end{tabularx}}
+\guisource{Basic post}
+\end{frame}
+
+\begin{frame}{Basic post: not yet}
 \begin{itemize}\small
-  \item Trace streamlines, on the surface or through the field (\code{GENERATE\_ALL\_SURFACE\_STREAMLINES}, \code{NEW\_OFF\_BODY\_STREAMLINE}, \code{EXPORT\_ALL\_SURFACE\_STREAMLINES}, \code{EXPORT\_ALL\_OFF\_BODY\_STREAMLINES}).
-  \item Save a picture of the scene, coloured by a variable (\code{SET\_SCENE\_CONTOUR}, \code{SAVE\_SCENE\_AS\_IMAGE}).
-  \item Export the surface pressures as structural loads (\code{EXPORT\_SOLVER\_ANALYSIS\_PLOAD\_BDF}, verified 26.120 to 26.124).
-  \item Import probe points through \code{points\_file} in a pproc probe entry;
-        the workflow emits \code{PROBE\_POINTS\_IMPORT}.
-  \item Animate a surface through an unsteady run (\code{UNSTEADY\_SOLVER\_ANIMATION}).
+  \notyet{Save a picture of the scene, coloured by a variable}{\code{SET\_\allowbreak SCENE\_\allowbreak CONTOUR}, \code{SAVE\_\allowbreak SCENE\_\allowbreak AS\_\allowbreak IMAGE}}{setup table \code{[[raw]]}}
+  \notyet{Export the surface pressures as structural loads}{\code{EXPORT\_\allowbreak SOLVER\_\allowbreak ANALYSIS\_\allowbreak PLOAD\_\allowbreak BDF}}{\code{EXPORT\_\allowbreak SOLVER\_\allowbreak ANALYSIS\_\allowbreak PLOAD\_\allowbreak BDF} is a parameter list, a block the raw route refuses; a recipe of your own, in Python (a \code{LEGACY} row)}
+  \notyet{Animate a surface through an unsteady run}{\code{UNSTEADY\_\allowbreak SOLVER\_\allowbreak ANIMATION}}{\code{UNSTEADY\_\allowbreak SOLVER\_\allowbreak ANIMATION} is a keyword block, which the raw route refuses; a recipe of your own, in Python (a \code{LEGACY} row)}
 \end{itemize}
 {\scriptsize \emph{except one}: one command of the line has no probe run on those builds; the page names it.\par}
 \guisource{Basic post}

@@ -31,7 +31,7 @@ command = "SET_BASE_REGION_BENDING_ANGLE"
   \item Each line passes the checks a curated line passes: the command exists
         on the row's build, its arguments have the database's types, and it
         keeps the script's phase order. A line that fails is refused at
-        \code{plan}, before any seat is spent.
+        \code{plan}, before any seat is spent. A block command is refused.
   \item A raw line names what it acts on \textbf{by index}, a fact about one
         mesh file: keep it to the case it is written for.
   \item More than a few lines, such as a geometry from CAD: do it once in the
@@ -45,8 +45,9 @@ command = "SET_BASE_REGION_BENDING_ANGLE"
 
 \begin{frame}{The whole session, in the order we work}
 \begin{enumerate}\small
-  \item \textbf{Geometry}: a \code{.fsm} prepared once in the GUI, or an OBJ in
-        metres with its sidecar: names, unit, trailing edge by file (26.124).
+  \item \textbf{Geometry}: a \code{.fsm} prepared once in the GUI, or an OBJ
+        with its sidecar: names, unit, trailing edges by file (26.124 to
+        26.125, 26.127, 27.060).
   \item \textbf{The study}: one row per position in \code{matriz.fs}, citing
         the reference, the setup (\code{farfield\_layers = 5}) and the pproc.
   \item \pyfs{pyfs-matrix plan}: no seat spent; every refusal happens here.
@@ -57,7 +58,7 @@ command = "SET_BASE_REGION_BENDING_ANGLE"
         \code{post.log} read first.
   \item \textbf{More later, with no solve}: \code{ADDITIONAL\_PPROC} and
         \code{post --additional-pproc}, from each point's saved \code{.fsm}
-        (26.124).
+        (26.120 to 26.127, 27.060, except one).
 \end{enumerate}
 \begin{takeaway}
 The GUI is for what has no key yet. Everything with a key is a line in a file
