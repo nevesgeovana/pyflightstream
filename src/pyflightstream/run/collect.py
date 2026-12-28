@@ -1086,8 +1086,9 @@ def _complete(
     update.update(read_step_timing(_working_dir(workspace, record) / UNSTEADY_ACTION_COUNT))
     from pyflightstream.run._coupling import judge_collected_structure
 
+    folder = _working_dir(workspace, record)
     status = judge_collected_structure(
-        _working_dir(workspace, record), record.restart, update, status, verdict
+        folder, record.restart, update, status, verdict, window=record.export_window
     )
     raw_steps = stamped.get("time_steps", record.time_steps)
     steps = raw_steps if isinstance(raw_steps, int) and not isinstance(raw_steps, bool) else None

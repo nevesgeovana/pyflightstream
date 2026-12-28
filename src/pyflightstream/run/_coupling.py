@@ -115,6 +115,12 @@ def with_coupling(
             "The key needs FlightStream 26.125 or later."
         )
         warnings = [*(warnings or []), warning]
+    elif calls == limit and residual is None:
+        warning = (
+            f"Steady coupling reached its limit of {limit} calls and its last coupling residual "
+            f"is not a finite number. Structural convergence to {target} is not shown."
+        )
+        warnings = [*(warnings or []), warning]
     return CouplingVerdict(status, note, warnings)
 
 
@@ -146,17 +152,29 @@ def judge_collected_structure(
     update: dict[str, object],
     status: RunStatus,
     verdict: str | None,
+    *,
+    window: Mapping[str, Any] | None = None,
 ) -> RunStatus:
     """Record a collected point's structure and fail it where the callbacks fell behind.
 
     ``update`` already holds the point's action count and the step where a clock
-    stopped it, which is the solver step that the structure is held to. A point
-    that continues no structure only has its state recorded.
+    stopped it, which is the solver step that the structure is held to. Without a
+    counter, a completed point is held to the steps of its export ``window``, then
+    to the steps its log reports, as a local point is. A point that continues no
+    structure only has its state recorded.
     """
     update.update(_structural_record(work_dir))
     plan = (restart or {}).get("structure")
     stop = update.get("stopped_at")
     local = stop.get("step") if isinstance(stop, dict) else update.get("action_count")
+    if local is None and status in {
+        RunStatus.CONVERGED,
+        RunStatus.COMPLETED_MAX_ITER,
+        RunStatus.MAX_ITER_REACHED,
+    }:
+        local = (window or {}).get("time_iterations")
+    if local is None:
+        local = update.get("time_steps")
     if not isinstance(plan, dict) or not isinstance(local, int):
         return status
     reached = update.get("fsi_step")

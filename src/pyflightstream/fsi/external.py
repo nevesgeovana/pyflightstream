@@ -336,8 +336,11 @@ def _run_program(
         if previous.is_file():
             previous.unlink()
     if structure.modal is not None:
+        from pyflightstream.fsi.modal_interface import LOG
+
         # The archive must not take the previous call's streams for this call's.
-        (directory / _STDOUT).unlink(missing_ok=True)
+        for stream in (_STDOUT, LOG):
+            (directory / stream).unlink(missing_ok=True)
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
     started = time.perf_counter()
     try:
