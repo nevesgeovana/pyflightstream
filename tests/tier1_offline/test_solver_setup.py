@@ -57,7 +57,11 @@ from tests.tier1_offline.test_workflows import rotor_case as _fr317_fr318_moment
 
 @pytest.mark.parametrize(
     "version,expected,citation",
-    [("26.124", 100.0, "FSM-26.120 p.346"), ("26.125", 10.0, "FSM-26.125 p.358")],
+    [
+        ("26.124", 100.0, "FSM-26.120 p.346"),
+        ("26.125", 10.0, "FSM-26.125 p.358"),
+        ("27.060", 10.0, "FSM-27.060 p.360"),
+    ],
 )
 def test_p0430_rb1_snapshot_uses_build_default(version, expected, citation):
     setup = solver_setup.build_setup(version=version, passed={}, minimum_cp_default_emitted=False)

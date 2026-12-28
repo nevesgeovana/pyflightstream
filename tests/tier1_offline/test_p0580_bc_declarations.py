@@ -408,3 +408,13 @@ def test_p0580_filtering_preserves_the_order_of_mixed_names_and_positions(tmp_pa
     lines = rendered(case, "26.124").splitlines()
     at = lines.index("SET_VISCOUS_EXCLUDED_BOUNDARIES 3")
     assert [int(value) for value in lines[at + 1].replace(",", " ").split()] == [1, 3, 2]
+
+
+def test_p0590_the_glossary_offers_no_refused_boundary_form():
+    from pyflightstream.workspace.sidecars import RAW_MESH_CONDITION_KEYS as KEYS
+
+    assert "required, no default" in KEYS["trailing_edges"]["type"].values
+    assert "refuses" in KEYS["trailing_edges"]["files"].meaning
+    for table in ("wake_termination", "base_regions"):
+        for key, entry in KEYS[table].items():
+            assert entry.meaning.startswith("Refused"), f"[{table}] {key}: {entry.meaning}"

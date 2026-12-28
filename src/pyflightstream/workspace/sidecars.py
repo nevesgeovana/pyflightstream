@@ -1361,8 +1361,9 @@ GEOMETRY_SIDECAR_KEYS: Mapping[str, InputKey] = {
     ),
     BASE_REGIONS_TABLE: InputKey(
         "A raw mesh's base regions, declared one [base_regions.<family>] table per family.",
-        "named [base_regions.<family>] tables; see `[base_regions]` below",
-        "AUTO_DETECT_BASE_REGIONS",
+        'named [base_regions.<family>] tables, each with trailing_edges = "auto" or a '
+        "file and type",
+        "CREATE_NEW_BASE_REGION",
     ),
 }
 
@@ -1373,7 +1374,8 @@ GEOMETRY_SIDECAR_KEYS: Mapping[str, InputKey] = {
 RAW_MESH_CONDITION_KEYS: Mapping[str, Mapping[str, InputKey]] = {
     TRAILING_EDGES_TABLE: {
         "files": InputKey(
-            "Ordered points files, each with its own trailing-edge type.",
+            "Geometry instruction only: ordered points files, each with its own type. A "
+            "boundaries file refuses it; write one [trailing_edges.<label>] entry per file.",
             "a nonempty list of file/type tables",
             "IMPORT_WAKE_EDGES_FROM_FILE",
         ),
@@ -1391,7 +1393,7 @@ RAW_MESH_CONDITION_KEYS: Mapping[str, Mapping[str, InputKey]] = {
         ),
         "type": InputKey(
             "The edge type every point of the file is given.",
-            'text, default `"STANDARD"`',
+            '`"STANDARD"` or `"VORTEX_SHEDDING"`; required, no default',
             "IMPORT_WAKE_EDGES_FROM_FILE",
         ),
         "tolerance": InputKey(
@@ -1408,23 +1410,21 @@ RAW_MESH_CONDITION_KEYS: Mapping[str, Mapping[str, InputKey]] = {
     },
     WAKE_TERMINATION_TABLE: {
         "file": InputKey(
-            "Explicit wake-termination node coordinates.",
+            'Refused: write wake_termination_nodes = "<file>" on a [trailing_edges.<label>] entry.',
             "a file name",
             "SELECT_MESH_NODE, MARK_WAKE_TERMINATION_NODES",
         ),
-        "tolerance": InputKey(
-            "Maximum distance to exactly one mesh vertex.", "m, > 0", "SELECT_MESH_NODE"
-        ),
+        "tolerance": InputKey("Refused with its table.", "m, > 0", "SELECT_MESH_NODE"),
         "detect": InputKey(
-            "Detects the wake-termination nodes over every surface, or on the surfaces named.",
+            'Refused: write wake_termination_nodes = "auto" on a [trailing_edges.<label>] entry.',
             '`"auto"`, or `{ surfaces = ["<name>"] }`',
             "AUTO_DETECT_WAKE_TERMINATION_NODES, DETECT_WAKE_TERMINATION_NODES_BY_SURFACE",
         ),
     },
     BASE_REGIONS_TABLE: {
         "detect": InputKey(
-            "Detects the base regions over the whole mesh; a named boundary is the "
-            "row's BASE_REGIONS key's.",
+            "Refused: write one [base_regions.<family>] table per base family, with "
+            'trailing_edges = "auto".',
             '`"auto"`',
             "AUTO_DETECT_BASE_REGIONS",
         ),

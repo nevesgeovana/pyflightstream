@@ -34,6 +34,7 @@ from pyflightstream.workspace._degenerate import (
 from pyflightstream.workspace.sidecars import (
     inventory_sidecar,
     obj_boundary_names,
+    read_boundary_declarations,
     read_inventory,
     read_mesh_import,
 )
@@ -467,3 +468,17 @@ def test_p0440_rb4_30_dense_sections_bound_temporary_memory(tmp_path, monkeypatc
     assert peak < 40 * 1024**2, f"dense-section derivation allocated {peak} bytes"
     sheet = _read_obj(result.mesh)
     assert _off_the_mean_surface(sheet).max() < 1e-8
+
+
+def test_p0590_an_entry_added_as_the_sidecar_note_says_is_accepted(tmp_path):
+    """The note in the derived sidecar names what the boundary reader requires."""
+    vertices, faces = _blade()
+    source = _write_obj(tmp_path / "blade.obj", vertices, faces)
+    sidecar = derive_thin_blade(source, root_offset=0.05).sidecar
+    text = sidecar.read_text(encoding="utf-8")
+    assert "fs_build" in text and "at the end of this file" in text
+    entry = '[trailing_edges.wing]\ndetect = "auto"\ntype = "STANDARD"\n'
+    assert text.count("\nboundaries = [") == 1
+    text = text.replace("\nboundaries = [", '\nfs_build = "27.060"\nboundaries = [')
+    sidecar.write_text(text.rstrip("\n") + "\n" + entry, encoding="utf-8")
+    assert read_boundary_declarations(sidecar).trailing_edges[0].label == "wing"

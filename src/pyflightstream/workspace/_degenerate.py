@@ -69,7 +69,7 @@ or the sections, and the output's stem carries the boundary's name.
 WHAT IT IS NOT. The derived geometry is a modelling choice of the user; this
 module makes no claim about the solver's behaviour on it, which a run
 confirms (FR-330). No trailing edge is marked on the sheet: the sidecar's
-``[trailing_edges]`` table is the user's to write, as for any raw mesh.
+``[trailing_edges.<label>]`` entry is the user's to write, as for any raw mesh.
 """
 
 from __future__ import annotations
@@ -803,8 +803,8 @@ def _sidecar_text(source: Path, mesh: Path, blade: _Blade, root_offset: float) -
         f"# {source.name} (sha256 {file_sha256(source)}) by `pyfs-mesh degenerate` (FR-330).",
         f"# root_offset = {root_offset!r}, in the mesh's own length unit: the root of the",
         "# thin blade is moved outward along the span by it, off the spinner.",
-        "# Add a [trailing_edges.<label>] entry beneath, with type and file or detect "
-        "(docs/mesh-inputs.md).",
+        "# To mark it, state fs_build beside boundaries and add a [trailing_edges.<label>] entry",
+        "# at the end of this file, with type and file or detect (docs/mesh-inputs.md).",
         f"boundaries = [{json.dumps(blade.boundary, ensure_ascii=False)}]",
     ]
     if blade.unit is None:
