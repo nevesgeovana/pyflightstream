@@ -26,3 +26,15 @@ def test_p0580_citation_lists_the_archive_of_release_0_57_0():
 
 def test_p0580_citation_lists_the_archive_of_release_0_58_0():
     assert _archives().get("v0.58.0") == "10.5281/zenodo.24288628"
+
+
+def test_p0580_citation_lists_the_archive_of_release_0_58_1():
+    assert _archives().get("v0.58.1") == "10.5281/zenodo.24301543"
+
+
+def test_p0580_citation_lists_the_archive_of_release_0_58_2():
+    assert _archives().get("v0.58.2") == "10.5281/zenodo.24309341"
+
+
+def test_p0580_citation_lists_the_archive_of_release_0_59_0():
+    assert _archives().get("v0.59.0") == "10.5281/zenodo.25730317"
