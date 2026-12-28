@@ -122,6 +122,7 @@ def test_p0590_unreadable_residual_at_limit(tmp_path, last):
         "Steady coupling reached its limit of 30 calls and its last coupling residual "
         "is not a finite number. Structural convergence to 0.001 is not shown."
     ]
+    assert "coupling residual unknown, threshold 0.001" in (result.residual_note or "")
 
 
 @pytest.mark.requirement("FR-3912")
