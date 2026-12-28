@@ -34,7 +34,7 @@ def test_p0440_relaxed_trailing_edge_override(build):
 def test_p0440_bare_termination_key_refers_to_explicit_file():
     from pyflightstream.cases import CampaignConfigError
 
-    with pytest.raises(CampaignConfigError, match=r"\[wake_termination\] file"):
+    with pytest.raises(CampaignConfigError, match=r"\[trailing_edges\.<label>\] entry"):
         _settings(_case(solver=SolverSettings(mark_wake_termination_nodes=True)), Script("26.124"))
 
 
